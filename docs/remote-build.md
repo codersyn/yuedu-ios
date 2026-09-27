@@ -6,9 +6,9 @@
 
 用户已授权新建私有仓库、提交上传源码、配置手动 CI，并在核实免费额度后运行一次。配置已落地到本地 `.github/workflows/import-checks.yml`；远程执行状态以 `ROADMAP.md` 为准。
 
-## 拟操作对象与范围
+## 操作对象与范围
 
-- 在用户 GitHub 账号 `codersyn` 下新建私有仓库 `yuedu-ios`，默认分支 `main`。如果同名仓库已存在，先确认归属和内容，不覆盖。
+- 已在用户 GitHub 账号 `codersyn` 下新建 [私有仓库 yuedu-ios](https://github.com/codersyn/yuedu-ios) ，源码分支为 `main`；创建前已确认同名仓库不存在。
 - 首次提交和上传仅包含本项目的 `AGENTS.md`、`README.md`、`ROADMAP.md`、`.gitignore`、`Package.swift`、`Sources/`、`Tests/`、`scripts/` 和 `docs/`。
 - 不上传 `.tmp/`、上游临时副本、下载的书源、书籍、Cookie、token、Apple 账号、证书或设备配对文件。
 - 工作流位于 `.github/workflows/import-checks.yml`，作为本次授权上传范围的一部分。首轮手动运行一次，验证原生导入层，不把它作为完整阅读器构建。
@@ -48,4 +48,4 @@ SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、
 - [GitHub 预算设置](https://docs.github.com/en/billing/how-tos/set-up-budgets)
 - [SideStore 安装条件](https://docs.sidestore.io/docs/installation/prerequisites)
 
-2026-09-27 23:30：已核对官方文档、连接器可见仓库及本机工具。工作流只是文档内的草案，尚未上传和执行；没有 iOS SDK 编译、远程构建或真机安装通过的证据。
+2026-09-28 00:34：GitHub CLI 已完成认证，私有仓库已创建，源码和手动工作流已上传至 `main`。账单 API 不可读，仍待用户核实剩余额度及超额预算；没有启动 Actions，没有 iOS SDK 编译、远程构建或真机安装通过的证据。
