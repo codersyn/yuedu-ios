@@ -17,14 +17,15 @@
 
 ## 阻塞与待确认
 
-- 本机没有现代 Xcode；源码和手动 CI 已上传到 [私有仓库](https://github.com/codersyn/yuedu-ios) ，云端检查尚未运行。
-- 用户已确认账单显示 `0 min used / 2,000 min included`；据此执行已授权的首次标准 runner 检查，不修改付费设置。首次触发请求返回 404；远程文件存在、默认分支为 `main`、Actions 已启用，但工作流列表为空。补充运行名称并推送工作流更新后再核对注册状态，尚未产生运行。
+- 本机没有现代 Xcode；[首次远程检查](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 已通过原生回归和 iPhone SDK 类型检查，完整应用构建尚未实现。
+- 首次运行前用户确认账单显示 `0 min used / 2,000 min included`。已完成授权的 1 次标准 runner 检查，未修改付费设置；后续运行需沿用免费额度边界并明确授权范围，不能把这次额度快照视为永久有效。
 - 当前 SwiftPM 无法加载 `PackageDescription`，XCTest 也不可用。已用 `swiftc` 直接编译导入模块和独立检查程序，未修改系统工具链。
 - 真机签名与安装环境尚未确定；不擅自修改系统、证书或外部构建配置。
-- 暂无可安装应用或 IPA；iOS 构建、模拟器和 iOS 27 真机验收均未完成。
+- 暂无可安装应用或 IPA；导入模块通过 iOS SDK 类型检查，完整应用编译、模拟器和 iOS 27 真机验收均未完成。
 
 ## 最近完成
 
+- 2026-09-28 01:05：完成首次远程检查。默认分支更新工作流后成功注册，实际只创建 1 次运行；8 项回归及 iPhone SDK 类型检查通过，没有生成 IPA。
 - 2026-09-28 00:34：完成 GitHub CLI 登录，创建 `codersyn/yuedu-ios` 私有仓库，将初始提交 `d18b49f` 推送至 `main`；未修改全局 Git 凭据配置，未启动 Actions。
 - 2026-09-28 00:19：将已授权的手动工作流落地到 `.github/workflows/import-checks.yml`，固定 checkout 提交、只读权限和 15 分钟超时；初始化本地 `main` 分支，完成上传范围检查。
 - 2026-09-27 23:30：完成仅用当前 Mac 的 [远程构建方案](docs/remote-build.md) ，明确拟建私有仓库、上传白名单、首轮 iOS SDK 检查草案、费用和自签边界，未进行外部写操作。
@@ -33,6 +34,7 @@
 
 ## 最近验证
 
+- 2026-09-28 01:05：[Actions 运行 36335558171](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 验证提交 `22f2109`，结果 success；macOS 26.6.2、Xcode 26.6、Swift 6.3.3、iOS SDK 26.5，8 项回归全部 PASS，`arm64-apple-ios15.0` 类型检查成功。作业从 17:04:27Z 至 17:04:45Z，约 18 秒；该时长不是账单扣减分钟数。
 - 2026-09-28 00:34：GitHub API 确认账号为 `codersyn`、新仓库 `private=true`，Git 推送确认 `main` 已上传；免费额度读取失败，远程编译仍未验证。
 - 2026-09-28 00:19：原生编译与 8 项回归再次通过；Ruby YAML 解析确认手动触发、只读权限、15 分钟超时；检查 14 个上传文件，未发现凭据模式，CLI 登录配置和书源样本均被 Git 忽略。尚未在远程运行。
 - 2026-09-27 23:30：查询 GitHub runner 与计费官方文档、SideStore 官方安装条件，核实远程 macOS 路线及当前 Mac 的安装工具系统要求；只读检查连接器和本机 CLI，远程运行及 iOS 27 自签均未验证。

@@ -26,7 +26,7 @@ GitHub 当前列出 `macos-26` 为标准 ARM64 runner，其镜像文档列出 Xc
 
 ## 费用和权限
 
-GitHub 私有仓库有随计划提供的 Actions 额度，macOS 构建消耗额度，超额可能计费。15 分钟超时只是时长约束，不能保证零费用。首次运行前须核实账号剩余额度及现有超额计费设置；当前连接器不能查看账单。未获授权不得提高付费预算或开通付费服务；无法确定费用边界时先停在上传或配置完成状态。
+GitHub 私有仓库有随计划提供的 Actions 额度，macOS 构建消耗额度，超额可能计费。15 分钟超时只是时长约束，不能保证零费用。首次运行前用户确认 `0 min used / 2,000 min included`，足以覆盖本次单个标准 runner 的限时检查；没有修改付费设置。当前工具不能读取账单，实际扣减尚未核实。未获授权不得提高付费预算或开通付费服务；后续运行前须重新判断剩余额度和授权范围。
 
 只读连接器未列出本项目，按名称查询也返回 404；这不证明同名私有仓库不存在。连接器没有显式的仓库创建和工作流触发能力。已下载官方 GitHub CLI 2.101.0 到项目临时目录，按官方发布资产 SHA-256 核对，且 `gh --version` 在当前系统成功运行。设备登录由用户在 GitHub 官方页面完成；执行时仍需核对账号和仓库是否存在，不通过修改其他项目仓库来绕过限制。
 
@@ -48,4 +48,4 @@ SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、
 - [GitHub 预算设置](https://docs.github.com/en/billing/how-tos/set-up-budgets)
 - [SideStore 安装条件](https://docs.sidestore.io/docs/installation/prerequisites)
 
-2026-09-28 00:34：GitHub CLI 已完成认证，私有仓库已创建，源码和手动工作流已上传至 `main`。账单 API 不可读，仍待用户核实剩余额度及超额预算；没有启动 Actions，没有 iOS SDK 编译、远程构建或真机安装通过的证据。
+2026-09-28 01:05：[首次检查](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 已成功，验证提交 `22f2109`。实际环境为 macOS 26.6.2、Xcode 26.6、Swift 6.3.3、iOS SDK 26.5；8 项导入回归和 iPhone SDK 类型检查通过。尚未构建完整应用，没有 IPA 或 iOS 27 真机验收证据。
