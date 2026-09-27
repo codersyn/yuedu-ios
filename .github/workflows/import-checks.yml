@@ -1,4 +1,5 @@
 name: Native import checks
+run-name: Native import and iPhone SDK checks
 
 on:
   workflow_dispatch:
