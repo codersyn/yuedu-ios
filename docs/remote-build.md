@@ -1,0 +1,51 @@
+# 仅使用当前 Mac 的构建方案
+
+## 路线
+
+用户已确认只有当前 macOS 12.7.6 的 Intel Mac。使用它维护源码和做本地验证，另用托管 macOS 构建机编译。编译完成的应用在 iPhone 独立运行，云端不承担书源请求或正文解析。
+
+用户已授权新建私有仓库、提交上传源码、配置手动 CI，并在核实免费额度后运行一次。配置已落地到本地 `.github/workflows/import-checks.yml`；远程执行状态以 `ROADMAP.md` 为准。
+
+## 拟操作对象与范围
+
+- 在用户 GitHub 账号 `codersyn` 下新建私有仓库 `yuedu-ios`，默认分支 `main`。如果同名仓库已存在，先确认归属和内容，不覆盖。
+- 首次提交和上传仅包含本项目的 `AGENTS.md`、`README.md`、`ROADMAP.md`、`.gitignore`、`Package.swift`、`Sources/`、`Tests/`、`scripts/` 和 `docs/`。
+- 不上传 `.tmp/`、上游临时副本、下载的书源、书籍、Cookie、token、Apple 账号、证书或设备配对文件。
+- 工作流位于 `.github/workflows/import-checks.yml`，作为本次授权上传范围的一部分。首轮手动运行一次，验证原生导入层，不把它作为完整阅读器构建。
+- 不修改现有其他仓库，不公开发布或创建 Release。停止方案时取消运行并禁用该工作流即可；删除远端仓库属于另一个操作，不自动执行。
+
+## 首轮工作流
+
+GitHub 当前列出 `macos-26` 为标准 ARM64 runner，其镜像文档列出 Xcode 26.6。运行时必须记录实际版本。使用该工具链验证最低 iOS 15 的导入模块，不代表已经验证 iOS 27 设备行为。
+
+`actions/checkout` 固定到本次从 GitHub API 核对的 v4 提交。工作流不自动重跑、不使用付费 larger runner、不上传产物，不需要 Apple 凭据。
+
+具体步骤以 [工作流文件](../.github/workflows/import-checks.yml) 为唯一配置来源。该工作流不使用 Apple 账号、证书或设备配对信息。
+
+验收：云端原生 8 项检查通过，iOS SDK 类型检查退出码为 0，保存实际工具链版本和运行链接。这个工作流不会产出 IPA。之后仍需把应用源码基础、依赖和自用配置整理成完整工程，再编译无签名设备包、在本地签名并真机验收。
+
+## 费用和权限
+
+GitHub 私有仓库有随计划提供的 Actions 额度，macOS 构建消耗额度，超额可能计费。15 分钟超时只是时长约束，不能保证零费用。首次运行前须核实账号剩余额度及现有超额计费设置；当前连接器不能查看账单。未获授权不得提高付费预算或开通付费服务；无法确定费用边界时先停在上传或配置完成状态。
+
+只读连接器未列出本项目，按名称查询也返回 404；这不证明同名私有仓库不存在。连接器没有显式的仓库创建和工作流触发能力。已下载官方 GitHub CLI 2.101.0 到项目临时目录，按官方发布资产 SHA-256 核对，且 `gh --version` 在当前系统成功运行。设备登录由用户在 GitHub 官方页面完成；执行时仍需核对账号和仓库是否存在，不通过修改其他项目仓库来绕过限制。
+
+CLI 登录配置目录为 `.tmp/github-setup/auth/`，受 `.gitignore` 保护。不把登录 token 放进命令行参数、日志或仓库。此次登录选择不更改全局 Git 凭据配置；后续推送按单次命令使用凭据助手。
+
+## 自签安装
+
+SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、Wi-Fi 和 LocalDevVPN，当前 Mac 系统版本满足其文档中的电脑最低要求。该要求不能单独证明当前 iOS 27 设备已可安装；配对、账号、自签和应用启动都需要实测。
+
+已询问用户是否已有可用自签工具，尚未收到具体答案。未在 `/Applications`、用户 `Applications` 和 PATH 检测到 SideStore／Sideloadly／iLoader；这不代表 iPhone 上没有配置。不会要求在聊天中提供 Apple 密码或验证码，也不会把它们上传到构建机。
+
+应用最终需要设备架构构建、有效签名和匹配的权限配置。无签名 IPA 不能直接点击安装，模拟器包也不能当作设备包。自用路径优先保留阅读所需能力，先核清账号、iCloud、推送、应用组及扩展是否可用，再确定签名配置。
+
+## 当前来源与验证
+
+- [GitHub runner 列表](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+- [macOS 26 ARM64 镜像与工具链](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md)
+- [GitHub Actions 计费](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+- [GitHub 预算设置](https://docs.github.com/en/billing/how-tos/set-up-budgets)
+- [SideStore 安装条件](https://docs.sidestore.io/docs/installation/prerequisites)
+
+2026-09-27 23:30：已核对官方文档、连接器可见仓库及本机工具。工作流只是文档内的草案，尚未上传和执行；没有 iOS SDK 编译、远程构建或真机安装通过的证据。
