@@ -28,7 +28,13 @@ enum ReaderRequest {
         throw ReaderError.encoding
     }
 
-    static func search(template: String, keyword: String, page: Int, base: URL, headers: [String: String]) throws -> URLRequest {
+    static func search(template: String, keyword: String, page: Int, base: URL, headers: [String: String], context: RuleContext = RuleContext()) throws -> URLRequest {
+        var bindings = context.bindings
+        bindings["key"] = keyword; bindings["page"] = page
+        var template = template
+        if let js = try HTMLRules.script(template), js.prefix.isEmpty {
+            template = try HTMLRules.scriptString(ScriptRuntime.evaluate(js.code, baseURL: base.absoluteString, bindings: bindings, library: context.library))
+        }
         var urlText = template; var options: [String: Any] = [:]
         let marker = try NSRegularExpression(pattern: #",\s*\{"#)
         if let match = marker.firstMatch(in: template, range: NSRange(template.startIndex..., in: template)) {
@@ -48,7 +54,16 @@ enum ReaderRequest {
             return String(format: "%%%02X", b)
         }.joined()
         func expand(_ text: String) throws -> String {
-            let value = text.replacingOccurrences(of: "{{key}}", with: escaped).replacingOccurrences(of: "{{page}}", with: String(page))
+            var value = text.replacingOccurrences(of: "{{key}}", with: escaped).replacingOccurrences(of: "{{page}}", with: String(page))
+            let inline = try NSRegularExpression(pattern: #"\{\{([\s\S]*?)\}\}"#)
+            let original = value as NSString
+            let expanded = NSMutableString(string: value)
+            for match in inline.matches(in: value, range: NSRange(value.startIndex..., in: value)).reversed() {
+                let code = original.substring(with: match.range(at: 1))
+                let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings, library: context.library)
+                expanded.replaceCharacters(in: match.range, with: try HTMLRules.scriptString(result))
+            }
+            value = expanded as String
             guard !value.contains("{{"), !value.lowercased().contains("@js:"), !value.lowercased().contains("<js>") else { throw ReaderError.unsupported("searchUrl 动态表达式") }
             return value
         }

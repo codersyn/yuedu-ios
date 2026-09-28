@@ -49,7 +49,7 @@ struct ReaderTests {
         let htmlBody = try HTMLRules.document("<div id=body><p>甲</p><p>乙</p></div>", base: URL(string: "https://fixture.invalid")!)
         let plainBody = try HTMLRules.content("#body@html", in: htmlBody)
         try check(!plainBody.contains("<p>") && plainBody.contains("甲\n"), "HTML content renders plain paragraphs")
-        for rule in ["@js:result", "$.data", "//a", "{{java.get()}}"] {
+        for rule in ["$.data", "//a", "{{java.get()}}"] {
             do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
@@ -69,7 +69,7 @@ struct ReaderTests {
         var stagedFields = fields
         stagedFields["header"] = #"{"User-Agent":"FixtureAgent"}"#
         stagedFields["loginUrl"] = "https://fixture.invalid/login"
-        stagedFields["ruleContent"] = ["content": "@js:java.getString('body')"]
+        stagedFields["ruleContent"] = ["content": "//body"]
         let stagedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: stagedFields)).sources[0]
         let staged = BookReader(source: stagedSource) { request in
             try check(request.value(forHTTPHeaderField: "User-Agent") == "FixtureAgent", "source header not applied")
@@ -77,7 +77,7 @@ struct ReaderTests {
         }
         let stagedBooks = try await staged.search("anything")
         try check(stagedBooks.count == 1, "content rule incorrectly blocked search")
-        do { _ = try await staged.content(chapters[0]); throw NSError(domain: "unsupported JS accepted", code: 1) }
+        do { _ = try await staged.content(chapters[0]); throw NSError(domain: "unsupported XPath accepted", code: 1) }
         catch ReaderError.rule(let field, _) { try check(field == "ruleContent.content", "missing field context") }
         print("PASS optional login metadata and phase-specific validation")
 
@@ -91,10 +91,34 @@ struct ReaderTests {
         try check(try ReaderRequest.decode(big5, declared: "big5") == "中文", "Big5 response")
         print("PASS POST parameters and Chinese encodings")
 
+        let jsRoot = try HTMLRules.document("<a href='/chapter'>第一章</a><a href='/second'>第二章</a>", base: books[0].url)
+        try check(try HTMLRules.string("tag.a.0@text@js:result + '·JS'", in: jsRoot) == "第一章·JS", "JS postprocessor")
+        try check(try HTMLRules.string("@js:java.getString('tag.a.0@href', true)", in: jsRoot) == "https://fixture.invalid/chapter", "JS URL extraction")
+        let jsNodes = try HTMLRules.nodes("@js:java.getElements('a').filter(function(x){return x.text()==='第二章';})", in: jsRoot)
+        try check(jsNodes.count == 1 && (try jsNodes[0].text()) == "第二章", "JS element bridge")
+        try check(try HTMLRules.string("<js>java.base64Decode('5Lit5paH')</js>", in: jsRoot) == "中文", "JS tag and base64")
+        let clock = Date()
+        do { _ = try ScriptRuntime.evaluate("while(true){}"); throw NSError(domain: "JS timeout failed", code: 1) }
+        catch ScriptRuntime.ScriptError.failed { try check(Date().timeIntervalSince(clock) < 3, "JS execution not terminated") }
+        try check(try ScriptRuntime.evaluate("1+2") as? Int == 3, "fresh VM after timeout")
+        print("PASS JS rule transforms, element bridge and actual loop termination")
+
+        var dynamic = fields
+        dynamic["header"] = #"@js:JSON.stringify({"User-Agent":"DynamicFixture"})"#
+        dynamic["searchUrl"] = "/search?page={{page-1}}&key={{key}}"
+        let dynamicSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: dynamic)).sources[0]
+        let dynamicReader = BookReader(source: dynamicSource) { request in
+            try check(request.value(forHTTPHeaderField: "User-Agent") == "DynamicFixture", "dynamic header")
+            try check(URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first?.value == "0", "JS URL expression")
+            return ReaderPage(html: "<div class=book><a href='/book'>JS search</a></div>", url: request.url!)
+        }
+        let dynamicBooks = try await dynamicReader.search("key")
+        try check(dynamicBooks.count == 1, "dynamic request search")
+        print("PASS JS request headers and URL expressions")
+
         let cyclic = BookReader(source: source) { request in
             let url = request.url!
-            return
-            ReaderPage(html: "<div id=body>loop</div><a class=next href='\(url.absoluteString)'>next</a>", url: url)
+            return ReaderPage(html: "<div id=body>loop</div><a class=next href='\(url.absoluteString)'>next</a>", url: url)
         }
         do { _ = try await cyclic.content(chapters[0]); throw NSError(domain: "cycle accepted", code: 1) }
         catch ReaderError.paginationLimit { }

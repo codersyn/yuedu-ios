@@ -39,7 +39,7 @@ public struct BookReader {
     public enum Stage { case search, chapters, content }
 
     public func validateSource(stage: Stage = .search) throws {
-        _ = try SourceHeaders.decode(source.fields["header"])
+        _ = try headers()
         if let type = source.fields["bookSourceType"] as? Int, type != 0 { throw ReaderError.unsupported("非文字书源") }
         let groups: [(String, [String])]
         switch stage {
@@ -64,9 +64,29 @@ public struct BookReader {
         }
     }
 
+    private func context(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) -> RuleContext {
+        var context = RuleContext()
+        context.bindings["source"] = source.fields
+        if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString] }
+        if let chapter { context.bindings["chapter"] = ["title": chapter.title, "url": chapter.url.absoluteString] }
+        context.library = source.fields["jsLib"] as? String ?? ""
+        return context
+    }
+
+    private func headers() throws -> [String: String] {
+        if let text = source.fields["header"] as? String, let js = try HTMLRules.script(text) {
+            guard js.prefix.isEmpty else { throw ReaderError.unsupported("header 混合规则") }
+            let ctx = context()
+            guard let value = try ScriptRuntime.evaluate(js.code, baseURL: source.sourceURL,
+                bindings: ctx.bindings, library: ctx.library) else { throw ReaderError.unsupported("header JS 未返回请求头") }
+            return try SourceHeaders.decode(value)
+        }
+        return try SourceHeaders.decode(source.fields["header"])
+    }
+
     private func request(_ url: URL) async throws -> ReaderPage {
         var request = URLRequest(url: url)
-        for (key, value) in try SourceHeaders.decode(source.fields["header"]) {
+        for (key, value) in try headers() {
             request.setValue(value, forHTTPHeaderField: key)
         }
         return try await fetch(request)
@@ -80,6 +100,18 @@ public struct BookReader {
         guard !value.isEmpty else { throw ReaderError.missing(group + "." + key) }
         return value
     }
+    private func field(_ group: String, _ key: String, in node: Element, context: RuleContext, required mandatory: Bool = false) throws -> String {
+        do {
+            let value = try (mandatory ? required(group, key) : rule(group, key))
+            return try HTMLRules.string(value, in: node, context: context)
+        } catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
+    }
+
+    private func list(_ group: String, _ key: String, in node: Element, context: RuleContext) throws -> [Element] {
+        do { return try HTMLRules.nodes(required(group, key), in: node, context: context) }
+        catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
+    }
+
     public static func resolve(_ value: String, base: URL) throws -> URL {
         guard !value.isEmpty, !value.contains("\n"),
               let url = URL(string: value, relativeTo: base)?.absoluteURL,
@@ -91,18 +123,19 @@ public struct BookReader {
         try validateSource()
         guard !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, page > 0 else { throw ReaderError.empty("搜索词") }
         guard let template = source.fields["searchUrl"] as? String, !template.isEmpty else { throw ReaderError.missing("searchUrl") }
+        let ctx = context()
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
-            base: SourceLink.resolve(source.sourceURL), headers: SourceHeaders.decode(source.fields["header"]))
+            base: SourceLink.resolve(source.sourceURL), headers: headers(), context: ctx)
         let response = try await fetch(request)
         let root = try HTMLRules.document(response.html, base: response.url)
-        let list = try HTMLRules.nodes(required("ruleSearch", "bookList"), in: root)
+        let found = try list("ruleSearch", "bookList", in: root, context: ctx)
         var seen = Set<URL>(); var books: [ReaderBook] = []
-        for node in list {
-            let title = try HTMLRules.string(required("ruleSearch", "name"), in: node)
-            let link = try Self.resolve(HTMLRules.string(required("ruleSearch", "bookUrl"), in: node), base: response.url)
+        for node in found {
+            let title = try field("ruleSearch", "name", in: node, context: ctx, required: true)
+            let link = try Self.resolve(field("ruleSearch", "bookUrl", in: node, context: ctx, required: true), base: response.url)
             guard !title.isEmpty else { throw ReaderError.empty("书名") }
             if seen.insert(link).inserted {
-                books.append(ReaderBook(title: title, author: try HTMLRules.string(rule("ruleSearch", "author"), in: node), url: link))
+                books.append(ReaderBook(title: title, author: try field("ruleSearch", "author", in: node, context: ctx, required: false), url: link))
             }
         }
         return books
@@ -110,11 +143,12 @@ public struct BookReader {
 
     public func chapters(_ book: ReaderBook) async throws -> [ReaderChapter] {
         try validateSource(stage: .chapters)
+        let ctx = context(book: book)
         let detail = try await request(book.url)
         let root = try HTMLRules.document(detail.html, base: detail.url)
         let tocRule = rule("ruleBookInfo", "tocUrl")
         var url = detail.url
-        if !tocRule.isEmpty { url = try Self.resolve(HTMLRules.string(tocRule, in: root), base: detail.url) }
+        if !tocRule.isEmpty { url = try Self.resolve(field("ruleBookInfo", "tocUrl", in: root, context: ctx), base: detail.url) }
         var visited = Set<URL>(); var seen = Set<URL>(); var chapters: [ReaderChapter] = []
         for index in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
@@ -122,13 +156,13 @@ public struct BookReader {
             if index == 0 && url == detail.url { page = detail }
             else { page = try await request(url) }
             let document = try HTMLRules.document(page.html, base: page.url)
-            for node in try HTMLRules.nodes(required("ruleToc", "chapterList"), in: document) {
-                let title = try HTMLRules.string(required("ruleToc", "chapterName"), in: node)
-                let link = try Self.resolve(HTMLRules.string(required("ruleToc", "chapterUrl"), in: node), base: page.url)
+            for node in try list("ruleToc", "chapterList", in: document, context: ctx) {
+                let title = try field("ruleToc", "chapterName", in: node, context: ctx, required: true)
+                let link = try Self.resolve(field("ruleToc", "chapterUrl", in: node, context: ctx, required: true), base: page.url)
                 guard !title.isEmpty else { throw ReaderError.empty("章节名") }
                 if seen.insert(link).inserted { chapters.append(ReaderChapter(title: title, url: link)) }
             }
-            let next = try HTMLRules.string(rule("ruleToc", "nextTocUrl"), in: document)
+            let next = try field("ruleToc", "nextTocUrl", in: document, context: ctx, required: false)
             if next.isEmpty {
                 guard !chapters.isEmpty else { throw ReaderError.empty("目录") }
                 return chapters
@@ -140,19 +174,22 @@ public struct BookReader {
 
     public func content(_ chapter: ReaderChapter) async throws -> String {
         try validateSource(stage: .content)
+        let ctx = context(chapter: chapter)
         var url = chapter.url; var visited = Set<URL>(); var result: [String] = []
         for _ in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
             let page = try await request(url)
             let document = try HTMLRules.document(page.html, base: page.url)
-            var body = try HTMLRules.content(required("ruleContent", "content"), in: document)
+            var body: String
+            do { body = try HTMLRules.content(required("ruleContent", "content"), in: document, context: ctx) }
+            catch { throw ReaderError.rule("ruleContent.content", error.localizedDescription) }
             let replacement = rule("ruleContent", "replaceRegex")
             if !replacement.isEmpty {
                 body = try RuleSyntax.replace(body, parts: RuleSyntax.regexParts("##" + replacement))
             }
             guard !body.isEmpty else { throw ReaderError.empty("正文") }
             result.append(body)
-            let next = try HTMLRules.string(rule("ruleContent", "nextContentUrl"), in: document)
+            let next = try field("ruleContent", "nextContentUrl", in: document, context: ctx, required: false)
             if next.isEmpty { return result.joined(separator: "\n\n") }
             url = try Self.resolve(next, base: page.url)
         }

@@ -29,6 +29,7 @@ public enum HTMLRules {
     }
 
     public static func validate(_ rule: String) throws {
+        if try script(rule) != nil { return }
         let extraction = try RuleSyntax.regexParts(rule)[0]
         let lower = extraction.lowercased()
         for marker in ["@js:", "<js>", "{{", "@get:", "@put:", "@json:", "@xpath:"] {
@@ -99,15 +100,27 @@ public enum HTMLRules {
         return resolved.filter { seen.insert($0).inserted }.map { elements[$0] }
     }
 
-    public static func nodes(_ rule: String, in root: Element) throws -> [Element] {
+    public static func nodes(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> [Element] {
         guard !rule.isEmpty else { throw ReaderError.missing("列表选择器") }
-        if rule.hasPrefix("-") { return try nodes(String(rule.dropFirst()), in: root).reversed() }
+        if let js = try script(rule) {
+            let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try nodes(js.prefix, in: root, context: context).map { try $0.outerHtml() }
+            guard let value = try evaluate(js.code, result: input, root: root, context: context) else { return [] }
+            let html: [String]
+            if let array = value as? [String] { html = array }
+            else if let text = value as? String { html = [text] }
+            else { throw ReaderError.unsupported("JS 列表必须返回 HTML 字符串或数组") }
+            return try html.map { value in
+                let doc = try SwiftSoup.parse(value, root.getBaseUri())
+                return doc.body()?.children().first() ?? doc
+            }
+        }
+        if rule.hasPrefix("-") { return try nodes(String(rule.dropFirst()), in: root, context: context).reversed() }
         for op in ["||", "&&", "%%"] {
             let rules = RuleSyntax.split(rule, by: op)
             if rules.count > 1 {
                 var groups: [[Element]] = []
                 for item in rules {
-                    let values = try nodes(item, in: root)
+                    let values = try nodes(item, in: root, context: context)
                     if op == "||", !values.isEmpty { return values }
                     groups.append(values)
                 }
@@ -129,11 +142,15 @@ public enum HTMLRules {
         return elements
     }
 
-    public static func string(_ rule: String, in root: Element) throws -> String {
+    public static func string(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> String {
         guard !rule.isEmpty else { return "" }
+        if let js = try script(rule) {
+            let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context)
+            return try scriptString(evaluate(js.code, result: input, root: root, context: context))
+        }
         let regex = try RuleSyntax.regexParts(rule)
         if regex.count > 1 {
-            let text = try (regex[0].isEmpty ? root.text() : string(regex[0], in: root))
+            let text = try (regex[0].isEmpty ? root.text() : string(regex[0], in: root, context: context))
             return try RuleSyntax.replace(text, parts: regex)
         }
         for op in ["||", "&&", "%%"] {
@@ -141,7 +158,7 @@ public enum HTMLRules {
             if rules.count > 1 {
                 var values: [String] = []
                 for item in rules {
-                    let value = try string(item, in: root)
+                    let value = try string(item, in: root, context: context)
                     if op == "||", !value.isEmpty { return value }
                     if !value.isEmpty { values.append(value) }
                 }
@@ -176,15 +193,15 @@ public enum HTMLRules {
         }.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public static func content(_ rule: String, in root: Element) throws -> String {
+    public static func content(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> String {
         // Preserve paragraph and br boundaries without executing or retaining page scripts.
         guard let copy = root.copy() as? Element else { throw ReaderError.empty("正文") }
         let marker = "YUEDU_" + UUID().uuidString + "_BREAK"
         for element in try copy.select("br,p,div,li,section,article,blockquote,h1,h2,h3").array() {
             try element.appendText(marker)
         }
-        var value = try string(rule, in: copy)
-        let accessor = try parts(RuleSyntax.regexParts(rule)[0]).last
+        var value = try string(rule, in: copy, context: context)
+        let accessor = try script(rule) == nil ? parts(RuleSyntax.regexParts(rule)[0]).last : nil
         if accessor == "html" || accessor == "outerHtml" || accessor == "all" {
             value = try SwiftSoup.parse(value).text()
         }

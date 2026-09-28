@@ -135,7 +135,7 @@ struct SourceHome: View {
                     if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }
                 }
                 Section {
-                    Text("点击书源可搜索和阅读。当前支持部分静态 HTML 规则，JavaScript 等规则尚未接入。")
+                    Text("点击书源可搜索和阅读。支持常见 HTML 规则与部分 JS 方法，兼容范围仍在扩展。")
                         .font(.footnote).foregroundColor(.secondary)
                 }
             }.navigationTitle("书源")

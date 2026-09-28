@@ -10,6 +10,12 @@
 
 补充负数／排除／多索引、多 class、children、textNodes、|| 备用、&& 合并、%% 交错，以及 ## 正则替换。正则超时和输出超限报错，不返回原文假装成功。
 
-当前不执行 JavaScript、远程 jsLib、XPath、JSONPath、登录或 WebView；遇到未支持语法必须报错，不静默使用错误结果。此阶段不代表全面兼容 AOAOSTAR 书源，也没有 Android 差分验证证据。
+JS 正在接入和验证：`@js:`／`<js>`、动态 header、URL 内表达式、静态 HTML 的 getString／getElements 桥、Base64 和内联 jsLib。未实现的宿主方法按 JS 异常报告。
+
+执行器使用独立 JavaScriptCore VM，并通过运行时解析 WebKit 的 `JSContextGroupSetExecutionTimeLimit` 终止超时脚本。该接口属于非公开 SPI，仅用于既定自用包；接口不可用时拒绝执行，不退化为无超时线程。脚本与内联库共限 256 KiB、CPU 预算 0.5 秒、导出 JSON 限 8 MiB、嵌套解析最多 8 层。并未提供 JS 堆内存硬上限；iOS 27 的 SPI 可用性仍需真机验证。
+
+不提供文件、进程和任意网络宿主对象；远程 jsLib、java.ajax、XPath、JSONPath、登录和 WebView 仍待接入；遇到未支持语法必须报错，不静默使用错误结果。此阶段不代表全面兼容 AOAOSTAR 书源，也没有 Android 差分验证证据。
 
 引入 SwiftSoup 是因为系统库没有容错 HTML 和 CSS 选择器；固定版本、许可证与维护检查见 `Vendor/SwiftSoup/ORIGIN.md`。候选完整引擎仍需隔离 Java 宿主 API、网络和状态存储后再接入，不复制上游账号、分析和云服务。
+
+JS 终止接口依据：[WebKit API 声明](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/API/JSContextRefPrivate.h) 。不能用停止等待的信号量当作脚本已经终止的证明。

@@ -4,7 +4,7 @@
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 
-模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。点击书源可进入搜索、目录和正文。当前仅支持部分静态 HTML 规则，不支持的语法会报错；具体范围见 [引擎说明](docs/reader-engine.md)。
+模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。点击书源可进入搜索、目录和正文。支持范围由 HTML 规则、请求参数与 JS 桥共同决定，不支持的语法会报错；具体范围见 [引擎说明](docs/reader-engine.md)。
 
 ## 本地验证
 
