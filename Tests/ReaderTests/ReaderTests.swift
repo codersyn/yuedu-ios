@@ -116,6 +116,42 @@ struct ReaderTests {
         try check(dynamicBooks.count == 1, "dynamic request search")
         print("PASS JS request headers and URL expressions")
 
+        var jsonFields = fields
+        jsonFields["ruleSearch"] = ["bookList": "$.items[*]", "name": "$.title", "bookUrl": "$.url", "author": "$.author"]
+        jsonFields["ruleBookInfo"] = ["tocUrl": "$.toc"]
+        jsonFields["ruleToc"] = ["chapterList": "$.chapters", "chapterName": "$.name", "chapterUrl": "$.url"]
+        jsonFields["ruleContent"] = ["content": "$.content"]
+        let jsonSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: jsonFields)).sources[0]
+        let jsonReader = BookReader(source: jsonSource) { request in
+            let data: String
+            switch request.url!.path {
+            case "/search": data = #"{"items":[{"title":"JSON book","url":"/detail","author":"writer"}]}"#
+            case "/detail": data = #"{"toc":"/toc"}"#
+            case "/toc": data = #"{"chapters":[{"name":"JSON chapter","url":"/content"}]}"#
+            default: data = #"{"content":"<p>JSON 第一段</p><p>第二段</p>"}"#
+            }
+            return ReaderPage(html: data, url: request.url!)
+        }
+        let jsonBooks = try await jsonReader.search("key")
+        let jsonChapters = try await jsonReader.chapters(jsonBooks[0])
+        let jsonContent = try await jsonReader.content(jsonChapters[0])
+        try check(jsonBooks[0].title == "JSON book" && jsonContent.contains("JSON 第一段\n"), "JSON reader pipeline")
+        let object: [String: Any] = ["items": [["name": "a"], ["name": "b"], ["name": "c"]], "flag": true]
+        try check(try JSONPath.query("$.items[-1].name", in: object) as? [String] == ["c"], "JSON negative index")
+        try check(try JSONPath.query("$.items[0:2].name", in: object) as? [String] == ["a", "b"], "JSON slice")
+        try check(try JSONPath.query("$..name", in: object) as? [String] == ["a", "b", "c"], "JSON recursive field")
+        for invalid in ["$.items[", "$.items[?(@.name)]", "$.items[abc]", "$.items."] {
+            do { _ = try JSONPath.query(invalid, in: object); throw NSError(domain: "invalid JSONPath accepted", code: 1) }
+            catch ReaderError.unsupported { }
+        }
+        let jsonNode = try ReaderRules.document(#"{"title":"JSON bridge"}"#, base: books[0].url)
+        try check(try ReaderRules.string("@js:java.getString('$.title')", in: jsonNode, context: RuleContext()) == "JSON bridge", "JSON Java string bridge")
+        let jsonPost = try ReaderRequest.search(template: #"/search,{"method":"POST","body":{"query":"{{key}}","page":"{{page}}"}}"#,
+            keyword: "中文\"&", page: 2, base: books[0].url, headers: [:])
+        let postObject = try JSONSerialization.jsonObject(with: jsonPost.httpBody!) as! [String: String]
+        try check(postObject["query"] == "中文\"&", "JSON POST escaping")
+        print("PASS JSON search-to-content flow, JSONPath and JSON POST")
+
         let cyclic = BookReader(source: source) { request in
             let url = request.url!
             return ReaderPage(html: "<div id=body>loop</div><a class=next href='\(url.absoluteString)'>next</a>", url: url)

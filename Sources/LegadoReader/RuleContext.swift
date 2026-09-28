@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 import SwiftSoup
 
 public struct RuleContext {
@@ -41,7 +42,10 @@ extension HTMLRules {
     static func scriptString(_ value: Any?) throws -> String {
         guard let value, !(value is NSNull) else { return "" }
         if let text = value as? String { return text }
-        if let number = value as? NSNumber { return number.stringValue }
+        if let number = value as? NSNumber {
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "true" : "false" }
+            return number.stringValue
+        }
         if let array = value as? [Any] { return try array.map { try scriptString($0) }.joined(separator: "\n") }
         guard JSONSerialization.isValidJSONObject(value) else { throw ReaderError.unsupported("JS 返回类型") }
         return String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self)

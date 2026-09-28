@@ -74,11 +74,33 @@ enum ReaderRequest {
         for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
         for (key, value) in try SourceHeaders.decode(options["headers"]) { request.setValue(value, forHTTPHeaderField: key) }
         if let body = options["body"] {
-            guard method == "POST", let text = body as? String,
-                  !text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("{") else { throw ReaderError.unsupported("请求体格式") }
-            request.httpBody = try expand(text).data(using: .utf8)
-            if request.value(forHTTPHeaderField: "Content-Type") == nil {
-                request.setValue("application/x-www-form-urlencoded; charset=\(charset)", forHTTPHeaderField: "Content-Type")
+            guard method == "POST" else { throw ReaderError.unsupported("GET 请求体") }
+            let isJSON = !(body is String) || (request.value(forHTTPHeaderField: "Content-Type")?.lowercased().contains("application/json") ?? false)
+                || (body as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("{") == true
+                || (body as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") == true
+            if isJSON {
+                let object: Any
+                if let text = body as? String { object = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed]) }
+                else { object = body }
+                func expandJSON(_ value: Any) throws -> Any {
+                    if let text = value as? String {
+                        return text.replacingOccurrences(of: "{{key}}", with: keyword).replacingOccurrences(of: "{{page}}", with: String(page))
+                    }
+                    if let array = value as? [Any] { return try array.map(expandJSON) }
+                    if let map = value as? [String: Any] { return try map.mapValues(expandJSON) }
+                    return value
+                }
+                let expanded = try expandJSON(object)
+                let data = try JSONSerialization.data(withJSONObject: expanded, options: [.fragmentsAllowed])
+                guard !String(decoding: data, as: UTF8.self).contains("{{") else { throw ReaderError.unsupported("JSON 请求体动态表达式") }
+                request.httpBody = data
+                if request.value(forHTTPHeaderField: "Content-Type") == nil { request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") }
+            } else {
+                guard let text = body as? String, let data = try expand(text).data(using: encoding(charset)) else { throw ReaderError.encoding }
+                request.httpBody = data
+                if request.value(forHTTPHeaderField: "Content-Type") == nil {
+                    request.setValue("application/x-www-form-urlencoded; charset=\(charset)", forHTTPHeaderField: "Content-Type")
+                }
             }
         }
         return request

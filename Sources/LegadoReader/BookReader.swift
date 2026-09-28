@@ -1,5 +1,4 @@
 import Foundation
-import SwiftSoup
 #if canImport(LegadoImport)
 import LegadoImport
 #endif
@@ -49,7 +48,7 @@ public struct BookReader {
         }
         for (group, keys) in groups {
             for key in keys {
-                do { try HTMLRules.validate(rule(group, key)) }
+                do { try ReaderRules.validate(rule(group, key)) }
                 catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
             }
         }
@@ -100,15 +99,15 @@ public struct BookReader {
         guard !value.isEmpty else { throw ReaderError.missing(group + "." + key) }
         return value
     }
-    private func field(_ group: String, _ key: String, in node: Element, context: RuleContext, required mandatory: Bool = false) throws -> String {
+    private func field(_ group: String, _ key: String, in node: RuleNode, context: RuleContext, required mandatory: Bool = false) throws -> String {
         do {
             let value = try (mandatory ? required(group, key) : rule(group, key))
-            return try HTMLRules.string(value, in: node, context: context)
+            return try ReaderRules.string(value, in: node, context: context)
         } catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
     }
 
-    private func list(_ group: String, _ key: String, in node: Element, context: RuleContext) throws -> [Element] {
-        do { return try HTMLRules.nodes(required(group, key), in: node, context: context) }
+    private func list(_ group: String, _ key: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
+        do { return try ReaderRules.nodes(required(group, key), in: node, context: context) }
         catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
     }
 
@@ -127,7 +126,7 @@ public struct BookReader {
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
             base: SourceLink.resolve(source.sourceURL), headers: headers(), context: ctx)
         let response = try await fetch(request)
-        let root = try HTMLRules.document(response.html, base: response.url)
+        let root = try ReaderRules.document(response.html, base: response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)
         var seen = Set<URL>(); var books: [ReaderBook] = []
         for node in found {
@@ -145,7 +144,7 @@ public struct BookReader {
         try validateSource(stage: .chapters)
         let ctx = context(book: book)
         let detail = try await request(book.url)
-        let root = try HTMLRules.document(detail.html, base: detail.url)
+        let root = try ReaderRules.document(detail.html, base: detail.url)
         let tocRule = rule("ruleBookInfo", "tocUrl")
         var url = detail.url
         if !tocRule.isEmpty { url = try Self.resolve(field("ruleBookInfo", "tocUrl", in: root, context: ctx), base: detail.url) }
@@ -155,7 +154,7 @@ public struct BookReader {
             let page: ReaderPage
             if index == 0 && url == detail.url { page = detail }
             else { page = try await request(url) }
-            let document = try HTMLRules.document(page.html, base: page.url)
+            let document = try ReaderRules.document(page.html, base: page.url)
             for node in try list("ruleToc", "chapterList", in: document, context: ctx) {
                 let title = try field("ruleToc", "chapterName", in: node, context: ctx, required: true)
                 let link = try Self.resolve(field("ruleToc", "chapterUrl", in: node, context: ctx, required: true), base: page.url)
@@ -179,9 +178,9 @@ public struct BookReader {
         for _ in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
             let page = try await request(url)
-            let document = try HTMLRules.document(page.html, base: page.url)
+            let document = try ReaderRules.document(page.html, base: page.url)
             var body: String
-            do { body = try HTMLRules.content(required("ruleContent", "content"), in: document, context: ctx) }
+            do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }
             catch { throw ReaderError.rule("ruleContent.content", error.localizedDescription) }
             let replacement = rule("ruleContent", "replaceRegex")
             if !replacement.isEmpty {
