@@ -22,7 +22,7 @@ GitHub 当前列出 `macos-26` 为标准 ARM64 runner，其镜像文档列出 Xc
 
 具体步骤以 [工作流文件](../.github/workflows/import-checks.yml) 为唯一配置来源。该工作流不使用 Apple 账号、证书或设备配对信息。
 
-验收：云端原生 8 项检查通过，iOS SDK 类型检查退出码为 0，保存实际工具链版本和运行链接。工作流现增加下载／保存测试和无签名导入应用编译。当前应用尚无阅读引擎；后续仍需完成引擎接入、自签和真机验收。
+验收：云端原生 8 项检查通过，iOS SDK 类型检查退出码为 0，保存实际工具链版本和运行链接。工作流现增加下载／保存测试和无签名导入应用编译。工作流还运行静态 HTML 阅读流程测试；后续仍需完成复杂规则兼容、自签和真机验收。
 
 ## 费用和权限
 
@@ -51,3 +51,5 @@ SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、
 2026-09-28 01:05：[首次检查](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 已成功，验证提交 `22f2109`。实际环境为 macOS 26.6.2、Xcode 26.6、Swift 6.3.3、iOS SDK 26.5；8 项导入回归和 iPhone SDK 类型检查通过。尚未构建完整应用，没有 IPA 或 iOS 27 真机验收证据。
 
 2026-09-28 08:42：[导入应用构建](https://github.com/codersyn/yuedu-ios/actions/runs/36363110771) 成功，提交 `cf81627`，12 组回归通过。已下载 `build/ios/Yuedu-unsigned.ipa`，确认 ARM64 iPhone 设备包、最低 iOS 16、未签名。没有安装或真机启动通过的证据。
+
+2026-09-28 23:14：[0.2.0 构建](https://github.com/codersyn/yuedu-ios/actions/runs/36367211555) 成功，提交 `33f213c`，15 组回归通过。产物已另存 `build/reader-0.2.0/Yuedu-unsigned.ipa`，旧导入版包保留。该版本包含静态 HTML 阅读流程，仍需自签和真机验证。
