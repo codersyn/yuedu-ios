@@ -124,12 +124,12 @@ struct SourceHome: View {
                         NavigationLink {
                             SourceSearchView(source: source)
                         } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(source.name)
-                            if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
-                                Text(group).font(.caption).foregroundColor(.secondary)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(source.name)
+                                if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
+                                    Text(group).font(.caption).foregroundColor(.secondary)
+                                }
                             }
-                        }
                         }
                     }
                     if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }

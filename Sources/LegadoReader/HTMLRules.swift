@@ -59,7 +59,7 @@ public enum HTMLRules {
         return values
     }
 
-    private static func selector(_ input: String) throws -> String {
+    private static func selector(_ input: String) throws -> (String, Int?) {
         let rule = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if rule == "children" { throw ReaderError.unsupported("children") }
         for (prefix, css) in [("class.", "."), ("id.", "#"), ("tag.", "")] where rule.hasPrefix(prefix) {
@@ -71,11 +71,11 @@ public enum HTMLRules {
             }
             if fields.count == 2 {
                 guard let index = Int(fields[1]), index >= 0 else { throw ReaderError.unsupported("节点索引") }
-                return css + name + ":eq(\(index))"
+                return (css + name, index)
             }
-            return css + name
+            return (css + name, nil)
         }
-        return rule
+        return (rule, nil)
     }
 
     public static func nodes(_ rule: String, in root: Element) throws -> [Element] {
@@ -86,8 +86,12 @@ public enum HTMLRules {
     private static func select(_ selectors: [String], root: Element) throws -> [Element] {
         var elements = [root]
         for part in selectors where !part.isEmpty {
-            let css = try selector(part)
-            elements = try elements.flatMap { try $0.select(css).array() }
+            let (css, index) = try selector(part)
+            elements = try elements.flatMap { parent -> [Element] in
+                let matches = try parent.select(css).array()
+                if let index { return index < matches.count ? [matches[index]] : [] }
+                return matches
+            }
             guard elements.count <= 10000 else { throw ReaderError.unsupported("单页节点超过 10000") }
         }
         return elements
@@ -105,7 +109,7 @@ public enum HTMLRules {
         return try elements.map { element in
             switch accessor {
             case "text": return try element.text()
-            case "ownText": return try element.ownText()
+            case "ownText": return element.ownText()
             case "html": return try element.html()
             case "outerHtml": return try element.outerHtml()
             case "textNodes": return element.textNodes().map { $0.getWholeText() }.joined(separator: "\n")

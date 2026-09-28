@@ -43,6 +43,8 @@ struct ReaderTests {
         let root = try HTMLRules.document("<a data-mail='a@b'>One</a><a>Two</a>", base: URL(string: "https://fixture.invalid")!)
         try check(tryString("@CSS:a[data-mail='a@b']@text", root) == "One", "quoted at sign")
         try check(tryString("tag.a.1@text", root) == "Two", "default index")
+        let indexed = try HTMLRules.document("<p>skip</p><span class=x>first</span><p>skip</p><span class=x>second</span>", base: URL(string: "https://fixture.invalid")!)
+        try check(tryString("class.x.0@text", indexed) == "first", "default index counts matches, not siblings")
         for rule in ["@js:result", "$.data", "//a", "a##x##y", "a||b", "{{java.get()}}"] {
             do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
             catch ReaderError.unsupported { }
