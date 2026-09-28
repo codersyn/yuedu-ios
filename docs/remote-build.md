@@ -49,3 +49,5 @@ SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、
 - [SideStore 安装条件](https://docs.sidestore.io/docs/installation/prerequisites)
 
 2026-09-28 01:05：[首次检查](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 已成功，验证提交 `22f2109`。实际环境为 macOS 26.6.2、Xcode 26.6、Swift 6.3.3、iOS SDK 26.5；8 项导入回归和 iPhone SDK 类型检查通过。尚未构建完整应用，没有 IPA 或 iOS 27 真机验收证据。
+
+2026-09-28 08:42：[导入应用构建](https://github.com/codersyn/yuedu-ios/actions/runs/36363110771) 成功，提交 `cf81627`，12 组回归通过。已下载 `build/ios/Yuedu-unsigned.ipa`，确认 ARM64 iPhone 设备包、最低 iOS 16、未签名。没有安装或真机启动通过的证据。
