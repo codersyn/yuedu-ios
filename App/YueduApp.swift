@@ -121,17 +121,21 @@ struct SourceHome: View {
                 Section("已保存书源（\(model.sources.count)）") {
                     TextField("按名称筛选", text: $query)
                     ForEach(filtered, id: \.sourceURL) { source in
+                        NavigationLink {
+                            SourceSearchView(source: source)
+                        } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(source.name)
                             if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
                                 Text(group).font(.caption).foregroundColor(.secondary)
                             }
                         }
+                        }
                     }
                     if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }
                 }
                 Section {
-                    Text("当前版本支持书源导入与保存，阅读功能正在接入。")
+                    Text("点击书源可搜索和阅读。当前支持部分静态 HTML 规则，JavaScript 等规则尚未接入。")
                         .font(.footnote).foregroundColor(.secondary)
                 }
             }.navigationTitle("书源")

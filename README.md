@@ -4,7 +4,7 @@
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 
-模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。阅读引擎的接入状态见进度文档。
+模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。点击书源可进入搜索、目录和正文。当前仅支持部分静态 HTML 规则，不支持的语法会报错；具体范围见 [引擎说明](docs/reader-engine.md)。
 
 ## 本地验证
 
@@ -37,6 +37,8 @@ python3 scripts/check-library.py
 
 ## 设备包构建
 
-在安装完整 Xcode 的 Mac 上运行 `bash scripts/build-ios.sh`，输出为 `build/ios/Yuedu-unsigned.ipa`。此包尚未签名，不能直接安装。应用最低系统为 iOS 16，无第三方依赖，不需要云账号或 Apple 凭据参与编译。
+在安装完整 Xcode 的 Mac 上运行 `bash scripts/build-ios.sh`，输出为 `build/ios/Yuedu-unsigned.ipa`。此包尚未签名，不能直接安装。应用最低系统为 iOS 16，HTML/CSS 解析使用固定版本 SwiftSoup（MIT），不需要云账号或 Apple 凭据参与编译。
 
 应用使用临时网络会话下载用户指定的链接，禁止 HTTPS 重定向降级，单次下载和本地书源文件均限制为 32 MiB。为支持用户提供的 HTTP 书源链接，设备包允许 HTTP 请求；导入不执行规则脚本。外部 `legado` 深链只填入表单，由用户点击后开始下载。
+
+在现代 Swift 6 工具链上运行 `bash scripts/check-reader.sh`，验证自产网页样本的搜索、详情、目录／正文分页及失败路径。此测试不请求真实书籍站点，不能替代 Android 差分或真机测试。

@@ -13,17 +13,27 @@ public enum SourceDownloadError: Error, LocalizedError {
 
 /// Dedicated ephemeral session, bounded data, no script execution or cookie persistence.
 public final class SourceDownload: NSObject, URLSessionDataDelegate {
+    public struct Page {
+        public let data: Data
+        public let url: URL
+        public let encoding: String?
+    }
     private var buffer = Data()
-    private var continuation: CheckedContinuation<Data, Error>?
+    private var continuation: CheckedContinuation<Page, Error>?
+    private var response: HTTPURLResponse?
     private var session: URLSession?
 
     public static func fetch(_ input: String) async throws -> Data {
+        try await page(input).data
+    }
+
+    public static func page(_ input: String) async throws -> Page {
         let url = try SourceLink.resolve(input)
         let delegate = SourceDownload()
         return try await delegate.start(url)
     }
 
-    private func start(_ url: URL) async throws -> Data {
+    private func start(_ url: URL) async throws -> Page {
         try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             let config = URLSessionConfiguration.ephemeral
@@ -50,6 +60,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         guard response.expectedContentLength <= Int64(SourcePack.maximumBytes) else {
             completionHandler(.cancel); finish(.failure(SourceImportError.tooLarge)); return
         }
+        self.response = http
         completionHandler(.allow)
     }
 
@@ -75,10 +86,12 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
 
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if let error { finish(.failure(error)) }
-        else { finish(.success(buffer)) }
+        else if let response, let url = response.url {
+            finish(.success(Page(data: buffer, url: url, encoding: response.textEncodingName)))
+        } else { finish(.failure(SourceDownloadError.invalidResponse)) }
     }
 
-    private func finish(_ result: Result<Data, Error>) {
+    private func finish(_ result: Result<Page, Error>) {
         guard let continuation else { return }
         self.continuation = nil
         session?.invalidateAndCancel()

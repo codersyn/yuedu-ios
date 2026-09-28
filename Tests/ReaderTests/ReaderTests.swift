@@ -1,0 +1,65 @@
+import Foundation
+import SwiftSoup
+
+func check(_ value: @autoclosure () -> Bool, _ message: String) throws {
+    if !value() { throw NSError(domain: "ReaderTests", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
+}
+
+@main
+struct ReaderTests {
+    static func main() async throws {
+        let fields: [String: Any] = [
+            "bookSourceUrl": "https://fixture.invalid", "bookSourceName": "自产测试书源",
+            "searchUrl": "/search?q={{key}}&page={{page}}",
+            "ruleSearch": ["bookList": ".book", "name": "a@text", "bookUrl": "a@href", "author": ".author@text"],
+            "ruleBookInfo": ["tocUrl": ".toc@href"],
+            "ruleToc": ["chapterList": ".chapters a", "chapterName": "text", "chapterUrl": "href", "nextTocUrl": ".next@href"],
+            "ruleContent": ["content": "#body@text", "nextContentUrl": ".next@href"]
+        ]
+        let source = try SourcePack.decode(JSONSerialization.data(withJSONObject: fields)).sources[0]
+        let reader = BookReader(source: source) { url in
+            let html: String
+            switch url.path {
+            case "/search":
+                try check(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value == "测试 &", "search percent encoding")
+                html = "<div class=book><a href='/book'>测试书</a><span class=author>作者</span></div>"
+            case "/book": html = "<a class=toc href='/toc/1'>目录</a>"
+            case "/toc/1": html = "<div class=chapters><a href='/read/1'>第一章</a></div><a class=next href='2'>下一页</a>"
+            case "/toc/2": html = "<div class=chapters><a href='/read/1'>重复章</a><a href='/read/2'>第二章</a></div>"
+            case "/read/1": html = "<div id=body><p>第一段</p><p>第二段<br>换行</p></div><a class=next href='1b'>下一页</a>"
+            case "/read/1b": html = "<div id=body>续页</div>"
+            default: throw ReaderError.invalidURL
+            }
+            return ReaderPage(html: html, url: url)
+        }
+        let books = try await reader.search("测试 &")
+        try check(books.count == 1 && books[0].author == "作者", "search results")
+        let chapters = try await reader.chapters(books[0])
+        try check(chapters.map(\.title) == ["第一章", "第二章"], "toc pagination and dedup")
+        let content = try await reader.content(chapters[0])
+        try check(content.contains("第一段\n") && content.contains("第二段") && content.hasSuffix("续页"), "paragraphs and page merge")
+        print("PASS search, detail, paginated toc and content")
+
+        let root = try HTMLRules.document("<a data-mail='a@b'>One</a><a>Two</a>", base: URL(string: "https://fixture.invalid")!)
+        try check(tryString("@CSS:a[data-mail='a@b']@text", root) == "One", "quoted at sign")
+        try check(tryString("tag.a.1@text", root) == "Two", "default index")
+        for rule in ["@js:result", "$.data", "//a", "a##x##y", "a||b", "{{java.get()}}"] {
+            do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
+            catch ReaderError.unsupported { }
+        }
+        print("PASS selector subset and unsupported rules")
+
+        let cyclic = BookReader(source: source) { url in
+            ReaderPage(html: "<div id=body>loop</div><a class=next href='\(url.absoluteString)'>next</a>", url: url)
+        }
+        do { _ = try await cyclic.content(chapters[0]); throw NSError(domain: "cycle accepted", code: 1) }
+        catch ReaderError.paginationLimit { }
+        let blank = BookReader(source: source) { ReaderPage(html: "<html></html>", url: $0) }
+        do { _ = try await blank.content(chapters[0]); throw NSError(domain: "blank accepted", code: 1) }
+        catch ReaderError.empty { }
+        do { _ = try BookReader.resolve("javascript:alert(1)", base: books[0].url); throw NSError(domain: "scheme accepted", code: 1) }
+        catch ReaderError.invalidURL { }
+        print("PASS cyclic pagination, empty content and invalid URL")
+    }
+    static func tryString(_ rule: String, _ root: SwiftSoup.Element) -> String? { try? HTMLRules.string(rule, in: root) }
+}

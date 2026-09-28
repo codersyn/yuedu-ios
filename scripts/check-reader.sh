@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+output="$PWD/.tmp/reader-tests"
+mkdir -p "$output/module-cache"
+xcrun swiftc -swift-version 5 -parse-as-library -emit-library -emit-module -module-name SwiftSoup \
+    -module-cache-path "$output/module-cache" Vendor/SwiftSoup/Sources/*.swift \
+    -o "$output/libSwiftSoup.dylib" -emit-module-path "$output/SwiftSoup.swiftmodule"
+xcrun swiftc -swift-version 5 -parse-as-library -I "$output" -L "$output" -lSwiftSoup \
+    -module-cache-path "$output/module-cache" -module-name ReaderChecks \
+    Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift Tests/ReaderTests/*.swift \
+    -Xlinker -rpath -Xlinker "$output" -o "$output/reader-checks"
+"$output/reader-checks"

@@ -29,6 +29,8 @@ jobs:
         run: bash scripts/check-import.sh
       - name: Verify source persistence and bounded downloads
         run: python3 scripts/check-library.py
+      - name: Verify HTML reading flow
+        run: bash scripts/check-reader.sh
       - name: Typecheck for iPhone
         shell: bash
         run: |

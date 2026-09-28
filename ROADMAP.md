@@ -11,7 +11,7 @@
 
 ## 进行中
 
-- 原生导入应用已通过本地及云端回归，下一步接入经过隔离和对照验证的书源执行引擎；尚未真机验收。
+- 静态 HTML 规则与搜索、详情、目录、正文流程已实现，正在进行云端回归和设备包编译；范围见 [引擎说明](docs/reader-engine.md)。JavaScript 等复杂规则及 Android 差分尚未完成。
 - 候选 `CHANG-JUI-LIN/Yuedu-reader` 已完成首轮静态审查，尚未实编和确认为最终底座。固定提交、具体差异和构建方案见 [源码与书源评估](docs/source-compatibility.md) 。
 - 对照 Android 行为验证运行时，再补搜索、详情、目录、正文、换源和缓存；尚未运行真实书源脚本。
 
@@ -21,7 +21,7 @@
 - 首次运行前用户确认账单显示 `0 min used / 2,000 min included`；首次作业约 18 秒。用户继续指示推进应用，第二次标准 runner 作业约 60 秒，已构建设备包，云端产物仅在私有仓库保留 1 天，本地副本位于 `build/ios/`；未修改付费设置。
 - 当前 SwiftPM 无法加载 `PackageDescription`，XCTest 也不可用。已用 `swiftc` 直接编译导入模块和独立检查程序，未修改系统工具链。
 - 真机签名与安装环境尚未确定；不擅自修改系统、证书或外部构建配置。
-- 已生成 `build/ios/Yuedu-unsigned.ipa`，尚未签名，不能直接安装。导入应用已编译，模拟器交互与 iOS 27 真机验收未完成，阅读引擎尚未接入。
+- 已生成 `build/ios/Yuedu-unsigned.ipa`，尚未签名，不能直接安装。导入应用已编译，模拟器交互与 iOS 27 真机验收未完成，静态 HTML 引擎正在云端验证。
 
 ## 最近完成
 
@@ -35,6 +35,7 @@
 
 ## 最近验证
 
+- 2026-09-28 09:40：修改下载模块使阅读流程使用重定向后的实际地址，原有 8 组导入回归通过；本机 Swift 5.7 无法解析 SwiftSoup 2.13.5 的新语法，阅读引擎改由现代远程工具链验证，未修改供应商源码。
 - 2026-09-28 08:42：[运行 36363110771](https://github.com/codersyn/yuedu-ios/actions/runs/36363110771) 验证提交 `cf81627`，8 组导入与 4 组下载／持久化回归全部通过，iPhone 类型检查和应用编译成功；下载后 ZIP 校验通过，`file` 和 `vtool` 确认 ARM64、IOS 平台、最低 iOS 16、SDK 26.5，`codesign` 确认未签名。IPA SHA-256：`ecdb3d5da865840e5ed3f8dc40738cbc0b865872cb0c9c6263169c957035bfc1`。未验证安装与 UI 交互。
 - 2026-09-28 01:05：[Actions 运行 36335558171](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 验证提交 `22f2109`，结果 success；macOS 26.6.2、Xcode 26.6、Swift 6.3.3、iOS SDK 26.5，8 项回归全部 PASS，`arm64-apple-ios15.0` 类型检查成功。作业从 17:04:27Z 至 17:04:45Z，约 18 秒；该时长不是账单扣减分钟数。
 - 2026-09-28 00:34：GitHub API 确认账号为 `codersyn`、新仓库 `private=true`，Git 推送确认 `main` 已上传；免费额度读取失败，远程编译仍未验证。

@@ -14,6 +14,8 @@
 - `Sources/SourceAudit/`：本地数据检查命令，不执行书源脚本或请求书籍网站。
 - `Tests/LegadoImportTests/`：导入边界和异常输入回归测试。
 - `App/`：SwiftUI 入口、书源导入界面及设备包配置；不依赖上游应用账号服务。
+- `Sources/LegadoReader/`：静态 HTML 规则及阅读流程；支持边界和验证约定见 `docs/reader-engine.md`。
+- `Vendor/SwiftSoup/`：固定版本 HTML/CSS 解析源码及 MIT 许可证，不直接修改；`scripts/check-reader.sh` 在现代 Swift 工具链运行离线阅读流程测试。
 - `Tests/SourceLibraryTests/`：本地保存和下载失败路径；`python3 scripts/check-library.py` 使用回环 HTTP 测试服务。
 - `scripts/build-ios.sh`：使用完整 Xcode 的 iPhone SDK 编译无签名应用，交付物位于忽略的 `build/ios/`；需自签才能安装。
 - `.github/workflows/import-checks.yml`：仅手动触发的原生检查与 iOS SDK 类型检查；启动前核实授权范围内的费用边界。
