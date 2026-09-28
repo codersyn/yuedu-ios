@@ -1,5 +1,6 @@
 """Loopback-only HTTP fixtures; no real book sites or source scripts are used."""
 import http.server
+import json
 import pathlib
 import subprocess
 import threading
@@ -12,6 +13,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        if self.path == '/headers':
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps({k: self.headers.get(k, '') for k in ['X-Fixture', 'Cookie', 'Authorization']}).encode())
+            return
+        if self.path == '/cross-origin':
+            self.send_response(302)
+            self.send_header('Location', f'http://localhost:{self.server.server_port}/headers')
+            self.end_headers()
+            return
         if self.path == '/redirect':
             self.send_response(302)
             self.send_header('Location', '/ok')

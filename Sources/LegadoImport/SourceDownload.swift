@@ -22,6 +22,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     private var continuation: CheckedContinuation<Page, Error>?
     private var response: HTTPURLResponse?
     private var session: URLSession?
+    private var initialHeaders: [String] = []
 
     public static func fetch(_ input: String) async throws -> Data {
         try await page(input).data
@@ -29,13 +30,21 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
 
     public static func page(_ input: String) async throws -> Page {
         let url = try SourceLink.resolve(input)
-        let delegate = SourceDownload()
-        return try await delegate.start(url)
+        return try await page(URLRequest(url: url))
     }
 
-    private func start(_ url: URL) async throws -> Page {
+    public static func page(_ request: URLRequest) async throws -> Page {
+        guard let url = request.url else { throw SourceImportError.invalidLink }
+        _ = try SourceLink.resolve(url.absoluteString)
+        _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
+        let delegate = SourceDownload()
+        return try await delegate.start(request)
+    }
+
+    private func start(_ request: URLRequest) async throws -> Page {
         try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
+            self.initialHeaders = Array((request.allHTTPHeaderFields ?? [:]).keys)
             let config = URLSessionConfiguration.ephemeral
             config.timeoutIntervalForRequest = 30
             config.timeoutIntervalForResource = 90
@@ -44,7 +53,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
             config.urlCache = nil
             let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
             self.session = session
-            session.dataTask(with: url).resume()
+            session.dataTask(with: request).resume()
         }
     }
 
@@ -81,7 +90,14 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         if response.url?.scheme == "https", url.scheme == "http" {
             completionHandler(nil); finish(.failure(SourceImportError.invalidLink)); return
         }
-        completionHandler(request)
+        var redirected = request
+        if let previous = response.url,
+           previous.host != url.host || previous.scheme != url.scheme || previous.port != url.port {
+            for name in initialHeaders + ["Cookie", "Authorization", "Proxy-Authorization"] {
+                redirected.setValue(nil, forHTTPHeaderField: name)
+            }
+        }
+        completionHandler(redirected)
     }
 
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

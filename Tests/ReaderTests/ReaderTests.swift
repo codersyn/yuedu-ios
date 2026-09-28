@@ -1,8 +1,8 @@
 import Foundation
 import SwiftSoup
 
-func check(_ value: @autoclosure () -> Bool, _ message: String) throws {
-    if !value() { throw NSError(domain: "ReaderTests", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
+func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
+    if try !value() { throw NSError(domain: "ReaderTests", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
 }
 
 @main
@@ -17,7 +17,8 @@ struct ReaderTests {
             "ruleContent": ["content": "#body@text", "nextContentUrl": ".next@href"]
         ]
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject: fields)).sources[0]
-        let reader = BookReader(source: source) { url in
+        let reader = BookReader(source: source) { request in
+            let url = request.url!
             let html: String
             switch url.path {
             case "/search":
@@ -48,18 +49,56 @@ struct ReaderTests {
         let htmlBody = try HTMLRules.document("<div id=body><p>甲</p><p>乙</p></div>", base: URL(string: "https://fixture.invalid")!)
         let plainBody = try HTMLRules.content("#body@html", in: htmlBody)
         try check(!plainBody.contains("<p>") && plainBody.contains("甲\n"), "HTML content renders plain paragraphs")
-        for rule in ["@js:result", "$.data", "//a", "a##x##y", "a||b", "{{java.get()}}"] {
+        for rule in ["@js:result", "$.data", "//a", "{{java.get()}}"] {
             do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
         print("PASS selector subset and unsupported rules")
 
-        let cyclic = BookReader(source: source) { url in
+
+        let compatibilityHTML = try HTMLRules.document("<ul><li class='x y'>广告</li><li class='x y'>章节 12</li><li class=x>末章</li></ul>", base: books[0].url)
+        try check(tryString("class.x y.1@text##章节 (\\d+)##第$1章", compatibilityHTML) == "第12章", "multi-class, selected index and regex capture")
+        try check(tryString("tag.li.-1@text", compatibilityHTML) == "末章", "negative index")
+        try check(tryString("tag.li!0@text", compatibilityHTML) == "章节 12\n末章", "exclude first index")
+        try check(tryString(".missing@text||tag.li.-1@text", compatibilityHTML) == "末章", "fallback")
+        try check(tryString("tag.li.1@text&&tag.li.-1@text", compatibilityHTML) == "章节 12\n末章", "concatenation")
+        let interleaved = try HTMLRules.nodes("tag.li.0:2%%tag.li.1", in: compatibilityHTML)
+        try check(try interleaved.map { try $0.text() } == ["广告", "章节 12", "末章"], "interleaving")
+        print("PASS real-world default selectors, rule combinations and regex")
+
+        var stagedFields = fields
+        stagedFields["header"] = #"{"User-Agent":"FixtureAgent"}"#
+        stagedFields["loginUrl"] = "https://fixture.invalid/login"
+        stagedFields["ruleContent"] = ["content": "@js:java.getString('body')"]
+        let stagedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: stagedFields)).sources[0]
+        let staged = BookReader(source: stagedSource) { request in
+            try check(request.value(forHTTPHeaderField: "User-Agent") == "FixtureAgent", "source header not applied")
+            return ReaderPage(html: "<div class=book><a href='/book'>Public search</a></div>", url: request.url!)
+        }
+        let stagedBooks = try await staged.search("anything")
+        try check(stagedBooks.count == 1, "content rule incorrectly blocked search")
+        do { _ = try await staged.content(chapters[0]); throw NSError(domain: "unsupported JS accepted", code: 1) }
+        catch ReaderError.rule(let field, _) { try check(field == "ruleContent.content", "missing field context") }
+        print("PASS optional login metadata and phase-specific validation")
+
+        let post = try ReaderRequest.search(template: #"/search,{"method":"POST","body":"q={{key}}&page={{page}}","charset":"gbk","headers":{"X-Test":"value"}}"#,
+            keyword: "中文", page: 2, base: books[0].url, headers: ["User-Agent": "Fixture"])
+        try check(post.httpMethod == "POST" && post.value(forHTTPHeaderField: "X-Test") == "value", "POST options")
+        try check(String(data: post.httpBody!, encoding: .utf8) == "q=%D6%D0%CE%C4&page=2", "GBK form encoding")
+        let gbk = Data([0xD6, 0xD0, 0xCE, 0xC4])
+        try check(try ReaderRequest.decode(gbk, declared: "gbk") == "中文", "GBK response")
+        let big5 = "中文".data(using: try ReaderRequest.encoding("big5"))!
+        try check(try ReaderRequest.decode(big5, declared: "big5") == "中文", "Big5 response")
+        print("PASS POST parameters and Chinese encodings")
+
+        let cyclic = BookReader(source: source) { request in
+            let url = request.url!
+            return
             ReaderPage(html: "<div id=body>loop</div><a class=next href='\(url.absoluteString)'>next</a>", url: url)
         }
         do { _ = try await cyclic.content(chapters[0]); throw NSError(domain: "cycle accepted", code: 1) }
         catch ReaderError.paginationLimit { }
-        let blank = BookReader(source: source) { ReaderPage(html: "<html></html>", url: $0) }
+        let blank = BookReader(source: source) { ReaderPage(html: "<html></html>", url: $0.url!) }
         do { _ = try await blank.content(chapters[0]); throw NSError(domain: "blank accepted", code: 1) }
         catch ReaderError.empty { }
         do { _ = try BookReader.resolve("javascript:alert(1)", base: books[0].url); throw NSError(domain: "scheme accepted", code: 1) }

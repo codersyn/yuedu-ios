@@ -1,0 +1,71 @@
+import Foundation
+import CoreFoundation
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
+
+enum ReaderRequest {
+    static func encoding(_ name: String) throws -> String.Encoding {
+        switch name.lowercased().replacingOccurrences(of: "_", with: "-") {
+        case "utf-8", "utf8", "us-ascii": return .utf8
+        case "gbk", "gb2312", "gb18030":
+            return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+        case "big5", "big-5":
+            return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.big5.rawValue)))
+        default: throw ReaderError.unsupported("字符编码 \(name)")
+        }
+    }
+
+    static func decode(_ data: Data, declared: String?) throws -> String {
+        if let declared, !declared.isEmpty, let decoded = String(data: data, encoding: try encoding(declared)) { return decoded }
+        let prefix = String(decoding: data.prefix(4096), as: UTF8.self)
+        let regex = try NSRegularExpression(pattern: #"(?i)<meta\b[^>]*charset\s*=\s*["']?\s*([a-zA-Z0-9_-]+)"#)
+        if let match = regex.firstMatch(in: prefix, range: NSRange(prefix.startIndex..., in: prefix)) {
+            let charset = (prefix as NSString).substring(with: match.range(at: 1))
+            if let decoded = String(data: data, encoding: try encoding(charset)) { return decoded }
+        }
+        if let decoded = String(data: data, encoding: .utf8) { return decoded }
+        throw ReaderError.encoding
+    }
+
+    static func search(template: String, keyword: String, page: Int, base: URL, headers: [String: String]) throws -> URLRequest {
+        var urlText = template; var options: [String: Any] = [:]
+        let marker = try NSRegularExpression(pattern: #",\s*\{"#)
+        if let match = marker.firstMatch(in: template, range: NSRange(template.startIndex..., in: template)) {
+            let ns = template as NSString
+            urlText = ns.substring(to: match.range.location)
+            let json = ns.substring(from: match.range.location + 1).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else { throw ReaderError.unsupported("searchUrl 请求参数") }
+            options = object
+        }
+        for key in options.keys where !["method", "body", "headers", "charset"].contains(key) { throw ReaderError.unsupported("searchUrl.\(key)") }
+        let charset = options["charset"] as? String ?? "utf-8"
+        guard let bytes = keyword.data(using: try encoding(charset)) else { throw ReaderError.encoding }
+        let escaped = bytes.map { b -> String in
+            if (65...90).contains(b) || (97...122).contains(b) || (48...57).contains(b) || [45,46,95,126].contains(b) {
+                return String(UnicodeScalar(b))
+            }
+            return String(format: "%%%02X", b)
+        }.joined()
+        func expand(_ text: String) throws -> String {
+            let value = text.replacingOccurrences(of: "{{key}}", with: escaped).replacingOccurrences(of: "{{page}}", with: String(page))
+            guard !value.contains("{{"), !value.lowercased().contains("@js:"), !value.lowercased().contains("<js>") else { throw ReaderError.unsupported("searchUrl 动态表达式") }
+            return value
+        }
+        var request = URLRequest(url: try BookReader.resolve(expand(urlText.trimmingCharacters(in: .whitespacesAndNewlines)), base: base))
+        let method = (options["method"] as? String ?? "GET").uppercased()
+        guard ["GET", "POST"].contains(method) else { throw ReaderError.unsupported("HTTP 方法 \(method)") }
+        request.httpMethod = method
+        for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
+        for (key, value) in try SourceHeaders.decode(options["headers"]) { request.setValue(value, forHTTPHeaderField: key) }
+        if let body = options["body"] {
+            guard method == "POST", let text = body as? String,
+                  !text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("{") else { throw ReaderError.unsupported("请求体格式") }
+            request.httpBody = try expand(text).data(using: .utf8)
+            if request.value(forHTTPHeaderField: "Content-Type") == nil {
+                request.setValue("application/x-www-form-urlencoded; charset=\(charset)", forHTTPHeaderField: "Content-Type")
+            }
+        }
+        return request
+    }
+}

@@ -3,6 +3,7 @@ import SwiftSoup
 
 public enum ReaderError: Error, LocalizedError {
     case unsupported(String)
+    case rule(String, String)
     case missing(String)
     case invalidURL
     case empty(String)
@@ -10,12 +11,13 @@ public enum ReaderError: Error, LocalizedError {
     case encoding
     public var errorDescription: String? {
         switch self {
+        case .rule(let field, let reason): return "\(field)：\(reason)"
         case .unsupported(let field): return "暂不支持这条书源规则：\(field)。"
         case .missing(let field): return "书源缺少必要规则：\(field)。"
         case .invalidURL: return "规则没有得到有效的 HTTP／HTTPS 地址。"
         case .empty(let stage): return "\(stage)没有解析出内容，请检查书源规则或网站状态。"
         case .paginationLimit: return "分页出现循环或超过 10 页，已停止，避免显示不完整内容。"
-        case .encoding: return "当前仅支持 UTF-8 网页，这个页面需要其他编码。"
+        case .encoding: return "页面内容与声明的字符编码不匹配，无法可靠解码。"
         }
     }
 }
@@ -27,11 +29,12 @@ public enum HTMLRules {
     }
 
     public static func validate(_ rule: String) throws {
-        let lower = rule.lowercased()
-        for marker in ["@js:", "<js>", "{{", "@get:", "@put:", "##", "&&", "||", "%%", "@json:", "@xpath:"] {
+        let extraction = try RuleSyntax.regexParts(rule)[0]
+        let lower = extraction.lowercased()
+        for marker in ["@js:", "<js>", "{{", "@get:", "@put:", "@json:", "@xpath:"] {
             if lower.contains(marker) { throw ReaderError.unsupported(marker) }
         }
-        if rule.hasPrefix("$") || rule.hasPrefix("/") || rule.hasPrefix("+") || rule.hasPrefix("-") {
+        if rule.hasPrefix("$") || rule.hasPrefix("/") || rule.hasPrefix("+") {
             throw ReaderError.unsupported("JSONPath／XPath／列表修饰")
         }
     }
@@ -41,6 +44,7 @@ public enum HTMLRules {
         try validate(rule)
         var raw = rule.trimmingCharacters(in: .whitespacesAndNewlines)
         if raw.lowercased().hasPrefix("@css:") { raw = String(raw.dropFirst(5)) }
+        else if raw.hasPrefix("@@") { raw = String(raw.dropFirst(2)) }
         var values: [String] = []; var part = ""; var depth = 0; var quote: Character?
         var escaped = false
         for char in raw {
@@ -59,39 +63,67 @@ public enum HTMLRules {
         return values
     }
 
-    private static func selector(_ input: String) throws -> (String, Int?) {
-        let rule = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        if rule == "children" { throw ReaderError.unsupported("children") }
-        for (prefix, css) in [("class.", "."), ("id.", "#"), ("tag.", "")] where rule.hasPrefix(prefix) {
-            let value = String(rule.dropFirst(prefix.count))
-            let fields = value.split(separator: ".", omittingEmptySubsequences: false)
-            guard fields.count <= 2, let name = fields.first, !name.isEmpty,
-                  name.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
-                throw ReaderError.unsupported("默认选择器")
+    private static func selectStep(_ raw: String, parent: Element, explicitCSS: Bool) throws -> [Element] {
+        var base = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        var indices: [Int]?; var exclude = false
+        if !explicitCSS {
+            let pattern = try NSRegularExpression(pattern: #"([.!])(-?\d+(?::-?\d+)*)$|\[(!?)(-?\d+(?:,-?\d+)*)\]$"#)
+            if let match = pattern.firstMatch(in: base, range: NSRange(base.startIndex..., in: base)) {
+                let ns = base as NSString
+                if match.range(at: 1).location != NSNotFound {
+                    exclude = ns.substring(with: match.range(at: 1)) == "!"
+                    indices = ns.substring(with: match.range(at: 2)).split(separator: ":").compactMap { Int($0) }
+                } else {
+                    exclude = ns.substring(with: match.range(at: 3)) == "!"
+                    indices = ns.substring(with: match.range(at: 4)).split(separator: ",").compactMap { Int($0) }
+                }
+                base = ns.substring(to: match.range.location)
             }
-            if fields.count == 2 {
-                guard let index = Int(fields[1]), index >= 0 else { throw ReaderError.unsupported("节点索引") }
-                return (css + name, index)
-            }
-            return (css + name, nil)
         }
-        return (rule, nil)
+        let elements: [Element]
+        if !explicitCSS, base == "children" || base.isEmpty { elements = parent.children().array() }
+        else if !explicitCSS, base.hasPrefix("class.") {
+            let names = base.dropFirst(6).split(separator: " ")
+            guard !names.isEmpty, names.allSatisfy({ $0.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" } }) else {
+                throw ReaderError.unsupported("class 选择器")
+            }
+            elements = try parent.select("." + names.joined(separator: ".")).array()
+        } else if !explicitCSS, base.hasPrefix("tag.") { elements = try parent.getElementsByTag(String(base.dropFirst(4))).array() }
+        else if !explicitCSS, base.hasPrefix("id.") { elements = try parent.getElementById(String(base.dropFirst(3))).map { [$0] } ?? [] }
+        else if !explicitCSS, base.hasPrefix("text.") { elements = try parent.getElementsContainingOwnText(String(base.dropFirst(5))).array() }
+        else { elements = try parent.select(base).array() }
+        guard let indices else { return elements }
+        let resolved = indices.map { $0 < 0 ? elements.count + $0 : $0 }.filter { $0 >= 0 && $0 < elements.count }
+        if exclude { let excluded = Set(resolved); return elements.enumerated().filter { !excluded.contains($0.offset) }.map(\.element) }
+        var seen = Set<Int>()
+        return resolved.filter { seen.insert($0).inserted }.map { elements[$0] }
     }
 
     public static func nodes(_ rule: String, in root: Element) throws -> [Element] {
         guard !rule.isEmpty else { throw ReaderError.missing("列表选择器") }
-        return try select(parts(rule), root: root)
+        if rule.hasPrefix("-") { return try nodes(String(rule.dropFirst()), in: root).reversed() }
+        for op in ["||", "&&", "%%"] {
+            let rules = RuleSyntax.split(rule, by: op)
+            if rules.count > 1 {
+                var groups: [[Element]] = []
+                for item in rules {
+                    let values = try nodes(item, in: root)
+                    if op == "||", !values.isEmpty { return values }
+                    groups.append(values)
+                }
+                if op == "||" { return [] }
+                if op == "&&" { return groups.flatMap { $0 } }
+                return (0..<(groups.map(\.count).max() ?? 0)).flatMap { index in groups.compactMap { index < $0.count ? $0[index] : nil } }
+            }
+        }
+        guard try RuleSyntax.regexParts(rule).count == 1 else { throw ReaderError.unsupported("列表上的正则后处理") }
+        return try select(parts(rule), root: root, explicitCSS: rule.lowercased().hasPrefix("@css:") || rule.hasPrefix("@@"))
     }
 
-    private static func select(_ selectors: [String], root: Element) throws -> [Element] {
+    private static func select(_ selectors: [String], root: Element, explicitCSS: Bool) throws -> [Element] {
         var elements = [root]
         for part in selectors where !part.isEmpty {
-            let (css, index) = try selector(part)
-            elements = try elements.flatMap { parent -> [Element] in
-                let matches = try parent.select(css).array()
-                if let index { return index < matches.count ? [matches[index]] : [] }
-                return matches
-            }
+            elements = try elements.flatMap { try selectStep(part, parent: $0, explicitCSS: explicitCSS) }
             guard elements.count <= 10000 else { throw ReaderError.unsupported("单页节点超过 10000") }
         }
         return elements
@@ -99,19 +131,41 @@ public enum HTMLRules {
 
     public static func string(_ rule: String, in root: Element) throws -> String {
         guard !rule.isEmpty else { return "" }
+        let regex = try RuleSyntax.regexParts(rule)
+        if regex.count > 1 {
+            let text = try (regex[0].isEmpty ? root.text() : string(regex[0], in: root))
+            return try RuleSyntax.replace(text, parts: regex)
+        }
+        for op in ["||", "&&", "%%"] {
+            let rules = RuleSyntax.split(rule, by: op)
+            if rules.count > 1 {
+                var values: [String] = []
+                for item in rules {
+                    let value = try string(item, in: root)
+                    if op == "||", !value.isEmpty { return value }
+                    if !value.isEmpty { values.append(value) }
+                }
+                if op == "||" { return "" }
+                if op == "%%" {
+                    let groups = values.map { $0.components(separatedBy: "\n") }
+                    return (0..<(groups.map(\.count).max() ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }.joined(separator: "\n")
+                }
+                return values.joined(separator: "\n")
+            }
+        }
         var tokens = try parts(rule)
         let accessor: String
         if tokens.count > 1 { accessor = tokens.removeLast() }
-        else if ["text", "ownText", "html", "href", "src"].contains(tokens[0]) {
+        else if ["text", "ownText", "textNodes", "html", "outerHtml", "all", "href", "src"].contains(tokens[0]) {
             accessor = tokens.removeLast()
         } else { accessor = "text" }
-        let elements = try select(tokens, root: root)
+        let elements = try select(tokens, root: root, explicitCSS: rule.lowercased().hasPrefix("@css:") || rule.hasPrefix("@@"))
         return try elements.map { element in
             switch accessor {
             case "text": return try element.text()
             case "ownText": return element.ownText()
             case "html": return try element.html()
-            case "outerHtml": return try element.outerHtml()
+            case "outerHtml", "all": return try element.outerHtml()
             case "textNodes": return element.textNodes().map { $0.getWholeText() }.joined(separator: "\n")
             default:
                 guard !accessor.isEmpty, accessor.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
@@ -130,8 +184,8 @@ public enum HTMLRules {
             try element.appendText(marker)
         }
         var value = try string(rule, in: copy)
-        let accessor = try parts(rule).last
-        if accessor == "html" || accessor == "outerHtml" {
+        let accessor = try parts(RuleSyntax.regexParts(rule)[0]).last
+        if accessor == "html" || accessor == "outerHtml" || accessor == "all" {
             value = try SwiftSoup.parse(value).text()
         }
         return value.replacingOccurrences(of: marker, with: "\n")

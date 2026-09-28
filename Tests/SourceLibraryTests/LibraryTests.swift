@@ -63,6 +63,21 @@ struct LibraryTests {
             }
         }
         print("PASS HTTP, redirects and declared/streamed size limits")
+        let headers = try SourceHeaders.decode(#"{"X-Fixture":"yes","Cookie":"fixture=1","Authorization":"Bearer fixture"}"#)
+        var request = URLRequest(url: URL(string: base + "/headers")!)
+        request.allHTTPHeaderFields = headers
+        let echoed = try await SourceDownload.page(request)
+        let direct = try JSONSerialization.jsonObject(with: echoed.data) as! [String: String]
+        try require(direct == headers, "headers not sent")
+        request.url = URL(string: base + "/cross-origin")!
+        let redirected = try await SourceDownload.page(request)
+        let stripped = try JSONSerialization.jsonObject(with: redirected.data) as! [String: String]
+        try require(stripped.values.allSatisfy { $0.isEmpty }, "headers leaked across origin")
+        for invalid: Any in [#"{"User-Agent":"x\r\nInjected: yes"}"#, #"{"Host":"example.com"}"#, "@js:java.get()"] {
+            do { _ = try SourceHeaders.decode(invalid); fatalError("unsafe header accepted") }
+            catch is SourceHeaders.HeaderError { }
+        }
+        print("PASS static headers, invalid input and cross-origin stripping")
     }
     static func tryData(_ file: URL) -> Data? { try? Data(contentsOf: file) }
     static func tryPackCount(_ data: Data) -> Int? { try? SourcePack.decode(data).sources.count }
