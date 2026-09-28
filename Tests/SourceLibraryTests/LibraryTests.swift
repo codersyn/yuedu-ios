@@ -1,0 +1,69 @@
+import Foundation
+import LegadoImport
+
+private func require(_ value: @autoclosure () -> Bool, _ message: String) throws {
+    if !value() { throw NSError(domain: "LibraryTests", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
+}
+private func pack(_ name: String, id: String = "one") throws -> SourcePack {
+    try SourcePack.decode(JSONSerialization.data(withJSONObject: ["bookSourceUrl": id,
+        "bookSourceName": name, "future": ["keep": true]]))
+}
+
+@main
+struct LibraryTests {
+    static func main() async throws {
+        let root = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(UUID().uuidString)
+        let file = root.appendingPathComponent("sources.json")
+        let library = SourceLibrary(file: file)
+        try library.load()
+        try library.merge(pack("first"))
+        try library.merge(pack("second", id: "two"))
+        try library.merge(pack("updated"))
+        let restored = SourceLibrary(file: file)
+        try restored.load()
+        try require(restored.sources.map(\.name) == ["updated", "second"], "merge/restart")
+        try require((restored.sources[0].fields["future"] as? [String: Bool])?["keep"] == true, "unknown fields")
+        print("PASS persistence, updates and restart")
+
+        let before = try Data(contentsOf: file)
+        do { try library.merge(SourcePack.decode(Data("[]".utf8))); fatalError("empty import accepted") }
+        catch SourceLibraryError.emptyImport { }
+        try require(tryData(file) == before, "empty import changed disk")
+        let oversized = try pack(String(repeating: "x", count: SourcePack.maximumBytes - 100))
+        // Existing second source makes the combined store exceed its total limit.
+        let limitFile = root.appendingPathComponent("limit.json")
+        let limitStore = SourceLibrary(file: limitFile)
+        try limitStore.load()
+        try limitStore.merge(pack(String(repeating: "y", count: 1024), id: "two"))
+        let limitBefore = try Data(contentsOf: limitFile)
+        do { try limitStore.merge(oversized); fatalError("oversized store accepted") }
+        catch SourceImportError.tooLarge { }
+        try require(tryData(limitFile) == limitBefore && limitStore.sources.count == 1, "failed save changed state")
+        print("PASS failed imports preserve disk and memory")
+
+        try Data("[null]".utf8).write(to: file)
+        do { try restored.load(); fatalError("damaged store accepted") }
+        catch SourceLibraryError.damagedStore { }
+        do { try restored.merge(pack("overwrite")); fatalError("damaged store overwritten") }
+        catch SourceLibraryError.damagedStore { }
+        try require(tryData(file) == Data("[null]".utf8), "damaged file not preserved")
+        print("PASS corrupt store blocks writes")
+
+        let base = CommandLine.arguments[2]
+        let valid = try await SourceDownload.fetch(base + "/ok")
+        try require(tryPackCount(valid) == 1, "download decode")
+        let redirect = try await SourceDownload.fetch(base + "/redirect")
+        try require(redirect == valid, "redirect changed payload")
+        for path in ["/error", "/declared-large", "/stream-large"] {
+            do { _ = try await SourceDownload.fetch(base + path); fatalError("accepted \(path)") }
+            catch let error as SourceDownloadError {
+                guard case .status(503) = error, path == "/error" else { throw error }
+            } catch SourceImportError.tooLarge {
+                try require(path != "/error", "wrong failure")
+            }
+        }
+        print("PASS HTTP, redirects and declared/streamed size limits")
+    }
+    static func tryData(_ file: URL) -> Data? { try? Data(contentsOf: file) }
+    static func tryPackCount(_ data: Data) -> Int? { try? SourcePack.decode(data).sources.count }
+}

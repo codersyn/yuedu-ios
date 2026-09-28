@@ -1,0 +1,53 @@
+import Foundation
+
+public enum SourceLibraryError: Error, LocalizedError {
+    case damagedStore
+    case emptyImport
+    public var errorDescription: String? {
+        switch self {
+        case .damagedStore: return "本地书源文件损坏，已保留原文件，停止写入。"
+        case .emptyImport: return "没有可保存的有效书源。"
+        }
+    }
+}
+
+/// Access from a single serial executor. Write to disk before publishing state.
+public final class SourceLibrary {
+    public private(set) var sources: [SourceRecord] = []
+    private let file: URL
+    private var loaded = false
+
+    public init(file: URL) { self.file = file }
+
+    public func load() throws {
+        loaded = false
+        guard FileManager.default.fileExists(atPath: file.path) else {
+            sources = []
+            loaded = true
+            return
+        }
+        let pack = try SourcePack.decode(Data(contentsOf: file))
+        guard pack.rejected.isEmpty, pack.duplicateCount == 0 else {
+            throw SourceLibraryError.damagedStore
+        }
+        sources = pack.sources
+        loaded = true
+    }
+
+    /// Same source ID updates rules; new IDs append, preserving other sources.
+    public func merge(_ pack: SourcePack) throws {
+        guard loaded else { throw SourceLibraryError.damagedStore }
+        guard !pack.sources.isEmpty else { throw SourceLibraryError.emptyImport }
+        var next = sources
+        var indices = Dictionary(uniqueKeysWithValues: next.enumerated().map { ($0.element.sourceURL, $0.offset) })
+        for source in pack.sources {
+            if let index = indices[source.sourceURL] { next[index] = source }
+            else { indices[source.sourceURL] = next.count; next.append(source) }
+        }
+        let data = try JSONSerialization.data(withJSONObject: next.map(\.fields), options: [.sortedKeys])
+        guard data.count <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: file, options: .atomic)
+        sources = next
+    }
+}

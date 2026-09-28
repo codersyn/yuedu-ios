@@ -2,9 +2,9 @@
 
 为 iPhone 独立运行、兼容 Legado 书源而建立的自用阅读器项目。
 
-当前提供可编译的 Swift 书源导入模块和本地检查工具，尚无可安装的 iOS 应用。
+当前包含 Swift 书源导入模块、原生 SwiftUI 导入界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 
-模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用内网络下载和阅读引擎尚未接入，具体状态见进度文档。
+模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。阅读引擎的接入状态见进度文档。
 
 ## 本地验证
 
@@ -12,6 +12,7 @@
 
 ```bash
 bash scripts/check-import.sh
+python3 scripts/check-library.py
 ```
 
 脚本编译库、检查程序和审查工具，运行断言检查；产物放在 `.tmp/import-tests/direct/`。不安装依赖或改动系统。使用直接编译路径是为了兼容缺少 XCTest／SwiftPM 模块的当前环境。
@@ -27,9 +28,15 @@ bash scripts/check-import.sh
 
 ## 远程检查配置
 
-[import-checks.yml](.github/workflows/import-checks.yml) 配置了手动触发的 macOS 检查，运行原生回归和 iPhone SDK 类型检查，超时为 15 分钟。它不生成 IPA；实际远程执行状态以 `ROADMAP.md` 为准。
+[import-checks.yml](.github/workflows/import-checks.yml) 配置了手动触发的 macOS 检查，运行原生回归和 iPhone SDK 类型检查，超时为 15 分钟。同时运行回环网络与保存测试，编译无签名 IPA，私有产物保留 1 天；实际远程执行状态以 `ROADMAP.md` 为准。
 
 - 项目约定：[AGENTS.md](AGENTS.md)
 - 当前进度：[ROADMAP.md](ROADMAP.md)
 - 样本、候选源码及构建评估：[docs/source-compatibility.md](docs/source-compatibility.md)
 - 仅用当前 Mac 的远程构建方案：[docs/remote-build.md](docs/remote-build.md)
+
+## 设备包构建
+
+在安装完整 Xcode 的 Mac 上运行 `bash scripts/build-ios.sh`，输出为 `build/ios/Yuedu-unsigned.ipa`。此包尚未签名，不能直接安装。应用最低系统为 iOS 16，无第三方依赖，不需要云账号或 Apple 凭据参与编译。
+
+应用使用临时网络会话下载用户指定的链接，禁止 HTTPS 重定向降级，单次下载和本地书源文件均限制为 32 MiB。为支持用户提供的 HTTP 书源链接，设备包允许 HTTP 请求；导入不执行规则脚本。外部 `legado` 深链只填入表单，由用户点击后开始下载。

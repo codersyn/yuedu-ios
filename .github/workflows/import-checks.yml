@@ -27,6 +27,8 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
       - name: Compile and run native import checks
         run: bash scripts/check-import.sh
+      - name: Verify source persistence and bounded downloads
+        run: python3 scripts/check-library.py
       - name: Typecheck for iPhone
         shell: bash
         run: |
@@ -38,3 +40,12 @@ jobs:
             -module-cache-path .tmp/ios-typecheck/module-cache \
             -module-name LegadoImport \
             -typecheck Sources/LegadoImport/*.swift
+      - name: Build unsigned iPhone app
+        run: bash scripts/build-ios.sh
+      - name: Save unsigned device package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Yuedu-unsigned
+          path: build/ios/Yuedu-unsigned.ipa
+          retention-days: 1
+          if-no-files-found: error
