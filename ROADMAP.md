@@ -11,7 +11,7 @@
 
 ## 进行中
 
-- 静态 HTML 规则与搜索、详情、目录、正文流程已通过首轮云端离线回归，正在验证节点索引修正和设备包编译；范围见 [引擎说明](docs/reader-engine.md)。JavaScript 等复杂规则及 Android 差分尚未完成。
+- 静态 HTML 规则与搜索、详情、目录、正文流程已通过首轮云端离线回归，正在验证节点索引与 HTML 正文纯文本处理，并编译 0.2.0 设备包；范围见 [引擎说明](docs/reader-engine.md)。JavaScript 等复杂规则及 Android 差分尚未完成。
 - 候选 `CHANG-JUI-LIN/Yuedu-reader` 已完成首轮静态审查，尚未实编和确认为最终底座。固定提交、具体差异和构建方案见 [源码与书源评估](docs/source-compatibility.md) 。
 - 对照 Android 行为验证运行时，再补搜索、详情、目录、正文、换源和缓存；尚未运行真实书源脚本。
 

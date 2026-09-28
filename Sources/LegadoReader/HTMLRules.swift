@@ -129,7 +129,11 @@ public enum HTMLRules {
         for element in try copy.select("br,p,div,li,section,article,blockquote,h1,h2,h3").array() {
             try element.appendText(marker)
         }
-        let value = try string(rule, in: copy)
+        var value = try string(rule, in: copy)
+        let accessor = try parts(rule).last
+        if accessor == "html" || accessor == "outerHtml" {
+            value = try SwiftSoup.parse(value).text()
+        }
         return value.replacingOccurrences(of: marker, with: "\n")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }

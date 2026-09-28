@@ -45,6 +45,9 @@ struct ReaderTests {
         try check(tryString("tag.a.1@text", root) == "Two", "default index")
         let indexed = try HTMLRules.document("<p>skip</p><span class=x>first</span><p>skip</p><span class=x>second</span>", base: URL(string: "https://fixture.invalid")!)
         try check(tryString("class.x.0@text", indexed) == "first", "default index counts matches, not siblings")
+        let htmlBody = try HTMLRules.document("<div id=body><p>甲</p><p>乙</p></div>", base: URL(string: "https://fixture.invalid")!)
+        let plainBody = try HTMLRules.content("#body@html", in: htmlBody)
+        try check(!plainBody.contains("<p>") && plainBody.contains("甲\n"), "HTML content renders plain paragraphs")
         for rule in ["@js:result", "$.data", "//a", "a##x##y", "a||b", "{{java.get()}}"] {
             do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
             catch ReaderError.unsupported { }
