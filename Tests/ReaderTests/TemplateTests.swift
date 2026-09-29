@@ -7,6 +7,12 @@ extension ReaderTests {
         let node = try ReaderRules.document(#"{"book_id":"123","title":"{{throw new Error('must not run')}}"}"#, base: base)
         let rule = "https://fixture.invalid/reading/bookapi/multi-detail/v/?aid=1967&iid=1&version_code=999&book_id={{$.book_id}}"
         try ReaderRules.validate(rule)
+        let legacy = "https://fixture.invalid/b/{$.book_id}.html"
+        try ReaderRules.validate(legacy)
+        try check(try ReaderRules.string(legacy, in: node, context: RuleContext()) == "https://fixture.invalid/b/123.html", "single-brace JSON URL template")
+        try check(try ReaderRules.string("{$['book_id']}/{{$.book_id}}", in: node, context: RuleContext()) == "123/123", "mixed JSON templates")
+        let braceNode = try ReaderRules.document(#"{"key}":"value"}"#, base: base)
+        try check(try ReaderRules.string("{$['key}']}", in: braceNode, context: RuleContext()) == "value", "quoted closing brace in JSON template")
         try check(try ReaderRules.string(rule, in: node, context: RuleContext()) == "https://fixture.invalid/reading/bookapi/multi-detail/v/?aid=1967&iid=1&version_code=999&book_id=123", "bookUrl JSONPath template")
         try check(try ReaderRules.string("{{$.missing}}", in: node, context: RuleContext()).isEmpty, "missing field yields empty value")
         try check(try ReaderRules.string("{{$.title}}", in: node, context: RuleContext()) == "{{throw new Error('must not run')}}", "extracted template stays literal")
@@ -18,7 +24,7 @@ extension ReaderTests {
         try HTMLRules.validate("/book/{{@@a@data-id}}")
         try check(try HTMLRules.string("/book/{{@@a@data-id}}", in: html) == "/book/42", "HTML field template")
         try check(try ReaderRules.string("{{java.getString('$.book_id')}}", in: node, context: RuleContext()) == "123", "template JS extraction bridge")
-        for invalid in ["{{}}", "{{   }}", "a{{$.id", "{{'broken}}", "{{({a:1)}}", "{{$.x[?(@.id)]}}"] {
+        for invalid in ["{{}}", "{{   }}", "a{{$.id", "{{'broken}}", "{{({a:1)}}", "{{$.x[?(@.id)]}}", "{$.id", "{$.}"] {
             do { try ReaderRules.validate(invalid); throw NSError(domain: "Malformed template accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
