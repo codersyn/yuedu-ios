@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+output="$PWD/.tmp/reader-tests"
+# check-reader.sh prepares the exact same parser library first.
+xcrun swiftc -swift-version 5 -parse-as-library -I "$output" -L "$output" -lSwiftSoup \
+    -module-cache-path "$output/module-cache" \
+    Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift Sources/ReaderProbe/main.swift \
+    -Xlinker -rpath -Xlinker "$output" -o "$output/reader-probe"
+"$output/reader-probe" "$@"

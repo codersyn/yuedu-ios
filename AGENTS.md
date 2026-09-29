@@ -12,6 +12,7 @@
 - `.tmp/<task>/`：上游源码检查和临时验证产物，不作为正式运行依赖。
 - `Sources/LegadoImport/`：仅依赖 Foundation 的书源链接、目录和 JSON 导入模块，可供 iOS 工程复用。
 - `Sources/SourceAudit/`：本地数据检查命令，不执行书源脚本或请求书籍网站。
+- `Sources/ReaderProbe/`：显式启用的真实书源阅读检查，仅输出阶段数量；入口为 `scripts/probe-source.sh`，需要先运行阅读回归准备解析库。
 - `Tests/LegadoImportTests/`：导入边界和异常输入回归测试。
 - `App/`：SwiftUI 入口、书源导入界面及设备包配置；不依赖上游应用账号服务。
 - `Sources/LegadoReader/`：HTML 规则、请求及受限 JS 阅读流程；支持边界和验证约定见 `docs/reader-engine.md`。

@@ -10,7 +10,7 @@
 
 补充负数／排除／多索引、多 class、children、textNodes、|| 备用、&& 合并、%% 交错，以及 ## 正则替换。正则超时和输出超限报错，不返回原文假装成功。
 
-JS 正在接入和验证：`@js:`／`<js>`、动态 header、URL 内表达式、静态 HTML 的 getString／getElements 桥、Base64 和内联 jsLib。未实现的宿主方法按 JS 异常报告。
+已接入 `@js:`／`<js>`、动态 header、URL 内表达式、静态 HTML 的 getString／getElements 桥、Base64 和内联 jsLib，并通过云端固定样本回归。未实现的宿主方法按 JS 异常报告。
 
 执行器使用独立 JavaScriptCore VM，并通过运行时解析 WebKit 的 `JSContextGroupSetExecutionTimeLimit` 终止超时脚本。该接口属于非公开 SPI，仅用于既定自用包；接口不可用时拒绝执行，不退化为无超时线程。脚本与内联库共限 256 KiB、CPU 预算 0.5 秒、导出 JSON 限 8 MiB、嵌套解析最多 8 层。并未提供 JS 堆内存硬上限；iOS 27 的 SPI 可用性仍需真机验证。
 
@@ -21,3 +21,5 @@ JS 正在接入和验证：`@js:`／`<js>`、动态 header、URL 内表达式、
 JS 终止接口依据：[WebKit API 声明](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/API/JSContextRefPrivate.h) 。不能用停止等待的信号量当作脚本已经终止的证明。
 
 JSON 返回值使用独立节点类型，不伪装为 HTML。JSONPath 支持属性、带引号的键、通配符、递归属性、正负索引、索引并集和半开区间切片；过滤器、步长和函数明确报错。JSON 搜索、详情、目录、正文与 JSON POST 使用相同阅读流程，请求体按 JSON 序列化以保留中文和引号。
+
+真实站点验证使用可选 ReaderProbe：从用户指定书源包按完整名称选择书源，搜索指定公版书名，读取匹配书目的目录和首章，仅记录结果数量及正文字符数。没有匹配书名、目录或正文时失败，不回退到其他书籍。它不替代固定样本回归，也不把站点网络失败归因于规则引擎。当前新增入口尚待远程运行，计划检查读书网的《论语》流程。
