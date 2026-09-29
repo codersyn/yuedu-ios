@@ -53,3 +53,5 @@ SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、
 2026-09-28 08:42：[导入应用构建](https://github.com/codersyn/yuedu-ios/actions/runs/36363110771) 成功，提交 `cf81627`，12 组回归通过。已下载 `build/ios/Yuedu-unsigned.ipa`，确认 ARM64 iPhone 设备包、最低 iOS 16、未签名。没有安装或真机启动通过的证据。
 
 2026-09-28 23:14：[0.2.0 构建](https://github.com/codersyn/yuedu-ios/actions/runs/36367211555) 成功，提交 `33f213c`，15 组回归通过。产物已另存 `build/reader-0.2.0/Yuedu-unsigned.ipa`，旧导入版包保留。该版本包含静态 HTML 阅读流程，仍需自签和真机验证。
+
+2026-09-29 09:07：[0.3.0 构建](https://github.com/codersyn/yuedu-ios/actions/runs/36449089063) 成功，提交 `0042973`，22 组回归通过，设备包已另存 `build/reader-0.3.0/Yuedu-unsigned.ipa`。后续可选真实书源探测按需启用；读书网检查因响应缺少书源指定节点而失败，没有据此宣布兼容完成。仍未签名或完成真机验收。

@@ -39,7 +39,7 @@ python3 scripts/check-library.py
 
 在安装完整 Xcode 的 Mac 上运行 `bash scripts/build-ios.sh`，输出为 `build/ios/Yuedu-unsigned.ipa`。此包尚未签名，不能直接安装。应用最低系统为 iOS 16，HTML/CSS 解析使用固定版本 SwiftSoup（MIT），不需要云账号或 Apple 凭据参与编译。
 
-应用使用临时网络会话下载用户指定的链接，禁止 HTTPS 重定向降级，单次下载和本地书源文件均限制为 32 MiB。阅读请求支持静态 JSON 请求头，跨站重定向会移除这些字段；支持 GET／表单 POST 和 UTF-8、GBK、Big5 网页。为支持用户提供的 HTTP 书源链接，设备包允许 HTTP 请求；导入不执行规则脚本。外部 `legado` 深链只填入表单，由用户点击后开始下载。
+应用使用临时网络会话下载用户指定的链接，禁止 HTTPS 重定向降级，单次下载和本地书源文件均限制为 32 MiB。阅读请求支持静态 JSON 请求头，跨站重定向会移除这些字段；支持 GET、表单／JSON POST 和 UTF-8、GBK、Big5 网页。为支持用户提供的 HTTP 书源链接，设备包允许 HTTP 请求；导入不执行规则脚本。外部 `legado` 深链只填入表单，由用户点击后开始下载。
 
 在现代 Swift 6 工具链上运行 `bash scripts/check-reader.sh`，验证自产网页样本的搜索、详情、目录／正文分页及失败路径。此测试不请求真实书籍站点，不能替代 Android 差分或真机测试。
 
