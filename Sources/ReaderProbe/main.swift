@@ -15,8 +15,11 @@ struct ReaderProbe {
             guard let source = sources.first(where: { $0.name == CommandLine.arguments[2] }) else {
                 throw ReaderError.missing("指定书源名称")
             }
+            var identityURL: URL?
+            var identityPage: ReaderPage?
             let reader = BookReader(source: source, fetch: { request in
                 let page = try await BookReader.download(request)
+                if request.url == identityURL { identityPage = page }
                 let document = try SwiftSoup.parse(page.html, page.url.absoluteString)
                 let title = try document.title().replacingOccurrences(of: "\n", with: " ")
                 print("Response: \(page.html.utf8.count) bytes; title: \(title.prefix(120))")
@@ -25,14 +28,32 @@ struct ReaderProbe {
             })
             let books = try await reader.search(CommandLine.arguments[3])
             print("Search results: \(books.count)")
-            guard let book = books.first(where: { $0.title.contains(CommandLine.arguments[3]) }) else {
+            func normalized(_ text: String) -> String { text.filter { !$0.isWhitespace } }
+            guard let book = books.first(where: { normalized($0.title) == normalized(CommandLine.arguments[3]) }) else {
                 throw ReaderError.empty("匹配书名")
             }
+            identityURL = book.url
             let chapters = try await reader.chapters(book)
+            guard let detail = identityPage else { throw ReaderError.empty("详情响应核对") }
+            let detailNode = try ReaderRules.document(detail.html, base: detail.url)
+            let info = source.fields["ruleBookInfo"] as? [String: Any] ?? [:]
+            guard let nameRule = info["name"] as? String, !nameRule.isEmpty else { throw ReaderError.missing("用于核对详情书名的规则") }
+            let name = try ReaderRules.string(nameRule, in: detailNode, context: RuleContext())
+            guard normalized(name) == normalized(book.title) else { throw ReaderError.empty("详情书名核对") }
+            if let authorRule = info["author"] as? String, !authorRule.isEmpty, !book.author.isEmpty {
+                let author = try ReaderRules.string(authorRule, in: detailNode, context: RuleContext())
+                guard normalized(author) == normalized(book.author) else { throw ReaderError.empty("详情作者核对") }
+            }
+            print("PASS search and detail identity match")
             print("Chapters: \(chapters.count)")
-            guard let chapter = chapters.first else { throw ReaderError.empty("目录") }
-            let content = try await reader.content(chapter)
-            print("Content characters: \(content.count)")
+            guard chapters.count >= 2 else { throw ReaderError.empty("连续两章验证") }
+            var previous = ""
+            for (index, chapter) in chapters.prefix(2).enumerated() {
+                let content = try await reader.content(chapter)
+                guard content.count >= 100, content != previous else { throw ReaderError.empty("正文过短或不同章节重复") }
+                print("Chapter \(index + 1) content characters: \(content.count)")
+                previous = content
+            }
             print("PASS live search-to-content probe")
         } catch {
             // Deliberately omit network errors' embedded request URLs and credentials.

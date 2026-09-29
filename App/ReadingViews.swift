@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SourceSearchView: View {
     let source: SourceRecord
+    var onStatus: (String) -> Void = { _ in }
     @State private var keyword = ""
     @State private var books: [ReaderBook] = []
     @State private var error = ""
@@ -18,7 +19,7 @@ struct SourceSearchView: View {
             }
             ForEach(books) { book in
                 NavigationLink {
-                    ChapterListView(source: source, book: book)
+                    ChapterListView(source: source, book: book, onStatus: onStatus)
                 } label: {
                     VStack(alignment: .leading) {
                         Text(book.title)
@@ -33,6 +34,7 @@ struct SourceSearchView: View {
     }
     private func search(next: Bool) {
         busy = true; error = ""
+        onStatus("正在验证搜索")
         if !next { books = []; page = 1; searched = keyword }
         let requested = next ? page + 1 : 1
         Task {
@@ -43,7 +45,8 @@ struct SourceSearchView: View {
                 books += results.filter { ids.insert($0.id).inserted }
                 page = requested
                 if results.isEmpty { error = "书源返回的本页书籍列表为空，可更换关键词后重试。" }
-            } catch { self.error = error.localizedDescription }
+                onStatus(results.isEmpty ? "本次搜索列表为空" : "本次搜索成功，目录与正文待验证")
+            } catch { self.error = error.localizedDescription; onStatus("最近搜索失败") }
         }
     }
 }
@@ -51,6 +54,7 @@ struct SourceSearchView: View {
 struct ChapterListView: View {
     let source: SourceRecord
     let book: ReaderBook
+    var onStatus: (String) -> Void = { _ in }
     @State private var chapters: [ReaderChapter] = []
     @State private var busy = true
     @State private var error = ""
@@ -63,7 +67,7 @@ struct ChapterListView: View {
             }
             ForEach(Array(chapters.enumerated()), id: \.element.id) { index, chapter in
                 NavigationLink(chapter.title) {
-                    ChapterReaderView(source: source, chapters: chapters, index: index)
+                    ChapterReaderView(source: source, chapters: chapters, index: index, onStatus: onStatus)
                 }
             }
         }.navigationTitle(book.title).task { await load() }
@@ -71,8 +75,11 @@ struct ChapterListView: View {
     private func load() async {
         busy = true; error = ""
         defer { busy = false }
-        do { chapters = try await BookReader(source: source).chapters(book) }
-        catch { self.error = error.localizedDescription }
+        do {
+            chapters = try await BookReader(source: source).chapters(book)
+            onStatus("本次目录成功，正文待验证")
+        }
+        catch { self.error = error.localizedDescription; onStatus("最近目录失败") }
     }
 }
 
@@ -80,6 +87,7 @@ struct ChapterReaderView: View {
     let source: SourceRecord
     let chapters: [ReaderChapter]
     @State var index: Int
+    var onStatus: (String) -> Void = { _ in }
     @State private var text = ""
     @State private var error = ""
     @State private var busy = true
@@ -114,9 +122,11 @@ struct ChapterReaderView: View {
             let content = try await BookReader(source: source).content(chapters[requested])
             guard !Task.isCancelled, requested == index else { return }
             text = content
+            onStatus("本次已读到正文：\(chapters[requested].title)")
         } catch {
             guard !Task.isCancelled, requested == index else { return }
             self.error = error.localizedDescription
+            onStatus("最近正文失败")
         }
         busy = false
     }

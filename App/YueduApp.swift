@@ -20,6 +20,7 @@ final class ImportModel: ObservableObject {
     @Published var busy = false
     @Published var message = ""
     @Published var writable = false
+    @Published var readingStatus: [String: String] = [:]
     private var library: SourceLibrary?
 
     init() {
@@ -60,7 +61,7 @@ final class ImportModel: ObservableObject {
                     return (try SourcePack.decode(data), [])
                 }.value
                 preview = result.0; groups = result.1
-                if result.0?.sources.isEmpty == true { message = "没有可导入的有效书源。" }
+                if result.0?.sources.isEmpty == true { message = "没有格式正确、可导入的书源记录。" }
             } catch { message = error.localizedDescription }
         }
     }
@@ -69,6 +70,7 @@ final class ImportModel: ObservableObject {
         guard let preview, let library, writable, !busy else { return }
         do {
             try library.merge(preview)
+            for source in preview.sources { readingStatus.removeValue(forKey: source.sourceURL) }
             sources = library.sources
             self.preview = nil
             message = "已保存，现在共有 \(sources.count) 个书源。"
@@ -106,15 +108,15 @@ struct SourceHome: View {
                 }
                 if let preview = model.preview {
                     Section("导入预览") {
-                        Text("有效书源：\(preview.sources.count) 个")
-                        Text("包内重复：\(preview.duplicateCount) 项；无效：\(preview.rejected.count) 项")
+                        Text("格式正确：\(preview.sources.count) 个，尚未验证能否阅读")
+                        Text("包内重复：\(preview.duplicateCount) 项；格式错误：\(preview.rejected.count) 项")
                             .font(.footnote)
                         ForEach(preview.rejected, id: \.position) { item in
                             Text("第 \(item.position) 项：\(item.reason)").font(.caption)
                         }
                         Text("同标识书源将更新规则，其余已保存书源保留。")
                             .font(.footnote).foregroundColor(.secondary)
-                        Button("保存有效书源") { model.save() }
+                        Button("保存书源") { model.save() }
                             .disabled(preview.sources.isEmpty || !model.writable)
                     }
                 }
@@ -122,10 +124,12 @@ struct SourceHome: View {
                     TextField("按名称筛选", text: $query)
                     ForEach(filtered, id: \.sourceURL) { source in
                         NavigationLink {
-                            SourceSearchView(source: source)
+                            SourceSearchView(source: source, onStatus: { model.readingStatus[source.sourceURL] = $0 })
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(source.name)
+                                Text(model.readingStatus[source.sourceURL] ?? "未验证阅读")
+                                    .font(.caption).foregroundColor(.secondary)
                                 if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
                                     Text(group).font(.caption).foregroundColor(.secondary)
                                 }
@@ -135,7 +139,7 @@ struct SourceHome: View {
                     if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }
                 }
                 Section {
-                    Text("点击书源可搜索和阅读。支持常见 HTML 规则与部分 JS 方法，兼容范围仍在扩展。")
+                    Text("格式正确仅代表可以导入。每条源会记录本次使用中实际完成的阶段，重启或更新规则后需重新验证；读到某章不代表所有书籍都可用。")
                         .font(.footnote).foregroundColor(.secondary)
                 }
             }.navigationTitle("书源")
