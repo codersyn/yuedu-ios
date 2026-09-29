@@ -35,13 +35,18 @@ struct ReaderProbe {
             identityURL = book.url
             let chapters = try await reader.chapters(book)
             guard let detail = identityPage else { throw ReaderError.empty("详情响应核对") }
-            let detailNode = try ReaderRules.document(detail.html, base: detail.url)
             let info = source.fields["ruleBookInfo"] as? [String: Any] ?? [:]
+            var context = RuleContext()
+            context.bindings["source"] = source.fields
+            context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString]
+            context.library = source.fields["jsLib"] as? String ?? ""
+            let detailNode = try ReaderRules.initialized(info["init"] as? String ?? "",
+                in: ReaderRules.document(detail.html, base: detail.url), context: context)
             guard let nameRule = info["name"] as? String, !nameRule.isEmpty else { throw ReaderError.missing("用于核对详情书名的规则") }
-            let name = try ReaderRules.string(nameRule, in: detailNode, context: RuleContext())
+            let name = try ReaderRules.string(nameRule, in: detailNode, context: context)
             guard normalized(name) == normalized(book.title) else { throw ReaderError.empty("详情书名核对") }
             if let authorRule = info["author"] as? String, !authorRule.isEmpty, !book.author.isEmpty {
-                let author = try ReaderRules.string(authorRule, in: detailNode, context: RuleContext())
+                let author = try ReaderRules.string(authorRule, in: detailNode, context: context)
                 guard normalized(author) == normalized(book.author) else { throw ReaderError.empty("详情作者核对") }
             }
             print("PASS search and detail identity match")

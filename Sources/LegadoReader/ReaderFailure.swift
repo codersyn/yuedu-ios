@@ -1,0 +1,43 @@
+import Foundation
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
+
+/// Classifies observed failures, never infers that an entire source is invalid.
+public enum ReaderFailure: String {
+    case engine = "引擎兼容或执行边界"
+    case response = "网站响应异常，原因待确认"
+    case network = "网络连接失败"
+    case uncertain = "解析失败，原因待确认"
+
+    public static func classify(_ error: Error) -> ReaderFailure {
+        if let error = error as? ReaderError {
+            switch error {
+            case .rule(_, let underlying): return classify(underlying)
+            case .unsupported, .paginationLimit: return .engine
+            default: return .uncertain
+            }
+        }
+        if let error = error as? ScriptRuntime.ScriptError {
+            switch error {
+            case .unavailable, .tooLarge: return .engine
+            case .failed: return .uncertain
+            }
+        }
+        if error is SourceDownloadError { return .response }
+        if let error = error as? SearchResponseError {
+            switch error {
+            case .api, .challenge: return .response
+            case .unmatched: return .uncertain
+            }
+        }
+        if error is URLError { return .network }
+        return .uncertain
+    }
+
+    public static func message(_ error: Error) -> String {
+        let category = classify(error)
+        let detail = error is URLError ? "请求未完成，请检查网络后重试。" : error.localizedDescription
+        return category.rawValue + "\n" + detail + "\n本次失败不能据此认定书源失效。"
+    }
+}

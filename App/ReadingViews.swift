@@ -46,7 +46,7 @@ struct SourceSearchView: View {
                 page = requested
                 if results.isEmpty { error = "书源返回的本页书籍列表为空，可更换关键词后重试。" }
                 onStatus(results.isEmpty ? "本次搜索列表为空" : "本次搜索成功，目录与正文待验证")
-            } catch { self.error = error.localizedDescription; onStatus("最近搜索失败") }
+            } catch { self.error = ReaderFailure.message(error); onStatus("搜索：" + ReaderFailure.classify(error).rawValue) }
         }
     }
 }
@@ -79,7 +79,7 @@ struct ChapterListView: View {
             chapters = try await BookReader(source: source).chapters(book)
             onStatus("本次目录成功，正文待验证")
         }
-        catch { self.error = error.localizedDescription; onStatus("最近目录失败") }
+        catch { self.error = ReaderFailure.message(error); onStatus("目录：" + ReaderFailure.classify(error).rawValue) }
     }
 }
 
@@ -125,8 +125,8 @@ struct ChapterReaderView: View {
             onStatus("本次已读到正文：\(chapters[requested].title)")
         } catch {
             guard !Task.isCancelled, requested == index else { return }
-            self.error = error.localizedDescription
-            onStatus("最近正文失败")
+            self.error = ReaderFailure.message(error)
+            onStatus("正文：" + ReaderFailure.classify(error).rawValue)
         }
         busy = false
     }

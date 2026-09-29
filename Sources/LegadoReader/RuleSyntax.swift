@@ -11,7 +11,7 @@ enum RuleSyntax {
             if escaped { escaped = false; i += 1; continue }
             if c == "\\" { escaped = true; i += 1; continue }
             if let q = quote { if c == q { quote = nil }; i += 1; continue }
-            if c == "\"" || c == "'" { quote = c; i += 1; continue }
+            if c == "\"" || c == "'" || c == "`" { quote = c; i += 1; continue }
             if depth == 0, result.count + 1 < limit, i + token.count <= chars.count,
                Array(chars[i..<(i + token.count)]) == token {
                 result.append(String(chars[start..<i])); i += token.count; start = i; continue

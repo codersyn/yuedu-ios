@@ -43,19 +43,19 @@ public struct BookReader {
         let groups: [(String, [String])]
         switch stage {
         case .search: groups = [("ruleSearch", ["bookList", "name", "bookUrl", "author"])]
-        case .chapters: groups = [("ruleBookInfo", ["tocUrl"]), ("ruleToc", ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"])]
+        case .chapters: groups = [("ruleBookInfo", ["init", "tocUrl"]), ("ruleToc", ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"])]
         case .content: groups = [("ruleContent", ["content", "nextContentUrl"])]
         }
         for (group, keys) in groups {
             for key in keys {
                 do { try ReaderRules.validate(rule(group, key)) }
-                catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
+                catch { throw ReaderError.rule(group + "." + key, error) }
             }
         }
         let hooks: [(String, [String])]
         switch stage {
         case .search: hooks = []
-        case .chapters: hooks = [("ruleBookInfo", ["init"]), ("ruleToc", ["preUpdateJs"])]
+        case .chapters: hooks = [("ruleToc", ["preUpdateJs"])]
         case .content: hooks = [("ruleContent", ["webJs", "sourceRegex"])]
         }
         for (group, keys) in hooks {
@@ -103,12 +103,12 @@ public struct BookReader {
         do {
             let value = try (mandatory ? required(group, key) : rule(group, key))
             return try ReaderRules.string(value, in: node, context: context)
-        } catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
+        } catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
     private func list(_ group: String, _ key: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
         do { return try ReaderRules.nodes(required(group, key), in: node, context: context) }
-        catch { throw ReaderError.rule(group + "." + key, error.localizedDescription) }
+        catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
     public static func resolve(_ value: String, base: URL) throws -> URL {
@@ -145,7 +145,11 @@ public struct BookReader {
         try validateSource(stage: .chapters)
         let ctx = context(book: book)
         let detail = try await request(book.url)
-        let root = try ReaderRules.document(detail.html, base: detail.url)
+        let root: RuleNode
+        do {
+            root = try ReaderRules.initialized(rule("ruleBookInfo", "init"),
+                in: ReaderRules.document(detail.html, base: detail.url), context: ctx)
+        } catch { throw ReaderError.rule("ruleBookInfo.init", error) }
         let tocRule = rule("ruleBookInfo", "tocUrl")
         var url = detail.url
         if !tocRule.isEmpty { url = try Self.resolve(field("ruleBookInfo", "tocUrl", in: root, context: ctx), base: detail.url) }
@@ -182,7 +186,7 @@ public struct BookReader {
             let document = try ReaderRules.document(page.html, base: page.url)
             var body: String
             do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }
-            catch { throw ReaderError.rule("ruleContent.content", error.localizedDescription) }
+            catch { throw ReaderError.rule("ruleContent.content", error) }
             let replacement = rule("ruleContent", "replaceRegex")
             if !replacement.isEmpty {
                 body = try RuleSyntax.replace(body, parts: RuleSyntax.regexParts("##" + replacement))

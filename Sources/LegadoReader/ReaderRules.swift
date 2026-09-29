@@ -14,35 +14,53 @@ enum ReaderRules {
         }
         return .html(try HTMLRules.document(text, base: base))
     }
-    static func validate(_ rule: String) throws {
+    static func validate(_ rule: String, depth: Int = 0) throws {
+        guard depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
+        if let chain = try RulePipeline.split(rule) {
+            if !chain.prefix.isEmpty { try validate(chain.prefix, depth: depth + 1) }
+            try validate(chain.suffix, depth: depth + 1)
+            return
+        }
         if let js = try HTMLRules.script(rule) {
-            if !js.prefix.isEmpty { try validate(js.prefix) }
+            if !js.prefix.isEmpty { try validate(js.prefix, depth: depth + 1) }
             return
         }
         let extraction = try RuleSyntax.regexParts(rule)[0]
         if let template = try RuleTemplate.parse(extraction) {
             for case .expression(let expression) in template where RuleTemplate.isRule(expression) {
-                try validate(expression)
+                try validate(expression, depth: depth + 1)
             }
             return
         }
         for op in ["||", "&&", "%%"] {
             let parts = RuleSyntax.split(extraction, by: op)
-            if parts.count > 1 { for part in parts { try validate(part) }; return }
+            if parts.count > 1 { for part in parts { try validate(part, depth: depth + 1) }; return }
         }
         if extraction.hasPrefix("$") || extraction.lowercased().hasPrefix("@json:") {
             for part in RuleSyntax.split(extraction, by: "||") { _ = try JSONPath.parse(part) }
         } else { try HTMLRules.validate(rule) }
     }
     static func nodes(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
+        if let chain = try RulePipeline.split(rule) {
+            let nested = try RulePipeline.nested(context)
+            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
+            return try nodes(chain.suffix, in: transformed, context: nested)
+        }
         switch node {
         case .html(let element): return try HTMLRules.nodes(rule, in: element, context: context).map(RuleNode.html)
         case .json(let value, let base):
             guard !rule.isEmpty else { throw ReaderError.missing("JSON 列表规则") }
             let selected: [Any]
             if let js = try HTMLRules.script(rule) {
-                guard js.prefix.isEmpty else { throw ReaderError.unsupported("JSON 列表 JS 前置链") }
-                let raw = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
+                let raw: Any
+                if js.prefix.isEmpty {
+                    raw = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
+                } else {
+                    raw = try nodes(js.prefix, in: node, context: RulePipeline.nested(context)).map { selected -> Any in
+                        guard case .json(let item, _) = selected else { throw ReaderError.unsupported("JSON 列表前置规则返回 HTML") }
+                        return item
+                    }
+                }
                 let output = try evaluateJSON(js.code, result: raw, base: base, context: context)
                 selected = output.map { $0 as? [Any] ?? [$0] } ?? []
             } else {
@@ -70,6 +88,11 @@ enum ReaderRules {
     }
     static func string(_ rule: String, in node: RuleNode, context: RuleContext) throws -> String {
         guard !rule.isEmpty else { return "" }
+        if let chain = try RulePipeline.split(rule) {
+            let nested = try RulePipeline.nested(context)
+            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
+            return try string(chain.suffix, in: transformed, context: nested)
+        }
         switch node {
         case .html(let element): return try HTMLRules.string(rule, in: element, context: context)
         case .json(let value, let base):
@@ -105,7 +128,7 @@ enum ReaderRules {
             return try HTMLRules.scriptString(JSONPath.query(rule, in: value))
         }
     }
-    private static func evaluateJSON(_ code: String, result: String, base: URL, context: RuleContext) throws -> Any? {
+    static func evaluateJSON(_ code: String, result: Any, base: URL, context: RuleContext) throws -> Any? {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
@@ -117,11 +140,40 @@ enum ReaderRules {
     }
 
     static func content(_ rule: String, in node: RuleNode, context: RuleContext) throws -> String {
+        if let chain = try RulePipeline.split(rule) {
+            let nested = try RulePipeline.nested(context)
+            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
+            return try content(chain.suffix, in: transformed, context: nested)
+        }
         if case .html(let element) = node { return try HTMLRules.content(rule, in: element, context: context) }
         let value = try string(rule, in: node, context: context)
         if value.contains("<p") || value.contains("<br") || value.contains("<div") {
             return try HTMLRules.content("body@text", in: SwiftSoup.parse(value), context: context)
         }
         return value
+    }
+
+    static func initialized(_ rule: String, in node: RuleNode, context: RuleContext) throws -> RuleNode {
+        guard !rule.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return node }
+        if let chain = try RulePipeline.split(rule) {
+            let nested = try RulePipeline.nested(context)
+            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
+            return try initialized(chain.suffix, in: transformed, context: nested)
+        }
+        if let js = try HTMLRules.script(rule) {
+            return try RulePipeline.transformed(js.code, prefix: js.prefix, node: node, context: context)
+        }
+        if case .json(let value, let base) = node {
+            guard let selected = try JSONPath.query(rule, in: value).first, !(selected is NSNull) else {
+                throw ReaderError.empty("详情初始化")
+            }
+            if let text = selected as? String {
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ReaderError.empty("详情初始化") }
+                return try document(text, base: base)
+            }
+            return .json(selected, base)
+        }
+        guard let selected = try nodes(rule, in: node, context: context).first else { throw ReaderError.empty("详情初始化") }
+        return selected
     }
 }

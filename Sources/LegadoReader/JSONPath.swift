@@ -7,7 +7,9 @@ enum JSONPath {
     static func parse(_ input: String) throws -> [Step] {
         var path = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if path.lowercased().hasPrefix("@json:") { path = String(path.dropFirst(6)) }
-        if !path.hasPrefix("$") { path = "$." + path }
+        if !path.hasPrefix("$") {
+            path = (path.hasPrefix("[") || path.hasPrefix(".") ? "$" : "$.") + path
+        }
         let chars = Array(path); var i = 1; var steps: [Step] = []
         while i < chars.count {
             if chars[i] == "." {

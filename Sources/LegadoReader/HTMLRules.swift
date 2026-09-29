@@ -3,7 +3,7 @@ import SwiftSoup
 
 public enum ReaderError: Error, LocalizedError {
     case unsupported(String)
-    case rule(String, String)
+    case rule(String, Error)
     case missing(String)
     case invalidURL
     case empty(String)
@@ -11,7 +11,7 @@ public enum ReaderError: Error, LocalizedError {
     case encoding
     public var errorDescription: String? {
         switch self {
-        case .rule(let field, let reason): return "\(field)：\(reason)"
+        case .rule(let field, let reason): return "\(field)：\(reason.localizedDescription)"
         case .unsupported(let field): return "暂不支持这条书源规则：\(field)。"
         case .missing(let field): return "书源缺少必要规则：\(field)。"
         case .invalidURL: return "规则没有得到有效的 HTTP／HTTPS 地址。"
