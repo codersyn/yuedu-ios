@@ -51,13 +51,13 @@ extension ReaderTests {
             let url = request.url!; let body: String
             if url.path == "/search" {
                 body = #"{"group":{"book_data":[{"book_id":"123","book_name":"甲","author":"A"}]},"data":[{"book_id":"456","book_name":"乙","author":"B"}]}"#
-            } else if url.path == "/reading/bookapi/multi-detail/v/" {
+            } else if URLComponents(url: url, resolvingAgainstBaseURL: false)?.path == "/reading/bookapi/multi-detail/v/" {
                 let id = URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems!.first { $0.name == "book_id" }!.value!
                 body = "{\"id\":\"\(id)\"}"
             } else if url.path.hasPrefix("/toc/") {
                 body = "{\"items\":[{\"id\":\"\(url.lastPathComponent)\",\"name\":\"第一章\"}]}"
             } else if url.path.hasPrefix("/content/") { body = "{\"text\":\"正文 \(url.lastPathComponent)\"}" }
-            else { throw NSError(domain: "Unexpected template request", code: 1) }
+            else { throw NSError(domain: "Unexpected template request: \(url.absoluteString)", code: 1) }
             return ReaderPage(html: body, url: url)
         }
         let books = try await reader.search("测试")
