@@ -11,6 +11,8 @@
 
 ## 进行中
 
+- 正在修复 0.3.1：截图报告的 `ruleSearch.bookUrl` 模板 `{{$.book_id}}` 及同源 JSON 列表合并；验证计划见 `docs/reader-engine.md`。
+
 - 0.3.0 的规则扩展已通过固定样本和 iPhone 构建；继续补齐真实书源兼容。读书网《论语》探测失败：响应缺少书源指定的 `.searchlist`，未完成搜索至正文。当前样本中 529 个书源首先被旧版 header 检查拦截，其中静态 JSON 请求头对象共 476 个；这不是网站可用率。
 - 候选 `CHANG-JUI-LIN/Yuedu-reader` 已完成首轮静态审查，尚未实编和确认为最终底座。固定提交、具体差异和构建方案见 [源码与书源评估](docs/source-compatibility.md) 。
 - 对照 Android 行为验证运行时，继续补齐 Java 宿主 API、XPath、换源和缓存；真实站点完整流程尚待验证。

@@ -20,6 +20,12 @@ enum ReaderRules {
             return
         }
         let extraction = try RuleSyntax.regexParts(rule)[0]
+        if let template = try RuleTemplate.parse(extraction) {
+            for case .expression(let expression) in template where RuleTemplate.isRule(expression) {
+                try validate(expression)
+            }
+            return
+        }
         for op in ["||", "&&", "%%"] {
             let parts = RuleSyntax.split(extraction, by: op)
             if parts.count > 1 { for part in parts { try validate(part) }; return }
@@ -40,13 +46,23 @@ enum ReaderRules {
                 let output = try evaluateJSON(js.code, result: raw, base: base, context: context)
                 selected = output.map { $0 as? [Any] ?? [$0] } ?? []
             } else {
-                let alternatives = RuleSyntax.split(rule, by: "||")
-                var result: [Any] = []
-                for part in alternatives {
-                    result = try JSONPath.query(part, in: value).flatMap { $0 as? [Any] ?? [$0] }
-                    if !result.isEmpty { break }
+                for op in ["||", "&&", "%%"] {
+                    let parts = RuleSyntax.split(rule, by: op)
+                    if parts.count > 1 {
+                        var groups: [[RuleNode]] = []; var count = 0
+                        for part in parts {
+                            let group = try nodes(part, in: node, context: context)
+                            if op == "||", !group.isEmpty { return group }
+                            count += group.count
+                            guard count <= 10000 else { throw ReaderError.unsupported("JSON 列表过大") }
+                            groups.append(group)
+                        }
+                        if op == "||" { return [] }
+                        if op == "&&" { return groups.flatMap { $0 } }
+                        return (0..<(groups.map(\.count).max() ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }
+                    }
                 }
-                selected = result
+                selected = try JSONPath.query(rule, in: value).flatMap { $0 as? [Any] ?? [$0] }
             }
             guard selected.count <= 10000 else { throw ReaderError.unsupported("JSON 列表过大") }
             return selected.map { .json($0, base) }
@@ -75,6 +91,15 @@ enum ReaderRules {
                         values.append(result)
                     }
                     return op == "||" ? "" : values.joined(separator: "\n")
+                }
+            }
+            if let template = try RuleTemplate.parse(rule) {
+                guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
+                var nested = context; nested.depth += 1
+                let raw = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
+                return try RuleTemplate.render(template) { expression in
+                    if RuleTemplate.isRule(expression) { return try string(expression, in: node, context: nested) }
+                    return try HTMLRules.scriptString(evaluateJSON(expression, result: raw, base: base, context: nested))
                 }
             }
             return try HTMLRules.scriptString(JSONPath.query(rule, in: value))

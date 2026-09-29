@@ -152,6 +152,8 @@ struct ReaderTests {
         try check(postObject["query"] == "中文\"&", "JSON POST escaping")
         print("PASS JSON search-to-content flow, JSONPath and JSON POST")
 
+        try await templates()
+
         let cyclic = BookReader(source: source) { request in
             let url = request.url!
             return ReaderPage(html: "<div id=body>loop</div><a class=next href='\(url.absoluteString)'>next</a>", url: url)

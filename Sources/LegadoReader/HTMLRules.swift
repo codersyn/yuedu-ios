@@ -22,7 +22,7 @@ public enum ReaderError: Error, LocalizedError {
     }
 }
 
-/// Deliberately bounded HTML subset. Unsupported syntax throws, never evaluates JS.
+/// Bounded HTML rules with explicit, time-limited script evaluation.
 public enum HTMLRules {
     public static func document(_ html: String, base: URL) throws -> Element {
         try SwiftSoup.parse(html, base.absoluteString)
@@ -31,6 +31,7 @@ public enum HTMLRules {
     public static func validate(_ rule: String) throws {
         if try script(rule) != nil { return }
         let extraction = try RuleSyntax.regexParts(rule)[0]
+        if try RuleTemplate.parse(extraction) != nil { try ReaderRules.validate(rule); return }
         let lower = extraction.lowercased()
         for marker in ["@js:", "<js>", "{{", "@get:", "@put:", "@json:", "@xpath:"] {
             if lower.contains(marker) { throw ReaderError.unsupported(marker) }
@@ -168,6 +169,14 @@ public enum HTMLRules {
                     return (0..<(groups.map(\.count).max() ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }.joined(separator: "\n")
                 }
                 return values.joined(separator: "\n")
+            }
+        }
+        if let template = try RuleTemplate.parse(rule) {
+            guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
+            var nested = context; nested.depth += 1
+            return try RuleTemplate.render(template) { expression in
+                if RuleTemplate.isRule(expression) { return try string(expression, in: root, context: nested) }
+                return try scriptString(evaluate(expression, result: root.outerHtml(), root: root, context: nested))
             }
         }
         var tokens = try parts(rule)
