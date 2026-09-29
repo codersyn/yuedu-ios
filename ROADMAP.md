@@ -37,6 +37,8 @@
 
 ## 最近验证
 
+- 2026-09-29 09:03：[真实书源运行 36505725985](https://github.com/codersyn/yuedu-ios/actions/runs/36505725985) 的 22 组离线回归通过，读书网《论语》搜索返回 0 项，完整流程失败。新增响应标题和节点数量诊断以区分网站响应与选择器问题；本机 curl 和 Foundation 请求均因证书验证失败，未关闭 TLS 校验。
+
 - 2026-09-29 08:58：[运行 36449089063](https://github.com/codersyn/yuedu-ios/actions/runs/36449089063) 验证提交 `0042973`，22 组回归全部 PASS，含 JS 死循环终止、JSON 搜索至正文及 JSON POST；iPhone 编译成功。可选真实书源探测入口已通过 shell 与 YAML 静态检查，尚未执行。
 
 - 2026-09-28 23:14：[最终运行 36367211555](https://github.com/codersyn/yuedu-ios/actions/runs/36367211555) 验证提交 `33f213c`，15 组回归和 iPhone 编译全部通过。下载后验证 ZIP、版本 0.2.0（2）、ARM64／IOS／最低 iOS 16／SDK 26.5，以及 MIT 许可证完整性；动态依赖仅含系统库，SwiftSoup 静态链接。IPA SHA-256：`e34983b110ef6c6f621bb433e009c2b69458752e517d4206c1a5191157437f76`。本轮 3 次运行分别验证实现及两个后续修正，全部 success；未核实账单扣减。

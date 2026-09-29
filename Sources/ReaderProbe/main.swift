@@ -1,4 +1,5 @@
 import Foundation
+import SwiftSoup
 
 /// Explicit opt-in live check; outputs only stage counts, never book text or headers.
 @main
@@ -14,7 +15,14 @@ struct ReaderProbe {
             guard let source = sources.first(where: { $0.name == CommandLine.arguments[2] }) else {
                 throw ReaderError.missing("指定书源名称")
             }
-            let reader = BookReader(source: source)
+            let reader = BookReader(source: source, fetch: { request in
+                let page = try await BookReader.download(request)
+                let document = try HTMLRules.document(page.html, base: page.url)
+                let title = try document.title().replacingOccurrences(of: "\n", with: " ")
+                print("Response: \(page.html.utf8.count) bytes; title: \(title.prefix(120))")
+                print("HTML links: \(try document.select("a").count); search containers: \(try document.select(".searchlist").count)")
+                return page
+            })
             let books = try await reader.search(CommandLine.arguments[3])
             print("Search results: \(books.count)")
             guard let book = books.first(where: { $0.title.contains(CommandLine.arguments[3]) }) else {
