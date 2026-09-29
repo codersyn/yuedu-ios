@@ -22,7 +22,11 @@ public struct ReaderChapter: Identifiable {
 public struct ReaderPage {
     public let html: String
     public let url: URL
-    public init(html: String, url: URL) { self.html = html; self.url = url }
+    public let status: Int
+    public let headers: [String: String]
+    public init(html: String, url: URL, status: Int = 200, headers: [String: String] = [:]) {
+        self.html = html; self.url = url; self.status = status; self.headers = headers
+    }
 }
 
 public struct BookReader {
@@ -30,14 +34,29 @@ public struct BookReader {
     private let source: SourceRecord
     private let fetch: Fetch
     private let sourceVariables = RuleVariables()
-    public init(source: SourceRecord, fetch: @escaping Fetch = BookReader.download) {
-        self.source = source; self.fetch = fetch
+    private let hostFetch: (URLRequest, TimeInterval) throws -> ReaderPage
+    public init(source: SourceRecord,
+                hostFetch: @escaping (URLRequest, TimeInterval) throws -> ReaderPage = BookReader.downloadSynchronously,
+                fetch: @escaping Fetch = BookReader.download) {
+        self.source = source; self.fetch = fetch; self.hostFetch = hostFetch
     }
 
     public static func download(_ request: URLRequest) async throws -> ReaderPage {
         let page = try await SourceDownload.page(request)
         let html = try ReaderRequest.decode(page.data, declared: page.encoding)
-        return ReaderPage(html: html, url: page.url)
+        return ReaderPage(html: html, url: page.url, status: page.status, headers: page.headers)
+    }
+
+    public static func downloadSynchronously(_ request: URLRequest, timeout: TimeInterval) throws -> ReaderPage {
+        let page = try SourceDownload.pageSynchronously(request, timeout: timeout, acceptHTTPError: true)
+        return ReaderPage(html: try ReaderRequest.decode(page.data, declared: page.encoding), url: page.url,
+            status: page.status, headers: page.headers)
+    }
+
+    private func readingContext(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) throws -> RuleContext {
+        var context = context(book: book, chapter: chapter)
+        context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: try headers(), fetch: hostFetch)
+        return context
     }
 
     public enum Stage { case search, chapters, content }
@@ -134,7 +153,7 @@ public struct BookReader {
         try validateSource()
         guard !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, page > 0 else { throw ReaderError.empty("搜索词") }
         guard let template = source.fields["searchUrl"] as? String, !template.isEmpty else { throw ReaderError.missing("searchUrl") }
-        let ctx = context()
+        let ctx = try readingContext()
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
             base: SourceLink.resolve(source.sourceURL), headers: headers(), context: ctx)
         let response = try await fetch(request)
@@ -159,7 +178,7 @@ public struct BookReader {
 
     public func chapters(_ book: ReaderBook) async throws -> [ReaderChapter] {
         try validateSource(stage: .chapters)
-        let ctx = context(book: book)
+        let ctx = try readingContext(book: book)
         let detail = try await request(book.url)
         let root: RuleNode
         do {
@@ -199,7 +218,7 @@ public struct BookReader {
 
     public func content(_ chapter: ReaderChapter) async throws -> String {
         try validateSource(stage: .content)
-        let ctx = context(chapter: chapter)
+        let ctx = try readingContext(chapter: chapter)
         var url = chapter.url; var visited = Set<URL>(); var result: [String] = []
         for _ in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }

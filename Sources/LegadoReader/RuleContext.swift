@@ -7,6 +7,7 @@ public struct RuleContext {
     var library = ""
     var depth = 0
     var variables = RuleVariables()
+    var network: ScriptNetwork?
     public init() {}
 }
 
@@ -35,7 +36,7 @@ extension HTMLRules {
             return element ? (doc.body()?.children().first() ?? doc) : doc
         }
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base,
-            bindings: context.bindings, library: context.library, variables: context.variables,
+            bindings: context.bindings, library: context.library, variables: context.variables, network: context.network,
             extract: { rule, html, element in try string(rule, in: parse(html, element: element), context: nested) },
             elements: { rule, html, element in try nodes(rule, in: parse(html, element: element), context: nested).map { try $0.outerHtml() } })
     }

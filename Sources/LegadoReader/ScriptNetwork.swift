@@ -1,0 +1,52 @@
+import Foundation
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
+
+final class ScriptNetwork {
+    typealias Fetch = (URLRequest, TimeInterval) throws -> ReaderPage
+    private let fetch: Fetch
+    private let base: URL
+    private let headers: [String: String]
+    private var started: TimeInterval?
+    private var count = 0
+    private var bytes = 0
+    init(base: URL, headers: [String: String], fetch: @escaping Fetch) {
+        self.base = base; self.headers = headers; self.fetch = fetch
+    }
+    func request(_ url: String, method: String, body: String, headersJSON: String,
+                 baseURL: String? = nil, context: RuleContext = RuleContext()) throws -> String {
+        guard !Thread.isMainThread else { throw ReaderError.unsupported("脚本网络请求不能阻塞主线程") }
+        guard ["AUTO", "GET", "POST"].contains(method) else { throw ReaderError.unsupported("脚本 HTTP 方法") }
+        guard url.utf8.count <= 65536, body.utf8.count <= 1024 * 1024, headersJSON.utf8.count <= 65536 else {
+            throw ReaderError.unsupported("脚本网络请求参数超过大小限制")
+        }
+        let now = ProcessInfo.processInfo.systemUptime
+        if started == nil { started = now }
+        let remaining = 30 - (now - started!)
+        guard count < 8, remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
+        count += 1
+        let requestBase = try baseURL.map(SourceLink.resolve) ?? base
+        var request = try ReaderRequest.search(template: url, keyword: "", page: 1, base: requestBase, headers: [:], context: context)
+        if method != "AUTO" { request.httpMethod = method }
+        if method == "GET" { request.httpBody = nil }
+        if method == "POST" {
+            request.httpBody = Data(body.utf8)
+            if request.value(forHTTPHeaderField: "Content-Type") == nil {
+                request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+            }
+        }
+        if let url = request.url, url.scheme == base.scheme, url.host == base.host, url.port == base.port {
+            for (key, value) in headers where request.value(forHTTPHeaderField: key) == nil { request.setValue(value, forHTTPHeaderField: key) }
+        }
+        let explicit = try JSONSerialization.jsonObject(with: Data(headersJSON.utf8))
+        for (key, value) in try SourceHeaders.decode(explicit) { request.setValue(value, forHTTPHeaderField: key) }
+        request.timeoutInterval = min(15, remaining)
+        let response = try fetch(request, request.timeoutInterval)
+        let size = response.html.utf8.count
+        guard size <= 8 * 1024 * 1024 - bytes else { throw ReaderError.unsupported("脚本网络响应总量超过 8 MiB") }
+        bytes += size
+        let value: [String: Any] = ["body": response.html, "code": response.status, "headers": response.headers, "url": response.url.absoluteString]
+        return String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self)
+    }
+}

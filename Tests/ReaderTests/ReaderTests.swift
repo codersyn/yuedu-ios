@@ -159,6 +159,7 @@ struct ReaderTests {
         try await pipelines()
         try await variables()
         try await xpath()
+        try await scriptNetwork()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

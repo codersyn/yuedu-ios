@@ -19,7 +19,7 @@ enum ScriptRuntime {
         (@convention(c) (JSContextRef?, UnsafeMutableRawPointer?) -> Bool)?, UnsafeMutableRawPointer?) -> Void
 
     static func evaluate(_ code: String, result: Any = "", baseURL: String = "",
-                         bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(),
+                         bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil,
                          extract: ((String, String, Bool) throws -> String)? = nil,
                          elements: ((String, String, Bool) throws -> [String])? = nil) throws -> Any? {
         guard code.utf8.count + library.utf8.count <= 256 * 1024 else { throw ScriptError.tooLarge }
@@ -37,6 +37,20 @@ enum ScriptRuntime {
         }
         context.setObject(getVariable, forKeyedSubscript: "__getVariable" as NSString)
         context.setObject(putVariable, forKeyedSubscript: "__putVariable" as NSString)
+        let networkBlock: @convention(block) (String, String, String, String) -> String = { [weak context] url, method, body, headers in
+            do {
+                guard let network else { throw ReaderError.unsupported("当前执行阶段没有脚本网络上下文") }
+                var requestContext = RuleContext()
+                requestContext.bindings = bindings; requestContext.library = library
+                requestContext.variables = variables; requestContext.network = network
+                return try network.request(url, method: method, body: body, headersJSON: headers,
+                    baseURL: baseURL.isEmpty ? nil : baseURL, context: requestContext)
+            } catch {
+                context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context)
+                return ""
+            }
+        }
+        context.setObject(networkBlock, forKeyedSubscript: "__network" as NSString)
         let stringBlock: @convention(block) (String, String, Bool) -> String = { [weak context] rule, html, element in
             do {
                 guard let extract else { throw ScriptError.failed("当前阶段没有 java.getString 解析上下文") }
@@ -87,9 +101,18 @@ enum ScriptRuntime {
             select:function(rule){return __elements(rule,html,true).map(__element);},
             toString:function(){return html;}};
         }
+        function __response(url,method,body,headers) {
+          var value=JSON.parse(__network(String(url),method,String(body),JSON.stringify(headers || {})));
+          return {body:function(){return value.body;},code:function(){return value.code;},
+            header:function(name){return value.headers[String(name).toLowerCase()] || '';},
+            headers:function(){return value.headers;},url:function(){return value.url;}};
+        }
         var java = {
-          get:function(key){if(arguments.length!==1)throw new Error('java.get HTTP 重载尚未实现');return __getVariable(String(key));},
+          get:function(key,headers){if(arguments.length===2)return __response(key,'GET','',headers);if(arguments.length!==1)throw new Error('java.get 需要变量名或 URL 与请求头');return __getVariable(String(key));},
           put:function(key,value){if(arguments.length!==2)throw new Error('java.put 需要键和值');__putVariable(String(key),String(value));},
+          ajax:function(url){if(arguments.length!==1)throw new Error('java.ajax 需要 URL');return __response(url,'AUTO','',{}).body();},
+          ajaxAll:function(urls){if(!Array.isArray(urls))throw new Error('java.ajaxAll 需要 URL 数组');return urls.map(function(url){return java.ajax(url);});},
+          post:function(url,body,headers){if(arguments.length<2 || arguments.length>3)throw new Error('java.post 需要 URL、正文及可选请求头');return __response(url,'POST',body,headers);},
           getString:function(rule,isUrl){var s=__extract(String(rule),String(result),false);return isUrl===true && s?__resolve(s):s;},
           getStringList:function(rule){var s=__extract(String(rule),String(result),false);return s?s.split('\\n'):[];},
           getElements:function(rule){return __elements(String(rule),String(result),false).map(__element);},

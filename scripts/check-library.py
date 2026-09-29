@@ -4,6 +4,7 @@ import json
 import pathlib
 import subprocess
 import threading
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / '.tmp/import-tests/direct'
@@ -13,6 +14,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        if self.path == '/slow':
+            time.sleep(1)
         if self.path == '/headers':
             self.send_response(200)
             self.end_headers()

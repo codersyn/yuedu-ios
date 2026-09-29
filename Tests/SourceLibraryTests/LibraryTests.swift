@@ -78,6 +78,25 @@ struct LibraryTests {
             catch is SourceHeaders.HeaderError { }
         }
         print("PASS static headers, invalid input and cross-origin stripping")
+        try await Task.detached {
+            var syncRequest = URLRequest(url: URL(string: base + "/redirect")!)
+            let page = try SourceDownload.pageSynchronously(syncRequest)
+            try require(page.data == valid && page.status == 200 && page.url.path == "/ok", "synchronous response metadata")
+            syncRequest.url = URL(string: base + "/error")!
+            let failure = try SourceDownload.pageSynchronously(syncRequest, acceptHTTPError: true)
+            try require(failure.status == 503 && !failure.data.isEmpty, "host response retains HTTP error status/body")
+            syncRequest.url = URL(string: base + "/cross-origin")!
+            syncRequest.allHTTPHeaderFields = headers
+            let pageHeaders = try SourceDownload.pageSynchronously(syncRequest)
+            let stripped = try JSONSerialization.jsonObject(with: pageHeaders.data) as! [String: String]
+            try require(stripped.values.allSatisfy { $0.isEmpty }, "synchronous redirect leaked headers")
+            syncRequest.url = URL(string: base + "/slow")!
+            let started = Date()
+            do { _ = try SourceDownload.pageSynchronously(syncRequest, timeout: 0.05); fatalError("synchronous timeout ignored") }
+            catch let error as URLError { try require(error.code == .timedOut, "wrong timeout error") }
+            try require(Date().timeIntervalSince(started) < 0.8, "synchronous deadline exceeded")
+        }.value
+        print("PASS synchronous host download, error responses, redirect privacy and cancellation timeout")
     }
     static func tryData(_ file: URL) -> Data? { try? Data(contentsOf: file) }
     static func tryPackCount(_ data: Data) -> Int? { try? SourcePack.decode(data).sources.count }

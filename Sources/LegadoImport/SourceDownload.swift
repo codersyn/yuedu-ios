@@ -17,12 +17,15 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         public let data: Data
         public let url: URL
         public let encoding: String?
+        public let status: Int
+        public let headers: [String: String]
     }
     private var buffer = Data()
-    private var continuation: CheckedContinuation<Page, Error>?
+    private var completion: ((Result<Page, Error>) -> Void)?
     private var response: HTTPURLResponse?
     private var session: URLSession?
     private var initialHeaders: [String] = []
+    private var acceptHTTPError = false
 
     public static func fetch(_ input: String) async throws -> Data {
         try await page(input).data
@@ -43,18 +46,53 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
 
     private func start(_ request: URLRequest) async throws -> Page {
         try await withCheckedThrowingContinuation { continuation in
-            self.continuation = continuation
-            self.initialHeaders = Array((request.allHTTPHeaderFields ?? [:]).keys)
-            let config = URLSessionConfiguration.ephemeral
-            config.timeoutIntervalForRequest = 30
-            config.timeoutIntervalForResource = 90
-            config.httpCookieStorage = nil
-            config.httpShouldSetCookies = false
-            config.urlCache = nil
-            let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
-            self.session = session
-            session.dataTask(with: request).resume()
+            self.completion = { continuation.resume(with: $0) }
+            _ = startSession(request)
         }
+    }
+
+    /// For a synchronous JS host on a worker thread. Timeout cancels the session.
+    public static func pageSynchronously(_ request: URLRequest, timeout: TimeInterval = 15, acceptHTTPError: Bool = false) throws -> Page {
+        guard !Thread.isMainThread, timeout > 0, timeout <= 15, let url = request.url else { throw URLError(.cannotLoadFromNetwork) }
+        _ = try SourceLink.resolve(url.absoluteString)
+        _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
+        let delegate = SourceDownload()
+        delegate.acceptHTTPError = acceptHTTPError
+        let result = SynchronousResult()
+        delegate.completion = { result.complete($0) }
+        let session = delegate.startSession(request, timeout: timeout)
+        guard result.ready.wait(timeout: .now() + timeout) == .success else {
+            session.invalidateAndCancel()
+            throw URLError(.timedOut)
+        }
+        return try result.value().get()
+    }
+
+    private final class SynchronousResult {
+        let ready = DispatchSemaphore(value: 0)
+        private let lock = NSLock()
+        private var result: Result<Page, Error>?
+        func complete(_ result: Result<Page, Error>) {
+            lock.lock(); self.result = result; lock.unlock(); ready.signal()
+        }
+        func value() -> Result<Page, Error> {
+            lock.lock(); defer { lock.unlock() }
+            return result ?? .failure(SourceDownloadError.invalidResponse)
+        }
+    }
+
+    private func startSession(_ request: URLRequest, timeout: TimeInterval? = nil) -> URLSession {
+        self.initialHeaders = Array((request.allHTTPHeaderFields ?? [:]).keys)
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = timeout ?? 30
+        config.timeoutIntervalForResource = timeout ?? 90
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        config.urlCache = nil
+        let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+        self.session = session
+        session.dataTask(with: request).resume()
+        return session
     }
 
     public func urlSession(_ session: URLSession, dataTask: URLSessionDataTask,
@@ -63,7 +101,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         guard let http = response as? HTTPURLResponse else {
             completionHandler(.cancel); finish(.failure(SourceDownloadError.invalidResponse)); return
         }
-        guard (200..<300).contains(http.statusCode) else {
+        guard acceptHTTPError || (200..<300).contains(http.statusCode) else {
             completionHandler(.cancel); finish(.failure(SourceDownloadError.status(http.statusCode))); return
         }
         guard response.expectedContentLength <= Int64(SourcePack.maximumBytes) else {
@@ -103,15 +141,17 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if let error { finish(.failure(error)) }
         else if let response, let url = response.url {
-            finish(.success(Page(data: buffer, url: url, encoding: response.textEncodingName)))
+            var headers: [String: String] = [:]
+            for (key, value) in response.allHeaderFields { headers[String(describing: key).lowercased()] = String(describing: value) }
+            finish(.success(Page(data: buffer, url: url, encoding: response.textEncodingName, status: response.statusCode, headers: headers)))
         } else { finish(.failure(SourceDownloadError.invalidResponse)) }
     }
 
     private func finish(_ result: Result<Page, Error>) {
-        guard let continuation else { return }
-        self.continuation = nil
+        guard let completion else { return }
+        self.completion = nil
         session?.invalidateAndCancel()
         session = nil
-        continuation.resume(with: result)
+        completion(result)
     }
 }
