@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "YueduImport",
-    platforms: [.macOS(.v12), .iOS(.v15)],
+    platforms: [.macOS(.v13), .iOS(.v16)],
     products: [
         .library(name: "LegadoImport", targets: ["LegadoImport"]),
         .library(name: "LegadoReader", targets: ["LegadoReader"]),
@@ -13,7 +13,8 @@ let package = Package(
     targets: [
         .target(name: "LegadoImport"),
         .target(name: "SwiftSoup", path: "Vendor/SwiftSoup/Sources"),
-        .target(name: "LegadoReader", dependencies: ["LegadoImport", "SwiftSoup"]),
+        .systemLibrary(name: "CXPath", pkgConfig: "libxml-2.0"),
+        .target(name: "LegadoReader", dependencies: ["LegadoImport", "SwiftSoup", "CXPath"]),
         .executableTarget(name: "SourceAudit", dependencies: ["LegadoImport"]),
         .executableTarget(name: "ImportChecks", dependencies: ["LegadoImport"], path: "Tests/LegadoImportTests")
     ]

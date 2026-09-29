@@ -49,7 +49,7 @@ struct ReaderTests {
         let htmlBody = try HTMLRules.document("<div id=body><p>甲</p><p>乙</p></div>", base: URL(string: "https://fixture.invalid")!)
         let plainBody = try HTMLRules.content("#body@html", in: htmlBody)
         try check(!plainBody.contains("<p>") && plainBody.contains("甲\n"), "HTML content renders plain paragraphs")
-        for rule in ["$.data", "//a"] {
+        for rule in ["$.data", "@xpath:unknown-function()"] {
             do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
@@ -71,7 +71,7 @@ struct ReaderTests {
         var stagedFields = fields
         stagedFields["header"] = #"{"User-Agent":"FixtureAgent"}"#
         stagedFields["loginUrl"] = "https://fixture.invalid/login"
-        stagedFields["ruleContent"] = ["content": "//body"]
+        stagedFields["ruleContent"] = ["content": "$.items[?(@.x)]"]
         let stagedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: stagedFields)).sources[0]
         let staged = BookReader(source: stagedSource) { request in
             try check(request.value(forHTTPHeaderField: "User-Agent") == "FixtureAgent", "source header not applied")
@@ -79,7 +79,7 @@ struct ReaderTests {
         }
         let stagedBooks = try await staged.search("anything")
         try check(stagedBooks.count == 1, "content rule incorrectly blocked search")
-        do { _ = try await staged.content(chapters[0]); throw NSError(domain: "unsupported XPath accepted", code: 1) }
+        do { _ = try await staged.content(chapters[0]); throw NSError(domain: "unsupported JSON filter accepted", code: 1) }
         catch ReaderError.rule(let field, _) { try check(field == "ruleContent.content", "missing field context") }
         print("PASS optional login metadata and phase-specific validation")
 
@@ -158,6 +158,7 @@ struct ReaderTests {
         try await searchResponses()
         try await pipelines()
         try await variables()
+        try await xpath()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

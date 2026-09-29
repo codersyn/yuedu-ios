@@ -1,0 +1,5 @@
+module CXPath [system] {
+    header "XPathBridge.h"
+    link "xml2"
+    export *
+}

@@ -32,6 +32,7 @@ public enum HTMLRules {
         if try script(rule) != nil { return }
         let extraction = try RuleSyntax.regexParts(rule)[0]
         if try RuleTemplate.parse(extraction) != nil { try ReaderRules.validate(rule); return }
+        if XPathRules.expression(extraction) != nil { return }
         let lower = extraction.lowercased()
         for marker in ["@js:", "<js>", "{{", "@get:", "@put:", "@json:", "@xpath:"] {
             if lower.contains(marker) { throw ReaderError.unsupported(marker) }
@@ -137,6 +138,7 @@ public enum HTMLRules {
             }
         }
         guard try RuleSyntax.regexParts(rule).count == 1 else { throw ReaderError.unsupported("列表上的正则后处理") }
+        if XPathRules.expression(rule) != nil { return try XPathRules.nodes(rule, root: root) }
         return try select(parts(rule), root: root, explicitCSS: rule.lowercased().hasPrefix("@css:") || rule.hasPrefix("@@"))
     }
 
@@ -186,6 +188,7 @@ public enum HTMLRules {
                 return try scriptString(evaluate(expression, result: root.outerHtml(), root: root, context: nested))
             }
         }
+        if XPathRules.expression(rule) != nil { return try XPathRules.string(rule, root: root) }
         var tokens = try parts(rule)
         let accessor: String
         if tokens.count > 1 { accessor = tokens.removeLast() }

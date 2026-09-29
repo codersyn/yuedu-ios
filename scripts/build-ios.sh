@@ -13,6 +13,7 @@ xcrun --sdk iphoneos swiftc -sdk "$sdk" -target arm64-apple-ios16.0 \
     -swift-version 5 -O -parse-as-library -module-name Yuedu \
     -module-cache-path "$output/module-cache" \
     -I "$output" -L "$output" -lSwiftSoup \
+    -I Sources/CXPath -Xcc -I"$sdk/usr/include/libxml2" \
     Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift App/*.swift \
     -Xlinker -rpath -Xlinker @executable_path/Frameworks -o "$app/Yuedu"
 cp App/Info.plist "$app/Info.plist"
