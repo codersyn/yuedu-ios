@@ -19,7 +19,7 @@ enum ScriptRuntime {
         (@convention(c) (JSContextRef?, UnsafeMutableRawPointer?) -> Bool)?, UnsafeMutableRawPointer?) -> Void
 
     static func evaluate(_ code: String, result: Any = "", baseURL: String = "",
-                         bindings: [String: Any] = [:], library: String = "",
+                         bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(),
                          extract: ((String, String, Bool) throws -> String)? = nil,
                          elements: ((String, String, Bool) throws -> [String])? = nil) throws -> Any? {
         guard code.utf8.count + library.utf8.count <= 256 * 1024 else { throw ScriptError.tooLarge }
@@ -30,6 +30,13 @@ enum ScriptRuntime {
         context.setObject(result, forKeyedSubscript: "result" as NSString)
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
+        let getVariable: @convention(block) (String) -> String = { variables.get($0) }
+        let putVariable: @convention(block) (String, String) -> Void = { [weak context] key, value in
+            do { try variables.put(key, value) }
+            catch { context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context) }
+        }
+        context.setObject(getVariable, forKeyedSubscript: "__getVariable" as NSString)
+        context.setObject(putVariable, forKeyedSubscript: "__putVariable" as NSString)
         let stringBlock: @convention(block) (String, String, Bool) -> String = { [weak context] rule, html, element in
             do {
                 guard let extract else { throw ScriptError.failed("当前阶段没有 java.getString 解析上下文") }
@@ -81,6 +88,8 @@ enum ScriptRuntime {
             toString:function(){return html;}};
         }
         var java = {
+          get:function(key){if(arguments.length!==1)throw new Error('java.get HTTP 重载尚未实现');return __getVariable(String(key));},
+          put:function(key,value){if(arguments.length!==2)throw new Error('java.put 需要键和值');__putVariable(String(key),String(value));},
           getString:function(rule,isUrl){var s=__extract(String(rule),String(result),false);return isUrl===true && s?__resolve(s):s;},
           getStringList:function(rule){var s=__extract(String(rule),String(result),false);return s?s.split('\\n'):[];},
           getElements:function(rule){return __elements(String(rule),String(result),false).map(__element);},

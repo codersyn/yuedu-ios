@@ -157,6 +157,7 @@ struct ReaderTests {
         try await templates()
         try await searchResponses()
         try await pipelines()
+        try await variables()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

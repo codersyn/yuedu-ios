@@ -16,6 +16,12 @@ enum ReaderRules {
     }
     static func validate(_ rule: String, depth: Int = 0) throws {
         guard depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
+        let variables = try VariableRules.extract(rule)
+        if variables.rule != rule {
+            for (_, value) in variables.values { try validate(value, depth: depth + 1) }
+            try validate(variables.rule, depth: depth + 1)
+            return
+        }
         if let chain = try RulePipeline.split(rule) {
             if !chain.prefix.isEmpty { try validate(chain.prefix, depth: depth + 1) }
             try validate(chain.suffix, depth: depth + 1)
@@ -41,6 +47,11 @@ enum ReaderRules {
         } else { try HTMLRules.validate(rule) }
     }
     static func nodes(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
+        let variables = try VariableRules.extract(rule)
+        if variables.rule != rule {
+            try VariableRules.apply(variables.values, in: node, context: context)
+            return variables.rule.isEmpty ? [node] : try nodes(variables.rule, in: node, context: RulePipeline.nested(context))
+        }
         if let chain = try RulePipeline.split(rule) {
             let nested = try RulePipeline.nested(context)
             let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
@@ -88,6 +99,11 @@ enum ReaderRules {
     }
     static func string(_ rule: String, in node: RuleNode, context: RuleContext) throws -> String {
         guard !rule.isEmpty else { return "" }
+        let variables = try VariableRules.extract(rule)
+        if variables.rule != rule {
+            try VariableRules.apply(variables.values, in: node, context: context)
+            return try string(variables.rule, in: node, context: RulePipeline.nested(context))
+        }
         if let chain = try RulePipeline.split(rule) {
             let nested = try RulePipeline.nested(context)
             let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
@@ -120,7 +136,7 @@ enum ReaderRules {
                 guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
                 var nested = context; nested.depth += 1
                 let raw = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
-                return try RuleTemplate.render(template) { expression in
+                return try RuleTemplate.render(template, variable: context.variables.get) { expression in
                     if RuleTemplate.isRule(expression) { return try string(expression, in: node, context: nested) }
                     return try HTMLRules.scriptString(evaluateJSON(expression, result: raw, base: base, context: nested))
                 }
@@ -132,7 +148,7 @@ enum ReaderRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
-            bindings: context.bindings, library: context.library,
+            bindings: context.bindings, library: context.library, variables: context.variables,
             extract: { rule, text, _ in
                 let value = (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])) ?? text
                 return try string(rule, in: .json(value, base), context: nested)
@@ -155,6 +171,11 @@ enum ReaderRules {
 
     static func initialized(_ rule: String, in node: RuleNode, context: RuleContext) throws -> RuleNode {
         guard !rule.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return node }
+        let variables = try VariableRules.extract(rule)
+        if variables.rule != rule {
+            try VariableRules.apply(variables.values, in: node, context: context)
+            return try initialized(variables.rule, in: node, context: RulePipeline.nested(context))
+        }
         if let chain = try RulePipeline.split(rule) {
             let nested = try RulePipeline.nested(context)
             let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)

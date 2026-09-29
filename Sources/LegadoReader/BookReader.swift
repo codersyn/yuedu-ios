@@ -8,11 +8,15 @@ public struct ReaderBook: Identifiable {
     public let author: String
     public let url: URL
     public var id: String { url.absoluteString }
+    var variables: [String: String] = [:]
+    var sourceVariables: [String: String] = [:]
 }
 public struct ReaderChapter: Identifiable {
     public let title: String
     public let url: URL
     public var id: String { url.absoluteString }
+    var variables: [String: String] = [:]
+    var book: ReaderBook? = nil
 }
 
 public struct ReaderPage {
@@ -25,6 +29,7 @@ public struct BookReader {
     public typealias Fetch = (URLRequest) async throws -> ReaderPage
     private let source: SourceRecord
     private let fetch: Fetch
+    private let sourceVariables = RuleVariables()
     public init(source: SourceRecord, fetch: @escaping Fetch = BookReader.download) {
         self.source = source; self.fetch = fetch
     }
@@ -65,6 +70,13 @@ public struct BookReader {
 
     private func context(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) -> RuleContext {
         var context = RuleContext()
+        let book = book ?? chapter?.book
+        context.variables = sourceVariables
+        if let book {
+            let inherited = RuleVariables(book.sourceVariables, parent: sourceVariables)
+            context.variables = RuleVariables(book.variables, parent: inherited)
+        }
+        if let chapter { context.variables = RuleVariables(chapter.variables, parent: context.variables) }
         context.bindings["source"] = source.fields
         if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString] }
         if let chapter { context.bindings["chapter"] = ["title": chapter.title, "url": chapter.url.absoluteString] }
@@ -77,7 +89,7 @@ public struct BookReader {
             guard js.prefix.isEmpty else { throw ReaderError.unsupported("header 混合规则") }
             let ctx = context()
             guard let value = try ScriptRuntime.evaluate(js.code, baseURL: source.sourceURL,
-                bindings: ctx.bindings, library: ctx.library) else { throw ReaderError.unsupported("header JS 未返回请求头") }
+                bindings: ctx.bindings, library: ctx.library, variables: ctx.variables) else { throw ReaderError.unsupported("header JS 未返回请求头") }
             return try SourceHeaders.decode(value)
         }
         return try SourceHeaders.decode(source.fields["header"])
@@ -131,11 +143,15 @@ public struct BookReader {
         if found.isEmpty { try SearchResponse.checkEmpty(root, rule: required("ruleSearch", "bookList")) }
         var seen = Set<URL>(); var books: [ReaderBook] = []
         for node in found {
-            let title = try field("ruleSearch", "name", in: node, context: ctx, required: true)
-            let link = try Self.resolve(field("ruleSearch", "bookUrl", in: node, context: ctx, required: true), base: response.url)
+            var itemContext = ctx
+            itemContext.variables = RuleVariables(parent: ctx.variables)
+            let title = try field("ruleSearch", "name", in: node, context: itemContext, required: true)
+            let link = try Self.resolve(field("ruleSearch", "bookUrl", in: node, context: itemContext, required: true), base: response.url)
             guard !title.isEmpty else { throw ReaderError.empty("书名") }
             if seen.insert(link).inserted {
-                books.append(ReaderBook(title: title, author: try field("ruleSearch", "author", in: node, context: ctx, required: false), url: link))
+                let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
+                books.append(ReaderBook(title: title, author: author, url: link,
+                    variables: itemContext.variables.snapshot, sourceVariables: ctx.variables.snapshot))
             }
         }
         return books
@@ -161,10 +177,15 @@ public struct BookReader {
             else { page = try await request(url) }
             let document = try ReaderRules.document(page.html, base: page.url)
             for node in try list("ruleToc", "chapterList", in: document, context: ctx) {
-                let title = try field("ruleToc", "chapterName", in: node, context: ctx, required: true)
-                let link = try Self.resolve(field("ruleToc", "chapterUrl", in: node, context: ctx, required: true), base: page.url)
+                var itemContext = ctx
+                itemContext.variables = RuleVariables(parent: ctx.variables)
+                let title = try field("ruleToc", "chapterName", in: node, context: itemContext, required: true)
+                let link = try Self.resolve(field("ruleToc", "chapterUrl", in: node, context: itemContext, required: true), base: page.url)
                 guard !title.isEmpty else { throw ReaderError.empty("章节名") }
-                if seen.insert(link).inserted { chapters.append(ReaderChapter(title: title, url: link)) }
+                if seen.insert(link).inserted {
+                    var currentBook = book; currentBook.variables = ctx.variables.snapshot
+                    chapters.append(ReaderChapter(title: title, url: link, variables: itemContext.variables.snapshot, book: currentBook))
+                }
             }
             let next = try field("ruleToc", "nextTocUrl", in: document, context: ctx, required: false)
             if next.isEmpty {

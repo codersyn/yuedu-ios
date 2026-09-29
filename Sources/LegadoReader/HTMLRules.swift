@@ -102,6 +102,12 @@ public enum HTMLRules {
     }
 
     public static func nodes(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> [Element] {
+        if try VariableRules.extract(rule).rule != rule {
+            return try ReaderRules.nodes(rule, in: .html(root), context: context).map {
+                guard case .html(let node) = $0 else { throw ReaderError.unsupported("HTML 节点规则返回 JSON") }
+                return node
+            }
+        }
         guard !rule.isEmpty else { throw ReaderError.missing("列表选择器") }
         if let js = try script(rule) {
             let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try nodes(js.prefix, in: root, context: context).map { try $0.outerHtml() }
@@ -145,6 +151,7 @@ public enum HTMLRules {
 
     public static func string(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> String {
         guard !rule.isEmpty else { return "" }
+        if try VariableRules.extract(rule).rule != rule { return try ReaderRules.string(rule, in: .html(root), context: context) }
         if let js = try script(rule) {
             let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context)
             return try scriptString(evaluate(js.code, result: input, root: root, context: context))
@@ -174,7 +181,7 @@ public enum HTMLRules {
         if let template = try RuleTemplate.parse(rule) {
             guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
             var nested = context; nested.depth += 1
-            return try RuleTemplate.render(template) { expression in
+            return try RuleTemplate.render(template, variable: context.variables.get) { expression in
                 if RuleTemplate.isRule(expression) { return try string(expression, in: root, context: nested) }
                 return try scriptString(evaluate(expression, result: root.outerHtml(), root: root, context: nested))
             }
