@@ -155,6 +155,7 @@ struct ReaderTests {
         print("PASS JSON search-to-content flow, JSONPath and JSON POST")
 
         try await templates()
+        try await searchResponses()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

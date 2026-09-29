@@ -128,6 +128,7 @@ public struct BookReader {
         let response = try await fetch(request)
         let root = try ReaderRules.document(response.html, base: response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)
+        if found.isEmpty { try SearchResponse.checkEmpty(root, rule: required("ruleSearch", "bookList")) }
         var seen = Set<URL>(); var books: [ReaderBook] = []
         for node in found {
             let title = try field("ruleSearch", "name", in: node, context: ctx, required: true)

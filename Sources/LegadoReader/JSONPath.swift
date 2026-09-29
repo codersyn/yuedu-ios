@@ -58,7 +58,24 @@ enum JSONPath {
     }
 
     static func query(_ path: String, in root: Any) throws -> [Any] {
+        try query(steps: parse(path), in: root)
+    }
+
+    /// An existing empty array is different from a missing key or wrong response schema.
+    static func selectsEmptyArray(_ path: String, in root: Any) throws -> Bool {
         let steps = try parse(path)
+        let values = try query(steps: steps, in: root)
+        if !values.isEmpty, values.allSatisfy({ ($0 as? [Any])?.isEmpty == true }) { return true }
+        guard let last = steps.last else { return false }
+        switch last {
+        case .wildcard, .index, .slice:
+            let parents = try query(steps: Array(steps.dropLast()), in: root)
+            return !parents.isEmpty && parents.allSatisfy { ($0 as? [Any])?.isEmpty == true }
+        default: return false
+        }
+    }
+
+    private static func query(steps: [Step], in root: Any) throws -> [Any] {
         var values: [Any] = [root]
         for step in steps {
             var next: [Any] = []

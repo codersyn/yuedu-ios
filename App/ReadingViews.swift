@@ -42,7 +42,7 @@ struct SourceSearchView: View {
                 var ids = Set(books.map(\.id))
                 books += results.filter { ids.insert($0.id).inserted }
                 page = requested
-                if results.isEmpty { error = "本页没有搜索结果，可能是没有匹配书籍，也可能是书源规则已经失效。" }
+                if results.isEmpty { error = "书源返回的本页书籍列表为空，可更换关键词后重试。" }
             } catch { self.error = error.localizedDescription }
         }
     }
