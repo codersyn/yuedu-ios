@@ -17,7 +17,7 @@ struct ReaderProbe {
             }
             let reader = BookReader(source: source, fetch: { request in
                 let page = try await BookReader.download(request)
-                let document = try HTMLRules.document(page.html, base: page.url)
+                let document = try SwiftSoup.parse(page.html, page.url.absoluteString)
                 let title = try document.title().replacingOccurrences(of: "\n", with: " ")
                 print("Response: \(page.html.utf8.count) bytes; title: \(title.prefix(120))")
                 print("HTML links: \(try document.select("a").count); search containers: \(try document.select(".searchlist").count)")
