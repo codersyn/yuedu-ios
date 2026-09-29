@@ -128,6 +128,9 @@ struct SourceHome: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(source.name)
+                                if let host = URL(string: source.sourceURL)?.host {
+                                    Text(host).font(.caption).foregroundColor(.secondary)
+                                }
                                 Text(model.readingStatus[source.sourceURL] ?? "未验证阅读")
                                     .font(.caption).foregroundColor(.secondary)
                                 if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
