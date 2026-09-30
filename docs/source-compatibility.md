@@ -72,6 +72,6 @@ Apple 当前表格列出 Xcode 27 要求 macOS 26.6 或更高版本。本机不�
 
 `source-audit` 只读取本地文件，不执行脚本、不发起网络请求、不保存书籍。应用下载和持久化分别位于 `SourceDownload.swift`、`SourceLibrary.swift`，界面位于 `App/`。导入不执行脚本，阅读阶段可执行书源中的受限 JS；不加载候选完整引擎或远程 jsLib。
 
-已实现独立导入应用，并接入 HTML、JSONPath 子集与受限 JS 的搜索、详情、目录和正文流程，范围见 `docs/reader-engine.md`。不将尚未隔离依赖的候选完整运行时搬入应用。无签名包与真机状态以 `ROADMAP.md` 为准；更多 Java 宿主 API、XPath、换源、离线缓存仍待接入。
+已实现独立导入应用，并接入 HTML、JSONPath 子集、系统 XPath 与受限 JS 的搜索、详情、目录和正文流程，范围见 `docs/reader-engine.md`。不将尚未隔离依赖的候选完整运行时搬入应用。脚本 HTTP、变量、内存 Cookie 及部分加密工具已接入；其余 Java 宿主 API、XPath 扩展、登录／WebView、换源和离线缓存仍待完成。无签名包与真机状态以 `ROADMAP.md` 为准。
 
 2026-09-27 19:10 验证：`bash scripts/check-import.sh` 编译成功，8 项回归检查通过；2 项 CLI 失败路径和 shell 语法检查通过。真实目录识别 7 组；全量数据保留的 2,595 个唯一有效书源全部通过字段语义往返一致性检查。原始格式、空白和字段顺序不作为字节级保留承诺。
