@@ -97,6 +97,17 @@ struct LibraryTests {
             try require(Date().timeIntervalSince(started) < 0.8, "synchronous deadline exceeded")
         }.value
         print("PASS synchronous host download, error responses, redirect privacy and cancellation timeout")
+        let cookieJar = URLSessionConfiguration.ephemeral.httpCookieStorage!
+        _ = try await SourceDownload.page(URLRequest(url: URL(string: base + "/cookie-set")!), cookieStorage: cookieJar)
+        let jarResponse = try await Task.detached {
+            try SourceDownload.pageSynchronously(URLRequest(url: URL(string: base + "/headers")!), cookieStorage: cookieJar)
+        }.value
+        let jarHeaders = try JSONSerialization.jsonObject(with: jarResponse.data) as! [String: String]
+        try require(jarHeaders["Cookie"]?.contains("session=fixture") == true, "cookie not shared between async and script requests")
+        let isolated = try await SourceDownload.page(URLRequest(url: URL(string: base + "/headers")!), cookieStorage: URLSessionConfiguration.ephemeral.httpCookieStorage)
+        let isolatedHeaders = try JSONSerialization.jsonObject(with: isolated.data) as! [String: String]
+        try require(isolatedHeaders["Cookie"] == "", "independent cookie container leaked state")
+        print("PASS response cookies shared within session and isolated across containers")
     }
     static func tryData(_ file: URL) -> Data? { try? Data(contentsOf: file) }
     static func tryPackCount(_ data: Data) -> Int? { try? SourcePack.decode(data).sources.count }

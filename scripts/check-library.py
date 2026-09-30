@@ -16,6 +16,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/slow':
             time.sleep(1)
+        if self.path == '/cookie-set':
+            self.send_response(200)
+            self.send_header('Set-Cookie', 'session=fixture; Path=/; HttpOnly')
+            self.end_headers()
+            self.wfile.write(b'ok')
+            return
         if self.path == '/headers':
             self.send_response(200)
             self.end_headers()

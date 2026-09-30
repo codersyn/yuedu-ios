@@ -10,6 +10,8 @@ public struct ReaderBook: Identifiable {
     public var id: String { url.absoluteString }
     var variables: [String: String] = [:]
     var sourceVariables: [String: String] = [:]
+    var sourceID = ""
+    var cookies: HTTPCookieStorage?
 }
 public struct ReaderChapter: Identifiable {
     public let title: String
@@ -32,37 +34,41 @@ public struct ReaderPage {
 public struct BookReader {
     public typealias Fetch = (URLRequest) async throws -> ReaderPage
     private let source: SourceRecord
-    private let fetch: Fetch
+    private let fetch: Fetch?
     private let sourceVariables = RuleVariables()
-    private let hostFetch: (URLRequest, TimeInterval) throws -> ReaderPage
+    private let hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)?
+    private let cookies: HTTPCookieStorage?
     public init(source: SourceRecord,
-                hostFetch: @escaping (URLRequest, TimeInterval) throws -> ReaderPage = BookReader.downloadSynchronously,
-                fetch: @escaping Fetch = BookReader.download) {
+                cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
+                hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
+                fetch: Fetch? = nil) {
         self.source = source; self.fetch = fetch; self.hostFetch = hostFetch
+        cookies = cookieStorage
     }
 
-    public static func download(_ request: URLRequest) async throws -> ReaderPage {
-        let page = try await SourceDownload.page(request)
+    public static func download(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil) async throws -> ReaderPage {
+        let page = try await SourceDownload.page(request, cookieStorage: cookieStorage)
         let html = try ReaderRequest.decode(page.data, declared: page.encoding)
         return ReaderPage(html: html, url: page.url, status: page.status, headers: page.headers)
     }
 
-    public static func downloadSynchronously(_ request: URLRequest, timeout: TimeInterval) throws -> ReaderPage {
-        let page = try SourceDownload.pageSynchronously(request, timeout: timeout, acceptHTTPError: true)
+    public static func downloadSynchronously(_ request: URLRequest, timeout: TimeInterval, cookieStorage: HTTPCookieStorage? = nil) throws -> ReaderPage {
+        let page = try SourceDownload.pageSynchronously(request, timeout: timeout, acceptHTTPError: true, cookieStorage: cookieStorage)
         return ReaderPage(html: try ReaderRequest.decode(page.data, declared: page.encoding), url: page.url,
             status: page.status, headers: page.headers)
     }
 
     private func readingContext(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) throws -> RuleContext {
         var context = context(book: book, chapter: chapter)
-        context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: try headers(), fetch: hostFetch)
+        let jar = context.cookies
+        context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: try headers(context: context),
+            fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
         return context
     }
 
     public enum Stage { case search, chapters, content }
 
     public func validateSource(stage: Stage = .search) throws {
-        _ = try headers()
         if let type = source.fields["bookSourceType"] as? Int, type != 0 { throw ReaderError.unsupported("非文字书源") }
         let groups: [(String, [String])]
         switch stage {
@@ -90,12 +96,15 @@ public struct BookReader {
     private func context(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) -> RuleContext {
         var context = RuleContext()
         let book = book ?? chapter?.book
+        context.cookies = book?.sourceID == source.sourceURL ? book?.cookies : cookies
         context.variables = sourceVariables
-        if let book {
+        if let book, book.sourceID.isEmpty || book.sourceID == source.sourceURL {
             let inherited = RuleVariables(book.sourceVariables, parent: sourceVariables)
             context.variables = RuleVariables(book.variables, parent: inherited)
         }
-        if let chapter { context.variables = RuleVariables(chapter.variables, parent: context.variables) }
+        if let chapter, book == nil || book?.sourceID == "" || book?.sourceID == source.sourceURL {
+            context.variables = RuleVariables(chapter.variables, parent: context.variables)
+        }
         context.bindings["source"] = source.fields
         if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString] }
         if let chapter { context.bindings["chapter"] = ["title": chapter.title, "url": chapter.url.absoluteString] }
@@ -103,23 +112,28 @@ public struct BookReader {
         return context
     }
 
-    private func headers() throws -> [String: String] {
+    private func headers(context suppliedContext: RuleContext? = nil) throws -> [String: String] {
         if let text = source.fields["header"] as? String, let js = try HTMLRules.script(text) {
             guard js.prefix.isEmpty else { throw ReaderError.unsupported("header 混合规则") }
-            let ctx = context()
+            let ctx = suppliedContext ?? context()
             guard let value = try ScriptRuntime.evaluate(js.code, baseURL: source.sourceURL,
-                bindings: ctx.bindings, library: ctx.library, variables: ctx.variables) else { throw ReaderError.unsupported("header JS 未返回请求头") }
+                bindings: ctx.bindings, library: ctx.library, variables: ctx.variables, cookies: ctx.cookies) else { throw ReaderError.unsupported("header JS 未返回请求头") }
             return try SourceHeaders.decode(value)
         }
         return try SourceHeaders.decode(source.fields["header"])
     }
 
-    private func request(_ url: URL) async throws -> ReaderPage {
+    private func request(_ url: URL, context: RuleContext) async throws -> ReaderPage {
         var request = URLRequest(url: url)
-        for (key, value) in try headers() {
+        for (key, value) in try headers(context: context) {
             request.setValue(value, forHTTPHeaderField: key)
         }
-        return try await fetch(request)
+        return try await fetchPage(request, context: context)
+    }
+
+    private func fetchPage(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
+        if let fetch { return try await fetch(request) }
+        return try await Self.download(request, cookieStorage: context.cookies)
     }
 
     private func rule(_ group: String, _ key: String) -> String {
@@ -155,8 +169,8 @@ public struct BookReader {
         guard let template = source.fields["searchUrl"] as? String, !template.isEmpty else { throw ReaderError.missing("searchUrl") }
         let ctx = try readingContext()
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
-            base: SourceLink.resolve(source.sourceURL), headers: headers(), context: ctx)
-        let response = try await fetch(request)
+            base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx)
+        let response = try await fetchPage(request, context: ctx)
         let root = try ReaderRules.document(response.html, base: response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)
         if found.isEmpty { try SearchResponse.checkEmpty(root, rule: required("ruleSearch", "bookList")) }
@@ -170,7 +184,8 @@ public struct BookReader {
             if seen.insert(link).inserted {
                 let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
                 books.append(ReaderBook(title: title, author: author, url: link,
-                    variables: itemContext.variables.snapshot, sourceVariables: ctx.variables.snapshot))
+                    variables: itemContext.variables.snapshot, sourceVariables: ctx.variables.snapshot,
+                    sourceID: source.sourceURL, cookies: ctx.cookies))
             }
         }
         return books
@@ -179,7 +194,7 @@ public struct BookReader {
     public func chapters(_ book: ReaderBook) async throws -> [ReaderChapter] {
         try validateSource(stage: .chapters)
         let ctx = try readingContext(book: book)
-        let detail = try await request(book.url)
+        let detail = try await request(book.url, context: ctx)
         let root: RuleNode
         do {
             root = try ReaderRules.initialized(rule("ruleBookInfo", "init"),
@@ -193,7 +208,7 @@ public struct BookReader {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
             let page: ReaderPage
             if index == 0 && url == detail.url { page = detail }
-            else { page = try await request(url) }
+            else { page = try await request(url, context: ctx) }
             let document = try ReaderRules.document(page.html, base: page.url)
             for node in try list("ruleToc", "chapterList", in: document, context: ctx) {
                 var itemContext = ctx
@@ -222,7 +237,7 @@ public struct BookReader {
         var url = chapter.url; var visited = Set<URL>(); var result: [String] = []
         for _ in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
-            let page = try await request(url)
+            let page = try await request(url, context: ctx)
             let document = try ReaderRules.document(page.html, base: page.url)
             var body: String
             do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }

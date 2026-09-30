@@ -11,7 +11,7 @@
 
 ## 进行中
 
-- 0.5.0 XPath 与网络宿主：有界 XPath、java.ajax/ajaxAll/get/post 已实现，网络同步下载的本地回环检查通过。XPath 首轮云端因 SwiftSoup 与测试目标版本不一致而未运行，已修正，完整回归和设备构建待重跑。Cookie、登录、WebView、JSONPath 过滤器及其余宿主能力仍未完成。
+- 0.5.1 Cookie 与工具宿主：实现独立内存 Cookie 会话与跨阶段共享，以及日期、MD5、十六进制、字节数组、AES 解密等工具；待完整云端回归。登录、WebView、JSONPath 过滤器、远程库及其余宿主能力仍未完成，不宣称全部书源兼容。
 
 - 番茄真实搜索恢复仍未完成：原源及同集合替代参数均返回 `100103/PARAM_INVALID`；0.3.2 已修复共用误报，但不能修复远端拒绝或宣称整源可读。
 
@@ -19,7 +19,7 @@
 
 - 0.3.0 的规则扩展已通过固定样本和 iPhone 构建；继续补齐真实书源兼容。读书网《论语》探测失败：响应缺少书源指定的 `.searchlist`，未完成搜索至正文。当前样本中 529 个书源首先被旧版 header 检查拦截，其中静态 JSON 请求头对象共 476 个；这不是网站可用率。
 - 候选 `CHANG-JUI-LIN/Yuedu-reader` 已完成首轮静态审查，尚未实编和确认为最终底座。固定提交、具体差异和构建方案见 [源码与书源评估](docs/source-compatibility.md) 。
-- 对照 Android 行为验证运行时，继续补齐 Java 宿主 API、XPath、换源和缓存；真实站点完整流程尚待验证。
+- 对照 Android 行为验证运行时，继续补齐 Java 宿主 API、XPath 扩展、换源和缓存；真实站点完整流程尚待验证。
 
 ## 阻塞与待确认
 
@@ -30,6 +30,8 @@
 - 已生成 `build/ios/Yuedu-unsigned.ipa`，尚未签名，不能直接安装。导入应用已编译，模拟器交互与 iOS 27 真机验收未完成，静态 HTML 引擎已通过固定样本回归；最新设备包为 `build/reader-0.4.0/Yuedu-unsigned.ipa`，尚未签名。
 
 ## 最近完成
+
+- 2026-09-30 01:35：0.5.0 系统 XPath 与 java.ajax/ajaxAll/get/post 的完整回归、真实阅友阅读和 iPhone 构建通过。包含 XPath 相对节点／表格行／外部实体／操作上限，以及 HTTP 元数据、变量重载、次数／大小边界和网络等待不耗尽 JS CPU 预算测试；尚未发送中间包。
 
 - 2026-09-30 01:11：0.4.2 变量宿主、@put/@get、源／书籍／章节分层与跨阅读器快照通过云端完整回归、真实阅友检查及 iPhone 构建；两书、多章隔离与大小边界用例通过。继续接入 XPath，尚未发送中间包。
 
@@ -53,6 +55,8 @@
 - 2026-09-27 19:10：完成 AOAOSTAR 全量样本检查及候选源码首轮评估，记录许可证、固定提交、运行时差异和构建障碍；见 [评估文档](docs/source-compatibility.md) 。
 
 ## 最近验证
+
+- 2026-09-30 01:35：[36604681724](https://github.com/codersyn/yuedu-ios/actions/runs/36604681724) 验证 85f7990 全部通过。本机另通过 MD5、AES-CBC 与 UTC 工具的独立编译及固定向量检查，新增 Cookie／工具完整流程待云端，不替代真机验收。
 
 - 2026-09-30 01:22：本机 8 项导入与 6 组回环网络／持久化检查通过，新增同步响应、HTTP 错误状态、跨站头清除和 50 毫秒超时取消检查。XPath 运行 [36603531656](https://github.com/codersyn/yuedu-ios/actions/runs/36603531656) 因 SwiftSoup 最低 macOS 26 而测试目标为 13 停止编译，统一构建目标为 macOS 13；没有生成该批 IPA。
 
@@ -87,4 +91,3 @@
 - 2026-09-28 23:14：[最终运行 36367211555](https://github.com/codersyn/yuedu-ios/actions/runs/36367211555) 验证提交 `33f213c`，15 组回归和 iPhone 编译全部通过。下载后验证 ZIP、版本 0.2.0（2）、ARM64／IOS／最低 iOS 16／SDK 26.5，以及 MIT 许可证完整性；动态依赖仅含系统库，SwiftSoup 静态链接。IPA SHA-256：`e34983b110ef6c6f621bb433e009c2b69458752e517d4206c1a5191157437f76`。本轮 3 次运行分别验证实现及两个后续修正，全部 success；未核实账单扣减。
 - 2026-09-28 09:40：修改下载模块使阅读流程使用重定向后的实际地址，原有 8 组导入回归通过；本机 Swift 5.7 无法解析 SwiftSoup 2.13.5 的新语法，阅读引擎改由现代远程工具链验证，未修改供应商源码。
 - 2026-09-28 08:42：[运行 36363110771](https://github.com/codersyn/yuedu-ios/actions/runs/36363110771) 验证提交 `cf81627`，8 组导入与 4 组下载／持久化回归全部通过，iPhone 类型检查和应用编译成功；下载后 ZIP 校验通过，`file` 和 `vtool` 确认 ARM64、IOS 平台、最低 iOS 16、SDK 26.5，`codesign` 确认未签名。IPA SHA-256：`ecdb3d5da865840e5ed3f8dc40738cbc0b865872cb0c9c6263169c957035bfc1`。未验证安装与 UI 交互。
-- 2026-09-28 01:05：[Actions 运行 36335558171](https://github.com/codersyn/yuedu-ios/actions/runs/36335558171) 验证提交 `22f2109`，结果 success；macOS 26.6.2、Xcode 26.6、Swift 6.3.3、iOS SDK 26.5，8 项回归全部 PASS，`arm64-apple-ios15.0` 类型检查成功。作业从 17:04:27Z 至 17:04:45Z，约 18 秒；该时长不是账单扣减分钟数。

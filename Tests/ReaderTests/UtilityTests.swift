@@ -1,0 +1,30 @@
+import Foundation
+
+extension ReaderTests {
+    static func utilities() throws {
+        let value = try ScriptRuntime.evaluate("""
+        [java.md5Encode('abc'),java.md5Encode16('abc'),java.hexEncodeToString('中'),
+         java.hexDecodeToString('e4b8ad'),java.base64Decode('5Lit\\n5paH'),
+         java.timeFormatUTC(0,'yyyy-MM-dd HH:mm:ss',0),java.encodeURIComponent('中 &/'),
+         java.strToBytes('中'),java.hexDecodeToByteArray('80ff00'),java.base64DecodeToByteArray('gP8A')]
+        """) as! [Any]
+        try check(value[0] as? String == "900150983cd24fb0d6963f7d28e17f72" && value[1] as? String == "3cd24fb0d6963f7d", "known MD5 vectors")
+        try check(value[2] as? String == "e4b8ad" && value[3] as? String == "中" && value[4] as? String == "中文", "Unicode codecs")
+        try check(value[5] as? String == "1970-01-01 00:00:00" && value[6] as? String == "%E4%B8%AD%20%26%2F", "UTC and component encoding")
+        try check(value[7] as? [Int] == [-28, -72, -83] && value[8] as? [Int] == [-128, -1, 0] && value[9] as? [Int] == [-128, -1, 0], "Java signed-byte arrays")
+        let aes = try ScriptRuntime.evaluate("java.aesBase64DecodeToString('AVUgmf1PdNFAgiKbNJ2C6g==','0123456789abcdef','AES/CBC/PKCS5Padding','abcdef0123456789')")
+        try check(aes as? String == "Hello", "AES-CBC fixture produced independently with OpenSSL")
+        let key = String(bytes: Array(UInt8(0)...UInt8(15)), encoding: .utf8)!
+        let params = String(decoding: try JSONSerialization.data(withJSONObject: [key, "AES/ECB/NoPadding", ""]), as: UTF8.self)
+        let decoded = try ScriptUtilities.call("aesBase64Decode", input: Data([0x69,0xc4,0xe0,0xd8,0x6a,0x7b,0x04,0x30,0xd8,0xcd,0xb7,0x80,0x70,0xb4,0xc5,0x5a]).base64EncodedString(), option: params)
+        let bytes = try JSONSerialization.jsonObject(with: Data(decoded.utf8)) as! [Int]
+        try check(bytes.map { UInt8(truncatingIfNeeded: $0) } == [0x00,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff], "AES-128 ECB published standard vector")
+        for script in ["java.hexDecodeToString('zz')", "java.base64DecodeToByteArray('!')", "java.timeFormat(NaN)", "java.aesBase64DecodeToString('AA==','short','AES/CBC/PKCS5Padding','')"] {
+            do { _ = try ScriptRuntime.evaluate(script); throw NSError(domain: "invalid utility input accepted", code: 1) }
+            catch ScriptRuntime.ScriptError.failed { }
+        }
+        let root = try HTMLRules.document("<a href='/book'>书</a>", base: URL(string: "https://fixture.invalid")!)
+        try check(HTMLRules.string("@js:java.getElement('a').attr('href')", in: root) == "/book", "single element host")
+        print("PASS utility hashes, dates, byte encodings, AES vectors and invalid inputs")
+    }
+}

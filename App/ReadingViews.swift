@@ -9,6 +9,11 @@ struct SourceSearchView: View {
     @State private var busy = false
     @State private var page = 1
     @State private var searched = ""
+    @State private var reader: BookReader
+    init(source: SourceRecord, onStatus: @escaping (String) -> Void = { _ in }) {
+        self.source = source; self.onStatus = onStatus
+        _reader = State(initialValue: BookReader(source: source))
+    }
     var body: some View {
         List {
             Section {
@@ -40,7 +45,7 @@ struct SourceSearchView: View {
         Task {
             defer { busy = false }
             do {
-                let results = try await BookReader(source: source).search(searched, page: requested)
+                let results = try await reader.search(searched, page: requested)
                 var ids = Set(books.map(\.id))
                 books += results.filter { ids.insert($0.id).inserted }
                 page = requested

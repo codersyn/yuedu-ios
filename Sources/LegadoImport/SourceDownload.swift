@@ -11,7 +11,7 @@ public enum SourceDownloadError: Error, LocalizedError {
     }
 }
 
-/// Dedicated ephemeral session, bounded data, no script execution or cookie persistence.
+/// Dedicated ephemeral session, bounded data; shared cookie storage is opt-in.
 public final class SourceDownload: NSObject, URLSessionDataDelegate {
     public struct Page {
         public let data: Data
@@ -26,6 +26,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     private var session: URLSession?
     private var initialHeaders: [String] = []
     private var acceptHTTPError = false
+    private var cookieStorage: HTTPCookieStorage?
 
     public static func fetch(_ input: String) async throws -> Data {
         try await page(input).data
@@ -36,11 +37,12 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         return try await page(URLRequest(url: url))
     }
 
-    public static func page(_ request: URLRequest) async throws -> Page {
+    public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil) async throws -> Page {
         guard let url = request.url else { throw SourceImportError.invalidLink }
         _ = try SourceLink.resolve(url.absoluteString)
         _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
         let delegate = SourceDownload()
+        delegate.cookieStorage = cookieStorage
         return try await delegate.start(request)
     }
 
@@ -52,12 +54,14 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     }
 
     /// For a synchronous JS host on a worker thread. Timeout cancels the session.
-    public static func pageSynchronously(_ request: URLRequest, timeout: TimeInterval = 15, acceptHTTPError: Bool = false) throws -> Page {
+    public static func pageSynchronously(_ request: URLRequest, timeout: TimeInterval = 15, acceptHTTPError: Bool = false,
+                                        cookieStorage: HTTPCookieStorage? = nil) throws -> Page {
         guard !Thread.isMainThread, timeout > 0, timeout <= 15, let url = request.url else { throw URLError(.cannotLoadFromNetwork) }
         _ = try SourceLink.resolve(url.absoluteString)
         _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
         let delegate = SourceDownload()
         delegate.acceptHTTPError = acceptHTTPError
+        delegate.cookieStorage = cookieStorage
         let result = SynchronousResult()
         delegate.completion = { result.complete($0) }
         let session = delegate.startSession(request, timeout: timeout)
@@ -86,8 +90,8 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = timeout ?? 30
         config.timeoutIntervalForResource = timeout ?? 90
-        config.httpCookieStorage = nil
-        config.httpShouldSetCookies = false
+        config.httpCookieStorage = cookieStorage
+        config.httpShouldSetCookies = cookieStorage != nil
         config.urlCache = nil
         let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
         self.session = session

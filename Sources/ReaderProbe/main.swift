@@ -17,8 +17,9 @@ struct ReaderProbe {
             }
             var identityURL: URL?
             var identityPage: ReaderPage?
-            let reader = BookReader(source: source, fetch: { request in
-                let page = try await BookReader.download(request)
+            let cookies = URLSessionConfiguration.ephemeral.httpCookieStorage
+            let reader = BookReader(source: source, cookieStorage: cookies, fetch: { request in
+                let page = try await BookReader.download(request, cookieStorage: cookies)
                 if request.url == identityURL { identityPage = page }
                 let document = try SwiftSoup.parse(page.html, page.url.absoluteString)
                 let title = try document.title().replacingOccurrences(of: "\n", with: " ")
@@ -37,6 +38,7 @@ struct ReaderProbe {
             guard let detail = identityPage else { throw ReaderError.empty("详情响应核对") }
             let info = source.fields["ruleBookInfo"] as? [String: Any] ?? [:]
             var context = RuleContext()
+            context.cookies = cookies
             context.bindings["source"] = source.fields
             context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString]
             context.library = source.fields["jsLib"] as? String ?? ""
