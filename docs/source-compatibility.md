@@ -68,7 +68,7 @@ Apple 当前表格列出 Xcode 27 要求 macOS 26.6 或更高版本。本机不�
 
 ## 当前代码的实际边界
 
-网页验证接入计划：已有原始起点请求实测命中 `var buid` 验证页；下一步以 Apple 的非持久网页数据容器及 Cookie 接口实现源会话隔离与人工确认，参考候选宿主的 StrResponse／取消语义，不复制其无限等待实现。依据：[WKWebsiteDataStore](https://developer.apple.com/documentation/webkit/wkwebsitedatastore)、[WebKit 导航代理](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/API/Cocoa/WKNavigationDelegate.h) 和 [权限代理](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/API/Cocoa/WKUIDelegate.h) 。完成引擎夹具及设备构建后仍须区分人工验证与真实阅读验收。
+网页验证接入结论：原始起点请求实测命中 `var buid` 验证页；0.6.0 使用 Apple 的非持久网页数据容器及 Cookie 接口实现源会话隔离与人工确认，参考候选宿主的 StrResponse／取消语义，不复制其无限等待实现。依据：[WKWebsiteDataStore](https://developer.apple.com/documentation/webkit/wkwebsitedatastore)、[WebKit 导航代理](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/API/Cocoa/WKNavigationDelegate.h) 和 [权限代理](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/API/Cocoa/WKUIDelegate.h) 。引擎夹具和设备构建已通过，人工网页交互及起点真实阅读仍待真机验收。
 
 `LegadoImport` 是原生 Swift 数据导入模块，没有第三方依赖。它解析 HTTP／HTTPS 地址、Legado 书源深链、静态书源目录和 JSON 包，保留规则字段并报告损坏项。输入字节上限为 32 MiB，可容纳本次约 20 MB 的样本。
 
