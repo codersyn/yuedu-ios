@@ -6,7 +6,8 @@ public enum SourceHeaders {
         let object: Any
         if let text = value as? String {
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [:] }
-            guard let data = text.data(using: .utf8), let parsed = try? JSONSerialization.jsonObject(with: data) else {
+            guard text.utf8.count <= 65536,
+                  let parsed = try? JSONSerialization.jsonObject(with: Data(normalizeQuotes(text).utf8)) else {
                 throw HeaderError.dynamicOrInvalid
             }
             object = parsed
@@ -22,11 +23,36 @@ public enum SourceHeaders {
         }
         return map
     }
+
+    /// Accept the single-quoted static strings found in Legado headers without
+    /// evaluating source text as JavaScript. JSON still validates the structure.
+    private static func normalizeQuotes(_ text: String) throws -> String {
+        var output = ""
+        var quote: Character?
+        var escaped = false
+        for character in text {
+            if escaped {
+                if quote == "'", character == "'" { output.append(character) }
+                else { output.append("\\"); output.append(character) }
+                escaped = false
+            } else if let delimiter = quote {
+                if character == "\\" { escaped = true }
+                else if character == delimiter { output.append("\""); quote = nil }
+                else if delimiter == "'", character == "\"" { output += "\\\"" }
+                else { output.append(character) }
+            } else if character == "'" || character == "\"" {
+                output.append("\""); quote = character
+            } else { output.append(character) }
+        }
+        guard quote == nil, !escaped else { throw HeaderError.dynamicOrInvalid }
+        return output
+    }
+
     public enum HeaderError: Error, LocalizedError {
         case dynamicOrInvalid, invalidField
         public var errorDescription: String? {
             switch self {
-            case .dynamicOrInvalid: return "header 需要静态 JSON 字符串对象；动态脚本请求头尚未支持。"
+            case .dynamicOrInvalid: return "请求头未能解析为字符串键值对象，可能包含不支持的语法或非字符串值。"
             case .invalidField: return "header 包含无效、重复或由网络库管理的字段。"
             }
         }

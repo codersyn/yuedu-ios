@@ -63,6 +63,20 @@ struct LibraryTests {
             }
         }
         print("PASS HTTP, redirects and declared/streamed size limits")
+        let singleQuoted = try SourceHeaders.decode("{'User-Agent': 'fixture agent', 'X-Fixture': '中文'}")
+        try require(singleQuoted == ["User-Agent": "fixture agent", "X-Fixture": "中文"], "single-quoted static source headers")
+        let escapedHeaders = try SourceHeaders.decode(#"{'X-Fixture': 'it\'s "quoted" \\ \u4e2d', "User-Agent": "fixture's agent"}"#)
+        try require(escapedHeaders == ["X-Fixture": "it's \"quoted\" \\ 中", "User-Agent": "fixture's agent"], "mixed quotes and escapes")
+        var quotedRequest = URLRequest(url: URL(string: base + "/headers")!)
+        quotedRequest.allHTTPHeaderFields = try SourceHeaders.decode("{'X-Fixture': 'yes', 'Cookie': 'fixture=1', 'Authorization': 'Bearer fixture'}")
+        let quotedPage = try await SourceDownload.page(quotedRequest)
+        let quotedEcho = try JSONSerialization.jsonObject(with: quotedPage.data) as! [String: String]
+        try require(quotedEcho == quotedRequest.allHTTPHeaderFields, "single-quoted headers not sent")
+        for invalid in ["{'X-Fixture': 'unterminated}", "{'X-Fixture': function(){return 'x'}}", "{'X-Fixture': 1}", "{'X-Fixture': 'x\\r\\nInjected: yes'}", "{'Host': 'example.com'}", #"{'X-Fixture': '\x41'}"#, String(repeating: "x", count: 65537)] {
+            do { _ = try SourceHeaders.decode(invalid); fatalError("invalid static header accepted") }
+            catch is SourceHeaders.HeaderError { }
+        }
+        print("PASS single-quoted static headers, mixed escapes and unsafe inputs")
         let headers = try SourceHeaders.decode(#"{"X-Fixture":"yes","Cookie":"fixture=1","Authorization":"Bearer fixture"}"#)
         var request = URLRequest(url: URL(string: base + "/headers")!)
         request.allHTTPHeaderFields = headers
