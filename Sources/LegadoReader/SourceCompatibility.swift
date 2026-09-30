@@ -1,0 +1,107 @@
+import Foundation
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
+
+public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable {
+    public enum Kind: String, Codable { case configuration, unsupported, review }
+    public let field: String
+    public let kind: Kind
+    public let detail: String
+    public var id: String { field + kind.rawValue + detail }
+}
+
+/// Non-executing inspection. Absence of findings never proves runtime compatibility.
+public enum SourceCompatibility {
+    public static let engineRevision = "0.7.0-rules-1"
+    static let readingFields: [String: [String]] = [
+        "ruleSearch": ["bookList", "name", "author", "bookUrl"],
+        "ruleBookInfo": ["init", "name", "author", "tocUrl"],
+        "ruleToc": ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"],
+        "ruleContent": ["content", "nextContentUrl"]
+    ]
+    static let required: [String: [String]] = [
+        "ruleSearch": ["bookList", "name", "bookUrl"],
+        "ruleToc": ["chapterList", "chapterName", "chapterUrl"],
+        "ruleContent": ["content"]
+    ]
+    public static func inspect(_ source: SourceRecord) -> [SourceCompatibilityIssue] {
+        var issues: [SourceCompatibilityIssue] = []
+        func add(_ field: String, _ kind: SourceCompatibilityIssue.Kind, _ detail: String) {
+            guard issues.count < 64 else { return }
+            let issue = SourceCompatibilityIssue(field: field, kind: kind, detail: String(detail.prefix(250)))
+            if !issues.contains(issue) { issues.append(issue) }
+        }
+        func script(_ text: String, field: String) {
+            for call in ScriptCapabilities.calls(in: text) {
+                let parts = call.split(separator: ".").map(String.init)
+                if ScriptCapabilities.unavailable[parts[0]]?.contains(parts[1]) == true {
+                    add(field, .unsupported, "引用尚未实现的宿主 " + call + "；是否进入该分支须实测")
+                } else if (parts[0] == "java" && !ScriptCapabilities.javaSupported.contains(parts[1])) ||
+                    (parts[0] != "java" && ScriptCapabilities.otherSupported[parts[0]]?.contains(parts[1]) != true) {
+                    add(field, .review, "宿主引用 " + call + " 未确认；静态检查不能证明兼容")
+                }
+            }
+            if text.contains("Packages.") || text.contains("JavaImporter") || text.contains("importClass(") || text.contains("importPackage(") {
+                add(field, .review, "含 Java／Rhino 互操作，尚未实现完整兼容")
+            }
+        }
+        if let type = source.fields["bookSourceType"] as? Int, type != 0 { add("bookSourceType", .unsupported, "当前只实现文本阅读") }
+        if (source.fields["searchUrl"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
+            add("searchUrl", .configuration, "缺少搜索请求；发现入口不由本次检测覆盖")
+        }
+        for group in readingFields.keys.sorted() {
+            do {
+                let values = try SourceRuleFields.group(source, group)
+                for key in readingFields[group]! {
+                    let field = group + "." + key
+                    do {
+                        let text = try SourceRuleFields.string(source, group, key)
+                        if text.isEmpty, required[group]?.contains(key) == true { add(field, .configuration, "缺少必要提取规则"); continue }
+                        if text.hasPrefix(":") { add(field, .unsupported, "正则列表／捕获组模式尚未实现"); continue }
+                        if (key == "chapterList" || key == "bookList"), text.hasPrefix("+") || text.hasPrefix("-") {
+                            add(field, .review, "列表排序修饰的跨页／JSON 行为尚未完整对齐")
+                        }
+                        try ReaderRules.validate(text)
+                        if let js = try HTMLRules.script(text) { script(js.code, field: field) }
+                        if let template = try RuleTemplate.parse(text) {
+                            for case .expression(let expression) in template where !RuleTemplate.isRule(expression) { script(expression, field: field) }
+                        }
+                    } catch { add(field, ReaderFailure.classify(error) == .configuration ? .configuration : .unsupported, error.localizedDescription) }
+                }
+                let unsupportedFields = group == "ruleToc" ? ["preUpdateJs", "formatJs", "isVolume", "isVip", "isPay"] : group == "ruleContent" ? ["webJs", "sourceRegex", "imageDecode", "payAction"] : []
+                for key in unsupportedFields {
+                    if let value = values[key], !(value is NSNull), (value as? String)?.isEmpty != true {
+                        add(group + "." + key, .unsupported, "此阶段的宿主／属性／交互尚未实现")
+                    }
+                }
+                if group == "ruleContent", let replacement = values["replaceRegex"] as? String, !replacement.isEmpty {
+                    if (try? HTMLRules.script(replacement)) != nil { add(group + ".replaceRegex", .unsupported, "JS 正文替换尚未实现") }
+                }
+            } catch { add(group, .configuration, error.localizedDescription) }
+        }
+        for field in ["header", "searchUrl", "jsLib"] {
+            guard let text = source.fields[field] as? String, !text.isEmpty else { continue }
+            do {
+                if field == "jsLib" {
+                    if ScriptCapabilities.remoteLibrary(text) { add(field, .unsupported, "远程库映射／URL 尚未加载") }
+                    else { script(text, field: field) }
+                } else if let js = try HTMLRules.script(text) { script(js.code, field: field) }
+                else if field == "header" { _ = try SourceHeaders.decode(text) }
+                if field == "searchUrl", let template = try RuleTemplate.parse(text) {
+                    for case .expression(let expression) in template { script(expression, field: field) }
+                }
+                if field == "searchUrl", let range = text.range(of: #",\s*\{"#, options: .regularExpression),
+                   let options = try SourceRuleJSON.decode(String(text[range.lowerBound...].dropFirst())) as? [String: Any] {
+                    for key in options.keys.sorted() where !["method", "body", "headers", "charset"].contains(key) {
+                        add(field + "." + key, .unsupported, "请求选项尚未实现")
+                    }
+                }
+            } catch { add(field, .configuration, error.localizedDescription) }
+        }
+        for field in ["loginUi", "loginCheckJs", "concurrentRate"] {
+            if let text = source.fields[field] as? String, !text.isEmpty { add(field, .review, "此源配置尚未执行；样本通过也不能证明完整兼容") }
+        }
+        return issues
+    }
+}

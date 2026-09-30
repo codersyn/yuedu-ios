@@ -9,6 +9,7 @@
 - `README.md`：当前可使用的内容和验证入口。
 - `ROADMAP.md`：实施状态、阻塞和最近验证。
 - `docs/`：源码评估、兼容性结论和构建方案。
+- `docs/source-rule-contract.md`：固定历史阅读源码的字段、语法、执行顺序及校验依据；实现规则前先核对该约定。
 - `.tmp/<task>/`：上游源码检查和临时验证产物，不作为正式运行依赖。
 - `Sources/LegadoImport/`：仅依赖 Foundation 的书源链接、目录和 JSON 导入模块，可供 iOS 工程复用。
 - `Sources/SourceAudit/`：本地数据检查命令，不执行书源脚本或请求书籍网站。

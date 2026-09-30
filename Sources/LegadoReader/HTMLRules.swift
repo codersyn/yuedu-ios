@@ -3,6 +3,7 @@ import SwiftSoup
 
 public enum ReaderError: Error, LocalizedError {
     case unsupported(String)
+    case configuration(String)
     case rule(String, Error)
     case missing(String)
     case invalidURL
@@ -13,6 +14,7 @@ public enum ReaderError: Error, LocalizedError {
         switch self {
         case .rule(let field, let reason): return "\(field)：\(reason.localizedDescription)"
         case .unsupported(let field): return "暂不支持这条书源规则：\(field)。"
+        case .configuration(let field): return "书源规则配置有问题：\(field)。"
         case .missing(let field): return "书源缺少必要规则：\(field)。"
         case .invalidURL: return "规则没有得到有效的 HTTP／HTTPS 地址。"
         case .empty(let stage): return "\(stage)没有解析出内容，请检查书源规则或网站状态。"
@@ -139,7 +141,7 @@ public enum HTMLRules {
         }
         guard try RuleSyntax.regexParts(rule).count == 1 else { throw ReaderError.unsupported("列表上的正则后处理") }
         if XPathRules.expression(rule) != nil { return try XPathRules.nodes(rule, root: root) }
-        return try select(parts(rule), root: root, explicitCSS: rule.lowercased().hasPrefix("@css:") || rule.hasPrefix("@@"))
+        return try select(parts(rule), root: root, explicitCSS: rule.lowercased().hasPrefix("@css:"))
     }
 
     private static func select(_ selectors: [String], root: Element, explicitCSS: Bool) throws -> [Element] {
@@ -195,7 +197,7 @@ public enum HTMLRules {
         else if ["text", "ownText", "textNodes", "html", "outerHtml", "all", "href", "src"].contains(tokens[0]) {
             accessor = tokens.removeLast()
         } else { accessor = "text" }
-        let elements = try select(tokens, root: root, explicitCSS: rule.lowercased().hasPrefix("@css:") || rule.hasPrefix("@@"))
+        let elements = try select(tokens, root: root, explicitCSS: rule.lowercased().hasPrefix("@css:"))
         return try elements.map { element in
             switch accessor {
             case "text": return try element.text()

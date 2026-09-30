@@ -11,7 +11,7 @@ extension ReaderTests {
         do {
             _ = try ScriptRuntime.evaluate("java.get('https://fixture.invalid', {})", variables: context.variables)
             throw NSError(domain: "HTTP overload misread as variable", code: 1)
-        } catch ScriptRuntime.ScriptError.failed { }
+        } catch ReaderError.unsupported { }
         do { try child.put("large", String(repeating: "x", count: 1024 * 1024 + 1)); throw NSError(domain: "variable bound", code: 1) }
         catch ReaderError.unsupported { }
         let base = URL(string: "https://fixture.invalid")!

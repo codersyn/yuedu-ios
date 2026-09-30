@@ -164,6 +164,7 @@ struct ReaderTests {
         try await cookies()
         try await requestCompatibility()
         try await browsers()
+        try await sourceValidation()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

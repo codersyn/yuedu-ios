@@ -1,0 +1,60 @@
+# Legado 3.0 书源执行约定与校验依据
+
+本文件先固定阅读原实现的语义，再标记本项目的实现和缺口。导入成功、`enabled: true`、旧 `respondTime`、源分组均不是本站可读的证据。
+
+## 可追溯的参考版本
+
+2026-09-30 检查时，[gedoor/legado](https://github.com/gedoor/legado) 仅保留公告，不能用当前主分支核对旧执行器。使用 GitHub 明确标为该仓库 fork 的 [galaxypluto/legado-book，提交 46a70d6d3aff72df13a0310ae6184a7f0839ab4a](https://github.com/galaxypluto/legado-book/tree/46a70d6d3aff72df13a0310ae6184a7f0839ab4a) 历史实现；它是参考快照，不宣称代表已移除源码之后的版本。下载文档和相关执行器时逐个核验 Git blob SHA。GPL 源码只作行为研究，不复制进应用运行代码。
+
+固定提交下的文件入口：
+
+- [ruleHelp.md](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/assets/web/help/md/ruleHelp.md)、[jsHelp.md](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/assets/web/help/md/jsHelp.md)：内置帮助；其链接的[规则作者教程](https://mgz0227.github.io/The-tutorial-of-Legado/Rule/source.html)作辅助说明。
+- `app/src/main/java/io/legado/app/data/entities/BookSource.kt`、`BaseSource.kt`、`rule/*Rule.kt`：字段类型、默认值、阶段对象和宿主。
+- `app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeRule.kt`、`AnalyzeUrl.kt`、`RuleAnalyzer.kt`、`AnalyzeByJSoup.kt`、`AnalyzeByXPath.kt`、`AnalyzeByJSonPath.kt`、`AnalyzeByRegex.kt`：规则识别、执行顺序、URL 请求与语法。
+- `app/src/main/java/io/legado/app/help/JsExtensions.kt`、`model/webBook/BookList.kt`、`BookInfo.kt`、`BookChapterList.kt`、`BookContent.kt`、`service/CheckSourceService.kt`：宿主签名、阅读链路及原校验过程。
+
+## 书源 JSON 的字段与阶段
+
+书源为对象；源包可含多个对象。唯一标识是 `bookSourceUrl`，并不要求它就是搜索网站首页。未知字段保留。`bookSourceType` 为 0 文本、1 音频、2 图片、3 文件，当前应用只阅读文本。`enabled` 是启用开关，`enabledExplore` 是发现开关，`weight`、`respondTime`、`lastUpdateTime` 是排序或历史数据，不能导入后转成可用标签。
+
+|阶段／对象|原始字段|执行与作用|
+|---|---|---|
+|源配置|`header`、`jsLib`、`enabledCookieJar`、`concurrentRate`|请求头可为对象字符串或 JS；库可为内联 JS 或名称到远程 URL 的 JSON 映射；Cookie 与并发率影响请求行为|
+|登录|`loginUrl`、`loginUi`、`loginCheckJs`|登录 URL 也可能是函数脚本，不能一概当网址；登录 UI 是字段／按钮描述，检测 JS 可重新发起请求|
+|搜索|`searchUrl`、`ruleSearch`|先执行 URL 规则和请求，解析列表，再在每个节点上提取字段|
+|`ruleSearch`／`ruleExplore`|`bookList`、`name`、`author`、`bookUrl`、`intro`、`kind`、`lastChapter`、`updateTime`、`coverUrl`、`wordCount`|核心阅读用列表、身份及书籍链接；搜索另有 `checkKeyWord`，是测试词而非可用证明|
+|发现|`exploreUrl`、`exploreScreen`、`ruleExplore`|发现列表、筛选及书籍提取，与搜索是不同入口|
+|详情 `ruleBookInfo`|`init`、`name`、`author`、`tocUrl`、其他书籍元数据、`canReName`、`downloadUrls`|先执行 init 并更换解析内容，随后提取身份和目录 URL；下载用于文件源|
+|目录 `ruleToc`|`preUpdateJs`、`chapterList`、`chapterName`、`chapterUrl`、`nextTocUrl`、`formatJs`、`isVolume`、`isVip`、`isPay`、`updateTime`|更新前脚本、列表、章节字段、分页、汇总／去重／排序、名称格式脚本；卷标题和收费章节不是普通正文|
+|正文 `ruleContent`|`content`、`title`、`nextContentUrl`、`replaceRegex`、`webJs`、`sourceRegex`、`imageStyle`、`imageDecode`、`payAction`|获取／必要时 WebView 处理页面，解析正文、分页、替换；图片解密和购买是独立能力|
+
+原实体反序列化器还接受 `ruleSearch`、`ruleBookInfo`、`ruleToc`、`ruleContent` 是序列化 JSON 对象的字符串形式。当前导入保留原形式，运行时解码，不应静默读成空对象。
+
+## 提取语法与顺序
+
+1. `AnalyzeRule.splitSourceRule` 按 JS 标记分成连续执行的段；每段的输入是前段结果。`@js:` 和 `<js>…</js>` 是执行段，`result` 并不总是字符串。
+2. 普通段根据标记和输入识别模式：`@@` 默认、`@CSS:` CSS、`@XPath:`／斜杠前缀 XPath、`@Json:`／`$.`／`$[` JSON；JSON 输入也可使用无 `$` 的字段路径。以 `:` 开头的列表是正则分组模式，后续 `$1`、`$2` 取捕获组，不能误当 CSS。
+3. `@put:{"键":"提取规则"}` 保存提取值；`@get:{键}`、`{{表达式}}` 拼接值。双花括号中带明确规则前缀的内容按提取规则执行，其余按 JS 执行。JSON 还支持单层 `{$.字段}`。
+4. `&&` 合并，`||` 取首个非空结果，`%%` 交错列表。它们在字符串、列表及不同解析器上有各自的实现；不能在引号、括号或 JSONPath 过滤表达式内随意切割，也不能默认所有混合运算有常规 JS 优先级。
+5. `##匹配##替换` 做正则替换；第四个分隔段（常写 `###`）表示先取第一个匹配，再替换该匹配，未匹配返回空，不是只替换全文第一处。原实现非法正则有字面替换回退；当前严格拒绝非法模式，属于已声明差异。
+
+默认选择器可逐层 `@` 提取，包含 class／tag／id／text／children、正负索引、排除索引、区间与步长；末段可取 text／ownText／textNodes／html／all／属性。JSONPath 使用 Jayway，XPath 使用 JsoupXpath，均不能用当前子集测试声称完整等价。目录的 `-`／`+` 在目录汇总阶段处理；分页支持单下一页或多 URL，不等于通用选择器修饰。
+
+## 请求规则和 JS 宿主
+
+`AnalyzeUrl` 顺序为 JS 段、内嵌 `{{JS}}`、`<第一页,后续页>` 页码选择、绝对 URL 与逗号后的请求对象、请求参数编码。请求对象有 `method`、`headers`、`body`、`charset`、`js`、`webView`、`webJs`、`webViewDelayTime`、`retry`、`type`、`serverID` 等。静态对象可含单引号；字符串 body 与 JSON body 的编码规则不同。搜索 JS 环境有 key/page；详情、目录、正文请求也使用这套 URL 规则，不能仅在搜索实现 POST。
+
+Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`result`、`baseUrl`、`title`、`src`、`nextChapterUrl`。不同阶段的 java 是不同对象，可调用的方法和重载不同。`Packages`、JavaImporter 等 Java 互操作也不等于普通 JS。JavaScriptCore 能执行 JS 并不代表这些宿主已兼容。
+
+原签名的关键差异：`java.put` 返回保存值；`getString/getStringList` 有内容与 URL 标记重载；`ajaxAll` 返回响应对象数组（不是 body 字符串数组）；`connect` 返回响应；`get/post/head` 提供网络响应；`startBrowserAwait` 有两参数及第三参数 refetch 重载。远程库共享密封作用域、缓存、文件／压缩、字体解析、加密、原生登录和 WebView 均须分别实现及验证，不能靠名称相似判定兼容。
+
+## 本次施工与验收计划
+
+- 对原语义明确的差异先加回归：阶段对象字符串、`###` 提取、java.put 返回值、src/title 绑定；不批量重写用户书源。
+- 静态检查所有实际阅读字段，报告具体路径的缺失、类型错误、明确不支持语法与宿主引用；静态检查通过仍为“尚未实测”，动态分支和库不靠正则证明兼容。
+- 实测复用生产 BookReader，记录搜索数量、选中书籍、详情身份、目录数量、连续两章字符数与不同内容。空结果、详情不一致、少于两章、短正文、重复正文、验证页及异常均不能进入样本通过状态。
+- 错误分别保留兼容边界、规则配置、HTTP／API、网络、人工验证、未匹配与取消。只证明当前阶段观察，不能把 HTTP 错误、超时、某一本书失败直接标成整源失效。
+- 报告只保存在本机；绑定规则指纹、引擎版本和时间，更新规则或版本后显示过期。批量检测需用户主动启动、顺序执行、可取消，不执行导入副作用。
+- 以固定自产样本验证成功和失败路径；本机导入／语法检查、云端完整阅读回归及 iPhone 构建分别记录。真实站点抽查和 Android 差分、真机验收分别记录；后两者未完成不得声称所有源已兼容。
+
+具体当前实现边界见 [reader-engine.md](reader-engine.md)，进度及验证见 [ROADMAP.md](../ROADMAP.md)。

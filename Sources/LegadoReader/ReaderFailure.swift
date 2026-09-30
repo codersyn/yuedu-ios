@@ -10,6 +10,7 @@ public enum ReaderFailure: String {
     case network = "网络连接失败"
     case uncertain = "解析失败，原因待确认"
     case interaction = "网页验证未完成"
+    case configuration = "书源规则配置有问题"
 
     public static func classify(_ error: Error) -> ReaderFailure {
         if let error = error as? ReaderInteractionError {
@@ -22,6 +23,7 @@ public enum ReaderFailure: String {
             switch error {
             case .rule(_, let underlying): return classify(underlying)
             case .unsupported, .paginationLimit: return .engine
+            case .configuration, .missing: return .configuration
             default: return .uncertain
             }
         }
@@ -34,7 +36,8 @@ public enum ReaderFailure: String {
         if error is SourceDownloadError { return .response }
         if let error = error as? SearchResponseError {
             switch error {
-            case .api, .challenge: return .response
+            case .api: return .response
+            case .challenge: return .interaction
             case .unmatched: return .uncertain
             }
         }

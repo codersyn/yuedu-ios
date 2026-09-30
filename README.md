@@ -8,7 +8,7 @@
 
 变量支持 `java.put/get` 和 `@put/@get`，按源、书籍、章节隔离并在阅读阶段间传递。XPath 使用系统 libxml2，支持节点、属性、文本、条件与标准函数；执行限制要求 iOS 16／macOS 13 或更新系统，拒绝加载外部资源。
 
-脚本网络提供 `java.ajax/ajaxAll`、双参数 `java.get` 和 `java.post`；响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。单参数 `java.get` 仍读取变量。请求限 HTTP／HTTPS，并限制时长、次数和响应大小，默认源请求头只用于同源地址。
+脚本网络提供 `java.ajax/ajaxAll`、双参数 `java.get` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小，默认源请求头只用于同源地址。
 
 每个书源阅读会话使用独立的内存 Cookie 容器，普通下载与脚本请求共享，并随书籍进入目录和正文。脚本提供 Cookie 读写／移除、日期格式化、MD5、十六进制、字节数组和 AES 的 ECB／CBC 解密工具；详细限制见引擎说明。
 
@@ -18,7 +18,9 @@
 
 ## 本地验证
 
-详情规则支持 `init` 选择节点或执行 JS 转换，带后续提取的 `<js>…</js>` 可在 HTML 与 JSON 间转换；JSON 列表可先选择节点再交给 JS。失败状态保留原始错误类型，区分引擎边界、网站响应、网络和待确认的解析问题，不将一次失败直接标为书源失效。
+书源列表可进入“检测筛选结果”，单条源可进入“兼容清单／完整阅读检测”。先显示不执行脚本的静态字段／宿主检查，主动启动后顺序验证搜索、详情身份、目录和两章正文，可随时停止。留空关键词时使用 `ruleSearch.checkKeyWord`，源内也未指定则记录未检测，不发请求。报告记录时间、关键词、样本、阶段和数量；只有身份一致且两章正文达到 100 个非空白字符、内容不同才显示样本链路通过。缺身份规则为部分验证，网站错误、网络、人工验证、配置和兼容问题分别记录，不将一次失败认定为整源失效。报告保存在本机，规则或引擎变更后显示过期。
+
+详情规则支持 `init` 选择节点或执行 JS 转换，带后续提取的 `<js>…</js>` 可在 HTML 与 JSON 间转换；JSON 列表可先选择节点再交给 JS。阶段规则对象也接受原始 JSON 字符串形式；第四个正则分隔段先提取第一个匹配再替换。已登记但尚未实现的宿主调用返回明确兼容边界，普通 JS 异常仍保留待确认原因。完整格式及原始源码依据见 [规则执行约定](docs/source-rule-contract.md)。
 
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
@@ -58,9 +60,10 @@ python3 scripts/check-library.py
 完成阅读回归后，可显式运行真实书源检查：
 
 ```bash
-bash scripts/probe-source.sh <source-pack-url> <exact-source-name> <public-domain-book-title>
+bash scripts/probe-source.sh <source-pack-url> '<exact-source-name[@hostname]>' <public-domain-book-title>
+bash scripts/probe-source.sh --audit /absolute/path/book-sources.json
 ```
 
 该命令实际下载书源并请求书籍站点，只输出搜索、目录数量和正文字符数。手动工作流的 `probe_source` 留空时不执行此检查；填写书源完整名称及 `probe_keyword` 后启用。
 
-真实阅读验证入口会按导入去重后的规则执行，精确匹配搜索书名，核对详情书名与作者，并读取连续两章，正文过短或重复时失败。验证结果及使用的具体书源见 `ROADMAP.md`。
+真实阅读验证入口复用设备上的同一个检测器，按导入去重后的规则执行，精确匹配搜索书名，核对详情书名与已有作者，并读取连续两章。名称重复时须附 `@hostname` 明确选择，例如 `阅友小说@sma.yueyouxs.com`。正文过短或重复时失败。`--audit` 只读本地源包并输出已知静态问题统计，不执行脚本或访问站点；静态结果不是网站可用率。验证结果及使用的具体书源见 `ROADMAP.md`。

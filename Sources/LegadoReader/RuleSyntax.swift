@@ -35,7 +35,7 @@ enum RuleSyntax {
         guard parts.count > 1, !parts[1].isEmpty else { return text }
         let regex = try NSRegularExpression(pattern: parts[1])
         let replacement = parts.count > 2 ? parts[2] : ""
-        let onlyFirst = parts.count > 3 && !parts[3].isEmpty
+        let onlyFirst = parts.count > 3
         var matches: [NSTextCheckingResult] = []; var expired = false
         let deadline = Date().addingTimeInterval(2)
         regex.enumerateMatches(in: text, options: [.reportProgress], range: NSRange(text.startIndex..., in: text)) { match, _, stop in
@@ -43,6 +43,11 @@ enum RuleSyntax {
             if let match { matches.append(match); if onlyFirst { stop.pointee = true } }
         }
         guard !expired else { throw ReaderError.unsupported("正则执行超时或匹配数量超限") }
+        if onlyFirst {
+            guard let match = matches.first else { return "" }
+            // Legado's fourth segment extracts the match before replacing it.
+            return regex.replacementString(for: match, in: text, offset: 0, template: replacement)
+        }
         let output = NSMutableString(string: text)
         for match in matches.reversed() {
             output.replaceCharacters(in: match.range,

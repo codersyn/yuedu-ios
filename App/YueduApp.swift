@@ -21,7 +21,11 @@ final class ImportModel: ObservableObject {
     @Published var message = ""
     @Published var writable = false
     @Published var readingStatus: [String: String] = [:]
+    @Published var checkReports: [String: SourceCheckReport] = [:]
+    @Published var compatibility: [String: [SourceCompatibilityIssue]] = [:]
     private var library: SourceLibrary?
+    private var checkStore: SourceCheckStore?
+    private var auditTask: Task<Void, Never>?
 
     init() {
         do {
@@ -32,6 +36,11 @@ final class ImportModel: ObservableObject {
             self.library = library
             sources = library.sources
             writable = true
+            let checkStore = SourceCheckStore(file: folder.appendingPathComponent("source-checks.json"))
+            self.checkStore = checkStore
+            do { try checkStore.load(); checkReports = checkStore.reports }
+            catch { message = "书源已加载，检测记录读取失败：" + error.localizedDescription }
+            audit()
         } catch { message = error.localizedDescription }
     }
 
@@ -72,9 +81,37 @@ final class ImportModel: ObservableObject {
             try library.merge(preview)
             for source in preview.sources { readingStatus.removeValue(forKey: source.sourceURL) }
             sources = library.sources
+            audit()
             self.preview = nil
             message = "已保存，现在共有 \(sources.count) 个书源。"
         } catch { message = error.localizedDescription }
+    }
+
+    func record(_ source: SourceRecord, report: SourceCheckReport) {
+        do {
+            try checkStore?.save(report, source: source)
+            checkReports[SourceValidator.storageKey(source)] = report
+            readingStatus.removeValue(forKey: source.sourceURL)
+        } catch { message = "检测已完成，记录保存失败：" + error.localizedDescription }
+    }
+    func status(_ source: SourceRecord) -> String {
+        if let current = readingStatus[source.sourceURL] { return current }
+        if let report = checkReports[SourceValidator.storageKey(source)] {
+            return report.isCurrent(for: source) ? report.summary : "旧检测已过期，需重新实测"
+        }
+        let issues = compatibility[source.sourceURL] ?? []
+        return issues.isEmpty ? "未实测阅读" : "未实测；静态发现 \(issues.count) 项配置／兼容问题"
+    }
+    private func audit() {
+        auditTask?.cancel()
+        let records = sources
+        auditTask = Task {
+            let inspected = await Task.detached(priority: .utility) {
+                Dictionary(uniqueKeysWithValues: records.map { ($0.sourceURL, SourceCompatibility.inspect($0)) })
+            }.value
+            guard !Task.isCancelled else { return }
+            compatibility = inspected
+        }
     }
 }
 
@@ -122,16 +159,24 @@ struct SourceHome: View {
                 }
                 Section("已保存书源（\(model.sources.count)）") {
                     TextField("按名称筛选", text: $query)
+                    if !filtered.isEmpty {
+                        NavigationLink("检测筛选结果（\(filtered.count) 条）") {
+                            SourceValidationView(sources: filtered, initialReports: model.checkReports,
+                                onReport: { model.record($0, report: $1) })
+                        }
+                    }
                     ForEach(filtered, id: \.sourceURL) { source in
                         NavigationLink {
-                            SourceSearchView(source: source, onStatus: { model.readingStatus[source.sourceURL] = $0 })
+                            SourceSearchView(source: source, checkReports: model.checkReports,
+                                onReport: { model.record(source, report: $0) },
+                                onStatus: { model.readingStatus[source.sourceURL] = $0 })
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(source.name)
                                 if let host = URL(string: source.sourceURL)?.host {
                                     Text(host).font(.caption).foregroundColor(.secondary)
                                 }
-                                Text(model.readingStatus[source.sourceURL] ?? "未验证阅读")
+                                Text(model.status(source))
                                     .font(.caption).foregroundColor(.secondary)
                                 if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
                                     Text(group).font(.caption).foregroundColor(.secondary)
@@ -142,7 +187,7 @@ struct SourceHome: View {
                     if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }
                 }
                 Section {
-                    Text("格式正确仅代表可以导入。每条源会记录本次使用中实际完成的阶段，重启或更新规则后需重新验证；读到某章不代表所有书籍都可用。")
+                    Text("导入只证明格式。主动检测会核对搜索、详情身份、目录和两章正文，报告保存在本机；规则或引擎更新后显示过期。失败区分兼容边界、配置、网站响应、网络及待确认原因，不据此将整源判为失效。")
                         .font(.footnote).foregroundColor(.secondary)
                 }
             }.navigationTitle("书源")

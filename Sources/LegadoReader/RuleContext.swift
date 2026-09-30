@@ -37,8 +37,10 @@ extension HTMLRules {
             let doc = try SwiftSoup.parse(html, base)
             return element ? (doc.body()?.children().first() ?? doc) : doc
         }
+        var bindings = context.bindings
+        bindings["src"] = try root.outerHtml()
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base,
-            bindings: context.bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
+            bindings: bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
             extract: { rule, html, element, base in try string(rule, in: parse(html, element: element, base: base), context: nested) },
             elements: { rule, html, element, base in try nodes(rule, in: parse(html, element: element, base: base), context: nested).map { try $0.outerHtml() } })
     }

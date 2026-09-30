@@ -1,72 +1,46 @@
 import Foundation
-import SwiftSoup
 
-/// Explicit opt-in live check; outputs only stage counts, never book text or headers.
+/// Explicit opt-in live check. Uses exactly the same checker as the device UI.
 @main
 struct ReaderProbe {
     static func main() async {
         do {
+            if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--audit" {
+                let sources = try SourcePack.decode(Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]))).sources
+                var affected = 0, kinds: [String: Int] = [:], fields: [String: Int] = [:]
+                for source in sources {
+                    let issues = SourceCompatibility.inspect(source)
+                    if !issues.isEmpty { affected += 1 }
+                    for issue in issues { kinds[issue.kind.rawValue, default: 0] += 1; fields[issue.field, default: 0] += 1 }
+                }
+                let data = try JSONSerialization.data(withJSONObject: ["sources": sources.count, "sourcesWithFindings": affected,
+                    "issuesByKind": kinds, "issuesByField": fields, "runtimeValidated": false], options: [.sortedKeys])
+                print(String(decoding: data, as: UTF8.self)); return
+            }
             guard CommandLine.arguments.count == 4 else {
-                print("Usage: reader-probe <source-pack-url> <exact-source-name> <search-keyword>")
+                print("Usage: reader-probe <source-pack-url> <exact-source-name[@hostname]> <search-keyword> | --audit <local-pack>")
                 exit(2)
             }
             let data = try await SourceDownload.fetch(CommandLine.arguments[1])
             let sources = try SourcePack.decode(data).sources
-            guard let source = sources.first(where: { $0.name == CommandLine.arguments[2] }) else {
-                throw ReaderError.missing("指定书源名称")
+            let findings = sources.map { SourceCompatibility.inspect($0) }
+            print("Static corpus: \(sources.count) sources; \(findings.filter { !$0.isEmpty }.count) with findings; runtimeValidated=false")
+            let selector = CommandLine.arguments[2]
+            var matches = sources.filter { $0.name == selector }
+            if matches.count != 1, let separator = selector.lastIndex(of: "@") {
+                let name = String(selector[..<separator]), host = String(selector[selector.index(after: separator)...])
+                matches = sources.filter { $0.name == name && URL(string: $0.sourceURL)?.host == host }
             }
-            var identityURL: URL?
-            var identityPage: ReaderPage?
-            let cookies = URLSessionConfiguration.ephemeral.httpCookieStorage
-            let reader = BookReader(source: source, cookieStorage: cookies, fetch: { request in
-                let page = try await BookReader.download(request, cookieStorage: cookies)
-                if request.url == identityURL { identityPage = page }
-                let document = try SwiftSoup.parse(page.html, page.url.absoluteString)
-                let title = try document.title().replacingOccurrences(of: "\n", with: " ")
-                print("Response: \(page.html.utf8.count) bytes; title: \(title.prefix(120))")
-                print("HTML links: \(try document.select("a").count); search containers: \(try document.select(".searchlist").count)")
-                return page
-            })
-            let books = try await reader.search(CommandLine.arguments[3])
-            print("Search results: \(books.count)")
-            func normalized(_ text: String) -> String { text.filter { !$0.isWhitespace } }
-            guard let book = books.first(where: { normalized($0.title) == normalized(CommandLine.arguments[3]) }) else {
-                throw ReaderError.empty("匹配书名")
-            }
-            identityURL = book.url
-            let chapters = try await reader.chapters(book)
-            guard let detail = identityPage else { throw ReaderError.empty("详情响应核对") }
-            let info = source.fields["ruleBookInfo"] as? [String: Any] ?? [:]
-            var context = RuleContext()
-            context.cookies = cookies
-            context.bindings["source"] = source.fields
-            context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString]
-            context.library = source.fields["jsLib"] as? String ?? ""
-            let detailNode = try ReaderRules.initialized(info["init"] as? String ?? "",
-                in: ReaderRules.document(detail.html, base: detail.url), context: context)
-            guard let nameRule = info["name"] as? String, !nameRule.isEmpty else { throw ReaderError.missing("用于核对详情书名的规则") }
-            let name = try ReaderRules.string(nameRule, in: detailNode, context: context)
-            guard normalized(name) == normalized(book.title) else { throw ReaderError.empty("详情书名核对") }
-            if let authorRule = info["author"] as? String, !authorRule.isEmpty, !book.author.isEmpty {
-                let author = try ReaderRules.string(authorRule, in: detailNode, context: context)
-                guard normalized(author) == normalized(book.author) else { throw ReaderError.empty("详情作者核对") }
-            }
-            print("PASS search and detail identity match")
-            print("Chapters: \(chapters.count)")
-            guard chapters.count >= 2 else { throw ReaderError.empty("连续两章验证") }
-            var previous = ""
-            for (index, chapter) in chapters.prefix(2).enumerated() {
-                let content = try await reader.content(chapter)
-                guard content.count >= 100, content != previous else { throw ReaderError.empty("正文过短或不同章节重复") }
-                print("Chapter \(index + 1) content characters: \(content.count)")
-                previous = content
-            }
-            print("PASS live search-to-content probe")
+            guard matches.count == 1 else { throw ReaderError.configuration("指定书源名称缺失或不唯一，请先确认源标识") }
+            let report = await SourceValidator.check(matches[0], keyword: CommandLine.arguments[3], expectedTitle: CommandLine.arguments[3])
+            print("Result: \(report.outcome.rawValue); stage: \(report.stage)")
+            for observation in report.observations { print("\(observation.stage): \(observation.detail)") }
+            print("Static findings: \(report.issues.count); runtime check engine: \(report.engineRevision)")
+            guard report.outcome == .samplePassed else { exit(1) }
+            print("PASS live search-to-content probe (sample only)")
         } catch {
-            // Deliberately omit network errors' embedded request URLs and credentials.
-            if let error = error as? ReaderError { print(error.localizedDescription) }
-            else if let error = error as? SourceDownloadError { print(error.localizedDescription) }
-            else { print("Live probe failed (\(type(of: error)))") }
+            if error is URLError { print("Live probe network request failed") }
+            else { print(String(error.localizedDescription.prefix(400))) }
             exit(1)
         }
     }

@@ -21,7 +21,7 @@ extension ReaderTests {
         try check(bytes.map { UInt8(truncatingIfNeeded: $0) } == [0x00,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff], "AES-128 ECB published standard vector")
         for script in ["java.hexDecodeToString('zz')", "java.base64DecodeToByteArray('!')", "java.timeFormat(NaN)", "java.aesBase64DecodeToString('AA==','short','AES/CBC/PKCS5Padding','')"] {
             do { _ = try ScriptRuntime.evaluate(script); throw NSError(domain: "invalid utility input accepted", code: 1) }
-            catch ScriptRuntime.ScriptError.failed { }
+            catch ReaderError.unsupported { }
         }
         let root = try HTMLRules.document("<a href='/book'>书</a>", base: URL(string: "https://fixture.invalid")!)
         try check(HTMLRules.string("@js:java.getElement('a').attr('href')", in: root) == "/book", "single element host")

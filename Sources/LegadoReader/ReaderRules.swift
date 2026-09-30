@@ -72,7 +72,7 @@ enum ReaderRules {
                         return item
                     }
                 }
-                let output = try evaluateJSON(js.code, result: raw, base: base, context: context)
+                let output = try evaluateJSON(js.code, result: raw, base: base, context: context, source: value)
                 selected = output.map { $0 as? [Any] ?? [$0] } ?? []
             } else {
                 for op in ["||", "&&", "%%"] {
@@ -116,7 +116,7 @@ enum ReaderRules {
                 let input: String
                 if js.prefix.isEmpty { input = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self) }
                 else { input = try string(js.prefix, in: node, context: context) }
-                return try HTMLRules.scriptString(evaluateJSON(js.code, result: input, base: base, context: context))
+                return try HTMLRules.scriptString(evaluateJSON(js.code, result: input, base: base, context: context, source: value))
             }
             let regex = try RuleSyntax.regexParts(rule)
             if regex.count > 1 { return try RuleSyntax.replace(string(regex[0], in: node, context: context), parts: regex) }
@@ -144,11 +144,13 @@ enum ReaderRules {
             return try HTMLRules.scriptString(JSONPath.query(rule, in: value))
         }
     }
-    static func evaluateJSON(_ code: String, result: Any, base: URL, context: RuleContext) throws -> Any? {
+    static func evaluateJSON(_ code: String, result: Any, base: URL, context: RuleContext, source: Any? = nil) throws -> Any? {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
+        var bindings = context.bindings
+        if let source { bindings["src"] = String(decoding: try JSONSerialization.data(withJSONObject: source, options: [.fragmentsAllowed]), as: UTF8.self) }
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
-            bindings: context.bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
+            bindings: bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
             extract: { rule, text, _, currentBase in
                 let value = (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])) ?? text
                 return try string(rule, in: .json(value, URL(string: currentBase) ?? base), context: nested)

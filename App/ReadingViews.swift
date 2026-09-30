@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor
 struct SourceSearchView: View {
     let source: SourceRecord
+    let checkReports: [String: SourceCheckReport]
+    var onReport: (SourceCheckReport) -> Void
     var onStatus: (String) -> Void = { _ in }
     @State private var keyword = ""
     @State private var books: [ReaderBook] = []
@@ -13,8 +15,9 @@ struct SourceSearchView: View {
     @State private var reader: BookReader
     @StateObject private var browser: ReaderBrowserController
     @State private var searchTask: Task<Void, Never>?
-    init(source: SourceRecord, onStatus: @escaping (String) -> Void = { _ in }) {
-        self.source = source; self.onStatus = onStatus
+    init(source: SourceRecord, checkReports: [String: SourceCheckReport] = [:],
+         onReport: @escaping (SourceCheckReport) -> Void = { _ in }, onStatus: @escaping (String) -> Void = { _ in }) {
+        self.source = source; self.checkReports = checkReports; self.onReport = onReport; self.onStatus = onStatus
         let browser = ReaderBrowserController()
         _browser = StateObject(wrappedValue: browser)
         _reader = State(initialValue: BookReader(source: source, interaction: browser.interaction))
@@ -24,6 +27,9 @@ struct SourceSearchView: View {
             Section {
                 TextField("书名或作者", text: $keyword).disabled(busy)
                 Button("搜索") { search(next: false) }.disabled(busy || keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                NavigationLink("兼容清单／完整阅读检测") {
+                    SourceValidationView(sources: [source], initialReports: checkReports, onReport: { _, report in onReport(report) })
+                }.disabled(busy)
                 Button("网页登录／验证") { verify() }.disabled(busy)
                 if busy { ProgressView("正在处理…") }
                 if !browser.notice.isEmpty { Text(browser.notice).font(.footnote).foregroundColor(.secondary) }

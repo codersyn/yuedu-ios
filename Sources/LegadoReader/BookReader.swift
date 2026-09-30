@@ -31,6 +31,14 @@ public struct ReaderPage {
     }
 }
 
+public struct ReaderBookDetails {
+    public let name: String
+    public let author: String
+    public let hasNameRule: Bool
+    public let hasAuthorRule: Bool
+    public let chapters: [ReaderChapter]
+}
+
 public struct BookReader {
     public typealias Fetch = (URLRequest) async throws -> ReaderPage
     private let source: SourceRecord
@@ -85,23 +93,27 @@ public struct BookReader {
         let groups: [(String, [String])]
         switch stage {
         case .search: groups = [("ruleSearch", ["bookList", "name", "bookUrl", "author"])]
-        case .chapters: groups = [("ruleBookInfo", ["init", "tocUrl"]), ("ruleToc", ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"])]
+        case .chapters: groups = [("ruleBookInfo", ["init", "name", "author", "tocUrl"]), ("ruleToc", ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"])]
         case .content: groups = [("ruleContent", ["content", "nextContentUrl"])]
         }
         for (group, keys) in groups {
             for key in keys {
-                do { try ReaderRules.validate(rule(group, key)) }
+                do {
+                    let value = try rule(group, key)
+                    if (key == "bookList" || key == "chapterList"), value.hasPrefix(":") { throw ReaderError.unsupported("正则列表／捕获组模式") }
+                    try ReaderRules.validate(value)
+                }
                 catch { throw ReaderError.rule(group + "." + key, error) }
             }
         }
         let hooks: [(String, [String])]
         switch stage {
         case .search: hooks = []
-        case .chapters: hooks = [("ruleToc", ["preUpdateJs"])]
+        case .chapters: hooks = [("ruleToc", ["preUpdateJs", "formatJs", "isVolume", "isVip", "isPay"])]
         case .content: hooks = [("ruleContent", ["webJs", "sourceRegex"])]
         }
         for (group, keys) in hooks {
-            for key in keys where !rule(group, key).isEmpty { throw ReaderError.unsupported(group + "." + key) }
+            for key in keys where !(try rule(group, key)).isEmpty { throw ReaderError.rule(group + "." + key, ReaderError.unsupported("此阶段宿主／章节属性尚未实现")) }
         }
     }
 
@@ -120,7 +132,10 @@ public struct BookReader {
         }
         context.bindings["source"] = source.fields
         if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString] }
-        if let chapter { context.bindings["chapter"] = ["title": chapter.title, "url": chapter.url.absoluteString] }
+        if let chapter {
+            context.bindings["chapter"] = ["title": chapter.title, "url": chapter.url.absoluteString]
+            context.bindings["title"] = chapter.title
+        }
         context.library = source.fields["jsLib"] as? String ?? ""
         return context
     }
@@ -149,11 +164,11 @@ public struct BookReader {
         return try await Self.download(request, cookieStorage: context.cookies)
     }
 
-    private func rule(_ group: String, _ key: String) -> String {
-        (source.fields[group] as? [String: Any])?[key] as? String ?? ""
+    private func rule(_ group: String, _ key: String) throws -> String {
+        try SourceRuleFields.string(source, group, key)
     }
     private func required(_ group: String, _ key: String) throws -> String {
-        let value = rule(group, key)
+        let value = try rule(group, key)
         guard !value.isEmpty else { throw ReaderError.missing(group + "." + key) }
         return value
     }
@@ -218,22 +233,33 @@ public struct BookReader {
     }
 
     public func chapters(_ book: ReaderBook) async throws -> [ReaderChapter] {
+        try await details(book).chapters
+    }
+    public func details(_ book: ReaderBook, progress: ((String) -> Void)? = nil) async throws -> ReaderBookDetails {
         try validateSource(stage: .chapters)
         let ctx = context(book: book)
-        return try await perform(context: ctx) { try await chapters(book, context: ctx) }
+        return try await perform(context: ctx) { try await chapters(book, context: ctx, progress: progress) }
     }
-    private func chapters(_ book: ReaderBook, context: RuleContext) async throws -> [ReaderChapter] {
+    private func chapters(_ book: ReaderBook, context: RuleContext, progress: ((String) -> Void)?) async throws -> ReaderBookDetails {
         let ctx = try readingContext(context: context)
+        progress?("详情")
         let detail = try await request(book.url, context: ctx)
         let root: RuleNode
         do {
             root = try ReaderRules.initialized(rule("ruleBookInfo", "init"),
                 in: ReaderRules.document(detail.html, base: detail.url), context: ctx)
         } catch { throw ReaderError.rule("ruleBookInfo.init", error) }
-        let tocRule = rule("ruleBookInfo", "tocUrl")
+        let nameRule = try rule("ruleBookInfo", "name"), authorRule = try rule("ruleBookInfo", "author")
+        let name = try field("ruleBookInfo", "name", in: root, context: ctx)
+        let author = try field("ruleBookInfo", "author", in: root, context: ctx)
+        let tocRule = try rule("ruleBookInfo", "tocUrl")
         var url = detail.url
-        if !tocRule.isEmpty { url = try Self.resolve(field("ruleBookInfo", "tocUrl", in: root, context: ctx), base: detail.url) }
+        if !tocRule.isEmpty {
+            let link = try field("ruleBookInfo", "tocUrl", in: root, context: ctx)
+            if !link.isEmpty { url = try Self.resolve(link, base: detail.url) }
+        }
         var visited = Set<URL>(); var seen = Set<URL>(); var chapters: [ReaderChapter] = []
+        progress?("目录")
         for index in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
             let page: ReaderPage
@@ -254,7 +280,8 @@ public struct BookReader {
             let next = try field("ruleToc", "nextTocUrl", in: document, context: ctx, required: false)
             if next.isEmpty {
                 guard !chapters.isEmpty else { throw ReaderError.empty("目录") }
-                return chapters
+                return ReaderBookDetails(name: name, author: author, hasNameRule: !nameRule.isEmpty,
+                    hasAuthorRule: !authorRule.isEmpty, chapters: chapters)
             }
             url = try Self.resolve(next, base: page.url)
         }
@@ -276,7 +303,7 @@ public struct BookReader {
             var body: String
             do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }
             catch { throw ReaderError.rule("ruleContent.content", error) }
-            let replacement = rule("ruleContent", "replaceRegex")
+            let replacement = try rule("ruleContent", "replaceRegex")
             if !replacement.isEmpty {
                 body = try RuleSyntax.replace(body, parts: RuleSyntax.regexParts("##" + replacement))
             }

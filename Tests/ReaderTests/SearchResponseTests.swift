@@ -19,6 +19,9 @@ extension ReaderTests {
                 try check(!error.localizedDescription.contains("SECRET"), "response does not leak server text")
             }
         }
+        do { _ = try await reader(#"{"code":0,"data":[]}"#).search("测试"); throw NSError(domain:"missing combination branch became empty results",code:1) }
+        catch SearchResponseError.unmatched { }
+        fields["ruleSearch"] = ["bookList":"$.data[*]", "name":"$.name", "bookUrl":"$.url"]
         let empty = try await reader(#"{"code":0,"data":[]}"#).search("测试")
         try check(empty.isEmpty, "explicit empty collection")
         for body in [#"{"code":0,"data":null}"#, #"{"code":0,"results":[]}"#, #"{"data":{}}"#] {

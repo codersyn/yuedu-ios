@@ -13,7 +13,7 @@ enum SearchResponseError: Error, LocalizedError {
             let reason = invalidParameters ? "书源接口拒绝了搜索参数" : "书源接口报告请求失败"
             let suffix = code.map { "（错误码 \($0)）" } ?? ""
             return "\(reason)\(suffix)。这不是没有搜索结果，请检查书源接口和请求配置。"
-        case .challenge: return "网站返回了访问验证页面，尚未取得搜索结果。当前阅读器无法完成此网页验证。"
+        case .challenge: return "网站返回了访问验证页面，尚未取得搜索结果。可打开网页登录／验证后重试。"
         case .unmatched: return "搜索规则未匹配到书籍，无法确认是否为空结果。可能是响应格式变化、访问限制或规则不兼容。"
         }
     }
@@ -65,8 +65,9 @@ enum SearchResponse {
         for op in ["||", "&&", "%%"] {
             let parts = RuleSyntax.split(rule, by: op)
             if parts.count > 1 {
-                for part in parts where try hasEmptyArray(part, value: value) { return true }
-                return false
+                // Every branch must have an observed empty collection. A missing branch
+                // can be a schema/rule mismatch even when another branch is empty.
+                return try parts.allSatisfy { try hasEmptyArray($0, value: value) }
             }
         }
         return try JSONPath.selectsEmptyArray(rule, in: value)

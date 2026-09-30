@@ -29,7 +29,7 @@ enum RulePipeline {
             let input = try prefix.isEmpty
                 ? String(decoding: JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
                 : ReaderRules.string(prefix, in: node, context: context)
-            output = try ReaderRules.evaluateJSON(code, result: input, base: base, context: context)
+            output = try ReaderRules.evaluateJSON(code, result: input, base: base, context: context, source: value)
         }
         guard let output, !(output is NSNull) else { throw ReaderError.empty("JS 转换结果") }
         if let text = output as? String {
