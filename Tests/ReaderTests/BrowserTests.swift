@@ -50,7 +50,7 @@ extension ReaderTests {
         let cancelled = ReaderInteraction(present: { _, _ in opened.signal() }, dismiss: { _ in }, notify: { _ in })
         let waiting = BookReader(source: source, interaction: cancelled, fetch: { ReaderPage(html: "<script>var buid='fixture';</script>", url: $0.url!) })
         let task = Task.detached { try await waiting.search("正确书") }
-        let didOpen = await Task.detached { opened.wait(timeout: .now() + 5) == .success }.value
+        let didOpen = await Task.detached { browserOpened(opened) }.value
         try check(didOpen, "cancellable reader opened its browser")
         task.cancel()
         do { _ = try await task.value; throw NSError(domain: "task cancellation ignored", code: 1) }
@@ -136,3 +136,5 @@ extension ReaderTests {
 private func browserCookie(_ name: String, _ value: String) -> HTTPCookie {
     HTTPCookie(properties: [.name: name, .value: value, .domain: "fixture.invalid", .path: "/", .secure: "TRUE"])!
 }
+
+private func browserOpened(_ signal: DispatchSemaphore) -> Bool { signal.wait(timeout: .now() + 5) == .success }

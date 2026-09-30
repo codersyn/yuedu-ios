@@ -14,7 +14,7 @@
 - `Sources/SourceAudit/`：本地数据检查命令，不执行书源脚本或请求书籍网站。
 - `Sources/ReaderProbe/`：显式启用的真实书源阅读检查，仅输出阶段数量；入口为 `scripts/probe-source.sh`，需要先运行阅读回归准备解析库。
 - `Tests/LegadoImportTests/`：导入边界和异常输入回归测试。
-- `App/`：SwiftUI 入口、书源导入界面及设备包配置；不依赖上游应用账号服务。
+- `App/`：SwiftUI 入口、书源导入／阅读界面、源会话隔离的网页人工验证及设备包配置；不依赖上游应用账号服务。
 - `Sources/LegadoReader/`：HTML 规则、请求及受限 JS 阅读流程；支持边界和验证约定见 `docs/reader-engine.md`。
 - `Sources/CXPath/`：系统 libxml2 的有界 XPath 头文件桥与模块声明；不加载外部资源，不注册网络或文件函数。
 - `Vendor/SwiftSoup/`：固定版本 HTML/CSS 解析源码及 MIT 许可证，不直接修改；`scripts/check-reader.sh` 在现代 Swift 工具链运行离线阅读流程测试。

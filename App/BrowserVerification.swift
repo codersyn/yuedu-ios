@@ -26,7 +26,7 @@ final class ReaderBrowserController: ObservableObject {
 @MainActor
 final class ReaderBrowserSession: NSObject, ObservableObject, Identifiable, WKNavigationDelegate, WKUIDelegate {
     let request: ReaderBrowserRequest
-    var id: UUID { request.id }
+    nonisolated let id: UUID
     let webView: WKWebView
     @Published var loading = true
     @Published var capturing = false
@@ -37,7 +37,7 @@ final class ReaderBrowserSession: NSObject, ObservableObject, Identifiable, WKNa
     private let completion: ReaderInteraction.Completion
 
     init(request: ReaderBrowserRequest, completion: @escaping ReaderInteraction.Completion) {
-        self.request = request; self.completion = completion
+        self.request = request; id = request.id; self.completion = completion
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -50,7 +50,7 @@ final class ReaderBrowserSession: NSObject, ObservableObject, Identifiable, WKNa
             guard let self else { return }
             for cookie in request.cookies {
                 await withCheckedContinuation { continuation in
-                    webView.configuration.websiteDataStore.httpCookieStore.setCookie(cookie) { continuation.resume() }
+                    self.webView.configuration.websiteDataStore.httpCookieStore.setCookie(cookie) { continuation.resume() }
                 }
                 guard request.isActive, !finished else { return }
             }
