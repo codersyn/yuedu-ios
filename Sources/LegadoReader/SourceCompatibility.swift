@@ -48,6 +48,9 @@ public enum SourceCompatibility {
                     (parts[0] != "java" && ScriptCapabilities.otherSupported[parts[0]]?.contains(parts[1]) != true) {
                     add(field, .review, "宿主引用 " + call + " 未确认；静态检查不能证明兼容")
                 }
+                if ["java.getString", "java.getStringList", "java.startBrowserAwait", "java.base64Decode", "java.base64Encode", "java.encodeURI"].contains(call) {
+                    add(field, .review, call + " 尚未覆盖原实现的全部重载；实际签名及行为须核对")
+                }
             }
             if text.contains("Packages.") || text.contains("JavaImporter") || text.contains("importClass(") || text.contains("importPackage(") {
                 add(field, .review, "含 Java／Rhino 互操作，尚未实现完整兼容")

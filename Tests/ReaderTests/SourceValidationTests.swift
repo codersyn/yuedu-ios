@@ -77,6 +77,7 @@ extension ReaderTests {
         try check(ScriptRuntime.evaluate("src", result:"original") as? String == "original", "src binding")
         let html = try HTMLRules.document("<a>甲</a><a>乙</a>", base:URL(string:"https://fixture.invalid")!)
         try check(HTMLRules.string("@@tag.a.1@text", in:html) == "乙", "@@ means default syntax, not explicit CSS")
+        try check(HTMLRules.string("@js:java.setContent('<p>改后</p>').getString('p@text')", in:html) == "改后", "setContent returns the parser host for original chained calls")
         try check(HTMLRules.string("tag.a.0@text@js:result+'|'+String(src).includes('乙')", in:html) == "甲|true", "src is current parse input, not the preceding extracted result")
         let json = try ReaderRules.document(#"{"name":"甲","other":"乙"}"#, base:URL(string:"https://fixture.invalid")!)
         try check(ReaderRules.string("$.name@js:result+'|'+JSON.parse(src).other", in:json, context:RuleContext()) == "甲|乙", "JSON src/result remain distinct")

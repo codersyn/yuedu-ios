@@ -48,6 +48,8 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 原签名的关键差异：`java.put` 返回保存值；`getString/getStringList` 有内容与 URL 标记重载；`ajaxAll` 返回响应对象数组（不是 body 字符串数组）；`connect` 返回响应；`get/post/head` 提供网络响应；`startBrowserAwait` 有两参数及第三参数 refetch 重载。远程库共享密封作用域、缓存、文件／压缩、字体解析、加密、原生登录和 WebView 均须分别实现及验证，不能靠名称相似判定兼容。
 
+`java.setContent` 在原执行器返回解析宿主，可链式 getString。本项目已对齐此返回值。原 `getString` 还有第二参数 Boolean 的 unescape 重载；现有两参数 URL 提取约定与其重载选择存在差异，完整内容重载和 Rhino 实际选择仍须差分。静态检查会对这些尚未完整覆盖的宿主签名提示待确认，不把方法名出现就当作全部参数已兼容。
+
 ## 本次施工与验收计划
 
 当前实现矩阵（“已有”仍须按固定样本和站点分别验证，不等于所有表达式等价）：

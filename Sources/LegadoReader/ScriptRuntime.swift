@@ -187,7 +187,7 @@ enum ScriptRuntime {
             var text=content && content.__html!==undefined ? content.__html : (typeof content==='string' ? content : JSON.stringify(content));
             if(text===undefined)throw new Error('java.setContent 需要可解析内容');
             var current=base===undefined || base===null ? __parseBase : String(base);
-            __parseBase=__setContent(text,current);__parseContent=text;result=text;return '';
+            __parseBase=__setContent(text,current);__parseContent=text;result=text;return java;
           },
           getString:function(rule,isUrl){if(arguments.length>2 || (arguments.length===2 && typeof isUrl!=='boolean')){__unsupported('java.getString 内容重载');return '';}var s=__extract(String(rule),String(__parseContent),false,__parseBase);return isUrl===true && s?__resolve(s,__parseBase):s;},
           getStringList:function(rule){if(arguments.length!==1){__unsupported('java.getStringList 内容／URL 重载');return [];}var s=__extract(String(rule),String(__parseContent),false,__parseBase);return s?s.split('\\n'):[];},
