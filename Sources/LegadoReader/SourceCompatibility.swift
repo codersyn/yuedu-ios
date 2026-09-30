@@ -27,6 +27,13 @@ public enum SourceCompatibility {
     ]
     public static func inspect(_ source: SourceRecord) -> [SourceCompatibilityIssue] {
         var issues: [SourceCompatibilityIssue] = []
+        func kind(_ error: Error) -> SourceCompatibilityIssue.Kind {
+            switch ReaderFailure.classify(error) {
+            case .engine: return .unsupported
+            case .configuration: return .configuration
+            default: return .review
+            }
+        }
         func add(_ field: String, _ kind: SourceCompatibilityIssue.Kind, _ detail: String) {
             guard issues.count < 64 else { return }
             let issue = SourceCompatibilityIssue(field: field, kind: kind, detail: String(detail.prefix(250)))
@@ -67,7 +74,7 @@ public enum SourceCompatibility {
                         if let template = try RuleTemplate.parse(text) {
                             for case .expression(let expression) in template where !RuleTemplate.isRule(expression) { script(expression, field: field) }
                         }
-                    } catch { add(field, ReaderFailure.classify(error) == .configuration ? .configuration : .unsupported, error.localizedDescription) }
+                    } catch { add(field, kind(error), error.localizedDescription) }
                 }
                 let unsupportedFields = group == "ruleToc" ? ["preUpdateJs", "formatJs", "isVolume", "isVip", "isPay"] : group == "ruleContent" ? ["webJs", "sourceRegex", "imageDecode", "payAction"] : []
                 for key in unsupportedFields {
@@ -78,7 +85,7 @@ public enum SourceCompatibility {
                 if group == "ruleContent", let replacement = values["replaceRegex"] as? String, !replacement.isEmpty {
                     if (try? HTMLRules.script(replacement)) != nil { add(group + ".replaceRegex", .unsupported, "JS 正文替换尚未实现") }
                 }
-            } catch { add(group, .configuration, error.localizedDescription) }
+            } catch { add(group, kind(error), error.localizedDescription) }
         }
         for field in ["header", "searchUrl", "jsLib"] {
             guard let text = source.fields[field] as? String, !text.isEmpty else { continue }
@@ -97,11 +104,20 @@ public enum SourceCompatibility {
                         add(field + "." + key, .unsupported, "请求选项尚未实现")
                     }
                 }
-            } catch { add(field, .configuration, error.localizedDescription) }
+            } catch {
+                if let header = error as? SourceHeaders.HeaderError, case .unsupportedProxy = header {
+                    add(field + ".proxy", .unsupported, error.localizedDescription)
+                } else { add(field, kind(error), error.localizedDescription) }
+            }
         }
         for field in ["loginUi", "loginCheckJs", "concurrentRate"] {
             if let text = source.fields[field] as? String, !text.isEmpty { add(field, .review, "此源配置尚未执行；样本通过也不能证明完整兼容") }
         }
+        if let login = source.fields["loginUrl"] as? String, !login.isEmpty,
+           (try? HTMLRules.script(login)) != nil || login.hasPrefix("function ") {
+            add("loginUrl", .review, "登录 URL 是脚本，原生登录执行尚未实现；不能直接当网址打开")
+        }
+        if source.fields["enabledCookieJar"] as? Bool == false { add("enabledCookieJar", .review, "禁用自动 Cookie 的开关尚未对齐，当前使用独立 Cookie 会话") }
         return issues
     }
 }

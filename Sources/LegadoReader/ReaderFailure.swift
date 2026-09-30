@@ -13,6 +13,8 @@ public enum ReaderFailure: String {
     case configuration = "书源规则配置有问题"
 
     public static func classify(_ error: Error) -> ReaderFailure {
+        if let header = error as? SourceHeaders.HeaderError, case .unsupportedProxy = header { return .engine }
+        if let parameter = error as? SourceRuleJSON.ParseError, case .tooLarge = parameter { return .engine }
         if let error = error as? ReaderInteractionError {
             switch error {
             case .unavailable, .invalid: return .engine

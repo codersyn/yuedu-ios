@@ -178,6 +178,11 @@ struct SourceHome: View {
                                 }
                                 Text(model.status(source))
                                     .font(.caption).foregroundColor(.secondary)
+                                if let issues = model.compatibility[source.sourceURL], !issues.isEmpty,
+                                   model.readingStatus[source.sourceURL] != nil || model.checkReports[SourceValidator.storageKey(source)] != nil {
+                                    Text("规则检查：\(issues.count) 项配置／兼容问题待查")
+                                        .font(.caption).foregroundColor(.secondary)
+                                }
                                 if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
                                     Text(group).font(.caption).foregroundColor(.secondary)
                                 }

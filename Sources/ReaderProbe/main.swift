@@ -25,6 +25,9 @@ struct ReaderProbe {
             let sources = try SourcePack.decode(data).sources
             let findings = sources.map { SourceCompatibility.inspect($0) }
             print("Static corpus: \(sources.count) sources; \(findings.filter { !$0.isEmpty }.count) with findings; runtimeValidated=false")
+            var kinds: [String: Int] = [:]
+            for issue in findings.flatMap({ $0 }) { kinds[issue.kind.rawValue, default: 0] += 1 }
+            print("Static finding counts: configuration=\(kinds["configuration", default: 0]), unsupported=\(kinds["unsupported", default: 0]), review=\(kinds["review", default: 0])")
             let selector = CommandLine.arguments[2]
             var matches = sources.filter { $0.name == selector }
             if matches.count != 1, let separator = selector.lastIndex(of: "@") {

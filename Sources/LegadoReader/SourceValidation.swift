@@ -39,7 +39,7 @@ public struct SourceCheckReport: Codable, Equatable {
     public var detail: String
     public var observations: [SourceCheckObservation]
     public var issues: [SourceCompatibilityIssue]
-    public var summary: String { outcome.label + " · " + stage }
+    public var summary: String { outcome.label + " · " + stage + (issues.isEmpty ? "" : " · 规则仍有待查项") }
     public func isCurrent(for source: SourceRecord) -> Bool {
         engineRevision == SourceCompatibility.engineRevision && sourceFingerprint == SourceValidator.fingerprint(source)
     }
@@ -168,6 +168,10 @@ public final class SourceCheckStore {
     public init(file: URL) { self.file = file }
     public func load() throws {
         guard FileManager.default.fileExists(atPath: file.path) else { return }
+        let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+        guard let size = attributes[.size] as? NSNumber, size.int64Value <= 16 * 1024 * 1024 else {
+            throw ReaderError.configuration("检测记录文件超过 16 MiB")
+        }
         let data = try Data(contentsOf: file)
         guard data.count <= 16 * 1024 * 1024 else { throw ReaderError.configuration("检测记录文件超过 16 MiB") }
         let decoded = try JSONDecoder().decode([String: SourceCheckReport].self, from: data)

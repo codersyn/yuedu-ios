@@ -29,6 +29,7 @@ struct SourceValidationView: View {
             ForEach(sources, id: \.sourceURL) { source in
                 Section(source.name) {
                     let issues = SourceCompatibility.inspect(source)
+                    if let host = URL(string: source.sourceURL)?.host { Text(host).font(.caption).foregroundColor(.secondary) }
                     Text("静态规则检查不会执行脚本，也不能证明网站可用。")
                         .font(.caption).foregroundColor(.secondary)
                     ForEach(issues) { issue in

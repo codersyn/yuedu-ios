@@ -35,10 +35,9 @@ enum ScriptRuntime {
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
         var nativeError: Error?
-        weak var errorContext = context
-        func fail(_ error: Error) {
+        let fail: (Error) -> Void = { [weak context] error in
             nativeError = error
-            if let context = errorContext { context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context) }
+            if let context { context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context) }
         }
         let unsupported: @convention(block) (String) -> Void = { name in
             fail(ScriptError.unsupported("尚未实现阅读宿主 API：" + name))

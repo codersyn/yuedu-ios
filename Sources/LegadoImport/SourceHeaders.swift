@@ -15,6 +15,8 @@ public enum SourceHeaders {
         let allowed = CharacterSet(charactersIn: "!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
         var names = Set<String>()
         for (name, value) in map {
+            // Legado consumes this as a transport setting, never as an HTTP header.
+            if name == "proxy" { throw HeaderError.unsupportedProxy }
             guard !name.isEmpty, name.unicodeScalars.allSatisfy(allowed.contains),
                   !value.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
                   !["host", "content-length", "transfer-encoding", "connection"].contains(name.lowercased()),
@@ -24,11 +26,12 @@ public enum SourceHeaders {
     }
 
     public enum HeaderError: Error, LocalizedError {
-        case dynamicOrInvalid, invalidField
+        case dynamicOrInvalid, invalidField, unsupportedProxy
         public var errorDescription: String? {
             switch self {
             case .dynamicOrInvalid: return "请求头未能解析为字符串键值对象，可能包含不支持的语法或非字符串值。"
             case .invalidField: return "header 包含无效、重复或由网络库管理的字段。"
+            case .unsupportedProxy: return "header.proxy 是阅读的代理配置，当前尚未实现；不会将代理地址作为请求头发送。"
             }
         }
     }
