@@ -167,7 +167,9 @@ public struct BookReader {
         try validateSource()
         guard !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, page > 0 else { throw ReaderError.empty("搜索词") }
         guard let template = source.fields["searchUrl"] as? String, !template.isEmpty else { throw ReaderError.missing("searchUrl") }
-        let ctx = try readingContext()
+        var ctx = try readingContext()
+        ctx.bindings["key"] = keyword
+        ctx.bindings["page"] = page
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
             base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx)
         let response = try await fetchPage(request, context: ctx)

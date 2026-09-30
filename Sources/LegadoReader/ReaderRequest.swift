@@ -41,8 +41,10 @@ enum ReaderRequest {
             let ns = template as NSString
             urlText = ns.substring(to: match.range.location)
             let json = ns.substring(from: match.range.location + 1).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else { throw ReaderError.unsupported("searchUrl 请求参数") }
-            options = object
+            do {
+                guard let object = try SourceRuleJSON.decode(json) as? [String: Any] else { throw SourceRuleJSON.ParseError.invalid }
+                options = object
+            } catch { throw ReaderError.rule("searchUrl 请求参数", error) }
         }
         for key in options.keys where !["method", "body", "headers", "charset"].contains(key) { throw ReaderError.unsupported("searchUrl.\(key)") }
         let charset = options["charset"] as? String ?? "utf-8"
@@ -80,7 +82,10 @@ enum ReaderRequest {
                 || (body as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") == true
             if isJSON {
                 let object: Any
-                if let text = body as? String { object = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed]) }
+                if let text = body as? String {
+                    do { object = try SourceRuleJSON.decode(text, maximumBytes: 1024 * 1024, fragmentsAllowed: true) }
+                    catch { throw ReaderError.rule("searchUrl.body", error) }
+                }
                 else { object = body }
                 func expandJSON(_ value: Any) throws -> Any {
                     if let text = value as? String {

@@ -1,17 +1,21 @@
 import Foundation
 import JavaScriptCore
 import Darwin
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
 
 /// Fresh VM per evaluation. No filesystem/process host; HTTP uses a bounded context.
 /// The watchdog is WebKit SPI, resolved at runtime; absence fails closed.
 enum ScriptRuntime {
     enum ScriptError: Error, LocalizedError {
-        case unavailable, tooLarge, failed(String)
+        case unavailable, tooLarge, failed(String), unsupported(String)
         var errorDescription: String? {
             switch self {
             case .unavailable: return "当前系统没有可用的脚本终止接口，无法安全执行此 JS 规则。"
             case .tooLarge: return "JS 规则或返回数据超过执行限制。"
             case .failed(let message): return "JS 执行失败：\(message)"
+            case .unsupported(let message): return message
             }
         }
     }
@@ -20,8 +24,8 @@ enum ScriptRuntime {
 
     static func evaluate(_ code: String, result: Any = "", baseURL: String = "",
                          bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil,
-                         extract: ((String, String, Bool) throws -> String)? = nil,
-                         elements: ((String, String, Bool) throws -> [String])? = nil) throws -> Any? {
+                         extract: ((String, String, Bool, String) throws -> String)? = nil,
+                         elements: ((String, String, Bool, String) throws -> [String])? = nil) throws -> Any? {
         guard code.utf8.count + library.utf8.count <= 256 * 1024 else { throw ScriptError.tooLarge }
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "JSContextGroupSetExecutionTimeLimit"),
               let context = JSContext(virtualMachine: JSVirtualMachine()) else { throw ScriptError.unavailable }
@@ -30,6 +34,19 @@ enum ScriptRuntime {
         context.setObject(result, forKeyedSubscript: "result" as NSString)
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
+        var unsupportedHost: String?
+        let unsupported: @convention(block) (String) -> Void = { [weak context] message in
+            unsupportedHost = message
+            context?.exception = JSValue(newErrorFromMessage: message, in: context)
+        }
+        let setContent: @convention(block) (String, String) -> String = { [weak context] content, base in
+            do {
+                guard content.utf8.count <= 8 * 1024 * 1024, base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
+                return base.isEmpty ? "" : try SourceLink.resolve(base).absoluteString
+            } catch { context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "" }
+        }
+        context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
+        context.setObject(setContent, forKeyedSubscript: "__setContent" as NSString)
         let getVariable: @convention(block) (String) -> String = { variables.get($0) }
         let putVariable: @convention(block) (String, String) -> Void = { [weak context] key, value in
             do { try variables.put(key, value) }
@@ -37,7 +54,7 @@ enum ScriptRuntime {
         }
         context.setObject(getVariable, forKeyedSubscript: "__getVariable" as NSString)
         context.setObject(putVariable, forKeyedSubscript: "__putVariable" as NSString)
-        let networkBlock: @convention(block) (String, String, String, String) -> String = { [weak context] url, method, body, headers in
+        let networkBlock: @convention(block) (String, String, String, String, String) -> String = { [weak context] url, method, body, headers, currentBase in
             do {
                 guard let network else { throw ReaderError.unsupported("当前执行阶段没有脚本网络上下文") }
                 var requestContext = RuleContext()
@@ -45,7 +62,7 @@ enum ScriptRuntime {
                 requestContext.variables = variables; requestContext.network = network
                 requestContext.cookies = cookies
                 return try network.request(url, method: method, body: body, headersJSON: headers,
-                    baseURL: baseURL.isEmpty ? nil : baseURL, context: requestContext)
+                    baseURL: currentBase.isEmpty ? nil : currentBase, context: requestContext)
             } catch {
                 context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context)
                 return ""
@@ -62,19 +79,19 @@ enum ScriptRuntime {
             catch { context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "" }
         }
         context.setObject(cookieBlock, forKeyedSubscript: "__cookie" as NSString)
-        let stringBlock: @convention(block) (String, String, Bool) -> String = { [weak context] rule, html, element in
+        let stringBlock: @convention(block) (String, String, Bool, String) -> String = { [weak context] rule, html, element, base in
             do {
                 guard let extract else { throw ScriptError.failed("当前阶段没有 java.getString 解析上下文") }
-                return try extract(rule, html, element)
+                return try extract(rule, html, element, base)
             } catch {
                 context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context)
                 return ""
             }
         }
-        let elementsBlock: @convention(block) (String, String, Bool) -> [String] = { [weak context] rule, html, element in
+        let elementsBlock: @convention(block) (String, String, Bool, String) -> [String] = { [weak context] rule, html, element, base in
             do {
                 guard let elements else { throw ScriptError.failed("当前阶段没有 java.getElements 解析上下文") }
-                return try elements(rule, html, element)
+                return try elements(rule, html, element, base)
             } catch {
                 context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context)
                 return []
@@ -88,8 +105,8 @@ enum ScriptRuntime {
             return value
         }
         let encode: @convention(block) (String) -> String = { Data($0.utf8).base64EncodedString() }
-        let resolve: @convention(block) (String) -> String = { [weak context] value in
-            guard let base = URL(string: baseURL), let url = URL(string: value, relativeTo: base)?.absoluteURL,
+        let resolve: @convention(block) (String, String) -> String = { [weak context] value, baseText in
+            guard let base = URL(string: baseText), let url = URL(string: value, relativeTo: base)?.absoluteURL,
                   ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
                 context?.exception = JSValue(newErrorFromMessage: "规则未返回有效 URL", in: context)
                 return ""
@@ -102,18 +119,29 @@ enum ScriptRuntime {
         context.setObject(decode, forKeyedSubscript: "__decode" as NSString)
         context.setObject(encode, forKeyedSubscript: "__encode" as NSString)
         context.evaluateScript("""
+        var __parseContent=result, __parseBase=baseUrl;
         Object.defineProperty(Array.prototype, 'size', {value:function(){return this.length;}});
         Object.defineProperty(Array.prototype, 'get', {value:function(i){return this[i];}});
         Object.defineProperty(Array.prototype, 'isEmpty', {value:function(){return this.length===0;}});
         function __element(html) {
-          return {__html:html, text:function(){return __extract('text',html,true);},
-            html:function(){return __extract('html',html,true);},
-            attr:function(name){return __extract('@'+name,html,true);},
-            select:function(rule){return __elements(rule,html,true).map(__element);},
+          var base=__parseBase;
+          return {__html:html, text:function(){return __extract('text',html,true,base);},
+            html:function(){return __extract('html',html,true,base);},
+            attr:function(name){return __extract('@'+name,html,true,base);},
+            select:function(rule){return __collection(__elements(rule,html,true,base).map(__element));},
             toString:function(){return html;}};
         }
+        function __collection(elements) {
+          Object.defineProperties(elements, {
+            text:{value:function(){return this.map(function(e){return e.text();}).join(' ');}},
+            html:{value:function(){return this.map(function(e){return e.html();}).join('\\n');}},
+            attr:{value:function(name){return this.length ? this[0].attr(name) : '';}},
+            toString:{value:function(){return this.map(String).join('\\n');}}
+          });
+          return elements;
+        }
         function __response(url,method,body,headers) {
-          var value=JSON.parse(__network(String(url),method,String(body),JSON.stringify(headers || {})));
+          var value=JSON.parse(__network(String(url),method,String(body),JSON.stringify(headers || {}),__parseBase));
           return {body:function(){return value.body;},code:function(){return value.code;},
             header:function(name){return value.headers[String(name).toLowerCase()] || '';},
             headers:function(){return value.headers;},url:function(){return value.url;}};
@@ -125,10 +153,18 @@ enum ScriptRuntime {
           ajax:function(url){if(arguments.length!==1)throw new Error('java.ajax 需要 URL');return __response(url,'AUTO','',{}).body();},
           ajaxAll:function(urls){if(!Array.isArray(urls))throw new Error('java.ajaxAll 需要 URL 数组');return urls.map(function(url){return java.ajax(url);});},
           post:function(url,body,headers){if(arguments.length<2 || arguments.length>3)throw new Error('java.post 需要 URL、正文及可选请求头');return __response(url,'POST',body,headers);},
-          getString:function(rule,isUrl){var s=__extract(String(rule),String(result),false);return isUrl===true && s?__resolve(s):s;},
-          getStringList:function(rule){var s=__extract(String(rule),String(result),false);return s?s.split('\\n'):[];},
-          getElements:function(rule){return __elements(String(rule),String(result),false).map(__element);},
-          getElement:function(rule){var elements=java.getElements(rule);return elements.length ? elements[0] : null;},
+          setContent:function(content,base){
+            var text=content && content.__html!==undefined ? content.__html : (typeof content==='string' ? content : JSON.stringify(content));
+            if(text===undefined)throw new Error('java.setContent 需要可解析内容');
+            var current=base===undefined || base===null ? __parseBase : String(base);
+            __parseBase=__setContent(text,current);__parseContent=text;result=text;return '';
+          },
+          getString:function(rule,isUrl){var s=__extract(String(rule),String(__parseContent),false,__parseBase);return isUrl===true && s?__resolve(s,__parseBase):s;},
+          getStringList:function(rule){var s=__extract(String(rule),String(__parseContent),false,__parseBase);return s?s.split('\\n'):[];},
+          getElements:function(rule){return __collection(__elements(String(rule),String(__parseContent),false,__parseBase).map(__element));},
+          getElement:function(rule){return java.getElements(rule);},
+          startBrowserAwait:function(){__unsupported('书源要求网页人工验证；当前尚未实现浏览器验证流程。');},
+          toast:function(){__unsupported('书源要求显示交互提示；当前尚未实现脚本提示界面。');},
           encodeURI:function(text){return encodeURI(String(text));},
           encodeURIComponent:function(text){return encodeURIComponent(String(text));},
           timeFormatUTC:function(time,format,offset){return JSON.parse(__utility('timeFormatUTC',String(time),JSON.stringify([format,offset])));},
@@ -145,6 +181,7 @@ enum ScriptRuntime {
           remove:function(url){__cookie('remove',String(url),'');},
           removeCookie:function(url){this.remove(url);}
         };
+        if(typeof source==='object' && source!==null)source.getKey=function(){return String(this.bookSourceUrl || '');};
         ['md5Encode','md5Encode16','hexEncodeToString','hexDecodeToString','hexDecodeToByteArray',
          'base64DecodeToByteArray','strToBytes','timeFormat','randomUUID'].forEach(function(method){
           java[method]=function(input,option){return JSON.parse(__utility(method,String(input===undefined?'':input),option===undefined?'':String(option)));};
@@ -162,7 +199,10 @@ enum ScriptRuntime {
             if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败") }
         }
         let value = context.evaluateScript(code)
-        if let exception = context.exception { throw ScriptError.failed(String((exception.toString() ?? "未知错误").prefix(300))) }
+        if let exception = context.exception {
+            if let unsupportedHost { throw ScriptError.unsupported(unsupportedHost) }
+            throw ScriptError.failed(String((exception.toString() ?? "未知错误").prefix(300)))
+        }
         guard let value, !value.isUndefined, !value.isNull else { return nil }
         // Normalize JS element wrappers so list rules can feed the native pipeline.
         context.setObject(value, forKeyedSubscript: "__value" as NSString)

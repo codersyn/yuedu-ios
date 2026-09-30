@@ -162,6 +162,7 @@ struct ReaderTests {
         try await scriptNetwork()
         try utilities()
         try await cookies()
+        try await requestCompatibility()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

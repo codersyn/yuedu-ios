@@ -6,8 +6,7 @@ public enum SourceHeaders {
         let object: Any
         if let text = value as? String {
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [:] }
-            guard text.utf8.count <= 65536,
-                  let parsed = try? JSONSerialization.jsonObject(with: Data(normalizeQuotes(text).utf8)) else {
+            guard let parsed = try? SourceRuleJSON.decode(text) else {
                 throw HeaderError.dynamicOrInvalid
             }
             object = parsed
@@ -22,30 +21,6 @@ public enum SourceHeaders {
                   names.insert(name.lowercased()).inserted else { throw HeaderError.invalidField }
         }
         return map
-    }
-
-    /// Accept the single-quoted static strings found in Legado headers without
-    /// evaluating source text as JavaScript. JSON still validates the structure.
-    private static func normalizeQuotes(_ text: String) throws -> String {
-        var output = ""
-        var quote: Character?
-        var escaped = false
-        for character in text {
-            if escaped {
-                if quote == "'", character == "'" { output.append(character) }
-                else { output.append("\\"); output.append(character) }
-                escaped = false
-            } else if let delimiter = quote {
-                if character == "\\" { escaped = true }
-                else if character == delimiter { output.append("\""); quote = nil }
-                else if delimiter == "'", character == "\"" { output += "\\\"" }
-                else { output.append(character) }
-            } else if character == "'" || character == "\"" {
-                output.append("\""); quote = character
-            } else { output.append(character) }
-        }
-        guard quote == nil, !escaped else { throw HeaderError.dynamicOrInvalid }
-        return output
     }
 
     public enum HeaderError: Error, LocalizedError {

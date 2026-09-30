@@ -27,7 +27,8 @@ final class ScriptNetwork {
         guard count < 8, remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
         count += 1
         let requestBase = try baseURL.map(SourceLink.resolve) ?? base
-        var request = try ReaderRequest.search(template: url, keyword: "", page: 1, base: requestBase, headers: [:], context: context)
+        var request = try ReaderRequest.search(template: url, keyword: context.bindings["key"] as? String ?? "",
+            page: context.bindings["page"] as? Int ?? 1, base: requestBase, headers: [:], context: context)
         if method != "AUTO" { request.httpMethod = method }
         if method == "GET" { request.httpBody = nil }
         if method == "POST" {

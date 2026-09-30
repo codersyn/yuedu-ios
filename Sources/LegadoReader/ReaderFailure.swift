@@ -20,7 +20,7 @@ public enum ReaderFailure: String {
         }
         if let error = error as? ScriptRuntime.ScriptError {
             switch error {
-            case .unavailable, .tooLarge: return .engine
+            case .unavailable, .tooLarge, .unsupported: return .engine
             case .failed: return .uncertain
             }
         }

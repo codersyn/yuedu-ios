@@ -149,9 +149,9 @@ enum ReaderRules {
         var nested = context; nested.depth += 1
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
             bindings: context.bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies,
-            extract: { rule, text, _ in
+            extract: { rule, text, _, currentBase in
                 let value = (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])) ?? text
-                return try string(rule, in: .json(value, base), context: nested)
+                return try string(rule, in: .json(value, URL(string: currentBase) ?? base), context: nested)
             })
     }
 

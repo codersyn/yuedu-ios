@@ -32,14 +32,14 @@ extension HTMLRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         let base = root.getBaseUri()
-        func parse(_ html: String, element: Bool) throws -> Element {
+        func parse(_ html: String, element: Bool, base: String) throws -> Element {
             let doc = try SwiftSoup.parse(html, base)
             return element ? (doc.body()?.children().first() ?? doc) : doc
         }
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base,
             bindings: context.bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies,
-            extract: { rule, html, element in try string(rule, in: parse(html, element: element), context: nested) },
-            elements: { rule, html, element in try nodes(rule, in: parse(html, element: element), context: nested).map { try $0.outerHtml() } })
+            extract: { rule, html, element, base in try string(rule, in: parse(html, element: element, base: base), context: nested) },
+            elements: { rule, html, element, base in try nodes(rule, in: parse(html, element: element, base: base), context: nested).map { try $0.outerHtml() } })
     }
 
     static func scriptString(_ value: Any?) throws -> String {

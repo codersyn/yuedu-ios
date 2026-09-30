@@ -1,0 +1,82 @@
+import Foundation
+
+extension ReaderTests {
+    static func requestCompatibility() async throws {
+        let base = URL(string: "https://fixture.invalid")!
+        let context = RuleContext()
+        let template = #"@js:url=baseUrl+"/so/{{key}}.html,{'method':'GET','headers':{'User-Agent':'FixtureAgent','Referer':'https://fixture.invalid/'}}";java.put('url',url);result=url;"#
+        let request = try ReaderRequest.search(template: template, keyword: "测试 &", page: 1,
+            base: base, headers: [:], context: context)
+        try check(request.httpMethod == "GET" && request.value(forHTTPHeaderField: "User-Agent") == "FixtureAgent", "JS-generated single-quoted options and nested headers")
+        try check(request.url?.absoluteString.contains("%E6%B5%8B%E8%AF%95%20%26.html") == true, "keyword expansion after script-generated options")
+        try check(context.variables.get("url").contains("{{key}}"), "variable keeps the original script value")
+        let options: [String: Any] = ["method": "POST", "body": "{'q':'{{key}}','page':'{{page}}'}"]
+        let postTemplate = "/search," + String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
+        let post = try ReaderRequest.search(template: postTemplate, keyword: "it's 中文", page: 2, base: base, headers: [:])
+        let body = try JSONSerialization.jsonObject(with: post.httpBody!) as! [String: String]
+        try check(body == ["q": "it's 中文", "page": "2"], "single-quoted JSON body preserves values after safe substitution")
+        for invalid in ["/search,{'method':'GET'", "/search,{'method':(()=> 'GET')()}"] {
+            do {
+                _ = try ReaderRequest.search(template: invalid, keyword: "x", page: 1, base: base, headers: [:])
+                throw NSError(domain: "invalid request options accepted", code: 1)
+            } catch ReaderError.rule(let field, let error) {
+                try check(field == "searchUrl 请求参数" && error is SourceRuleJSON.ParseError, "request error retains the failing stage")
+            }
+        }
+        print("PASS JS-generated single-quoted request options, JSON body and failure stages")
+
+        let root = try HTMLRules.document("<a href='/one'>甲</a><a href='/two'>乙</a>", base: base)
+        try check(HTMLRules.string("@js:var x=java.getElement('a');x.length+'|'+x.size()+'|'+x.text()+'|'+x.attr('href')", in: root) == "2|2|甲 乙|/one", "getElement is a collection with Jsoup aggregate methods")
+        try check(HTMLRules.string("@js:java.getElement('.missing').length", in: root) == "0", "empty collection is not null")
+        let selected = try HTMLRules.nodes("@js:java.getElement('a')", in: root)
+        try check(selected.count == 2, "collection export preserves all list entries")
+        let changed = try HTMLRules.string(#"@js:java.setContent('<a href="chapter">改后</a>','https://fixture.invalid/new/');java.getString('a@href',true)"#, in: root)
+        try check(changed == "https://fixture.invalid/new/chapter", "setContent changes parsed content and URL base")
+        try check(HTMLRules.string("@js:java.getElement('a').text()", in: root) == "甲 乙", "fresh VM does not retain changed parse content")
+        try check(ScriptRuntime.evaluate("source.getKey()", bindings: ["source": ["bookSourceUrl": base.absoluteString]]) as? String == base.absoluteString, "source identity host")
+        for invalid in ["java.setContent(undefined)", "java.setContent('x','file:///private/data')", "java.setContent('x'.repeat(8*1024*1024+1))"] {
+            do { _ = try ScriptRuntime.evaluate(invalid); throw NSError(domain: "invalid parse content accepted", code: 1) }
+            catch ScriptRuntime.ScriptError.failed { }
+        }
+        do {
+            _ = try ScriptRuntime.evaluate("java.startBrowserAwait('https://fixture.invalid','验证')")
+            throw NSError(domain: "browser verification silently accepted", code: 1)
+        } catch let error as ScriptRuntime.ScriptError {
+            try check(ReaderFailure.classify(error) == .engine && error.localizedDescription.contains("网页人工验证"), "browser gap is an explicit engine boundary")
+        }
+        print("PASS element collection, changed parse content/base, isolation and explicit browser boundary")
+
+        let fields: [String: Any] = [
+            "bookSourceUrl": base.absoluteString, "bookSourceName": "请求兼容夹具",
+            "header": "{'User-Agent':'DefaultAgent'}", "searchUrl": template,
+            "ruleSearch": ["bookList": "@js:if(key!=='目标书'||page!==1)throw new Error('lost search context');var c=java.getElement('class.res-book-item');if(!c.length){java.setContent(java.ajax('/resolved?key={{key}}&page={{page}}'));c=java.getElement('class.res-book-item');}c;", "name": "a@text", "bookUrl": "a@href"],
+            "ruleBookInfo": ["tocUrl": "a@href"],
+            "ruleToc": ["chapterList": "a", "chapterName": "text", "chapterUrl": "href"],
+            "ruleContent": ["content": "p@text"]
+        ]
+        let source = try SourcePack.decode(JSONSerialization.data(withJSONObject: fields)).sources[0]
+        let reader = BookReader(source: source, hostFetch: { request, _ in
+            try check(request.url?.path == "/resolved", "fallback host request")
+            let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            try check(query.first(where: { $0.name == "key" })?.value == "目标书" && query.first(where: { $0.name == "page" })?.value == "1", "host request retains search keyword and page")
+            return ReaderPage(html: "<li class=res-book-item><a href='/book'>目标书</a></li>", url: request.url!)
+        }, fetch: { request in
+            let html: String
+            switch request.url!.path {
+            case "/so/目标书.html":
+                try check(request.value(forHTTPHeaderField: "User-Agent") == "FixtureAgent", "per-request headers override source defaults")
+                html = "<p>需要重新取页</p>"
+            case "/book": html = "<a href='/toc'>目录</a>"
+            case "/toc": html = "<a href='/read'>第一章</a>"
+            case "/read": html = "<p>正确正文</p>"
+            default: throw ReaderError.invalidURL
+            }
+            return ReaderPage(html: html, url: request.url!)
+        })
+        let books = try await reader.search("目标书")
+        let chapters = try await reader.chapters(books[0])
+        let content = try await reader.content(chapters[0])
+        try check(books.count == 1 && books[0].title == "目标书" && content == "正确正文", "source-shaped config, collection and refreshed content reading flow")
+        print("PASS single-quoted JS URL and refreshed-element search/detail/catalog/content flow")
+    }
+}
