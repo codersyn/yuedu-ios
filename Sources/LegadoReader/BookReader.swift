@@ -38,12 +38,14 @@ public struct BookReader {
     private let sourceVariables = RuleVariables()
     private let hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)?
     private let cookies: HTTPCookieStorage?
+    private let interaction: ReaderInteraction?
     public init(source: SourceRecord,
                 cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
                 hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
+                interaction: ReaderInteraction? = nil,
                 fetch: Fetch? = nil) {
         self.source = source; self.fetch = fetch; self.hostFetch = hostFetch
-        cookies = cookieStorage
+        cookies = cookieStorage; self.interaction = interaction
     }
 
     public static func download(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil) async throws -> ReaderPage {
@@ -58,15 +60,25 @@ public struct BookReader {
             status: page.status, headers: page.headers)
     }
 
-    private func readingContext(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) throws -> RuleContext {
-        var context = context(book: book, chapter: chapter)
+    private func readingContext(context supplied: RuleContext) throws -> RuleContext {
+        var context = supplied
         let jar = context.cookies
-        context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: try headers(context: context),
+        let headers = try headers(context: context)
+        context.interaction?.headers = headers
+        context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
             fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
         return context
     }
 
     public enum Stage { case search, chapters, content }
+
+    public func verifyWebsite(_ url: String, title: String = "网页登录／验证") async throws {
+        let ctx = context()
+        try await perform(context: ctx) {
+            let ready = try readingContext(context: ctx)
+            _ = try ready.interaction!.browse(url, title: title, base: source.sourceURL, storage: ready.cookies)
+        }
+    }
 
     public func validateSource(stage: Stage = .search) throws {
         if let type = source.fields["bookSourceType"] as? Int, type != 0 { throw ReaderError.unsupported("非文字书源") }
@@ -95,6 +107,7 @@ public struct BookReader {
 
     private func context(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) -> RuleContext {
         var context = RuleContext()
+        context.interaction = ScriptInteraction(host: interaction, base: try? SourceLink.resolve(source.sourceURL))
         let book = book ?? chapter?.book
         context.cookies = book?.sourceID == source.sourceURL ? book?.cookies : cookies
         context.variables = sourceVariables
@@ -117,7 +130,7 @@ public struct BookReader {
             guard js.prefix.isEmpty else { throw ReaderError.unsupported("header 混合规则") }
             let ctx = suppliedContext ?? context()
             guard let value = try ScriptRuntime.evaluate(js.code, baseURL: source.sourceURL,
-                bindings: ctx.bindings, library: ctx.library, variables: ctx.variables, cookies: ctx.cookies) else { throw ReaderError.unsupported("header JS 未返回请求头") }
+                bindings: ctx.bindings, library: ctx.library, variables: ctx.variables, cookies: ctx.cookies, interaction: ctx.interaction) else { throw ReaderError.unsupported("header JS 未返回请求头") }
             return try SourceHeaders.decode(value)
         }
         return try SourceHeaders.decode(source.fields["header"])
@@ -165,11 +178,22 @@ public struct BookReader {
 
     public func search(_ keyword: String, page: Int = 1) async throws -> [ReaderBook] {
         try validateSource()
+        let ctx = context()
+        return try await perform(context: ctx) { try await search(keyword, page: page, context: ctx) }
+    }
+    private func perform<T>(context: RuleContext, operation: () async throws -> T) async throws -> T {
+        try await withTaskCancellationHandler(operation: {
+            try Task.checkCancellation()
+            return try await operation()
+        }, onCancel: { context.interaction?.cancel() })
+    }
+    private func search(_ keyword: String, page: Int, context: RuleContext) async throws -> [ReaderBook] {
         guard !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, page > 0 else { throw ReaderError.empty("搜索词") }
         guard let template = source.fields["searchUrl"] as? String, !template.isEmpty else { throw ReaderError.missing("searchUrl") }
-        var ctx = try readingContext()
+        var ctx = context
         ctx.bindings["key"] = keyword
         ctx.bindings["page"] = page
+        ctx = try readingContext(context: ctx)
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
             base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx)
         let response = try await fetchPage(request, context: ctx)
@@ -195,7 +219,11 @@ public struct BookReader {
 
     public func chapters(_ book: ReaderBook) async throws -> [ReaderChapter] {
         try validateSource(stage: .chapters)
-        let ctx = try readingContext(book: book)
+        let ctx = context(book: book)
+        return try await perform(context: ctx) { try await chapters(book, context: ctx) }
+    }
+    private func chapters(_ book: ReaderBook, context: RuleContext) async throws -> [ReaderChapter] {
+        let ctx = try readingContext(context: context)
         let detail = try await request(book.url, context: ctx)
         let root: RuleNode
         do {
@@ -235,7 +263,11 @@ public struct BookReader {
 
     public func content(_ chapter: ReaderChapter) async throws -> String {
         try validateSource(stage: .content)
-        let ctx = try readingContext(chapter: chapter)
+        let ctx = context(chapter: chapter)
+        return try await perform(context: ctx) { try await content(chapter, context: ctx) }
+    }
+    private func content(_ chapter: ReaderChapter, context: RuleContext) async throws -> String {
+        let ctx = try readingContext(context: context)
         var url = chapter.url; var visited = Set<URL>(); var result: [String] = []
         for _ in 0..<10 {
             guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }

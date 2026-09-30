@@ -148,7 +148,7 @@ enum ReaderRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
-            bindings: context.bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies,
+            bindings: context.bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
             extract: { rule, text, _, currentBase in
                 let value = (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])) ?? text
                 return try string(rule, in: .json(value, URL(string: currentBase) ?? base), context: nested)

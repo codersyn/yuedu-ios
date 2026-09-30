@@ -23,7 +23,7 @@ enum ScriptRuntime {
         (@convention(c) (JSContextRef?, UnsafeMutableRawPointer?) -> Bool)?, UnsafeMutableRawPointer?) -> Void
 
     static func evaluate(_ code: String, result: Any = "", baseURL: String = "",
-                         bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil,
+                         bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil, interaction: ScriptInteraction? = nil,
                          extract: ((String, String, Bool, String) throws -> String)? = nil,
                          elements: ((String, String, Bool, String) throws -> [String])? = nil) throws -> Any? {
         guard code.utf8.count + library.utf8.count <= 256 * 1024 else { throw ScriptError.tooLarge }
@@ -34,19 +34,39 @@ enum ScriptRuntime {
         context.setObject(result, forKeyedSubscript: "result" as NSString)
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
-        var unsupportedHost: String?
-        let unsupported: @convention(block) (String) -> Void = { [weak context] message in
-            unsupportedHost = message
-            context?.exception = JSValue(newErrorFromMessage: message, in: context)
-        }
+        var interactionError: Error?
         let setContent: @convention(block) (String, String) -> String = { [weak context] content, base in
             do {
                 guard content.utf8.count <= 8 * 1024 * 1024, base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
                 return base.isEmpty ? "" : try SourceLink.resolve(base).absoluteString
             } catch { context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "" }
         }
-        context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
         context.setObject(setContent, forKeyedSubscript: "__setContent" as NSString)
+        let browserBlock: @convention(block) (String, String, String) -> String = { [weak context] url, title, base in
+            let start = ProcessInfo.processInfo.systemUptime
+            defer { network?.excludeBrowserWait(ProcessInfo.processInfo.systemUptime - start) }
+            do {
+                guard let interaction else { throw ReaderInteractionError.unavailable }
+                let page = try interaction.browse(url, title: title, base: base, storage: cookies)
+                return String(decoding: try JSONSerialization.data(withJSONObject: ["body": page.html, "url": page.url.absoluteString,
+                    "code": page.status, "headers": page.headers]), as: UTF8.self)
+            } catch {
+                interactionError = error
+                context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context)
+                return ""
+            }
+        }
+        let toastBlock: @convention(block) (String) -> Void = { [weak context] text in
+            do {
+                guard let interaction else { throw ReaderInteractionError.unavailable }
+                try interaction.toast(text)
+            } catch {
+                interactionError = error
+                context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context)
+            }
+        }
+        context.setObject(browserBlock, forKeyedSubscript: "__browser" as NSString)
+        context.setObject(toastBlock, forKeyedSubscript: "__toast" as NSString)
         let getVariable: @convention(block) (String) -> String = { variables.get($0) }
         let putVariable: @convention(block) (String, String) -> Void = { [weak context] key, value in
             do { try variables.put(key, value) }
@@ -61,6 +81,7 @@ enum ScriptRuntime {
                 requestContext.bindings = bindings; requestContext.library = library
                 requestContext.variables = variables; requestContext.network = network
                 requestContext.cookies = cookies
+                requestContext.interaction = interaction
                 return try network.request(url, method: method, body: body, headersJSON: headers,
                     baseURL: currentBase.isEmpty ? nil : currentBase, context: requestContext)
             } catch {
@@ -163,8 +184,14 @@ enum ScriptRuntime {
           getStringList:function(rule){var s=__extract(String(rule),String(__parseContent),false,__parseBase);return s?s.split('\\n'):[];},
           getElements:function(rule){return __collection(__elements(String(rule),String(__parseContent),false,__parseBase).map(__element));},
           getElement:function(rule){return java.getElements(rule);},
-          startBrowserAwait:function(){__unsupported('书源要求网页人工验证；当前尚未实现浏览器验证流程。');},
-          toast:function(){__unsupported('书源要求显示交互提示；当前尚未实现脚本提示界面。');},
+          startBrowserAwait:function(url,title){
+            if(arguments.length<1 || arguments.length>2)throw new Error('startBrowserAwait 仅支持 URL 与可选标题');
+            var value=JSON.parse(__browser(String(url),title===undefined?'网页验证':String(title),__parseBase));
+            return {url:value.url,body:function(){return value.body;},urlString:function(){return value.url;},
+              code:function(){return value.code;},statusCode:function(){return value.code;},
+              isSuccessful:function(){return value.code>=200 && value.code<300;},headers:function(){return value.headers;}};
+          },
+          toast:function(text){if(arguments.length!==1)throw new Error('java.toast 需要提示文本');__toast(String(text));},
           encodeURI:function(text){return encodeURI(String(text));},
           encodeURIComponent:function(text){return encodeURIComponent(String(text));},
           timeFormatUTC:function(time,format,offset){return JSON.parse(__utility('timeFormatUTC',String(time),JSON.stringify([format,offset])));},
@@ -196,11 +223,14 @@ enum ScriptRuntime {
                 throw ScriptError.failed("远程 jsLib 尚未加载")
             }
             context.evaluateScript(library)
-            if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败") }
+            if let exception = context.exception {
+                if let interactionError, exception.toString() == "Error: " + interactionError.localizedDescription { throw interactionError }
+                throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败")
+            }
         }
         let value = context.evaluateScript(code)
         if let exception = context.exception {
-            if let unsupportedHost { throw ScriptError.unsupported(unsupportedHost) }
+            if let interactionError, exception.toString() == "Error: " + interactionError.localizedDescription { throw interactionError }
             throw ScriptError.failed(String((exception.toString() ?? "未知错误").prefix(300)))
         }
         guard let value, !value.isUndefined, !value.isNull else { return nil }

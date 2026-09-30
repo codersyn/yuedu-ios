@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct SourceSearchView: View {
     let source: SourceRecord
     var onStatus: (String) -> Void = { _ in }
@@ -10,21 +11,27 @@ struct SourceSearchView: View {
     @State private var page = 1
     @State private var searched = ""
     @State private var reader: BookReader
+    @StateObject private var browser: ReaderBrowserController
+    @State private var searchTask: Task<Void, Never>?
     init(source: SourceRecord, onStatus: @escaping (String) -> Void = { _ in }) {
         self.source = source; self.onStatus = onStatus
-        _reader = State(initialValue: BookReader(source: source))
+        let browser = ReaderBrowserController()
+        _browser = StateObject(wrappedValue: browser)
+        _reader = State(initialValue: BookReader(source: source, interaction: browser.interaction))
     }
     var body: some View {
         List {
             Section {
                 TextField("书名或作者", text: $keyword).disabled(busy)
                 Button("搜索") { search(next: false) }.disabled(busy || keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                if busy { ProgressView("正在搜索…") }
+                Button("网页登录／验证") { verify() }.disabled(busy)
+                if busy { ProgressView("正在处理…") }
+                if !browser.notice.isEmpty { Text(browser.notice).font(.footnote).foregroundColor(.secondary) }
                 if !error.isEmpty { Text(error).foregroundColor(.secondary) }
             }
             ForEach(books) { book in
                 NavigationLink {
-                    ChapterListView(source: source, book: book, onStatus: onStatus)
+                    ChapterListView(source: source, book: book, browser: browser, onStatus: onStatus)
                 } label: {
                     VStack(alignment: .leading) {
                         Text(book.title)
@@ -36,13 +43,15 @@ struct SourceSearchView: View {
                 Button("加载下一页") { search(next: true) }.disabled(busy)
             }
         }.navigationTitle(source.name)
+            .sheet(item: $browser.session) { BrowserVerificationView(session: $0, notice: browser.notice) }
+            .onDisappear { searchTask?.cancel() }
     }
     private func search(next: Bool) {
-        busy = true; error = ""
+        busy = true; error = ""; browser.notice = ""
         onStatus("正在验证搜索")
         if !next { books = []; page = 1; searched = keyword }
         let requested = next ? page + 1 : 1
-        Task {
+        searchTask = Task {
             defer { busy = false }
             do {
                 let results = try await reader.search(searched, page: requested)
@@ -54,11 +63,22 @@ struct SourceSearchView: View {
             } catch { self.error = ReaderFailure.message(error); onStatus("搜索：" + ReaderFailure.classify(error).rawValue) }
         }
     }
+    private func verify() {
+        busy = true; error = ""; browser.notice = ""
+        let url = (source.fields["loginUrl"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? source.sourceURL
+        searchTask = Task {
+            defer { busy = false }
+            do { try await reader.verifyWebsite(url); error = "网页已确认，可重新搜索。" }
+            catch { self.error = ReaderFailure.message(error) }
+        }
+    }
 }
 
+@MainActor
 struct ChapterListView: View {
     let source: SourceRecord
     let book: ReaderBook
+    @ObservedObject var browser: ReaderBrowserController
     var onStatus: (String) -> Void = { _ in }
     @State private var chapters: [ReaderChapter] = []
     @State private var busy = true
@@ -72,7 +92,7 @@ struct ChapterListView: View {
             }
             ForEach(Array(chapters.enumerated()), id: \.element.id) { index, chapter in
                 NavigationLink(chapter.title) {
-                    ChapterReaderView(source: source, chapters: chapters, index: index, onStatus: onStatus)
+                    ChapterReaderView(source: source, chapters: chapters, index: index, browser: browser, onStatus: onStatus)
                 }
             }
         }.navigationTitle(book.title).task { await load() }
@@ -81,17 +101,19 @@ struct ChapterListView: View {
         busy = true; error = ""
         defer { busy = false }
         do {
-            chapters = try await BookReader(source: source).chapters(book)
+            chapters = try await BookReader(source: source, interaction: browser.interaction).chapters(book)
             onStatus("本次目录成功，正文待验证")
         }
         catch { self.error = ReaderFailure.message(error); onStatus("目录：" + ReaderFailure.classify(error).rawValue) }
     }
 }
 
+@MainActor
 struct ChapterReaderView: View {
     let source: SourceRecord
     let chapters: [ReaderChapter]
     @State var index: Int
+    @ObservedObject var browser: ReaderBrowserController
     var onStatus: (String) -> Void = { _ in }
     @State private var text = ""
     @State private var error = ""
@@ -124,7 +146,7 @@ struct ChapterReaderView: View {
         busy = true; error = ""; text = ""
         let requested = index
         do {
-            let content = try await BookReader(source: source).content(chapters[requested])
+            let content = try await BookReader(source: source, interaction: browser.interaction).content(chapters[requested])
             guard !Task.isCancelled, requested == index else { return }
             text = content
             onStatus("本次已读到正文：\(chapters[requested].title)")

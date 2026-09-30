@@ -41,8 +41,8 @@ extension ReaderTests {
         do {
             _ = try ScriptRuntime.evaluate("java.startBrowserAwait('https://fixture.invalid','验证')")
             throw NSError(domain: "browser verification silently accepted", code: 1)
-        } catch let error as ScriptRuntime.ScriptError {
-            try check(ReaderFailure.classify(error) == .engine && error.localizedDescription.contains("网页人工验证"), "browser gap is an explicit engine boundary")
+        } catch let error as ReaderInteractionError {
+            try check(ReaderFailure.classify(error) == .engine && error.localizedDescription.contains("网页验证"), "absent browser UI is an explicit engine boundary")
         }
         print("PASS element collection, changed parse content/base, isolation and explicit browser boundary")
 

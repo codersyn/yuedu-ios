@@ -1,0 +1,145 @@
+import Foundation
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
+
+public enum ReaderInteractionError: Error, LocalizedError {
+    case unavailable, cancelled, timedOut, invalid, busy
+    public var errorDescription: String? {
+        switch self {
+        case .unavailable: return "当前执行环境没有网页验证界面。"
+        case .cancelled: return "已取消网页验证，可重新搜索后再试。"
+        case .timedOut: return "网页验证等待超时，可重新搜索后再试。"
+        case .invalid: return "网页验证参数或返回数据无效或超过限制。"
+        case .busy: return "已有网页验证正在进行，请完成或取消后再试。"
+        }
+    }
+}
+
+public struct ReaderBrowserRequest: Identifiable {
+    public let id: UUID
+    public let request: URLRequest
+    public let title: String
+    public let cookies: [HTTPCookie]
+    public let timeout: TimeInterval
+    private let pending: () -> Bool
+    public var isActive: Bool { pending() }
+    fileprivate init(request: URLRequest, title: String, cookies: [HTTPCookie],
+                     timeout: TimeInterval, gate: BrowserWait) {
+        id = UUID(); self.request = request; self.title = title; self.cookies = cookies
+        self.timeout = timeout; pending = { gate.isPending }
+    }
+}
+
+public struct ReaderBrowserResult {
+    public let page: ReaderPage
+    public let cookies: [HTTPCookie]
+    public init(page: ReaderPage, cookies: [HTTPCookie]) { self.page = page; self.cookies = cookies }
+}
+
+/// UI callbacks must return exactly once. Late callbacks cannot mutate the reader's jar.
+public struct ReaderInteraction {
+    public typealias Completion = (Result<ReaderBrowserResult, Error>) -> Void
+    let present: (ReaderBrowserRequest, @escaping Completion) -> Void
+    let dismiss: (UUID) -> Void
+    let notify: (String) -> Void
+    public init(present: @escaping (ReaderBrowserRequest, @escaping Completion) -> Void,
+                dismiss: @escaping (UUID) -> Void, notify: @escaping (String) -> Void) {
+        self.present = present; self.dismiss = dismiss; self.notify = notify
+    }
+}
+
+fileprivate final class BrowserWait {
+    private let lock = NSLock()
+    private let semaphore = DispatchSemaphore(value: 0)
+    private var result: Result<ReaderBrowserResult, Error>?
+    var isPending: Bool { lock.lock(); defer { lock.unlock() }; return result == nil }
+    @discardableResult func finish(_ value: Result<ReaderBrowserResult, Error>) -> Bool {
+        lock.lock()
+        guard result == nil else { lock.unlock(); return false }
+        result = value; lock.unlock(); semaphore.signal(); return true
+    }
+    func wait(_ timeout: TimeInterval) throws -> ReaderBrowserResult {
+        if semaphore.wait(timeout: .now() + timeout) == .timedOut {
+            finish(.failure(ReaderInteractionError.timedOut))
+        }
+        lock.lock(); let value = result!; lock.unlock()
+        return try value.get()
+    }
+}
+
+final class ScriptInteraction {
+    private let host: ReaderInteraction?
+    private let lock = NSLock()
+    private var active: (ReaderBrowserRequest, BrowserWait)?
+    private var cancelled = false
+    private var count = 0
+    private var waiting: TimeInterval = 0
+    private let timeout: TimeInterval
+    private let sourceBase: URL?
+    var headers: [String: String] = [:]
+    init(host: ReaderInteraction?, base: URL? = nil, timeout: TimeInterval = 300) {
+        self.host = host; sourceBase = base; self.timeout = timeout
+    }
+    func cancel() {
+        lock.lock(); cancelled = true; let pending = active; lock.unlock()
+        if let (request, gate) = pending {
+            gate.finish(.failure(ReaderInteractionError.cancelled)); host?.dismiss(request.id)
+        }
+    }
+    func toast(_ text: String) throws {
+        guard text.utf8.count <= 4096 else { throw ReaderInteractionError.invalid }
+        guard let host else { throw ReaderInteractionError.unavailable }
+        host.notify(text)
+    }
+    func browse(_ text: String, title: String, base: String,
+                storage: HTTPCookieStorage?) throws -> ReaderPage {
+        guard !Thread.isMainThread else { throw ReaderError.unsupported("网页验证不能阻塞主线程") }
+        guard let host else { throw ReaderInteractionError.unavailable }
+        guard text.utf8.count <= 65536, title.utf8.count <= 4096,
+              let storage, let baseURL = URL(string: base) else { throw ReaderInteractionError.invalid }
+        let url = try BookReader.resolve(text, base: baseURL)
+        var urlRequest = URLRequest(url: url)
+        let origin = sourceBase ?? baseURL
+        if url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port {
+            for (key, value) in try SourceHeaders.decode(headers) { urlRequest.setValue(value, forHTTPHeaderField: key) }
+        }
+        let snapshot = try Self.checkedCookies(storage.cookies ?? [])
+        let gate = BrowserWait()
+        lock.lock()
+        if cancelled { lock.unlock(); throw ReaderInteractionError.cancelled }
+        if active != nil { lock.unlock(); throw ReaderInteractionError.busy }
+        let remaining = timeout - waiting
+        guard count < 3, remaining > 0 else { lock.unlock(); throw ReaderInteractionError.timedOut }
+        count += 1
+        let request = ReaderBrowserRequest(request: urlRequest, title: title, cookies: snapshot, timeout: remaining, gate: gate)
+        active = (request, gate); lock.unlock()
+        let start = ProcessInfo.processInfo.systemUptime
+        defer {
+            lock.lock(); waiting += ProcessInfo.processInfo.systemUptime - start; active = nil; lock.unlock()
+            host.dismiss(request.id)
+        }
+        host.present(request) { gate.finish($0) }
+        let result = try gate.wait(remaining)
+        guard result.page.html.utf8.count <= 8 * 1024 * 1024,
+              ["http", "https"].contains(result.page.url.scheme?.lowercased() ?? ""),
+              (try? SourceLink.resolve(result.page.url.absoluteString)) != nil else { throw ReaderInteractionError.invalid }
+        let cookies = try Self.checkedCookies(result.cookies)
+        lock.lock(); defer { lock.unlock() }
+        guard !cancelled else { throw ReaderInteractionError.cancelled }
+        // This browser started from a source-local snapshot, never the global jar.
+        for old in snapshot where !cookies.contains(where: { Self.key($0) == Self.key(old) }) { storage.deleteCookie(old) }
+        for cookie in cookies { storage.setCookie(cookie) }
+        return result.page
+    }
+    private static func key(_ cookie: HTTPCookie) -> String { cookie.domain + "\n" + cookie.path + "\n" + cookie.name }
+    private static func checkedCookies(_ cookies: [HTTPCookie]) throws -> [HTTPCookie] {
+        guard cookies.count <= 256 else { throw ReaderInteractionError.invalid }
+        var bytes = 0
+        for cookie in cookies {
+            bytes += cookie.name.utf8.count + cookie.value.utf8.count + cookie.domain.utf8.count + cookie.path.utf8.count
+            guard bytes <= 65536 else { throw ReaderInteractionError.invalid }
+        }
+        return cookies.filter { $0.expiresDate.map { $0 > Date() } ?? true }
+    }
+}

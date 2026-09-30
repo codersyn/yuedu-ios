@@ -8,12 +8,14 @@ final class ScriptNetwork {
     private let fetch: Fetch
     private let base: URL
     private let headers: [String: String]
+    private let clock: () -> TimeInterval
     private var started: TimeInterval?
     private var count = 0
     private var bytes = 0
-    init(base: URL, headers: [String: String], fetch: @escaping Fetch) {
-        self.base = base; self.headers = headers; self.fetch = fetch
+    init(base: URL, headers: [String: String], clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }, fetch: @escaping Fetch) {
+        self.base = base; self.headers = headers; self.clock = clock; self.fetch = fetch
     }
+    func excludeBrowserWait(_ duration: TimeInterval) { if let started { self.started = started + duration } }
     func request(_ url: String, method: String, body: String, headersJSON: String,
                  baseURL: String? = nil, context: RuleContext = RuleContext()) throws -> String {
         guard !Thread.isMainThread else { throw ReaderError.unsupported("脚本网络请求不能阻塞主线程") }
@@ -21,7 +23,7 @@ final class ScriptNetwork {
         guard url.utf8.count <= 65536, body.utf8.count <= 1024 * 1024, headersJSON.utf8.count <= 65536 else {
             throw ReaderError.unsupported("脚本网络请求参数超过大小限制")
         }
-        let now = ProcessInfo.processInfo.systemUptime
+        let now = clock()
         if started == nil { started = now }
         let remaining = 30 - (now - started!)
         guard count < 8, remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
