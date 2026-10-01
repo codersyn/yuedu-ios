@@ -44,12 +44,13 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         return try await page(URLRequest(url: url))
     }
 
-    public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil) async throws -> Page {
+    public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil, acceptHTTPError: Bool = false) async throws -> Page {
         guard let url = request.url else { throw SourceImportError.invalidLink }
         _ = try SourceLink.resolve(url.absoluteString)
         _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
         let delegate = SourceDownload()
         delegate.cookieStorage = cookieStorage
+        delegate.acceptHTTPError = acceptHTTPError
         return try await delegate.start(request)
     }
 

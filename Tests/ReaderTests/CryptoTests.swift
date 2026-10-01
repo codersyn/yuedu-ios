@@ -1,0 +1,91 @@
+import Foundation
+
+extension ReaderTests {
+    static func cryptography() throws {
+        let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/CryptoReferenceCases.json"))) as! [String: Any]
+        let cases = fixtures["symmetric"] as! [[String: Any]]
+        for item in cases {
+            let script = """
+            var c=source.createSymmetricCrypto(f.transformation,java.hexDecodeToByteArray(f.key),java.hexDecodeToByteArray(f.iv));
+            var data=java.hexDecodeToByteArray(f.plain),encrypted=c.encryptHex(data);
+            [encrypted,c.decrypt(encrypted),c.encryptBase64(data)];
+            """
+            do {
+                let value = try ScriptRuntime.evaluate(script, bindings: ["f":item,"source":["bookSourceUrl":"https://fixture.invalid"]]) as! [Any]
+                try check(item["error"] == nil, "reference rejects a non-aligned block input")
+                try check(value[0] as? String == item["cipher"] as? String, "actual JS crypto \(item["transformation"]!) matches Hutool cipher vector")
+                try check(value[1] as? [Int] == ScriptCryptoSession.signed(ScriptUtilities.unhex(item["decrypted"] as! String)), "actual JS decryption preserves signed bytes")
+                try check(Data(base64Encoded: value[2] as! String) == ScriptUtilities.unhex(item["cipher"] as! String), "Android Base64 override remains unwrapped")
+            } catch ScriptCryptoError.failed { try check(item["error"] as? Bool == true, "unexpected crypto failure") }
+        }
+        let fixture = fixtures["rsa"] as! [String:String]
+        let rsa = try ScriptRuntime.evaluate("""
+        var r=java.createAsymmetricCrypto('RSA').setPrivateKey(java.hexDecodeToByteArray(f.privateKey)).setPublicKey(java.hexDecodeToByteArray(f.publicKey));
+        var data=java.hexDecodeToByteArray(f.plain);
+        var s=source.createSign('SHA256withRSA').setPrivateKey(java.hexDecodeToByteArray(f.privateKey)).setPublicKey(java.hexDecodeToByteArray(f.publicKey));
+        [r.encryptHex(data,false),r.decrypt(f.publicCipher,false),r.decrypt(r.encrypt(data,false),true),s.signHex(data),s.verify(data,s.sign(data)),s.verify(java.strToBytes('wrong'),s.sign(data))];
+        """, bindings: ["f":fixture,"source":["bookSourceUrl":"https://fixture.invalid"]]) as! [Any]
+        try check(rsa[0] as? String == fixture["privateCipher"] && rsa[3] as? String == fixture["signature"], "actual RSA private encryption and SHA256 signature match original Hutool")
+        let plain = try ScriptCryptoSession.signed(ScriptUtilities.unhex(fixture["plain"]!))
+        try check(rsa[1] as? [Int] == plain && rsa[2] as? [Int] == plain && rsa[4] as? Bool == true && rsa[5] as? Bool == false,
+                  "original ciphertext crosses native RSA directions and signature verification rejects changed content")
+        let legacy = try ScriptRuntime.evaluate("""
+        var key='0123456789abcdef',iv='abcdef0123456789',plain='Hello';
+        var c=java.createSymmetricCrypto('AES/CBC/PKCS5Padding',key,iv);
+        var encoded=java.aesEncodeToBase64String(plain,key,'AES/CBC/PKCS5Padding',iv);
+        [encoded,java.aesEncodeToString(encoded,key,'AES/CBC/PKCS5Padding',iv),java.aesDecodeArgsBase64Str(encoded,java.base64Encode(key),'CBC','PKCS5Padding',java.base64Encode(iv)),java.aesEncodeArgsBase64Str(plain,key,'CBC','PKCS5Padding',iv)];
+        """) as! [String]
+        try check(legacy == ["AVUgmf1PdNFAgiKbNJ2C6g==","Hello","Hello","AVUgmf1PdNFAgiKbNJ2C6g=="], "legacy EncodeToString decrypts and Args variants preserve original parameter conversions")
+        let random = try ScriptRuntime.evaluate("""
+        var c=java.createSymmetricCrypto('AES',null,null),key=c.getSecretKey().getEncoded();
+        var other=java.createSymmetricCrypto('AES',key,null);
+        [key.length,other.decryptStr(c.encrypt('中文'))];
+        """) as! [Any]
+        try check(random[0] as? Int == 16 && random[1] as? String == "中文", "random per-object keys are stable and export real bytes")
+        let modern = try ScriptRuntime.evaluate("""
+        var ctr=java.createSymmetricCrypto('AES/CTR/NoPadding',java.hexDecodeToByteArray('2b7e151628aed2a6abf7158809cf4f3c'),java.hexDecodeToByteArray('f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff'));
+        var gcm=java.createSymmetricCrypto('AES/GCM/NoPadding',Array(16).fill(0),Array(12).fill(0));
+        var sealed=gcm.encryptHex(Array(16).fill(0));
+        [ctr.encryptHex(java.hexDecodeToByteArray('6bc1bee22e409f96e93d7e117393172a')),sealed,gcm.decrypt(sealed)];
+        """) as! [Any]
+        try check(modern[0] as? String == "874d6191b620e3261bef6864990db6ce" && modern[1] as? String == "0388dace60b6a392f328c2b971b2fe78ab6e47d42cec13bdf53a67b21257bddf",
+                  "NIST SP800-38A CTR and CAVP GCM known ciphertext/tag vectors")
+        try check(modern[2] as? [Int] == Array(repeating:0,count:16), "GCM tag is stripped and verified during decryption")
+        for code in ["java.createSymmetricCrypto('SM4','x')", "java.createSign('SHA256withDSA')", "java.createAsymmetricCrypto('RSA/ECB/OAEPWithSHA256AndMGF1Padding')"] {
+            do { _ = try ScriptRuntime.evaluate(code); throw NSError(domain: "unknown crypto algorithm accepted", code: 1) }
+            catch ReaderError.unsupported { }
+        }
+        do { _ = try ScriptRuntime.evaluate("java.createSymmetricCrypto('AES','short').decrypt('00')"); throw NSError(domain: "invalid key accepted", code: 1) }
+        catch let error as ScriptCryptoError { try check(ReaderFailure.classify(error) == .uncertain, "unknown key provenance never becomes source invalidation") }
+        print("PASS 180 Hutool cipher vectors, original RSA directions/signatures, crypto objects and legacy parameter quirks through production JS")
+    }
+
+    static func cryptoFlow() async throws {
+        var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产加密阅读",
+            "searchUrl":"/search?q={{key}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
+            "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
+            "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],
+            "ruleContent":["content":"$.cipher@js:java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef','abcdef0123456789').decryptStr(result)"]]
+        let fetch: BookReader.Fetch = { request in
+            let value: [String:Any]
+            switch request.url!.path {
+            case "/search": value = ["books":[["name":"加密书","author":"自产作者","url":"/book"]]]
+            case "/book": value = ["name":"加密书","author":"自产作者","toc":"/toc"]
+            case "/toc": value = ["chapters":[["name":"第一章","url":"/c1"],["name":"第二章","url":"/c2"]]]
+            default:
+                let crypto = try ScriptSymmetricCrypto("AES/CBC/PKCS5Padding", key: Data("0123456789abcdef".utf8), iv: Data("abcdef0123456789".utf8))
+                let plain = String(repeating: "自产正文" + request.url!.lastPathComponent, count: 30)
+                value = ["cipher":try crypto.crypt(Data(plain.utf8), encrypt:true).base64EncodedString()]
+            }
+            return ReaderPage(html:String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self),url:request.url!)
+        }
+        let source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let passed = await SourceValidator.check(source, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
+        try check(passed.outcome == .samplePassed, "actual object decrypts two distinct chapters in production validation")
+        fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').decryptStr('broken')"]
+        let malformed = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let failure = await SourceValidator.check(malformed, keyword:"加密书",fetch:fetch)
+        try check(failure.outcome == .uncertain && failure.stage.contains("正文"), "bad ciphertext remains a concrete uncertain content-stage failure")
+        print("PASS encrypted production identity/toc/two-chapter flow and malformed ciphertext classification")
+    }
+}

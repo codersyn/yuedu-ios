@@ -19,10 +19,12 @@ extension ReaderTests {
         let decoded = try ScriptUtilities.call("aesBase64Decode", input: Data([0x69,0xc4,0xe0,0xd8,0x6a,0x7b,0x04,0x30,0xd8,0xcd,0xb7,0x80,0x70,0xb4,0xc5,0x5a]).base64EncodedString(), option: params)
         let bytes = try JSONSerialization.jsonObject(with: Data(decoded.utf8)) as! [Int]
         try check(bytes.map { UInt8(truncatingIfNeeded: $0) } == [0x00,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff], "AES-128 ECB published standard vector")
-        for script in ["java.hexDecodeToString('zz')", "java.timeFormat(NaN)", "java.aesBase64DecodeToString('AA==','short','AES/CBC/PKCS5Padding','')"] {
+        for script in ["java.hexDecodeToString('zz')", "java.timeFormat(NaN)"] {
             do { _ = try ScriptRuntime.evaluate(script); throw NSError(domain: "invalid utility input accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
+        do { _ = try ScriptRuntime.evaluate("java.aesBase64DecodeToString('AA==','short','AES/CBC/PKCS5Padding','')"); throw NSError(domain: "invalid AES key accepted", code: 1) }
+        catch ScriptCryptoError.invalid { }
         let root = try HTMLRules.document("<a href='/book'>书</a>", base: URL(string: "https://fixture.invalid")!)
         try check(HTMLRules.string("@js:java.getElement('a').attr('href')", in: root) == "/book", "single element host")
         print("PASS utility hashes, dates, byte encodings, AES vectors and invalid inputs")

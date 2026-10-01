@@ -6,14 +6,14 @@ import LegadoImport
 /// Explicit host inventory against the fixed historical Legado contract.
 /// It describes implemented names, not complete signature or behavior equivalence.
 enum ScriptCapabilities {
-    static let extensionSupported: Set<String> = [
+    static let extensionSupported: Set<String> = Set([
         "getCookie", "ajax", "ajaxAll", "connect", "head", "post", "startBrowserAwait", "toast", "longToast", "log",
         "encodeURI", "encodeURIComponent", "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16",
         "hexEncodeToString", "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes",
         "bytesToStr", "timeFormat", "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "webView", "webViewGetOverrideUrl", "getWebViewUA",
-        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64"
-    ]
-    static let cryptoUnavailable: Set<String> = [
+        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64", "webViewGetSource"
+    ]).union(cryptoSupported)
+    static let cryptoSupported: Set<String> = [
         "createSymmetricCrypto", "createAsymmetricCrypto", "createSign", "aesDecodeToByteArray", "aesDecodeToString",
         "aesDecodeArgsBase64Str", "aesBase64DecodeToByteArray", "aesEncodeToByteArray", "aesEncodeToString",
         "aesEncodeToBase64ByteArray", "aesEncodeToBase64String", "aesEncodeArgsBase64Str", "desDecodeToString",
@@ -21,32 +21,32 @@ enum ScriptCapabilities {
         "tripleDESDecodeArgsBase64Str", "tripleDESEncodeBase64Str", "tripleDESEncodeArgsBase64Str"
     ]
     static let extensionUnavailable: Set<String> = Set([
-        "webViewGetSource", "startBrowser", "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
+        "startBrowser", "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
         "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile", "un7zFile", "unrarFile",
         "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent", "get7zStringContent", "getZipByteArrayContent",
         "getRarByteArrayContent", "get7zByteArrayContent", "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL",
-        "logType", "androidId", "openUrl", "createSymmetricCrypto", "createAsymmetricCrypto",
+        "logType", "androidId", "openUrl",
         "rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"
-    ]).union(cryptoUnavailable)
-    static let javaSupported: Set<String> = [
+    ])
+    static let javaSupported: Set<String> = Set([
         "getCookie", "get", "put", "ajax", "ajaxAll", "connect", "head", "post", "setContent", "getString", "getStringList",
         "getElements", "getElement", "startBrowserAwait", "toast", "encodeURI", "encodeURIComponent",
         "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16", "hexEncodeToString",
         "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes", "timeFormat",
         "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "bytesToStr", "log", "longToast", "getSource", "webView", "webViewGetOverrideUrl", "getWebViewUA",
-        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64"
-    ]
+        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64", "webViewGetSource", "getStrResponse"
+    ]).union(cryptoSupported)
     static let unavailable: [String: Set<String>] = [
         "source": extensionUnavailable,
-        "java": Set(["webViewGetSource", "startBrowser",
+        "java": Set(["startBrowser",
             "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
             "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
             "un7zFile", "unrarFile", "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent",
             "get7zStringContent", "getZipByteArrayContent", "getRarByteArrayContent", "get7zByteArrayContent",
             "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL", "logType",
-            "androidId", "openUrl", "reGetBook", "refreshTocUrl", "initUrl", "getHeaderMap", "getStrResponse",
-            "getResponse", "createSymmetricCrypto", "createAsymmetricCrypto",
-            "rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"]).union(cryptoUnavailable),
+            "androidId", "openUrl", "reGetBook", "refreshTocUrl", "initUrl", "getHeaderMap",
+            "getResponse",
+            "rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"]),
         "book": ["getReadConfig", "getReverseToc"]
     ]
     static let otherSupported: [String: Set<String>] = [

@@ -1,0 +1,319 @@
+import Foundation
+import CommonCrypto
+import CryptoKit
+import Security
+
+/// Data/keys can come from a server. A crypto failure alone does not establish a bad source rule.
+enum ScriptCryptoError: Error, LocalizedError {
+    case invalid, failed
+    var errorDescription: String? {
+        switch self {
+        case .invalid: return "加密参数、密钥、IV 或密文格式不匹配。"
+        case .failed: return "加解密失败，密钥、密文或填充不匹配；原因待确认。"
+        }
+    }
+}
+
+final class ScriptSymmetricCrypto {
+    let transformation: String
+    let algorithm: CCAlgorithm
+    let mode: CCMode
+    let padding: String
+    let blockSize: Int
+    let key: Data
+    private var iv: Data?
+    private(set) var lastIV: Data?
+    private let gcm: Bool
+
+    init(_ transformation: String, key: Data?, iv: Data?) throws {
+        self.transformation = transformation
+        let parts = transformation.uppercased().split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 1 || parts.count == 3 else { throw ScriptCryptoError.invalid }
+        let keyLengths: [Int]; let randomLength: Int
+        switch parts[0] {
+        case "AES": algorithm = CCAlgorithm(kCCAlgorithmAES); blockSize = 16; keyLengths = [16,24,32]; randomLength = 16
+        case "DES": algorithm = CCAlgorithm(kCCAlgorithmDES); blockSize = 8; keyLengths = [8]; randomLength = 8
+        case "DESEDE": algorithm = CCAlgorithm(kCCAlgorithm3DES); blockSize = 8; keyLengths = [24]; randomLength = 24
+        case "BLOWFISH": algorithm = CCAlgorithm(kCCAlgorithmBlowfish); blockSize = 8; keyLengths = Array(4...56); randomLength = 16
+        default: throw ReaderError.unsupported("对称加密算法尚未实现：" + parts[0])
+        }
+        let name = parts.count == 1 ? "ECB" : parts[1]
+        gcm = name == "GCM"
+        switch name {
+        case "ECB": mode = CCMode(kCCModeECB)
+        case "CBC": mode = CCMode(kCCModeCBC)
+        case "CFB": mode = CCMode(kCCModeCFB)
+        case "CFB128" where blockSize == 16: mode = CCMode(kCCModeCFB)
+        case "CFB64" where blockSize == 8: mode = CCMode(kCCModeCFB)
+        case "CFB8": mode = CCMode(kCCModeCFB8)
+        case "OFB": mode = CCMode(kCCModeOFB)
+        case "OFB128" where blockSize == 16: mode = CCMode(kCCModeOFB)
+        case "OFB64" where blockSize == 8: mode = CCMode(kCCModeOFB)
+        case "CTR" where blockSize == 16: mode = CCMode(kCCModeCTR)
+        case "GCM" where parts[0] == "AES": mode = CCMode(kCCModeCBC)
+        default: throw ReaderError.unsupported("对称加密模式尚未实现：" + name)
+        }
+        padding = parts.count == 1 ? "PKCS5PADDING" : parts[2]
+        guard ["NOPADDING", "PKCS5PADDING", "PKCS7PADDING", "ZEROPADDING", "ISO10126PADDING"].contains(padding),
+              !gcm || padding == "NOPADDING", name != "CTR" || padding == "NOPADDING" else {
+            throw ReaderError.unsupported("对称加密填充尚未实现：" + padding)
+        }
+        var supplied = try key ?? Self.random(randomLength)
+        if algorithm == CCAlgorithm(kCCAlgorithmDES) || algorithm == CCAlgorithm(kCCAlgorithm3DES) {
+            guard supplied.count >= randomLength else { throw ScriptCryptoError.invalid }
+            supplied = Data(supplied.prefix(randomLength).map { byte in
+                let high = byte & 254
+                return high | (high.nonzeroBitCount % 2 == 0 ? 1 : 0)
+            })
+        }
+        guard keyLengths.contains(supplied.count) else { throw ScriptCryptoError.invalid }
+        self.key = supplied; self.iv = iv?.isEmpty == true ? nil : iv
+    }
+    static func random(_ count: Int) throws -> Data {
+        if count == 0 { return Data() }
+        var data = Data(count: count)
+        let status = data.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, count, $0.baseAddress!) }
+        guard status == errSecSuccess else { throw ScriptCryptoError.failed }
+        return data
+    }
+    func setIV(_ data: Data) { iv = data }
+    func crypt(_ data: Data, encrypt: Bool) throws -> Data {
+        guard data.count <= 1024 * 1024 else { throw ReaderError.unsupported("单次加密输入超过 1 MiB") }
+        let vector: Data?
+        if mode == CCMode(kCCModeECB), !gcm {
+            guard iv == nil else { throw ScriptCryptoError.invalid }; vector = nil
+        } else if let iv {
+            guard gcm ? iv.count >= 12 && iv.count <= 32 : iv.count == blockSize else { throw ScriptCryptoError.invalid }
+            vector = iv
+        } else {
+            // JCE generates an IV for encryption; decrypt with unset params still fails.
+            guard encrypt else { throw ScriptCryptoError.invalid }
+            vector = try Self.random(gcm ? 12 : blockSize)
+        }
+        lastIV = vector
+        if gcm {
+            do {
+                let nonce = try AES.GCM.Nonce(data: vector!)
+                let secret = SymmetricKey(data: key)
+                if encrypt {
+                    let sealed = try AES.GCM.seal(data, using: secret, nonce: nonce)
+                    return sealed.ciphertext + sealed.tag
+                }
+                guard data.count >= 16 else { throw ScriptCryptoError.failed }
+                let box = try AES.GCM.SealedBox(nonce: nonce, ciphertext: data.dropLast(16), tag: data.suffix(16))
+                return try AES.GCM.open(box, using: secret)
+            } catch { throw ScriptCryptoError.failed }
+        }
+        var input = data
+        if encrypt {
+            let missing = blockSize - input.count % blockSize
+            if padding == "ZEROPADDING" {
+                if missing != blockSize { input.append(Data(count: missing)) }
+            } else if padding != "NOPADDING" {
+                if padding == "ISO10126PADDING" { input.append(try Self.random(missing - 1)); input.append(UInt8(missing)) }
+                else { input.append(Data(repeating: UInt8(missing), count: missing)) }
+            }
+        }
+        if mode == CCMode(kCCModeECB) || mode == CCMode(kCCModeCBC) {
+            guard input.count % blockSize == 0 else { throw ScriptCryptoError.failed }
+        }
+        var cryptor: CCCryptorRef?
+        let status = key.withUnsafeBytes { keyBytes in
+            (vector ?? Data()).withUnsafeBytes { ivBytes in
+                CCCryptorCreateWithMode(CCOperation(encrypt ? kCCEncrypt : kCCDecrypt), mode, algorithm,
+                    CCPadding(ccNoPadding), ivBytes.baseAddress, keyBytes.baseAddress, key.count, nil, 0, 0,
+                    mode == CCMode(kCCModeCTR) ? CCModeOptions(kCCModeOptionCTR_BE) : 0, &cryptor)
+            }
+        }
+        guard status == kCCSuccess, let cryptor else { throw ScriptCryptoError.failed }
+        defer { CCCryptorRelease(cryptor) }
+        var output = Data(count: input.count + blockSize); var written = 0
+        let capacity = output.count
+        let update = output.withUnsafeMutableBytes { out in
+            input.withUnsafeBytes { bytes in CCCryptorUpdate(cryptor, bytes.baseAddress, input.count, out.baseAddress, capacity, &written) }
+        }
+        guard update == kCCSuccess else { throw ScriptCryptoError.failed }
+        var final = 0
+        let finish = output.withUnsafeMutableBytes { bytes in
+            CCCryptorFinal(cryptor, bytes.baseAddress!.advanced(by: written), capacity - written, &final)
+        }
+        guard finish == kCCSuccess else { throw ScriptCryptoError.failed }
+        output.count = written + final
+        if !encrypt {
+            if padding == "ZEROPADDING", output.count % blockSize == 0 {
+                while output.last == 0 { output.removeLast() }
+            } else if padding != "NOPADDING" {
+                guard let last = output.last, last > 0, last <= blockSize, output.count >= Int(last) else { throw ScriptCryptoError.failed }
+                if padding != "ISO10126PADDING", !output.suffix(Int(last)).allSatisfy({ $0 == last }) { throw ScriptCryptoError.failed }
+                output.removeLast(Int(last))
+            }
+        }
+        return output
+    }
+}
+
+/// Per-VM objects. No crypto state, keys or plaintext are written to disk or logs.
+final class ScriptCryptoSession {
+    private var symmetric: [Int: ScriptSymmetricCrypto] = [:]
+    private var asymmetric: [Int: ScriptRSA] = [:]
+    private var nextID = 0
+    private var calls = 0
+    private var bytes = 0
+    static func data(_ value: Any, charset: String = "utf-8", ciphertext: Bool = false) throws -> Data {
+        if let text = value as? String {
+            guard text.utf8.count <= 2 * 1024 * 1024 else { throw ReaderError.unsupported("加密文本超过限制") }
+            if ciphertext {
+                if text.allSatisfy({ $0.isHexDigit && $0.isASCII }) {
+                    return try ScriptUtilities.unhex(text.count % 2 == 0 ? text : "0" + text)
+                }
+                return try ScriptCodecs.decode(text, flags: nil)
+            }
+            return try ReaderRequest.encoded(text, charset: charset)
+        }
+        return Data(try ScriptBytes.values(value).map { UInt8(truncatingIfNeeded: $0) })
+    }
+    static func signed(_ data: Data) -> [Int] { data.map { Int(Int8(bitPattern: $0)) } }
+    func call(_ method: String, _ payload: String) throws -> String {
+        guard payload.utf8.count <= 8 * 1024 * 1024, calls < 128, bytes + payload.utf8.count <= 16 * 1024 * 1024 else {
+            throw ReaderError.unsupported("加密对象调用或数据总量超过限制")
+        }
+        calls += 1; bytes += payload.utf8.count
+        guard let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any] else { throw ScriptCryptoError.invalid }
+        let output: Any
+        if method == "createAsymmetricCrypto" || method == "createSign" {
+            guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128, nextID < 32 else { throw ScriptCryptoError.invalid }
+            let crypto = try ScriptRSA(algorithm, signature: method == "createSign")
+            nextID += 1; asymmetric[nextID] = crypto; output = nextID
+        } else if method.hasPrefix("rsa.") {
+            guard let id = args.first as? Int, let crypto = asymmetric[id] else { throw ScriptCryptoError.invalid }
+            let name = String(method.dropFirst(4))
+            switch name {
+            case "setPrivateKey", "setPublicKey":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                try crypto.setKey(Self.data(args[1]), privateKey: name == "setPrivateKey"); output = NSNull()
+            case "getPrivateKey", "getPublicKey": output = Self.signed(try crypto.encoded(privateKey: name == "getPrivateKey"))
+            case "setEncryptBlockSize", "setDecryptBlockSize":
+                guard args.count == 2, let size = args[1] as? Int, size == -1 || (1...1048576).contains(size) else { throw ScriptCryptoError.invalid }
+                if name == "setEncryptBlockSize" { crypto.encryptBlockSize = size } else { crypto.decryptBlockSize = size }
+                output = NSNull()
+            case "getEncryptBlockSize": output = crypto.encryptBlockSize
+            case "getDecryptBlockSize": output = crypto.decryptBlockSize
+            case "sign", "signHex", "verify":
+                guard args.count == (name == "verify" ? 3 : 2) else { throw ScriptCryptoError.invalid }
+                let data = try Self.data(args[1])
+                if name == "verify" { output = try crypto.verify(data, signature: Self.data(args[2])) }
+                else {
+                    let signature = try crypto.sign(data)
+                    output = name == "signHex" ? ScriptUtilities.hex(signature) as Any : Self.signed(signature) as Any
+                }
+            case "encrypt", "encryptHex", "encryptBase64", "decrypt", "decryptStr":
+                guard args.count == 3, args[2] is Bool || args[2] is NSNull else { throw ScriptCryptoError.invalid }
+                let result = try crypto.crypt(Self.data(args[1], ciphertext: name.hasPrefix("decrypt")),
+                    encrypt: !name.hasPrefix("decrypt"), usePublicKey: args[2] as? Bool == true)
+                if name == "encryptHex" { output = ScriptUtilities.hex(result) }
+                else if name == "encryptBase64" { output = result.base64EncodedString() }
+                else if name == "decryptStr" { output = String(decoding: result, as: UTF8.self) }
+                else { output = Self.signed(result) }
+            default: throw ReaderError.unsupported("非对称加密对象方法尚未实现：" + name)
+            }
+        } else if method == "createSymmetricCrypto" {
+            guard args.count == 3, let transformation = args[0] as? String, transformation.utf8.count <= 128, nextID < 32 else { throw ScriptCryptoError.invalid }
+            let key = args[1] is NSNull ? nil : try Self.data(args[1])
+            let iv = args[2] is NSNull ? nil : try Self.data(args[2])
+            let crypto = try ScriptSymmetricCrypto(transformation, key: key, iv: iv)
+            nextID += 1; symmetric[nextID] = crypto; output = nextID
+        } else {
+            guard let id = args.first as? Int, let crypto = symmetric[id] else { throw ScriptCryptoError.invalid }
+            switch method {
+            case "setIv":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                crypto.setIV(try Self.data(args[1])); output = NSNull()
+            case "getSecretKey": output = Self.signed(crypto.key)
+            case "getIV": if let iv = crypto.lastIV { output = Self.signed(iv) } else { output = NSNull() }
+            case "getBlockSize": output = crypto.blockSize
+            case "getAlgorithm": output = crypto.transformation
+            case "getKeyAlgorithm":
+                if crypto.algorithm == CCAlgorithm(kCCAlgorithmDES) { output = "DES" }
+                else if crypto.algorithm == CCAlgorithm(kCCAlgorithm3DES) { output = "DESede" }
+                else { output = crypto.transformation }
+            case "encrypt", "encryptHex", "encryptBase64", "decrypt", "decryptStr":
+                guard (2...3).contains(args.count), args.count != 3 || args[2] is String else { throw ScriptCryptoError.invalid }
+                let charset = args.count == 3 ? args[2] as! String : "utf-8"
+                let data = try Self.data(args[1], charset: charset, ciphertext: method.hasPrefix("decrypt"))
+                let result = try crypto.crypt(data, encrypt: !method.hasPrefix("decrypt"))
+                switch method {
+                case "encryptHex": output = ScriptUtilities.hex(result)
+                case "encryptBase64": output = result.base64EncodedString()
+                case "decryptStr":
+                    if try ReaderRequest.encoding(charset) == .utf8 { output = String(decoding: result, as: UTF8.self) }
+                    else { guard let text = try ReaderRequest.decoded(result, charset: charset) else { throw ReaderError.encoding }; output = text }
+                default: output = Self.signed(result)
+                }
+            default: throw ReaderError.unsupported("对称加密对象方法尚未实现：" + method)
+            }
+        }
+        return String(decoding: try JSONSerialization.data(withJSONObject: output, options: [.fragmentsAllowed]), as: UTF8.self)
+    }
+
+    static let javascript = #"""
+    function __cryptoCall(name,args){return JSON.parse(__crypto(name,JSON.stringify(args)));}
+    ['createAsymmetricCrypto','createSign'].forEach(function(factory){
+      java[factory]=function(algorithm){
+        if(arguments.length!==1 || typeof algorithm!=='string')throw new Error('加密对象工厂参数签名无效');
+        var id=__cryptoCall(factory,[algorithm]),obj={};
+        ['setPrivateKey','setPublicKey'].forEach(function(name){obj[name]=function(value){__cryptoCall('rsa.'+name,[id,value]);return obj;};});
+        ['getPrivateKey','getPublicKey'].forEach(function(name){obj[name]=function(){return {getEncoded:function(){return __bytes(__cryptoCall('rsa.'+name,[id]));}};};});
+        if(factory==='createSign'){
+          ['sign','signHex'].forEach(function(name){obj[name]=function(data){var v=__cryptoCall('rsa.'+name,[id,data]);return name==='sign'?__bytes(v):v;};});
+          obj.verify=function(data,signature){return __cryptoCall('rsa.verify',[id,data,signature]);};
+        }else{
+          ['setEncryptBlockSize','setDecryptBlockSize'].forEach(function(name){obj[name]=function(value){__cryptoCall('rsa.'+name,[id,value]);};});
+          ['getEncryptBlockSize','getDecryptBlockSize'].forEach(function(name){obj[name]=function(){return __cryptoCall('rsa.'+name,[id]);};});
+          ['encrypt','encryptHex','encryptBase64','decrypt','decryptStr'].forEach(function(name){obj[name]=function(data,usePublicKey){
+            if(arguments.length<1 || arguments.length>2 || (usePublicKey!==undefined && usePublicKey!==null && typeof usePublicKey!=='boolean'))throw new Error('非对称加密参数签名无效');
+            var v=__cryptoCall('rsa.'+name,[id,data,usePublicKey===undefined?true:usePublicKey]);
+            return name==='encrypt'||name==='decrypt'?__bytes(v):v;
+          };});
+        }
+        return obj;
+      };
+    });
+    java.createSymmetricCrypto=function(transformation,key,iv){
+      if(arguments.length<2 || arguments.length>3 || typeof transformation!=='string')throw new Error('createSymmetricCrypto 参数签名无效');
+      var id=__cryptoCall('createSymmetricCrypto',[transformation,key,iv===undefined?null:iv]);
+      var obj={};
+      ['encrypt','encryptHex','encryptBase64','decrypt','decryptStr'].forEach(function(name){
+        obj[name]=function(data,charset){
+          if(arguments.length<1 || arguments.length>2 || (charset!==undefined && typeof charset!=='string'))throw new Error('加密对象参数签名无效');
+          var value=__cryptoCall(name,charset===undefined?[id,data]:[id,data,charset]);
+          return name==='encrypt'||name==='decrypt'?__bytes(value):value;
+        };
+      });
+      obj.setIv=function(value){__cryptoCall('setIv',[id,value]);return obj;};
+      obj.getSecretKey=function(){return {getEncoded:function(){return __bytes(__cryptoCall('getSecretKey',[id]));},getAlgorithm:function(){return __cryptoCall('getKeyAlgorithm',[id]);},getFormat:function(){return 'RAW';}};};
+      obj.getCipher=function(){return {getIV:function(){var v=__cryptoCall('getIV',[id]);return v===null?null:__bytes(v);},getBlockSize:function(){return __cryptoCall('getBlockSize',[id]);},getAlgorithm:function(){return __cryptoCall('getAlgorithm',[id]);}};};
+      ['setParams','setRandom','setMode','update','updateHex','init'].forEach(function(name){obj[name]=function(){__unsupported('SymmetricCrypto.'+name);};});
+      return obj;
+    };
+    ['aesDecodeToByteArray','aesDecodeToString','aesBase64DecodeToByteArray','aesBase64DecodeToString','aesEncodeToByteArray','aesEncodeToString','aesEncodeToBase64ByteArray','aesEncodeToBase64String','desDecodeToString','desBase64DecodeToString','desEncodeToString','desEncodeToBase64String','aesBase64Decode'].forEach(function(name){
+      java[name]=function(data,key,transformation,iv){
+        if(arguments.length!==4)throw new Error('加密别名需要四个参数');
+        var crypto=java.createSymmetricCrypto(transformation,key,iv);
+        if(/Decode/.test(name)||name==='aesEncodeToString')return /ByteArray$/.test(name)||name==='aesBase64Decode'?crypto.decrypt(data):crypto.decryptStr(data);
+        if(/Base64/.test(name)){var s=crypto.encryptBase64(data);return /ByteArray$/.test(name)?java.strToBytes(s):s;}
+        var b=crypto.encrypt(data);return /ByteArray$/.test(name)?b:java.bytesToStr(b);
+      };
+    });
+    ['aesDecodeArgsBase64Str','aesEncodeArgsBase64Str','tripleDESDecodeStr','tripleDESDecodeArgsBase64Str','tripleDESEncodeBase64Str','tripleDESEncodeArgsBase64Str'].forEach(function(name){
+      java[name]=function(data,key,mode,padding,iv){
+        if(arguments.length!==5)throw new Error('加密别名需要五个参数');
+        var aes=name.indexOf('aes')===0, args=name.indexOf('ArgsBase64')>=0;
+        // Preserve the original asymmetric legacy parameter conversions.
+        if(args && (!aes || name==='aesDecodeArgsBase64Str'))key=java.base64DecodeToByteArray(key,2);
+        if(name==='aesDecodeArgsBase64Str')iv=java.base64DecodeToByteArray(iv,2);
+        var crypto=java.createSymmetricCrypto((aes?'AES':'DESede')+'/'+mode+'/'+padding,key,iv);
+        return /Decode/.test(name)?crypto.decryptStr(data):crypto.encryptBase64(data);
+      };
+    });
+    """#
+}

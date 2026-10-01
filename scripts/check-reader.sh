@@ -14,3 +14,4 @@ xcrun swiftc -swift-version 5 -parse-as-library -I "$output" -L "$output" -lSwif
     Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift Tests/ReaderTests/*.swift \
     -Xlinker -rpath -Xlinker "$output" -o "$output/reader-checks"
 "$output/reader-checks"
+python3 scripts/check-webkit.py

@@ -18,7 +18,7 @@ extension ReaderTests {
         try check(value[0] == vectors[3].1 && value[1] == "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=" && value[2] == vectors[3].2,
                   "native digest/HMAC signatures and inherited source helpers")
         try check(Data(base64Encoded: value[3]) == ScriptUtilities.unhex(vectors[3].2), "HMAC Base64 is unwrapped and preserves digest bytes")
-        for code in ["java.digestHex('x','SHA3-256')", "java.HMacHex('x','SM3','key')", "java.desEncodeToBase64String('x','key','DES','')", "source.createSign('SHA256withRSA')"] {
+        for code in ["java.digestHex('x','SHA3-256')", "java.HMacHex('x','SM3','key')", "java.createSymmetricCrypto('SM4','key')", "source.createSign('SHA256withDSA')"] {
             do { _ = try ScriptRuntime.evaluate(code, bindings: ["source": ["bookSourceUrl": "https://fixture.invalid"]]); throw NSError(domain: "missing crypto host silently accepted", code: 1) }
             catch ReaderError.unsupported { }
             catch ScriptRuntime.ScriptError.unsupported { }
@@ -56,10 +56,10 @@ extension ReaderTests {
         let report = await SourceValidator.check(record, keyword: "签名书", expectedTitle: "签名书", fetch: fetch)
         try check(report.outcome == .samplePassed, "signed source passes production identity/toc/two-chapter verification")
         var unsupported = fields
-        unsupported["searchUrl"] = "@js:java.desEncodeToBase64String('data','key','DES','')"
+        unsupported["searchUrl"] = "@js:java.createSymmetricCrypto('SM4','key')"
         let bad = try SourcePack.decode(JSONSerialization.data(withJSONObject: unsupported)).sources[0]
         let failure = await SourceValidator.check(bad, keyword: "书", fetch: { _ in throw NSError(domain: "missing crypto requested website", code: 1) })
-        try check(failure.outcome == .compatibility && failure.stage == "搜索" && failure.detail.contains("desEncodeToBase64String"),
+        try check(failure.outcome == .compatibility && failure.stage == "搜索" && failure.detail.contains("SM4"),
                   "actually invoked known crypto gap is distinguished from a website failure")
         print("PASS signed production reading flow and precise crypto gap classification")
     }

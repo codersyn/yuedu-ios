@@ -24,6 +24,7 @@ enum ScriptRuntime {
 
     static func evaluate(_ code: String, result: Any = "", baseURL: String = "",
                          bindings: [String: Any] = [:], library: String = "", libraryLoader: ScriptLibraryLoader? = nil, variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil, interaction: ScriptInteraction? = nil,
+                         reload: ((String?, String?) throws -> ReaderPage)? = nil,
                          extract: ((String, String, Bool, String) throws -> String)? = nil,
                          strings: ((String, String, Bool, String) throws -> [String])? = nil,
                          elements: ((String, String, Bool, String) throws -> [String])? = nil) throws -> Any? {
@@ -133,7 +134,7 @@ enum ScriptRuntime {
         let webBlock: @convention(block) (String) -> String = { payload in
             do {
                 guard payload.utf8.count <= 9 * 1024 * 1024,
-                      let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any], args.count == 4 else {
+                      let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any], args.count == 5 else {
                     throw ReaderError.unsupported("webView 参数格式或大小无效")
                 }
                 func optionalText(_ index: Int) throws -> String? {
@@ -141,7 +142,7 @@ enum ScriptRuntime {
                     guard let value = args[index] as? String else { throw ReaderError.unsupported("webView 参数需要字符串或 null") }
                     return value
                 }
-                let html = try optionalText(0), address = try optionalText(1), js = try optionalText(2), pattern = try optionalText(3)
+                let html = try optionalText(0), address = try optionalText(1), js = try optionalText(2), pattern = try optionalText(3), resource = try optionalText(4)
                 guard let interaction else { throw ReaderInteractionError.unavailable }
                 guard let base = URL(string: baseURL.isEmpty ? (bindings["source"] as? [String: Any])?["bookSourceUrl"] as? String ?? "" : baseURL) else { throw ReaderError.invalidURL }
                 let inline = html?.isEmpty == false ? html : nil
@@ -154,7 +155,7 @@ enum ScriptRuntime {
                         loader: libraryLoader, cookies: cookies, interaction: interaction, login: true)
                     for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
                 }
-                return try interaction.webView(request, html: inline, options: ReaderWebOptions(javascript: js ?? "", overrideURLRegex: pattern), storage: cookies).html
+                return try interaction.webView(request, html: inline, options: ReaderWebOptions(javascript: js ?? "", overrideURLRegex: pattern, sourceURLRegex: resource), storage: cookies).html
             } catch { fail(error); return "" }
         }
         context.setObject(webBlock, forKeyedSubscript: "__web" as NSString)
@@ -239,6 +240,26 @@ enum ScriptRuntime {
             catch { fail(error); return "" }
         }
         context.setObject(utility, forKeyedSubscript: "__utility" as NSString)
+        let cryptoSession = ScriptCryptoSession()
+        let crypto: @convention(block) (String, String) -> String = { method, payload in
+            do { return try cryptoSession.call(method, payload) }
+            catch { fail(error); return "null" }
+        }
+        context.setObject(crypto, forKeyedSubscript: "__crypto" as NSString)
+        var reloads = 0
+        let reloadResponse: @convention(block) (String) -> String = { payload in
+            do {
+                guard let reload else { throw ReaderError.unsupported("当前阶段没有 AnalyzeUrl.getStrResponse 请求上下文") }
+                guard payload.utf8.count <= 260 * 1024, reloads < 8,
+                      let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any], args.count == 2,
+                      args.allSatisfy({ $0 is String || $0 is NSNull }) else { throw ReaderError.unsupported("登录检查重取参数或调用次数超过限制") }
+                reloads += 1
+                let value = try reload(args[0] as? String, args[1] as? String)
+                guard value.html.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
+                return String(decoding: try JSONSerialization.data(withJSONObject: ScriptResponse.value(value)), as: UTF8.self)
+            } catch { fail(error); return "null" }
+        }
+        context.setObject(reloadResponse, forKeyedSubscript: "__reloadResponse" as NSString)
         let cookieBlock: @convention(block) (String, String, String) -> String = { method, url, value in
             do { return try ScriptCookies.call(method, url: url, value: value, storage: cookies) }
             catch { fail(error); return "" }
@@ -333,10 +354,7 @@ enum ScriptRuntime {
         }
         function __response(url,method,body,headers) {
           var value=JSON.parse(__network(String(url),method,String(body),JSON.stringify(headers || {}),__parseBase));
-          return {body:function(){return value.body;},code:function(){return value.code;},
-            statusCode:function(){return value.code;},isSuccessful:function(){return value.code>=200 && value.code<300;},
-            header:function(name){return value.headers[String(name).toLowerCase()] || '';},
-            headers:function(){return value.headers;},url:function(){return value.url;}};
+          return __wrapResponse(value);
         }
         var java = {
           getCookie:function(url,key){return __cookie(arguments.length===2?'getKey':'get',String(url),key===undefined?'':String(key));},
@@ -391,8 +409,9 @@ enum ScriptRuntime {
           },
           toast:function(text){if(arguments.length!==1)throw new Error('java.toast 需要提示文本');__toast(String(text));},
           longToast:function(text){if(arguments.length!==1)throw new Error('java.longToast 需要提示文本');__toast(String(text));},
-          webView:function(html,url,js){if(arguments.length!==3)throw new Error('webView 需要 HTML、URL 和 JS 三个参数');return __web(JSON.stringify([html,url,js,null]));},
-          webViewGetOverrideUrl:function(html,url,js,pattern){if(arguments.length!==4 || typeof pattern!=='string' || !pattern)throw new Error('webViewGetOverrideUrl 需要 HTML、URL、JS 和跳转正则');return __web(JSON.stringify([html,url,js,pattern]));},
+          webView:function(html,url,js){if(arguments.length!==3)throw new Error('webView 需要 HTML、URL 和 JS 三个参数');return __web(JSON.stringify([html,url,js,null,null]));},
+          webViewGetSource:function(html,url,js,pattern){if(arguments.length!==4 || typeof pattern!=='string' || !pattern)throw new Error('webViewGetSource 需要 HTML、URL、JS 和资源正则');return __web(JSON.stringify([html,url,js,null,pattern]));},
+          webViewGetOverrideUrl:function(html,url,js,pattern){if(arguments.length!==4 || typeof pattern!=='string' || !pattern)throw new Error('webViewGetOverrideUrl 需要 HTML、URL、JS 和跳转正则');return __web(JSON.stringify([html,url,js,pattern,null]));},
           getWebViewUA:function(){if(arguments.length!==0)throw new Error('getWebViewUA 不接收参数');return __userAgent();},
           log:function(value){__log(String(value));return value;},
           bytesToStr:function(bytes,charset){if(!Array.isArray(bytes))throw new Error('bytesToStr 需要字节数组');return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes),charset===undefined ? '' : String(charset)));},
@@ -478,6 +497,12 @@ enum ScriptRuntime {
         });
         """)
         guard context.exception == nil else { throw ScriptError.failed(context.exception.toString() ?? "初始化失败") }
+        context.evaluateScript(ScriptCryptoSession.javascript)
+        if context.exception != nil { throw ScriptError.failed("加密宿主初始化失败") }
+        context.evaluateScript(ScriptResponse.javascript + """
+        java.getStrResponse=function(js,regex){return __wrapResponse(JSON.parse(__reloadResponse(JSON.stringify([js===undefined?null:js,regex===undefined?null:regex]))));};
+        """)
+        if bindings["__checkResponse"] as? Bool == true { context.evaluateScript("result=__wrapResponse(result);") }
         let missing = ScriptCapabilities.unavailable.mapValues { Array($0).sorted() }
         let inventory = String(decoding: try JSONSerialization.data(withJSONObject: missing, options: [.sortedKeys]), as: UTF8.self)
         context.evaluateScript("""
@@ -505,6 +530,10 @@ enum ScriptRuntime {
         guard let value, !value.isUndefined, !value.isNull else { return nil }
         // Normalize JS element wrappers so list rules can feed the native pipeline.
         context.setObject(value, forKeyedSubscript: "__value" as NSString)
+        if bindings["__checkResponse"] as? Bool == true {
+            context.evaluateScript("if(__value && typeof __value.toJSON==='function')__value=__value.toJSON();")
+            if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "登录响应转换失败") }
+        }
         let normalized = context.evaluateScript("Array.isArray(__value) ? __value.map(function(x){return x && x.__html !== undefined ? x.__html : x;}) : (__value && __value.__html !== undefined ? __value.__html : __value)")
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "结果转换失败") }
         guard let normalized else { throw ScriptError.failed("结果转换失败") }

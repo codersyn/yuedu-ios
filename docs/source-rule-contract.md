@@ -97,3 +97,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 - 以固定自产样本验证成功和失败路径；本机导入／语法检查、云端完整阅读回归及 iPhone 构建分别记录。真实站点抽查和 Android 差分、真机验收分别记录；后两者未完成不得声称所有源已兼容。
 
 具体当前实现边界见 [reader-engine.md](reader-engine.md)，进度及验证见 [ROADMAP.md](../ROADMAP.md)。
+
+## 加密、资源与登录补齐依据
+
+固定 SymmetricCryptoAndroid／AsymmetricCrypto／Sign 的 SHA-1 与对象／旧接口实际行为见 [加密宿主](crypto-hosts.md)。原 BackstageWebView 的 `sourceRegex` 在 `onLoadResource` 对整串 URL 匹配，不是网页 JS 返回值；webViewGetSource 是四参数重载，正文只在 AnalyzeUrl 启用 webView 时传入该字段。原登录对照 SourceLoginDialog `5b89b7144348aabf8f8b898bcdb965c16f19b67e` 与 WebBook：输入以 RowUi.name 映射，按钮 result 为当下表单，默认动作先保存再 source.login；loginCheckJs 在每次正式响应后执行并返回 StrResponse。原生 WK 回环验证、JVM 密码运算参考、生产规则／检测及真机验收分别记录，不能互相替代。

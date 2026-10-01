@@ -62,7 +62,9 @@ struct LibraryTests {
                 try require(path != "/error", "wrong failure")
             }
         }
-        print("PASS HTTP, redirects and declared/streamed size limits")
+        let retained = try await SourceDownload.page(URLRequest(url:URL(string:base + "/error")!),acceptHTTPError:true)
+        try require(retained.status == 503 && !retained.data.isEmpty, "explicit response hooks retain asynchronous HTTP error body")
+        print("PASS HTTP, redirects, optional HTTP error response and declared/streamed size limits")
         let singleQuoted = try SourceHeaders.decode("{'User-Agent': 'fixture agent', 'X-Fixture': '中文'}")
         try require(singleQuoted == ["User-Agent": "fixture agent", "X-Fixture": "中文"], "single-quoted static source headers")
         let escapedHeaders = try SourceHeaders.decode(#"{'X-Fixture': 'it\'s "quoted" \\ \u4e2d', "User-Agent": "fixture's agent"}"#)

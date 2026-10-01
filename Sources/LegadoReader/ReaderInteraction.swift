@@ -106,7 +106,8 @@ final class ScriptInteraction {
         guard let host else { throw ReaderInteractionError.unavailable }
         guard text.utf8.count <= 65536, title.utf8.count <= 4096,
               let storage, let baseURL = URL(string: base) else { throw ReaderInteractionError.invalid }
-        let url = try BookReader.resolve(text, base: baseURL)
+        guard !text.isEmpty, !text.contains("\n"), let address = URL(string:text, relativeTo:baseURL)?.absoluteURL,
+              let url = try? SourceLink.resolve(address.absoluteString) else { throw ReaderError.invalidURL }
         var urlRequest = URLRequest(url: url)
         let origin = sourceBase ?? baseURL
         if url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port {
@@ -164,7 +165,12 @@ final class ScriptInteraction {
             host.dismiss(pending.id)
         }
         automatic(pending) { gate.finish($0) }
-        let result = try gate.wait(remaining)
+        let result: ReaderBrowserResult
+        do { result = try gate.wait(remaining) }
+        catch ReaderInteractionError.timedOut where options.sourceURLRegex != nil {
+            throw NSError(domain: "网页资源捕获", code: 1, userInfo: [NSLocalizedDescriptionKey:
+                "未在限定时间捕获匹配资源；可能未加载资源，或资源位于 WebKit 未观察的上下文，原因待确认。"])
+        }
         guard result.page.html.utf8.count <= 8 * 1024 * 1024,
               (try? SourceLink.resolve(result.page.url.absoluteString)) != nil else { throw ReaderInteractionError.invalid }
         let received = try Self.checkedCookies(result.cookies)

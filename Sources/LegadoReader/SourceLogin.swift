@@ -1,0 +1,58 @@
+import Foundation
+#if canImport(LegadoImport)
+import LegadoImport
+#endif
+
+public struct SourceLoginRow: Identifiable {
+    public let id: Int
+    public let name: String
+    public let type: String
+    public let action: String?
+    public static func decode(_ value: Any?) throws -> [SourceLoginRow] {
+        guard let value, !(value is NSNull) else { return [] }
+        guard let text = value as? String else { throw ReaderError.configuration("loginUi 需要 JSON 字符串") }
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [] }
+        guard text.utf8.count <= 65536, let rows = try SourceRuleJSON.decode(text) as? [[String: Any]], rows.count <= 64 else {
+            throw ReaderError.configuration("loginUi 需要最多 64 行的 JSON 数组")
+        }
+        return try rows.enumerated().map { index, row in
+            guard let name = row["name"] as? String ?? (row["name"] == nil ? "" : nil), name.utf8.count <= 4096,
+                  let type = row["type"] as? String ?? (row["type"] == nil ? "text" : nil),
+                  row["action"] == nil || row["action"] is NSNull || row["action"] is String,
+                  (row["action"] as? String)?.utf8.count ?? 0 <= 65536 else { throw ReaderError.configuration("loginUi 第 \(index + 1) 行格式无效") }
+            return SourceLoginRow(id: index, name: name, type: type, action: row["action"] as? String)
+        }
+    }
+    static func values(_ input: [String: String], rows: [SourceLoginRow]) throws -> [String: String] {
+        var data: [String: String] = [:]
+        for row in rows where row.type == "text" || row.type == "password" { data[row.name] = input[row.name] ?? "" }
+        guard try JSONSerialization.data(withJSONObject: data).count <= 65536 else { throw ReaderError.configuration("登录表单超过 64 KiB") }
+        return data
+    }
+}
+
+enum ScriptResponse {
+    static func value(_ page: ReaderPage) -> [String: Any] {
+        ["body": page.html, "url": page.url.absoluteString, "code": page.status, "headers": page.headers]
+    }
+    static func page(_ value: Any?) throws -> ReaderPage {
+        guard let map = value as? [String: Any], let body = map["body"] as? String, body.utf8.count <= 8 * 1024 * 1024,
+              let url = map["url"] as? String, url.utf8.count <= 65536, let code = map["code"] as? Int,
+              (100...599).contains(code), let headers = map["headers"] as? [String: String] else {
+            throw ScriptRuntime.ScriptError.failed("loginCheckJs 必须返回 StrResponse 响应对象")
+        }
+        return ReaderPage(html: body, url: try SourceLink.resolve(url), status: code, headers: try SourceHeaders.decode(headers))
+    }
+    static let javascript = #"""
+    function __wrapResponse(value){
+      var headers={};Object.keys(value.headers).forEach(function(k){headers[k.toLowerCase()]=value.headers[k];});
+      var response={body:function(){return value.body;},getBody:function(){return value.body;},
+        code:function(){return value.code;},statusCode:function(){return value.code;},
+        isSuccessful:function(){return value.code>=200&&value.code<300;},
+        getUrl:function(){return value.url;},url:function(){return value.url;},
+        header:function(name){return headers[String(name).toLowerCase()]||'';},headers:function(){return headers;},
+        toJSON:function(){return value;}};
+      return response;
+    }
+    """#
+}

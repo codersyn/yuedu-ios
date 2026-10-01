@@ -1,0 +1,1461 @@
+{
+  "symmetric": [
+    {
+      "transformation": "AES/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "2f5c4a71e95a5ce3f9e58cfaff542095",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 16 bytes"
+    },
+    {
+      "transformation": "AES/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "",
+      "cipher": "6cc00a66d2ad83ffd76e9a2bcad89a01",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "2f5c4a71e95a5ce3f9e58cfaff5420956cc00a66d2ad83ffd76e9a2bcad89a01",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "ab6eea5ba9e5b3fc8f131e28e59f8dc19b8a0e6c3525a90809924061ce30c37e",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "2f5c4a71e95a5ce3f9e58cfaff542095",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "ab6eea5ba9e5b3fc8f131e28e59f8dc14a3f8017e25e19913ed796ee5da8850d",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "8ec1cd50637425d8e8c3c4f9690a132d",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 16 bytes"
+    },
+    {
+      "transformation": "AES/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "6e8147544292e9210f238144f2c273fa",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "8ec1cd50637425d8e8c3c4f9690a132dade05dbe8827c70cda3bb4e90b17d03e",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "63b5e84da8c485d015404e28f34f6bf8f58e6b8d1ca2c4850571d3e3d9244662",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "8ec1cd50637425d8e8c3c4f9690a132d",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "63b5e84da8c485d015404e28f34f6bf8390ced457ea2fd063e8be96b3d5c8a88",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "3319e11641cf715800cf45b4108ec5fd",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e7907ec3e37da1c29b10b2519c562c73398194ac18210f717331009fc9e3",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "1338c33565ea577f28e634c663fab08b",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "3319e11641cf715800cf45b4108ec5fdcc0c6d422765b2f1faf610e4ee64b773",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e7907ec3e37da1c29b10b2519c562c73398194ac18210f717331009fc9e34fce",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "3319e11641cf715800cf45b4108ec5fd",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e7907ec3e37da1c29b10b2519c562c73398194ac18210f717331009fc9e34dcc",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "33cf5959d6a60965b38e5374a6ab7d17",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e75a763130d300f7ee90ff198ec4dd8882185f44261bcd1bbf036a4f13ed",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "13a736c99638e1ace1321c6106602e31",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "33cf5959d6a60965b38e5374a6ab7d17eca6ec5cc877f3cfe39ad14248251495",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e75a763130d300f7ee90ff198ec4dd8882185f44261bcd1bbf036a4f13ed398a",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "33cf5959d6a60965b38e5374a6ab7d17",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e75a763130d300f7ee90ff198ec4dd8882185f44261bcd1bbf036a4f13ed3b9f",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "3319e11641cf715800cf45b4108ec5fd",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e7907ec3e37da1c29b10b2519c562c738bf652cfd70092812d36239d9429",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "1338c33565ea577f28e634c663fab08b",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "3319e11641cf715800cf45b4108ec5fd1c4ca66560f6371ad589a66e04bb2fc7",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e7907ec3e37da1c29b10b2519c562c738bf652cfd70092812d36239d94293dd5",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "AES/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "AES/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "3319e11641cf715800cf45b4108ec5fd",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "AES/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728292a2b2c2d2e2f30",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e7907ec3e37da1c29b10b2519c562c738bf652cfd70092812d36239d94293fd7",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/ECB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/ECB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "1b18b97a85f967e9e16b2c29009d9df8",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/ECB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 8 bytes"
+    },
+    {
+      "transformation": "DES/ECB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "",
+      "cipher": "8207ea5d3e19a5fd",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/ECB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "1b18b97a85f967e9e16b2c29009d9df88207ea5d3e19a5fd",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/ECB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "2b7f3f5867d4c2facb7415c7e988eb04790cc5a514d1e971752d340fc626cb1f",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/ECB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/ECB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "1b18b97a85f967e9e16b2c29009d9df8",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/ECB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "2b7f3f5867d4c2facb7415c7e988eb04790cc5a514d1e971964385a2e08ba0cb",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CBC/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CBC/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ab12b9330e2f1199312e966f72433708",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CBC/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 8 bytes"
+    },
+    {
+      "transformation": "DES/CBC/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "3a317c9cdb349ecb",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CBC/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ab12b9330e2f1199312e966f72433708dd246a7db68c12a8",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CBC/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "68c6948a92aa481ec54a09862b9ad5aaef5d59c36b1e2f28bd15b04f4b1a2de8",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CBC/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CBC/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ab12b9330e2f1199312e966f72433708",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CBC/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "68c6948a92aa481ec54a09862b9ad5aaef5d59c36b1e2f28a720b7e524509cb4",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CFB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CFB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "300bf5a27e63ec1066146ba197985e3f",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CFB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e4826a77dcd13c8a05e6657db5329dc23912d8e9ad22034f42944edcf000",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CFB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "0832cf99425ed22f",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CFB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "300bf5a27e63ec1066146ba197985e3f1f00e71fd38867e7",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CFB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e4826a77dcd13c8a05e6657db5329dc23912d8e9ad22034f42944edcf0009d4c",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CFB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CFB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "300bf5a27e63ec1066146ba197985e3f",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CFB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e4826a77dcd13c8a05e6657db5329dc23912d8e9ad22034f42944edcf0009f4e",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CFB8/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CFB8/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "308c0c137dad6d2c7d973424d9c6b471",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CFB8/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e449ff240e8d7a77e69f4952e2469c0f064e53d73877f74a73eada99294b",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CFB8/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "08b6b1e9e0c42193",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CFB8/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "308c0c137dad6d2c7d973424d9c6b47191146671fc3ad020",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CFB8/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e449ff240e8d7a77e69f4952e2469c0f064e53d73877f74a73eada99294bc8cd",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/CFB8/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/CFB8/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "308c0c137dad6d2c7d973424d9c6b471",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/CFB8/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e449ff240e8d7a77e69f4952e2469c0f064e53d73877f74a73eada99294bca3c",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/OFB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/OFB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "300bf5a27e63ec1018fd3d3ea058c9ff",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/OFB/NoPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e4826a77dcd13c8a8322cadb2c802071e72e7357c0d61ec2674c3f09ae90",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/OFB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "0832cf99425ed22f",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/OFB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "300bf5a27e63ec1018fd3d3ea058c9ff688c9fe56f38a341",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/OFB/PKCS5Padding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e4826a77dcd13c8a8322cadb2c802071e72e7357c0d61ec2674c3f09ae90a5b9",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DES/OFB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DES/OFB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "300bf5a27e63ec1018fd3d3ea058c9ff",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DES/OFB/ZeroPadding",
+      "key": "0102030405060708",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "e4826a77dcd13c8a8322cadb2c802071e72e7357c0d61ec2674c3f09ae90a7bb",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "b1ddf50a4c835dae28ec449d0bd32de5",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 8 bytes"
+    },
+    {
+      "transformation": "DESede/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "",
+      "cipher": "8f45b5be23f16c4e",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "b1ddf50a4c835dae28ec449d0bd32de58f45b5be23f16c4e",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "2e4544501a0d848534cfb9cef747a301fa50bc2b21475cf794ca94d1fb797a07",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "b1ddf50a4c835dae28ec449d0bd32de5",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "2e4544501a0d848534cfb9cef747a301fa50bc2b21475cf725a4efc05e1604c8",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "d1170121782701024123bc1f256ea0ba",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 8 bytes"
+    },
+    {
+      "transformation": "DESede/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "7c71bb6e00cd474a",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "d1170121782701024123bc1f256ea0ba81663fae3f3072b9",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "75556e590cb7a7a098eb7dc98793d91d015ee7d10810e637b78416a41f90e33b",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "d1170121782701024123bc1f256ea0ba",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "75556e590cb7a7a098eb7dc98793d91d015ee7d10810e637b2cafc226978c65e",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec437cb9c4d0bd27da1d164080d67c37",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "38cae36c66626dbdaf502f2e4f7a2662c2041d1a738c8d74033f00caf7e1",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "d47a4682f8ed8318",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec437cb9c4d0bd27da1d164080d67c3737caa955f2ec064e",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "38cae36c66626dbdaf502f2e4f7a2662c2041d1a738c8d74033f00caf7e140e9",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec437cb9c4d0bd27da1d164080d67c37",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "38cae36c66626dbdaf502f2e4f7a2662c2041d1a738c8d74033f00caf7e142eb",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec9437a18bad160d160299ea4df853cc",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "380e68725cf9a7ef7d2359b7d7571fcfcaaee5e2e89add374ffe0fd354a9",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "d4f80cef43d5bf1c",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec9437a18bad160d160299ea4df853cc5091973ff21f0380",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "380e68725cf9a7ef7d2359b7d7571fcfcaaee5e2e89add374ffe0fd354a9010b",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec9437a18bad160d160299ea4df853cc",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "380e68725cf9a7ef7d2359b7d7571fcfcaaee5e2e89add374ffe0fd354a9032d",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec437cb9c4d0bd27b9f34bdf7ede62da",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "38cae36c66626dbd222cbc3af2068b54773c7ff127b2d5a7d588fbce0d47",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "d47a4682f8ed8318",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec437cb9c4d0bd27b9f34bdf7ede62daf89e9343885c6824",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "38cae36c66626dbd222cbc3af2068b54773c7ff127b2d5a7d588fbce0d47ed19",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "DESede/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "DESede/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "ec437cb9c4d0bd27b9f34bdf7ede62da",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "DESede/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "38cae36c66626dbd222cbc3af2068b54773c7ff127b2d5a7d588fbce0d47ef1b",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "f1dd871fc24e07bcf0c0f7617b354a36",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/ECB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 8 bytes"
+    },
+    {
+      "transformation": "Blowfish/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "",
+      "cipher": "edfdffac630f7b23",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "f1dd871fc24e07bcf0c0f7617b354a36edfdffac630f7b23",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/ECB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "6c2036ff4ef7a7f30dc04735da3645e4e3afacd864bd941d108ca338cb92f959",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "f1dd871fc24e07bcf0c0f7617b354a36",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/ECB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "6c2036ff4ef7a7f30dc04735da3645e4e3afacd864bd941dacc8a27f1c861178",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "5edacc79593b257bff6ed6ac0c51959e",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CBC/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "error": true,
+      "errorType": "cn.hutool.crypto.CryptoException",
+      "errorMessage": "IllegalBlockSizeException: Input length not multiple of 8 bytes"
+    },
+    {
+      "transformation": "Blowfish/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "67949e79eef3ea2f",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "5edacc79593b257bff6ed6ac0c51959e393035993f6a95a0",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CBC/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "fab42f42dd81f953c27e8e8c091f79a8b1a15a97c0784900a19ea7379649595e",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "5edacc79593b257bff6ed6ac0c51959e",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CBC/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "fab42f42dd81f953c27e8e8c091f79a8b1a15a97c0784900a579ae620132220d",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4095d23dbdd965060a823f4aa6234654",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "941c4de81f6bb59c151843edd55e43a0cc8b20660fb4e513af99911751fa",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "78ace80681e45b39",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4095d23dbdd965060a823f4aa623465407cd3e801e7d735c",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "941c4de81f6bb59c151843edd55e43a0cc8b20660fb4e513af99911751fab1da",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4095d23dbdd965060a823f4aa6234654",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "941c4de81f6bb59c151843edd55e43a0cc8b20660fb4e513af99911751fab3d8",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4096772e5711f532a497d2f81daf6581",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CFB8/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "94f772f15a2337fbcbeaa87a2b6d91bcbc27329cf6fbdee3feb0689c65e0",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "7801acc9f3734a2c",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4096772e5711f532a497d2f81daf65819108241d60bd66d2",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CFB8/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "94f772f15a2337fbcbeaa87a2b6d91bcbc27329cf6fbdee3feb0689c65e0a936",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4096772e5711f532a497d2f81daf6581",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/CFB8/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "94f772f15a2337fbcbeaa87a2b6d91bcbc27329cf6fbdee3feb0689c65e0ab74",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4095d23dbdd96506399bc19dffac054f",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/OFB/NoPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "941c4de81f6bb59ca24436787374ecc10bbe1306b4d9709081c01a64abcb",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "78ace80681e45b39",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4095d23dbdd96506399bc19dffac054f841cffb41b37cd13",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/OFB/PKCS5Padding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "941c4de81f6bb59ca24436787374ecc10bbe1306b4d9709081c01a64abcb9ac9",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    },
+    {
+      "transformation": "Blowfish/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "",
+      "cipher": "",
+      "decrypted": ""
+    },
+    {
+      "transformation": "Blowfish/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "30313233343536373839616263646566",
+      "cipher": "4095d23dbdd96506399bc19dffac054f",
+      "decrypted": "30313233343536373839616263646566"
+    },
+    {
+      "transformation": "Blowfish/OFB/ZeroPadding",
+      "key": "0102030405060708090a0b0c0d0e0f10",
+      "iv": "2122232425262728",
+      "plain": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082",
+      "cipher": "941c4de81f6bb59ca24436787374ecc10bbe1306b4d9709081c01a64abcb98cb",
+      "decrypted": "e4b8ade69687e6ada3e69687efbc8ce887aae4baa7e6b58be8af95e38082"
+    }
+  ],
+  "rsa": {
+    "privateKey": "30820277020100300d06092a864886f70d0101010500048202613082025d02010002818100ae7ab080317a296cab99bc2ea2091aa772605e17410f7c83745977e6f831f874aa9174766cb15fc4b3b2e27b36d30f92b736a056a69f6159e181610166ad0325097229c35bcd73e863943e3bb752ea87cda5e63e0979c7421024b5a7fb326439a9b9e95079ae03690e18a133261610904230cad245c2e6607775076967aa248502030100010281800815dd6a0360f2dc7b53437a31be14432034c10778d75be0c79a81c8ed457b8b04807b1225d54e67d21fff08d0b0952f2a5858b3cb42e58301c53a1693887ef5bbaea47a169b9691a562346d3e5b2c4663c2fd6e42e4e2a31498403a27f1f97f504cd7e9480b73113cfcb5c2558926660b85bc9098e3b37496311d6ca7e7215d024100bad1dad186a9d9baecb735e58973850cd98a49213aa7ab60e8bed7ad449f902d05df0c797c4896cf7f8a201de7a9819be866894c9e5b4ba0a5dcdef45186fbfb024100ef16fb02c4baa445e9da4450e311aaa353bfcd391a6b7a8b52c7ffffecc36db148620d4c54941d0d8a58a974b948920e929f57d4ef9e88f066d1c3530114f97f024100a906bbc33ce2aa133c9f1acd7dca1e041d42c79d9ff319d4c95ff9c553c4466ee5d403f65aa35687906e4956a54630f4fd94dffe897c3275bbfb956159ee1647024100ee498410854bd34f8ebba7dcca02a083b9836ea11bf0c4a8b8ef75f876db6ba706121b58d8eee969c6598942392bd7cdc85a212aab4ae10660236dbd7b55913702406f28cd3bafa88fcc69e0f0b66f1f29a09f015d6052ebca947b73e290d6cb2144bcadc7a348b92ffc254785cba8aa679d2a492d56f09894e5276012f0a3d73373",
+    "publicKey": "30819f300d06092a864886f70d010101050003818d0030818902818100ae7ab080317a296cab99bc2ea2091aa772605e17410f7c83745977e6f831f874aa9174766cb15fc4b3b2e27b36d30f92b736a056a69f6159e181610166ad0325097229c35bcd73e863943e3bb752ea87cda5e63e0979c7421024b5a7fb326439a9b9e95079ae03690e18a133261610904230cad245c2e6607775076967aa24850203010001",
+    "plain": "e887aae4baa72052534120e6b58be8af95efbc8ce99d9ee794a8e688b7e695b0e68daee38082",
+    "publicCipher": "9dba4221f9c428009ccb8687ef31328427d2dd8e2498954aea12439a5ed2549fc321b4268efe9ea097d60c519a361d4277ea296a97f2aa3080b9486d51d29a74674dbb9ec5fa79b66607e58d9ab740b1b02b3cce6b00cf20f4be985e2ccf7b8a238f61475dd67b81ba7464b212bb4c3e4e95fdbdb77a8de7127bc0c9cf1a4ad0",
+    "decrypted": "e887aae4baa72052534120e6b58be8af95efbc8ce99d9ee794a8e688b7e695b0e68daee38082",
+    "privateCipher": "81969b987039529eafaee6d4f7e5a2a353f399191c2c6fde4ccd75d9d392c95f83ed17a5102e151f2405f47e23eed56f640a23164fb499eb3bd906ca6c8ac6ed23284abc6863c6fee83035ab798d6fac4a0d74f21327b3fede673efe69967129cc399ed5386ceb9e119add4cc31121eebf0ac9a21262828ff1b8eb1bf06703de",
+    "signature": "12ce7d73a9aa3e33897c59c03e34ac0b53b81377841eaa60ad02c16b2cde854da1dde01df14f3cec4c93c8e1fe9fb130333bd22b518ec02e3b94c4f2682d7aa7390f1626637809ec35457d0b7b06a91061356db0af1c59144cfaf8ac7d380bf3b27219ef418af7aea1e6dcdf130ffd3b4b84ffd0d991afef91e10ad8fe01d826"
+  }
+}

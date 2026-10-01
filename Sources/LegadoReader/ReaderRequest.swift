@@ -222,6 +222,6 @@ enum ReaderRequest {
             } else { delay = 0 }
             web = try ReaderWebOptions(javascript: stringOption("webJs"), delayMilliseconds: delay)
         }
-        return ReaderRequestPlan(request: request, web: web, field: field)
+        return ReaderRequestPlan(request: request, web: web, field: field, headerOverrides:Set(requestHeaders.keys.map { $0.lowercased() }))
     }
 }

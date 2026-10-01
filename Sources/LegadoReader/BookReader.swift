@@ -30,16 +30,6 @@ public struct ReaderChapter: Identifiable {
     var book: ReaderBook? = nil
 }
 
-public struct ReaderPage {
-    public let html: String
-    public let url: URL
-    public let status: Int
-    public let headers: [String: String]
-    public init(html: String, url: URL, status: Int = 200, headers: [String: String] = [:]) {
-        self.html = html; self.url = url; self.status = status; self.headers = headers
-    }
-}
-
 public struct ReaderBookDetails {
     public let name: String
     public let author: String
@@ -76,8 +66,8 @@ public struct BookReader {
         })
     }
 
-    public static func download(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil) async throws -> ReaderPage {
-        let page = try await SourceDownload.page(request, cookieStorage: cookieStorage)
+    public static func download(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil, acceptHTTPError: Bool = false) async throws -> ReaderPage {
+        let page = try await SourceDownload.page(request, cookieStorage: cookieStorage, acceptHTTPError: acceptHTTPError)
         let html = try ReaderRequest.decode(page.data, declared: page.encoding)
         return ReaderPage(html: html, url: page.url, status: page.status, headers: page.headers)
     }
@@ -104,6 +94,33 @@ public struct BookReader {
     }
 
     public enum Stage { case search, chapters, content }
+
+    public var hasLoginUI: Bool { (source.fields["loginUi"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false }
+    public func loginRows() throws -> [SourceLoginRow] { try SourceLoginRow.decode(source.fields["loginUi"]) }
+    public func loginValues() throws -> [String: String] {
+        guard let text = try sourceVariables.store.loginInfo(source.sourceURL) else { return [:] }
+        guard let data = try SourceRuleJSON.decode(text) as? [String: String] else { throw ReaderError.configuration("已保存登录信息不是字符串对象") }
+        return data
+    }
+    public func login(values: [String: String], action: String? = nil) async throws {
+        let data = try SourceLoginRow.values(values, rows: loginRows())
+        let ctx = context()
+        try await perform(context: ctx) {
+            let ready = try readingContext(context: ctx)
+            if let action {
+                guard action.utf8.count <= 65536 else { throw ReaderError.configuration("登录按钮脚本过长") }
+                let login = source.fields["loginUrl"] as? String ?? ""
+                let code = try HTMLRules.script(login)?.code ?? login
+                _ = try ScriptRuntime.evaluate(code + "\n" + action, result: data, baseURL: source.sourceURL,
+                    bindings: ready.bindings, library: ready.library, libraryLoader: ready.libraryLoader, variables: ready.variables,
+                    network: ready.network, cookies: ready.cookies, interaction: ready.interaction)
+            } else {
+                let saved = data.isEmpty ? nil : String(decoding: try JSONSerialization.data(withJSONObject: data), as: UTF8.self)
+                try sourceVariables.store.putLoginInfo(source.sourceURL, saved)
+                if !data.isEmpty { try await login() }
+            }
+        }
+    }
 
     public var usesLoginScript: Bool {
         guard let text = source.fields["loginUrl"] as? String else { return false }
@@ -144,15 +161,6 @@ public struct BookReader {
                 }
                 catch { throw ReaderError.rule(group + "." + key, error) }
             }
-        }
-        let hooks: [(String, [String])]
-        switch stage {
-        case .search: hooks = []
-        case .chapters: hooks = []
-        case .content: hooks = [("ruleContent", ["sourceRegex"])]
-        }
-        for (group, keys) in hooks {
-            for key in keys where !(try rule(group, key)).isEmpty { throw ReaderError.rule(group + "." + key, ReaderError.unsupported("此阶段宿主／章节属性尚未实现")) }
         }
     }
 
@@ -223,18 +231,61 @@ public struct BookReader {
     private func fetchNative(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
         try Task.checkCancellation()
         if let fetch { return try await fetch(request) }
-        return try await Self.download(request, cookieStorage: automaticCookies ? context.cookies : nil)
+        return try await Self.download(request, cookieStorage: automaticCookies ? context.cookies : nil,
+            acceptHTTPError: (source.fields["loginCheckJs"] as? String)?.isEmpty == false)
     }
-    private func fetchPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String = "") async throws -> ReaderPage {
-        guard plan.web != nil else { return try await fetchNative(plan.request, context: context) }
-        do { return try await fetchWebPage(plan, context: context, webScript: webScript) }
-        catch { throw ReaderError.rule(plan.field, error) }
+    private func fetchPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String = "", sourceRegex: String = "") async throws -> ReaderPage {
+        let page: ReaderPage
+        if plan.web != nil {
+            do { page = try await fetchWebPage(plan, context: context, webScript: webScript, sourceRegex: sourceRegex) }
+            catch { throw ReaderError.rule(plan.field, error) }
+        } else { page = try await fetchNative(plan.request, context: context) }
+        guard let check = source.fields["loginCheckJs"] as? String, !check.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return page }
+        do {
+            var bindings = context.bindings; bindings["__checkResponse"] = true
+            let initialHeaders = try headers(context: context)
+            let code = try HTMLRules.script(check)?.code ?? check
+            let result = try ScriptRuntime.evaluate(code, result: ScriptResponse.value(page), baseURL: page.url.absoluteString,
+                bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables,
+                network: context.network, cookies: context.cookies, interaction: context.interaction, reload: { js, regex in
+                    var page: ReaderPage
+                    var currentRequest = plan.request
+                    let refreshedHeaders = try headers(context: context)
+                    for key in initialHeaders.keys where !plan.headerOverrides.contains(key.lowercased()) && !refreshedHeaders.keys.contains(where:{ $0.lowercased() == key.lowercased() }) {
+                        currentRequest.setValue(nil, forHTTPHeaderField:key)
+                    }
+                    for (key, value) in refreshedHeaders {
+                        if !plan.headerOverrides.contains(key.lowercased()) {
+                            currentRequest.setValue(value, forHTTPHeaderField: key)
+                        }
+                    }
+                    if let web = plan.web {
+                        let options = try ReaderWebOptions(javascript: js ?? (web.javascript.isEmpty ? webScript : web.javascript),
+                            delayMilliseconds: web.delayMilliseconds, sourceURLRegex: regex ?? sourceRegex)
+                        guard let interaction = context.interaction else { throw ReaderInteractionError.unavailable }
+                        var request = currentRequest; var html: String?
+                        if request.httpMethod == "POST" {
+                            let loaded = try (hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: automaticCookies ? context.cookies : nil) })(request, 15)
+                            html = loaded.html
+                            if request.url?.host != loaded.url.host || request.url?.scheme != loaded.url.scheme || request.url?.port != loaded.url.port {
+                                for key in (request.allHTTPHeaderFields ?? [:]).keys where key.lowercased() != "user-agent" { request.setValue(nil, forHTTPHeaderField: key) }
+                            }
+                            request.url = loaded.url; request.httpMethod = "GET"; request.httpBody = nil
+                        }
+                        page = try interaction.webView(request, html: html, options: options, storage: context.cookies)
+                    } else { page = try (hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: automaticCookies ? context.cookies : nil) })(currentRequest, 15) }
+                    return page
+                })
+            let checked = try ScriptResponse.page(result)
+            guard (200...299).contains(checked.status) else { throw SourceDownloadError.status(checked.status) }
+            return checked
+        } catch { throw ReaderError.rule("loginCheckJs", error) }
     }
-    private func fetchWebPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String) async throws -> ReaderPage {
+    private func fetchWebPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String, sourceRegex: String) async throws -> ReaderPage {
         let web = plan.web!
         try Task.checkCancellation()
         let options = try ReaderWebOptions(javascript: web.javascript.isEmpty ? webScript : web.javascript,
-                                           delayMilliseconds: web.delayMilliseconds)
+                                           delayMilliseconds: web.delayMilliseconds, sourceURLRegex: sourceRegex)
         var request = plan.request; var html: String?
         if request.httpMethod == "POST" {
             let page = try await fetchNative(request, context: context)
@@ -246,7 +297,9 @@ public struct BookReader {
         }
         guard let interaction = context.interaction else { throw ReaderInteractionError.unavailable }
         let page = try interaction.webView(request, html: html, options: options, storage: context.cookies)
-        guard (200...299).contains(page.status) else { throw SourceDownloadError.status(page.status) }
+        if (source.fields["loginCheckJs"] as? String)?.isEmpty != false {
+            guard (200...299).contains(page.status) else { throw SourceDownloadError.status(page.status) }
+        }
         return page
     }
 
@@ -443,7 +496,7 @@ public struct BookReader {
             let (contentLink, follow, requestField) = queue[cursor]
             let pageRequest = try request(contentLink, context: ctx, field: requestField)
             guard visited.insert(ReaderRequestIdentity(pageRequest.request)).inserted else { throw ReaderError.paginationLimit }
-            let page = try await fetchPage(pageRequest, context: ctx, webScript: rule("ruleContent", "webJs"))
+            let page = try await fetchPage(pageRequest, context: ctx, webScript: rule("ruleContent", "webJs"), sourceRegex: rule("ruleContent", "sourceRegex"))
             base = page.url
             let document = RuleNode.page(page.html, page.url)
             if cursor == 0 {

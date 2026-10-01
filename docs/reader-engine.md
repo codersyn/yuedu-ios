@@ -115,3 +115,5 @@ java.ajax／无显式头的 connect 使用源请求规则及同源默认头，co
 任务取消、关闭页面与取消按钮会终止等待；验证错误保留专用类型，缺少界面是引擎边界，主动取消／超时是“网页验证未完成”。人工等待不消耗脚本 CPU 或脚本网络的 30 秒窗口，原有请求次数和响应大小限制仍有效。导航仅接受 HTTP／HTTPS，跨站清除初始自定义头，Cookie 交给 WebKit 域／路径规则，不绕过 TLS；拒绝相机和麦克风请求。没有文件宿主、系统共享 Cookie 或自动验证码处理。WKWebView 的网页 JS 由独立网页进程执行，不等同于规则 VM 的 CPU 限制。
 
 宿主工具另含 AES/ECB 与 AES/CBC 的 PKCS5／PKCS7／NoPadding 解密，使用系统 CommonCrypto。完整回归包含 AES-128 已知向量和独立 OpenSSL 生成的 CBC 样本；0.5.1 的完整宿主回归及 iPhone 构建已通过，真实设备仍待验收。密钥／IV 长度、输入大小和非法编码明确报错，不猜测密钥编码或降级算法。
+
+对称／RSA／签名对象与旧加密接口详见 [加密宿主](crypto-hosts.md)；配置登录 UI／响应后检查见 [脚本状态](script-state.md)。资源 URL 捕获已接入实际后台 WebKit，具体可观察范围、Worker 差异与原生检查见 [自动网页宿主](automatic-webview.md)。

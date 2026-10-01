@@ -22,6 +22,10 @@ java.getWebViewUA 使用无网络资源的内联页面读取设备默认 navigat
 
 仅允许 HTTP／HTTPS 导航，拒绝文件、应用协议和媒体捕获；跨源跳转移除初始自定义敏感头。原 Android 后台网页绕过 TLS 证书错误和允许全部混合内容的行为没有照搬；相关错误保留为网络失败，不能据此称为书源网站永久失效。
 
-webViewGetSource 和 ruleContent.sourceRegex 的完整资源加载嗅探仍未实现。WKNavigationDelegate 无法覆盖 Android onLoadResource 的全部 HTTP 资源；不使用 DOM／Performance 采样冒充等价结果。登录自动表单、服务器配置、代理和全套 Java／Rhino 类型也未完成。
+java.webViewGetSource(html,url,js,sourceRegex) 和正文 ruleContent.sourceRegex 已接入实际资源 URL 捕获，后者仅在 URL 启用 webView 时执行。整串匹配沿用原 onLoadResource；正文是首个匹配资源 URL，基址是原页面地址，沿用原 StrResponse 的合成 200。观察脚本在每个 frame 的独立 WKContentWorld 于 document start 注入，读取真实 Resource Timing 记录；主／子 frame 导航响应也可匹配，不推测 DOM 地址。网页 JS 在捕获期间执行并忽略返回值，Promise 不导致“返回类型不支持”失败。取消移除消息接收器，迟到消息不能更新 Cookie。
+
+WKNavigationDelegate 没有 Android onLoadResource 的全资源回调；Worker／Service Worker 等独立上下文、没有时间线记录的媒体与平台加载差异仍不能声称等价。资源等待超时保留“未加载或未观察，原因待确认”，不会判成网站失效。每 frame 最多 8192 个唯一资源、原生最多 10000 条消息，沿用 URL／正则和网页总等待边界。捕获真实记录也不代表覆盖所有 Android 资源。
+
+`python3 scripts/check-webkit.py` 编译实际 App/AutomaticBrowser.swift，在自产回环网页验证 script／fetch／子 frame／webJs 请求、原始基址、普通未请求链接和取消；纳入现代阅读检查。这是 macOS WebKit 实证，不能代替 iOS 27。配置登录表单及响应检查见 script-state.md；服务器配置、代理和全套 Java／Rhino 类型另有边界。
 
 本机语法检查、注入的成功／失败与生产检测回归、iPhone 构建、真实站点与设备验收分别记录在 ROADMAP.md。

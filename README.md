@@ -10,7 +10,7 @@
 
 `java.encodeURI` 使用 Java 表单编码和可选字符集；全局 JS URI 函数保持自身语义。Base64 支持文本字符集／数值标志重载和字节数组、URL_SAFE、填充及换行；`timeFormatUTC` 使用原工具的毫秒时区偏移。接口边界和执行限制见脚本宿主文档。
 
-摘要／HMAC 提供原字符串签名的 `digestHex`、`digestBase64Str`、`HMacHex`、`HMacBase64`，支持 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法；输出为小写十六进制或无换行 Base64。未实现的原加密对象、变体和算法在实际调用时报告兼容边界。
+摘要／HMAC 提供原字符串签名的 `digestHex`、`digestBase64Str`、`HMacHex`、`HMacBase64`，支持 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法；输出为小写十六进制或无换行 Base64。对称加密对象、RSA／签名对象及 AES／DES／3DES 旧接口已接入系统实现，范围、历史参数差异及具体边界见 [加密宿主](docs/crypto-hosts.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。
 
@@ -34,7 +34,7 @@ JSONPath 支持常用过滤、嵌套路径过滤，以及固定 Jayway 的 lengt
 
 书源页提供“网页登录／验证”入口，也可由 `java.startBrowserAwait` 打开应用内网页。完成后先同步独立 Cookie，再按原两参数默认行为重取最初请求 URL；第三参数 false 时返回当前浏览器 HTML。重取失败保留网络／响应原因，浏览器确认不等于书籍请求成功。点“取消”或返回中断等待。网页使用非持久数据容器，等待限 5 分钟和每阶段 3 次，不向其他书源同步会话。显式登录脚本由该入口执行，配置登录 UI 仍有边界。
 
-URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGetOverrideUrl` 使用后台网页宿主。GET 直接加载，POST 先提交再渲染返回 HTML；正文可使用 ruleContent.webJs 默认脚本。取消、超时和迟到回调保留失败，资源嗅探不会伪装成成功。具体范围、等待边界及原 Android 行为差异见 [自动网页宿主](docs/automatic-webview.md)，真实站点及设备验收见进度文档。
+URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGetOverrideUrl` 使用后台网页宿主。GET 直接加载，POST 先提交再渲染返回 HTML；正文可使用 ruleContent.webJs 默认脚本。取消、超时和迟到回调保留失败，`java.webViewGetSource` 和正文 `sourceRegex` 可捕获实际资源 URL；未捕获时保留原因待确认。具体范围、等待边界及原 Android 行为差异见 [自动网页宿主](docs/automatic-webview.md)，真实站点及设备验收见进度文档。
 
 ## 本地验证
 
@@ -49,7 +49,7 @@ bash scripts/check-import.sh
 python3 scripts/check-library.py
 ```
 
-完整阅读回归包含自产 JSONPath 输入及固定原版解析器输出，不需要 Java。重新核对参考结果时，使用现有 JDK 17 或更新版本运行 `python3 scripts/check-jsonpath-reference.py --download --java-home /absolute/path/to/jdk`；只下载校验和固定的开发测试 JAR 到项目临时目录，不进入 iOS 应用运行链。
+完整阅读回归包含自产 JSONPath 输入及固定原版解析器输出，不需要 Java。重新核对参考结果时，使用现有 JDK 17 或更新版本运行 `python3 scripts/check-jsonpath-reference.py --download --java-home /absolute/path/to/jdk`；只下载校验和固定的开发测试 JAR 到项目临时目录，不进入 iOS 应用运行链。加密参考复核使用 `python3 scripts/check-crypto-reference.py --download --java-home /absolute/path/to/jdk`；实际回环 WebKit 检查已纳入阅读回归，也可单独运行 `python3 scripts/check-webkit.py`。
 
 脚本编译库、检查程序和审查工具，运行断言检查；产物放在 `.tmp/import-tests/direct/`。不安装依赖或改动系统。使用直接编译路径是为了兼容缺少 XCTest／SwiftPM 模块的当前环境。
 
@@ -89,3 +89,5 @@ bash scripts/probe-source.sh --audit /absolute/path/book-sources.json
 该命令实际下载书源并请求书籍站点，只输出搜索、目录数量和正文字符数。手动工作流的 `probe_source` 留空时不执行此检查；填写书源完整名称及 `probe_keyword` 后启用。
 
 真实阅读验证入口复用设备上的同一个检测器，按导入去重后的规则执行，精确匹配搜索书名，核对详情书名与已有作者，并读取连续两章。名称重复时须附 `@hostname` 明确选择，例如 `阅友小说@sma.yueyouxs.com`。正文过短或重复时失败。`--audit` 只读本地源包并输出已知静态问题统计，不执行脚本或访问站点；静态结果不是网站可用率。验证结果及使用的具体书源见 `ROADMAP.md`。
+
+书源配置 `loginUi` 时，搜索页提供“书源登录”，支持文本／密码／按钮脚本；`loginCheckJs` 在阅读响应后执行，可重取登录后的响应。输入在应用私有登录存储中按书源隔离，完整行为见 [脚本状态与登录](docs/script-state.md)。

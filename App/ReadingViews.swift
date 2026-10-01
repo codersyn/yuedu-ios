@@ -30,7 +30,9 @@ struct SourceSearchView: View {
                 NavigationLink("兼容清单／完整阅读检测") {
                     SourceValidationView(sources: [source], initialReports: checkReports, onReport: { _, report in onReport(report) })
                 }.disabled(busy)
-                Button("网页登录／验证") { verify() }.disabled(busy)
+                if reader.hasLoginUI {
+                    NavigationLink("书源登录") { SourceLoginView(reader: reader, browser: browser) }.disabled(busy)
+                } else { Button("网页登录／验证") { verify() }.disabled(busy) }
                 if busy { ProgressView("正在处理…") }
                 if !browser.notice.isEmpty { Text(browser.notice).font(.footnote).foregroundColor(.secondary) }
                 if !error.isEmpty { Text(error).foregroundColor(.secondary) }
