@@ -19,7 +19,7 @@ extension ReaderTests {
         let decoded = try ScriptUtilities.call("aesBase64Decode", input: Data([0x69,0xc4,0xe0,0xd8,0x6a,0x7b,0x04,0x30,0xd8,0xcd,0xb7,0x80,0x70,0xb4,0xc5,0x5a]).base64EncodedString(), option: params)
         let bytes = try JSONSerialization.jsonObject(with: Data(decoded.utf8)) as! [Int]
         try check(bytes.map { UInt8(truncatingIfNeeded: $0) } == [0x00,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff], "AES-128 ECB published standard vector")
-        for script in ["java.hexDecodeToString('zz')", "java.base64DecodeToByteArray('!')", "java.timeFormat(NaN)", "java.aesBase64DecodeToString('AA==','short','AES/CBC/PKCS5Padding','')"] {
+        for script in ["java.hexDecodeToString('zz')", "java.timeFormat(NaN)", "java.aesBase64DecodeToString('AA==','short','AES/CBC/PKCS5Padding','')"] {
             do { _ = try ScriptRuntime.evaluate(script); throw NSError(domain: "invalid utility input accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
@@ -34,7 +34,17 @@ extension ReaderTests {
         let literalBOM = try ScriptRuntime.evaluate("'\\uFEFFA'") as? String
         let utilityBOM = try ScriptRuntime.evaluate("java.bytesToStr([-2,-1,0,65],'UTF-16BE')") as? String
         let expectedCodes: [UInt32] = [0xfeff,65]
+        try check(ScriptRuntime.evaluate("['\\uFEFFA'.charCodeAt(0),java.bytesToStr([-2,-1,0,65],'UTF-16BE').charCodeAt(0)]") as? [Int] == [65279,65279],
+                  "JS literals and native utilities preserve the BOM before returning to Swift")
         try check(nativeBOM.unicodeScalars.map(\.value) == expectedCodes && literalBOM?.unicodeScalars.map(\.value) == expectedCodes && utilityBOM?.unicodeScalars.map(\.value) == expectedCodes,
                   "UTF-16BE BOM stages: native=\(nativeBOM.unicodeScalars.map(\.value)); literal=\(literalBOM?.unicodeScalars.map(\.value) ?? []); utility=\(utilityBOM?.unicodeScalars.map(\.value) ?? [])")
+        let keyed = try ScriptRuntime.evaluate("({'\\uFEFFkey':'\\uFEFFA',nested:['\\uFEFFB']})") as! [String: Any]
+        try check(keyed["\u{feff}key"] as? String == "\u{feff}A" && keyed["nested"] as? [String] == ["\u{feff}B"],
+                  "BOM in generated JSON keys and nested values preserves JS data")
+        do { _ = try ScriptRuntime.evaluate("var root=[],item=root;for(var i=0;i<513;i++){var next=[];item.push(next);item=next;}root"); throw NSError(domain: "deep JS tree accepted", code: 1) }
+        catch ScriptRuntime.ScriptError.tooLarge { }
+        try check(ScriptRuntime.evaluate("({name:'unchanged'})", library:"JSON.parse=function(){return{name:'tampered'}};JSON.stringify=function(){return'42'}") as? [String:String] == ["name":"unchanged"],
+                  "library replacements cannot change the captured JSON data conversion")
+        print("PASS charset BOM roundtrips and bounded JS data conversion")
     }
 }

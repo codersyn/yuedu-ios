@@ -34,4 +34,10 @@ java.bytesToStr 提供默认 UTF-8 和现有编码的解码，UTF-8 错误字节
 
 编码增加 US-ASCII、ISO-8859-1、UTF-16／BE／LE、Windows-1252、Shift-JIS 和 EUC-JP。ASCII／Latin1 的无法表示字符按 Java 字符串编码替换为问号；UTF-16 默认编码使用大端 BOM，默认解码识别两种 BOM、无 BOM 时使用大端，显式 BE／LE 保留 BOM 字符，遵循 [Java 字符集规范](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/charset/Charset.html)。UTF-16 解码替换无效编码单元；其余可选编码的完整映射和无效字节替换行为仍须差分，不能声称所有 Java Charset 等价。
 
+0.11.0 进一步核对 JsExtensions 的工具签名。java.encodeURI 按 [Java URLEncoder](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URLEncoder.html) 做表单编码，空格为加号，支持现有字符集；JS 全局 encodeURI／encodeURIComponent 保留各自语义。timeFormatUTC 的第三参数按 SimpleTimeZone 的毫秒偏移执行，不按小时；目前限 ±18 小时，并保留毫秒余数，完整 Java 日期格式语义仍需差分。
+
+Base64 文本默认／字符集重载对照固定依赖 Hutool 5.8.22；接受两种字母表、忽略非字母表字符，null 保持 null，非法 UTF-8 用替换字符。数值 flags 和字节数组重载对照 [Android Base64](https://developer.android.com/reference/android/util/Base64)，保留 URL_SAFE、NO_PADDING、NO_WRAP、CRLF、76 列换行、可选完整填充与空值区别；flags 为 Int32，其他位按原工具忽略。不是将 Android 所有编码／加密类型移植完成。EncoderUtils.kt Git blob 为 97f4d1dca68d007bfb6c39d292447e3519380d9f，Hutool 解码及 Base64 封装分别核验 92b95cb33f66164ae944585489a519eaad009c49／def62a6e69c68ebf655ff1a0d8831d19791bace6。
+
+JS 返回值继续先序列化为 JSON，大小限 8 MiB；改用预先捕获的 JSC JSON 函数重新解析，经 512 层／百万节点检查后转换，避免 Foundation JSON 解析器吞掉字符串开头的 U+FEFF。这一验证覆盖规则返回、对象键和嵌套数据，未以此宣称所有存储／解析器的 Unicode 行为等价。
+
 验证入口与当前结果见 ROADMAP.md；本机存储检查、完整阅读回归、iPhone 构建和设备验收分别记录。

@@ -26,9 +26,25 @@ enum ScriptUtilities {
             guard let text = String(data: try unhex(input), encoding: .utf8) else { throw ReaderError.encoding }
             value = text
         case "hexDecodeToByteArray": value = try unhex(input).map { Int(Int8(bitPattern: $0)) }
-        case "base64DecodeToByteArray":
-            guard let data = Data(base64Encoded: input.filter { !$0.isWhitespace }) else { throw ReaderError.unsupported("Base64 字符无效") }
+        case "base64DecodeToByteArray", "base64Decode", "base64Encode":
+            let options = try JSONSerialization.jsonObject(with: Data(option.utf8)) as? [String: Any] ?? [:]
+            let flags = try options["flags"].map { try ScriptCodecs.integer($0, name: "Base64 flags") }
+            if method == "base64Encode" {
+                value = ScriptCodecs.encode(Data(input.utf8), flags: flags ?? 2)
+                break
+            }
+            let data = try ScriptCodecs.decode(input, flags: method == "base64DecodeToByteArray" ? flags ?? 0 : flags)
+            if method == "base64Decode" {
+                let charset = options["charset"] as? String ?? "utf-8"
+                if try ReaderRequest.encoding(charset) == .utf8 { value = String(decoding: data, as: UTF8.self) }
+                else {
+                    guard let text = try ReaderRequest.decoded(data, charset: charset) else { throw ReaderError.encoding }
+                    value = text
+                }
+                break
+            }
             value = data.map { Int(Int8(bitPattern: $0)) }
+        case "encodeURI": value = try ScriptCodecs.formEncode(input, charset: option.isEmpty ? "utf-8" : option)
         case "strToBytes":
             let data = try ReaderRequest.encoded(input, charset: option.isEmpty ? "utf-8" : option)
             value = data.map { Int(Int8(bitPattern: $0)) }
@@ -61,9 +77,11 @@ enum ScriptUtilities {
             if method == "timeFormatUTC" {
                 guard let args = try JSONSerialization.jsonObject(with: Data(option.utf8)) as? [Any], args.count == 2,
                       let format = args[0] as? String, !format.isEmpty, format.count <= 256,
-                      let offset = args[1] as? Int, (-18...18).contains(offset),
-                      let zone = TimeZone(secondsFromGMT: offset * 3600) else { throw ReaderError.unsupported("UTC 日期格式或时区无效") }
+                      let offset = try? ScriptCodecs.integer(args[1], name: "UTC 偏移"), (-64800000...64800000).contains(offset),
+                      let zone = TimeZone(secondsFromGMT: offset / 1000) else { throw ReaderError.unsupported("UTC 日期格式或时区偏移超出可表示范围") }
                 formatter.dateFormat = format; formatter.timeZone = zone
+                value = formatter.string(from: Date(timeIntervalSince1970: (milliseconds + Double(offset % 1000)) / 1000))
+                break
             }
             value = formatter.string(from: Date(timeIntervalSince1970: milliseconds / 1000))
         default: throw ReaderError.unsupported("宿主工具 \(method)")

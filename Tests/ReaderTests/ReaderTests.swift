@@ -164,6 +164,8 @@ struct ReaderTests {
         try await xpath()
         try await scriptNetwork()
         try utilities()
+        try codecs()
+        try await codecFlow()
         try await cookies()
         try await requestCompatibility()
         try await stageRequests()

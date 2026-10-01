@@ -42,6 +42,27 @@ enum ScriptRuntime {
               let context = JSContext(virtualMachine: JSVirtualMachine()) else { throw ScriptError.unavailable }
         let setLimit = unsafeBitCast(symbol, to: SetLimit.self)
         setLimit(JSContextGetGroup(context.jsGlobalContextRef), 0.5, nil, nil)
+        // Capture standard JSON functions before source libraries can replace globals.
+        let jsonObject = context.objectForKeyedSubscript("JSON")!
+        let stringify = jsonObject.objectForKeyedSubscript("stringify")!
+        let parse = jsonObject.objectForKeyedSubscript("parse")!
+        let validateTree = context.evaluateScript("""
+        (function(keys,isArray){return function(root){
+          var stack=[[root,0]],count=0;
+          while(stack.length){
+            var entry=stack.pop(),value=entry[0],depth=entry[1];
+            if(++count>1000000 || depth>512)throw new Error('脚本 JSON 返回值超过节点／嵌套限制');
+            if(value!==null && typeof value==='object'){
+              var room=1000000-count-stack.length;
+              if(isArray(value) && value.length>room)throw new Error('脚本 JSON 返回值超过节点限制');
+              var names=keys(value);
+              if(names.length>room)throw new Error('脚本 JSON 返回值超过节点限制');
+              names.forEach(function(key){stack.push([value[key],depth+1]);});
+            }
+          }
+          return root;
+        };})(Object.keys,Array.isArray)
+        """)!
         context.setObject(result, forKeyedSubscript: "result" as NSString)
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
@@ -255,14 +276,6 @@ enum ScriptRuntime {
             do { return try HTML4Entities.unescape(text) }
             catch { fail(error); return "" }
         }
-        let decode: @convention(block) (String) -> String = { [weak context] text in
-            guard let data = Data(base64Encoded: text.filter { !$0.isWhitespace }), let value = String(data: data, encoding: .utf8) else {
-                context?.exception = JSValue(newErrorFromMessage: "Base64 内容不是有效的 UTF-8 文本", in: context)
-                return ""
-            }
-            return value
-        }
-        let encode: @convention(block) (String) -> String = { Data($0.utf8).base64EncodedString() }
         let resolve: @convention(block) (String, String) -> String = { value, baseText in
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.hasPrefix("javascript") { return "" }
@@ -279,8 +292,6 @@ enum ScriptRuntime {
         context.setObject(elementsBlock, forKeyedSubscript: "__elements" as NSString)
         context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
         context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
-        context.setObject(decode, forKeyedSubscript: "__decode" as NSString)
-        context.setObject(encode, forKeyedSubscript: "__encode" as NSString)
         context.evaluateScript("""
         ['Packages','android','javax'].forEach(function(name){
           Object.defineProperty(globalThis,name,{configurable:true,get:function(){__unsupported('Rhino／Java 类型宿主 '+name);}});
@@ -385,11 +396,24 @@ enum ScriptRuntime {
           getWebViewUA:function(){if(arguments.length!==0)throw new Error('getWebViewUA 不接收参数');return __userAgent();},
           log:function(value){__log(String(value));return value;},
           bytesToStr:function(bytes,charset){if(!Array.isArray(bytes))throw new Error('bytesToStr 需要字节数组');return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes),charset===undefined ? '' : String(charset)));},
-          encodeURI:function(text){return encodeURI(String(text));},
+          encodeURI:function(text,charset){if(arguments.length<1 || arguments.length>2 || (charset!==undefined && typeof charset!=='string'))throw new Error('encodeURI 需要文本及可选字符集');return JSON.parse(__utility('encodeURI',String(text),charset===undefined ? 'UTF-8' : charset));},
           encodeURIComponent:function(text){return encodeURIComponent(String(text));},
-          timeFormatUTC:function(time,format,offset){return JSON.parse(__utility('timeFormatUTC',String(time),JSON.stringify([format,offset])));},
-          base64Decode:function(text){return __decode(String(text));},
-          base64Encode:function(text){return __encode(String(text));}
+          timeFormatUTC:function(time,format,offset){if(arguments.length!==3)throw new Error('timeFormatUTC 需要时间、格式及毫秒偏移');return JSON.parse(__utility('timeFormatUTC',String(time),JSON.stringify([format,offset])));},
+          base64Decode:function(text,option){
+            if(arguments.length<1 || arguments.length>2 || (option!==undefined && typeof option!=='number' && typeof option!=='string'))throw new Error('base64Decode 需要文本及可选字符集或数值 flags');
+            if(text===null)return null;
+            var settings=typeof option==='number' ? {flags:option} : (typeof option==='string' ? {charset:option} : {});
+            return JSON.parse(__utility('base64Decode',String(text),JSON.stringify(settings)));
+          },
+          base64DecodeToByteArray:function(text,flags){
+            if(arguments.length<1 || arguments.length>2 || (flags!==undefined && typeof flags!=='number'))throw new Error('base64DecodeToByteArray 需要文本及可选数值 flags');
+            if(text===null || String(text).trim()==='')return null;
+            return __bytes(JSON.parse(__utility('base64DecodeToByteArray',String(text),JSON.stringify({flags:flags===undefined ? 0 : flags}))));
+          },
+          base64Encode:function(text,flags){
+            if(arguments.length<1 || arguments.length>2 || (flags!==undefined && typeof flags!=='number') || text===null)throw new Error('base64Encode 需要文本及可选数值 flags');
+            return JSON.parse(__utility('base64Encode',String(text),JSON.stringify({flags:flags===undefined ? 2 : flags})));
+          }
         };
         var cookie = {
           get:function(url){return __cookie('get',String(url),'');},
@@ -439,7 +463,7 @@ enum ScriptRuntime {
           __stateCall('cache','putMemory',[String(key),kind,value]);
         };
         ['md5Encode','md5Encode16','hexEncodeToString','hexDecodeToString','hexDecodeToByteArray',
-         'base64DecodeToByteArray','strToBytes','timeFormat','randomUUID'].forEach(function(method){
+         'strToBytes','timeFormat','randomUUID'].forEach(function(method){
           java[method]=function(input,option){var value=JSON.parse(__utility(method,String(input===undefined?'':input),option===undefined?'':String(option)));return /ByteArray$|^strToBytes$/.test(method) ? __bytes(value) : value;};
         });
         ['aesBase64Decode','aesBase64DecodeToString'].forEach(function(method){
@@ -476,10 +500,17 @@ enum ScriptRuntime {
         context.setObject(value, forKeyedSubscript: "__value" as NSString)
         let normalized = context.evaluateScript("Array.isArray(__value) ? __value.map(function(x){return x && x.__html !== undefined ? x.__html : x;}) : (__value && __value.__html !== undefined ? __value.__html : __value)")
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "结果转换失败") }
-        context.setObject(normalized, forKeyedSubscript: "__normalized" as NSString)
-        let encoded = context.evaluateScript("JSON.stringify(__normalized)")
+        guard let normalized else { throw ScriptError.failed("结果转换失败") }
+        let encoded = stringify.call(withArguments: [normalized])
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "JSON 转换失败") }
-        guard let json = encoded?.toString(), json.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
-        return try JSONSerialization.jsonObject(with: Data(json.utf8), options: [.fragmentsAllowed])
+        guard let encoded, let json = encoded.toString(), json.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
+        // Foundation's JSON readers strip U+FEFF at the start of strings, even when escaped.
+        // Reparse the bounded JSON with JSC, then bridge a checked plain-data tree.
+        let tree = parse.call(withArguments: [encoded])
+        if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "JSON 解析失败") }
+        guard let tree else { throw ScriptError.failed("JSON 解析失败") }
+        _ = validateTree.call(withArguments: [tree])
+        if context.exception != nil { throw ScriptError.tooLarge }
+        return tree.toObject()
     }
 }
