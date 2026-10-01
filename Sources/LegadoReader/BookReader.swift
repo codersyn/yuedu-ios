@@ -7,7 +7,8 @@ public struct ReaderBook: Identifiable {
     public let title: String
     public let author: String
     public let url: URL
-    public var id: String { url.absoluteString }
+    public var id: String { requestLink?.id ?? url.absoluteString }
+    var requestLink: ReaderLink? = nil
     var variables: [String: String] = [:]
     var sourceVariables: [String: String] = [:]
     var sourceID = ""
@@ -16,7 +17,8 @@ public struct ReaderBook: Identifiable {
 public struct ReaderChapter: Identifiable {
     public let title: String
     public let url: URL
-    public var id: String { url.absoluteString }
+    public var id: String { requestLink?.id ?? url.absoluteString }
+    var requestLink: ReaderLink? = nil
     var variables: [String: String] = [:]
     var book: ReaderBook? = nil
 }
@@ -138,9 +140,9 @@ public struct BookReader {
             context.variables = RuleVariables(chapter.variables, parent: context.variables)
         }
         context.bindings["source"] = source.fields
-        if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.url.absoluteString] }
+        if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.requestLink?.template ?? book.url.absoluteString] }
         if let chapter {
-            context.bindings["chapter"] = ["title": chapter.title, "url": chapter.url.absoluteString]
+            context.bindings["chapter"] = ["title": chapter.title, "url": chapter.requestLink?.template ?? chapter.url.absoluteString]
             context.bindings["title"] = chapter.title
         }
         context.library = source.fields["jsLib"] as? String ?? ""
@@ -159,15 +161,22 @@ public struct BookReader {
         return try SourceHeaders.decode(source.fields["header"])
     }
 
-    private func request(_ url: URL, context: RuleContext) async throws -> ReaderPage {
-        var request = URLRequest(url: url)
-        for (key, value) in try headers(context: context) {
-            request.setValue(value, forHTTPHeaderField: key)
-        }
-        return try await fetchPage(request, context: context)
+    private func request(_ link: ReaderLink, context: RuleContext, field: String) throws -> URLRequest {
+        do {
+            return try ReaderRequest.make(template: link.template, base: link.base,
+                headers: headers(context: context), context: context, field: field)
+        } catch { throw ReaderError.rule(field, error) }
+    }
+
+    private func link(_ group: String, _ key: String, in node: RuleNode, context: RuleContext, base: URL) throws -> ReaderLink? {
+        let value = try field(group, key, in: node, context: context)
+        guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        do { return try ReaderLink(value, base: base) }
+        catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
     private func fetchPage(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
+        try Task.checkCancellation()
         if let fetch { return try await fetch(request) }
         return try await Self.download(request, cookieStorage: context.cookies)
     }
@@ -223,16 +232,16 @@ public struct BookReader {
         let root = try ReaderRules.document(response.html, base: response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)
         if found.isEmpty { try SearchResponse.checkEmpty(root, rule: required("ruleSearch", "bookList")) }
-        var seen = Set<URL>(); var books: [ReaderBook] = []
+        var seen = Set<String>(); var books: [ReaderBook] = []
         for node in found {
             var itemContext = ctx
             itemContext.variables = RuleVariables(parent: ctx.variables)
             let title = try field("ruleSearch", "name", in: node, context: itemContext, required: true)
-            let link = try Self.resolve(field("ruleSearch", "bookUrl", in: node, context: itemContext, required: true), base: response.url)
+            guard let link = try link("ruleSearch", "bookUrl", in: node, context: itemContext, base: response.url) else { throw ReaderError.rule("ruleSearch.bookUrl", ReaderError.invalidURL) }
             guard !title.isEmpty else { throw ReaderError.empty("书名") }
-            if seen.insert(link).inserted {
+            if seen.insert(link.id).inserted {
                 let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
-                books.append(ReaderBook(title: title, author: author, url: link,
+                books.append(ReaderBook(title: title, author: author, url: link.url, requestLink: link,
                     variables: itemContext.variables.snapshot, sourceVariables: ctx.variables.snapshot,
                     sourceID: source.sourceURL, cookies: ctx.cookies))
             }
@@ -251,7 +260,9 @@ public struct BookReader {
     private func chapters(_ book: ReaderBook, context: RuleContext, progress: ((String) -> Void)?) async throws -> ReaderBookDetails {
         let ctx = try readingContext(context: context)
         progress?("详情")
-        let detail = try await request(book.url, context: ctx)
+        let bookLink = try book.requestLink ?? ReaderLink(book.url.absoluteString, base: book.url)
+        let detailRequest = try request(bookLink, context: ctx, field: "ruleSearch.bookUrl")
+        let detail = try await fetchPage(detailRequest, context: ctx)
         let root: RuleNode
         do {
             root = try ReaderRules.initialized(rule("ruleBookInfo", "init"),
@@ -261,37 +272,41 @@ public struct BookReader {
         let name = try field("ruleBookInfo", "name", in: root, context: ctx)
         let author = try field("ruleBookInfo", "author", in: root, context: ctx)
         let tocRule = try rule("ruleBookInfo", "tocUrl")
-        var url = detail.url
-        if !tocRule.isEmpty {
-            let link = try field("ruleBookInfo", "tocUrl", in: root, context: ctx)
-            if !link.isEmpty { url = try Self.resolve(link, base: detail.url) }
-        }
-        var visited = Set<URL>(); var seen = Set<URL>(); var chapters: [ReaderChapter] = []
+        var tocLink = try tocRule.isEmpty ? nil : link("ruleBookInfo", "tocUrl", in: root, context: ctx, base: detail.url)
+        var requestField = "ruleBookInfo.tocUrl"
+        var visited = Set<ReaderRequestIdentity>(); var seen = Set<String>(); var chapters: [ReaderChapter] = []
         progress?("目录")
         for index in 0..<10 {
-            guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
+            let pageRequest: URLRequest
             let page: ReaderPage
-            if index == 0 && url == detail.url { page = detail }
-            else { page = try await request(url, context: ctx) }
+            if index == 0 && (tocLink == nil || tocLink?.template == detail.url.absoluteString) {
+                pageRequest = detailRequest; page = detail
+            } else {
+                guard let tocLink else { throw ReaderError.invalidURL }
+                pageRequest = try request(tocLink, context: ctx, field: requestField)
+                guard !visited.contains(ReaderRequestIdentity(pageRequest)) else { throw ReaderError.paginationLimit }
+                page = try await fetchPage(pageRequest, context: ctx)
+            }
+            guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
             let document = try ReaderRules.document(page.html, base: page.url)
             for node in try list("ruleToc", "chapterList", in: document, context: ctx) {
                 var itemContext = ctx
                 itemContext.variables = RuleVariables(parent: ctx.variables)
                 let title = try field("ruleToc", "chapterName", in: node, context: itemContext, required: true)
-                let link = try Self.resolve(field("ruleToc", "chapterUrl", in: node, context: itemContext, required: true), base: page.url)
+                guard let chapterLink = try link("ruleToc", "chapterUrl", in: node, context: itemContext, base: page.url) else { throw ReaderError.rule("ruleToc.chapterUrl", ReaderError.invalidURL) }
                 guard !title.isEmpty else { throw ReaderError.empty("章节名") }
-                if seen.insert(link).inserted {
+                if seen.insert(chapterLink.id).inserted {
                     var currentBook = book; currentBook.variables = ctx.variables.snapshot
-                    chapters.append(ReaderChapter(title: title, url: link, variables: itemContext.variables.snapshot, book: currentBook))
+                    chapters.append(ReaderChapter(title: title, url: chapterLink.url, requestLink: chapterLink, variables: itemContext.variables.snapshot, book: currentBook))
                 }
             }
-            let next = try field("ruleToc", "nextTocUrl", in: document, context: ctx, required: false)
-            if next.isEmpty {
+            let next = try link("ruleToc", "nextTocUrl", in: document, context: ctx, base: page.url)
+            if next == nil {
                 guard !chapters.isEmpty else { throw ReaderError.empty("目录") }
                 return ReaderBookDetails(name: name, author: author, hasNameRule: !nameRule.isEmpty,
                     hasAuthorRule: !authorRule.isEmpty, chapters: chapters)
             }
-            url = try Self.resolve(next, base: page.url)
+            tocLink = next; requestField = "ruleToc.nextTocUrl"
         }
         throw ReaderError.paginationLimit
     }
@@ -303,10 +318,13 @@ public struct BookReader {
     }
     private func content(_ chapter: ReaderChapter, context: RuleContext) async throws -> String {
         let ctx = try readingContext(context: context)
-        var url = chapter.url; var visited = Set<URL>(); var result: [String] = []
+        var contentLink = try chapter.requestLink ?? ReaderLink(chapter.url.absoluteString, base: chapter.url)
+        var requestField = "ruleToc.chapterUrl"
+        var visited = Set<ReaderRequestIdentity>(); var result: [String] = []
         for _ in 0..<10 {
-            guard visited.insert(url).inserted else { throw ReaderError.paginationLimit }
-            let page = try await request(url, context: ctx)
+            let pageRequest = try request(contentLink, context: ctx, field: requestField)
+            guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
+            let page = try await fetchPage(pageRequest, context: ctx)
             let document = try ReaderRules.document(page.html, base: page.url)
             var body: String
             do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }
@@ -317,9 +335,9 @@ public struct BookReader {
             }
             guard !body.isEmpty else { throw ReaderError.empty("正文") }
             result.append(body)
-            let next = try field("ruleContent", "nextContentUrl", in: document, context: ctx, required: false)
-            if next.isEmpty { return result.joined(separator: "\n\n") }
-            url = try Self.resolve(next, base: page.url)
+            let next = try link("ruleContent", "nextContentUrl", in: document, context: ctx, base: page.url)
+            guard let next else { return result.joined(separator: "\n\n") }
+            contentLink = next; requestField = "ruleContent.nextContentUrl"
         }
         throw ReaderError.paginationLimit
     }

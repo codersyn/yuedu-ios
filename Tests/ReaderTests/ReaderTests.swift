@@ -163,6 +163,7 @@ struct ReaderTests {
         try utilities()
         try await cookies()
         try await requestCompatibility()
+        try await stageRequests()
         try await browsers()
         try await sourceValidation()
         try await ruleCompatibility()

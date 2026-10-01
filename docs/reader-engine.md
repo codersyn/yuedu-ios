@@ -2,6 +2,10 @@
 
 ## 当前兼容范围
 
+0.8.1 将搜索请求解析复用于书籍详情、目录、正文及其分页，保留链接原始选项和提取时的响应基址。已有单引号对象、GET／POST、请求头覆盖及字符串／JSON body 在各阶段一致执行；`js` 选项在解析绝对 URL 后以该地址为 result 执行。内嵌模板使用平衡括号解析，JSON 值先展开再安全序列化；不再次执行关键词或替换值中的模板。搜索支持 `<第一页,后续页>`，非搜索 URL 的 key/page 为 null。完整混合 URL 脚本链、自动 WebView、重试和服务器设置保持未实现。
+
+链接规则及请求参数限 1 MiB，脚本继续采用原 VM 时间／大小边界，请求头展开后重新校验。书籍／章节按包含请求选项的链接规则去重，分页循环按地址、方法和 body 判定，最多 10 页；同一个 POST 端点的不同章节不会合并。取消在下载前检查；无效头为配置问题，未知选项为引擎边界，无法确认的静态参数解析仍保持待确认，网络／HTTP 错误不判为整源失效。固定回归使用生产检测器核对身份及连续两章，真实站点与设备结果以 ROADMAP.md 为准。
+
 0.8.0 根据 [原始规则执行约定](source-rule-contract.md) 接入常用 JSONPath 过滤、getString/getStringList 常用内容／URL 参数和有界远程库映射。过滤存在判断保留 false／null 字段，区分普通和类型安全相等，支持根路径比较、逻辑／集合／全文正则及递归过滤；不执行过滤表达式中的 JS。复杂函数、步长、末端多属性映射、内嵌过滤明确拒绝；数值精度、遍历顺序、Java 正则和完整 Jayway 行为未完成差分。
 
 getString 的第二参数 Boolean 是 HTML 4 unescape 开关，第三参数才是 URL 标记。解析宿主保留 src 与 result 的区别，setContent 不改写 result；支持显式文本、简单 NativeObject 键／原始值和字符串列表，复杂 NativeObject 规则明确报告缺口。HTML 4 实体名和数值保留旧语义，无法表示的 Unicode 标量报告执行边界。getStringList 按项返回，保留项内换行，URL 模式解析和去重。
@@ -36,7 +40,7 @@ jsLib 的原格式是内联代码或 JSON 名称到 URL 映射，映射按声明
 
 执行器使用独立 JavaScriptCore VM，并通过运行时解析 WebKit 的 `JSContextGroupSetExecutionTimeLimit` 终止超时脚本。该接口属于非公开 SPI，仅用于既定自用包；接口不可用时拒绝执行，不退化为无超时线程。脚本与内联库共限 256 KiB、CPU 预算 0.5 秒、导出 JSON 限 8 MiB、嵌套解析最多 8 层。并未提供 JS 堆内存硬上限；iOS 27 的 SPI 可用性仍需真机验证。
 
-不提供文件或进程宿主；脚本 HTTP、系统 XPath 与人工网页验证已按下文边界接入。远程 jsLib、JSONPath 过滤器／函数、Android 登录宿主和完整 WebView 请求规则仍待接入；遇到未支持语法必须报错，不静默使用错误结果。此阶段不代表全面兼容 AOAOSTAR 书源，也没有 Android 差分验证证据。
+不提供文件或进程宿主；脚本 HTTP、系统 XPath、常用 JSONPath 过滤、有界远程 jsLib 与人工网页验证已按本文边界接入。JSONPath 其余语法、共享 Rhino 库作用域、Android 登录宿主和完整 WebView 请求规则仍有缺口；遇到未支持语法必须报错，不静默使用错误结果。此阶段不代表全面兼容 AOAOSTAR 书源，也没有 Android 差分验证证据。
 
 引入 SwiftSoup 是因为系统库没有容错 HTML 和 CSS 选择器；固定版本、许可证与维护检查见 `Vendor/SwiftSoup/ORIGIN.md`。候选完整引擎仍需隔离 Java 宿主 API、网络和状态存储后再接入，不复制上游账号、分析和云服务。
 

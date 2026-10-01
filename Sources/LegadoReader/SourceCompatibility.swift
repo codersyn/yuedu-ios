@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.8.0-rules-1"
+    public static let engineRevision = "0.8.1-requests-1"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -106,7 +106,7 @@ public enum SourceCompatibility {
                 }
                 if field == "searchUrl", let range = text.range(of: #",\s*\{"#, options: .regularExpression),
                    let options = try SourceRuleJSON.decode(String(text[range.lowerBound...].dropFirst())) as? [String: Any] {
-                    for key in options.keys.sorted() where !["method", "body", "headers", "charset"].contains(key) {
+                    for key in options.keys.sorted() where !ReaderRequest.supportedOptions.contains(key) {
                         add(field + "." + key, .unsupported, "请求选项尚未实现")
                     }
                 }
