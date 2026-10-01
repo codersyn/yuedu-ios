@@ -10,7 +10,7 @@ extension ReaderTests {
         var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产登录表单",
             "loginUi":ui,"loginUrl":"@js:function login(){var m=source.getLoginInfoMap();source.put('logged','yes');source.putLoginHeader(JSON.stringify({'X-Login':m.get('username')+':'+m.password}));} function preview(){java.put('preview',result.get('username')+':'+result.password);}",
             "header":"@js:JSON.stringify(source.get('logged')==='yes'?{}:{'X-Removed':'old'})",
-            "loginCheckJs":"java.put('checked',String(Number(java.get('checked')||0)+1));if(result.code()===401){source.login();java.getStrResponse();}else{result;}",
+            "loginCheckJs":"source.put('checked',String(Number(source.get('checked')||0)+1));if(result.code()===401){source.login();java.getStrResponse();}else{result;}",
             "searchUrl":"/search,{'headers':{'User-Agent':'ExplicitAgent'}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
             "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
             "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],"ruleContent":["content":"$.body"]]
@@ -58,7 +58,7 @@ extension ReaderTests {
         try check(other.loginValues().isEmpty, "source credentials never cross account namespaces")
         for value: Any in ["not-json", "{}", "[{\"name\":5}]", 1] {
             do { _ = try SourceLoginRow.decode(value); throw NSError(domain:"malformed login UI accepted",code:1) }
-            catch { try check(!(error is NSError && (error as NSError).domain == "malformed login UI accepted"), "invalid login UI surfaces a failure") }
+            catch { try check((error as NSError).domain != "malformed login UI accepted", "invalid login UI surfaces a failure") }
         }
         fields["loginCheckJs"] = "'wrong type'"
         let invalid = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
