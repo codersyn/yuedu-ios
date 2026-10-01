@@ -30,6 +30,11 @@ extension ReaderTests {
                   "ASCII/Latin1 replacement and Java UTF-16 default byte order with BOM")
         try check(ScriptRuntime.evaluate("[java.bytesToStr([-2,-1,0,65],'UTF-16'),java.bytesToStr([0,65],'UTF-16'),java.bytesToStr([-1,-2,65,0],'UTF-16')]") as? [String] == ["A","A","A"],
                   "UTF-16 decodes either BOM and defaults to big endian without BOM")
-        try check(ScriptRuntime.evaluate("java.bytesToStr([-2,-1,0,65],'UTF-16BE')") as? String == "\u{feff}A", "explicit UTF-16 byte order preserves the initial BOM as a character")
+        let nativeBOM = try ReaderRequest.decoded(Data([254,255,0,65]), charset: "UTF-16BE")!
+        let literalBOM = try ScriptRuntime.evaluate("'\\uFEFFA'") as? String
+        let utilityBOM = try ScriptRuntime.evaluate("java.bytesToStr([-2,-1,0,65],'UTF-16BE')") as? String
+        let expectedCodes: [UInt32] = [0xfeff,65]
+        try check(nativeBOM.unicodeScalars.map(\.value) == expectedCodes && literalBOM?.unicodeScalars.map(\.value) == expectedCodes && utilityBOM?.unicodeScalars.map(\.value) == expectedCodes,
+                  "UTF-16BE BOM stages: native=\(nativeBOM.unicodeScalars.map(\.value)); literal=\(literalBOM?.unicodeScalars.map(\.value) ?? []); utility=\(utilityBOM?.unicodeScalars.map(\.value) ?? [])")
     }
 }

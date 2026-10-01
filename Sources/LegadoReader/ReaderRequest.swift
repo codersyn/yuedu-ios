@@ -61,7 +61,19 @@ enum ReaderRequest {
                 index += 2
             }
             if index < bytes.count { units.append(0xfffd) }
-            return String(decoding: units, as: UTF16.self)
+            var text = ""; var cursor = 0
+            while cursor < units.count {
+                let unit = UInt32(units[cursor]); cursor += 1
+                let scalar: UInt32
+                if (0xd800...0xdbff).contains(unit) {
+                    if cursor < units.count, (0xdc00...0xdfff).contains(UInt32(units[cursor])) {
+                        scalar = 0x10000 + ((unit - 0xd800) << 10) + UInt32(units[cursor]) - 0xdc00
+                        cursor += 1
+                    } else { scalar = 0xfffd }
+                } else { scalar = (0xdc00...0xdfff).contains(unit) ? 0xfffd : unit }
+                text.unicodeScalars.append(UnicodeScalar(scalar)!)
+            }
+            return text
         }
         return String(data: data, encoding: encoding)
     }
