@@ -14,6 +14,12 @@ extension ReaderTests {
         _ = try evaluate("source.login()")
         try check(evaluate("source.getLoginInfoMap().username+'|'+source.getHeaderMap(false)['X-State']+'|'+source.getHeaderMap(true)['X-Login']") as? String == "fixture|logged-in|ready",
                   "login function, credential map, dynamic variables and opt-in login headers")
+        try check(evaluate("source.getLoginInfoMap().get('username')+'|'+source.getHeaderMap(false).get('X-State')+'|'+source.getLoginHeaderMap().get('X-Login')") as? String == "fixture|logged-in|ready",
+                  "original Map get works on credentials, dynamic headers and saved login headers")
+        try check(evaluate("var m=source.getLoginInfoMap();m.username='changed';var old=m.put('username','next');m.put('__proto__','safe');m.put('get','literal');delete m.username;JSON.stringify([old,m.get('missing'),m.get('get'),m.get('__proto__'),m.containsKey('username'),m.size(),m.keySet().contains('get'),m.values().size(),m.keySet().iterator().hasNext(),JSON.parse(JSON.stringify(m)).get]);") as? String == #"["changed",null,"literal","safe",false,2,true,2,true,"literal"]"#,
+                  "Map mutation, null, colliding keys, collection methods and JSON preserve source values")
+        try check(evaluate("var m=source.getLoginInfoMap();var removed=m.remove('username');m.putAll({'a':'b'});var contains=m.containsValue('b');m.clear();JSON.stringify([removed,contains,m.isEmpty(),m.size()])") as? String == #"["fixture",true,true,0]"#,
+                  "Map remove, putAll, values and clear remain serializable")
         let headers = try ScriptHeaders.map(source: source, bindings: ["source": source], variables: vars,
             library: "", loader: nil, cookies: jar, interaction: nil, login: true)
         try check(headers["user-agent"] == "LoginAgent" && headers["User-Agent"] == nil, "login header override is case-insensitive without duplicate UA")

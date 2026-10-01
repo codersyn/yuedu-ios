@@ -47,6 +47,11 @@ extension ReaderTests {
             "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],
             "ruleContent":["content":"@js:result+'：'+('自产正文'.repeat(50))","sourceRegex":#"https://cdn\.invalid/.*\.bin"#]]
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        var encodedFields = fields
+        encodedFields["ruleContent"] = String(decoding:try JSONSerialization.data(withJSONObject:fields["ruleContent"]!),as:UTF8.self)
+        let encodedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:encodedFields)).sources[0]
+        try check(SourceCompatibility.inspect(encodedSource).contains { $0.field == "ruleContent.sourceRegex" && $0.kind == .review },
+                  "stringified original rule group preserves resource platform review")
         let report = await SourceValidator.check(source,keyword:"嗅探书",expectedTitle:"嗅探书",interaction:host,fetch:{ request in
             let value: [String:Any]
             switch request.url!.path {

@@ -8,7 +8,7 @@ extension ReaderTests {
          {"name":"preview","type":"button","action":"preview()","style":{"layout_flexGrow":1}}]
         """
         var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产登录表单",
-            "loginUi":ui,"loginUrl":"@js:function login(){var m=source.getLoginInfoMap();source.put('logged','yes');source.putLoginHeader(JSON.stringify({'X-Login':m.username+':'+m.password}));} function preview(){java.put('preview',result.username+':'+result.password);}",
+            "loginUi":ui,"loginUrl":"@js:function login(){var m=source.getLoginInfoMap();source.put('logged','yes');source.putLoginHeader(JSON.stringify({'X-Login':m.get('username')+':'+m.password}));} function preview(){java.put('preview',result.get('username')+':'+result.password);}",
             "header":"@js:JSON.stringify(source.get('logged')==='yes'?{}:{'X-Removed':'old'})",
             "loginCheckJs":"java.put('checked',String(Number(java.get('checked')||0)+1));if(result.code()===401){source.login();java.getStrResponse();}else{result;}",
             "searchUrl":"/search,{'headers':{'User-Agent':'ExplicitAgent'}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],

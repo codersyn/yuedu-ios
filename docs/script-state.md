@@ -24,6 +24,8 @@ putLoginHeader 保存字符串 JSON 并替换当前源 Cookie；removeLoginHeade
 
 getLoginInfo/Map、putLoginInfo 和 removeLoginInfo 操作当前源登录字符串；iOS 默认实例使用私有 Keychain，设备解锁时可访问，不跨设备同步。测试／注入实例仅保留内存，避免触碰用户钥匙串。单源登录字符串最多 64 KiB；钥匙串错误明确返回，不冒充保存成功。没有使用 Android ID 派生 AES，也不声称支持读取 Android 的加密缓存格式。
 
+登录输入 result、getLoginInfoMap／getLoginHeaderMap／getHeaderMap 支持常用 Map 的 get／put／remove／containsKey／containsValue／size／isEmpty／clear／putAll；缺失键的 get 返回 null，同时保留属性访问和 JSON 序列化。keySet／values 提供 contains／size／toArray／iterator；未实现全部 Java 集合类型、反射或对象身份。方法同名键仍由 get 读取，不丢失登录字段。
+
 source.login 执行配置的 login 函数，保留函数缺失／脚本错误；纳入现有 JS CPU 和代码边界。loginUi 的 text／password／button 已接入 SwiftUI 表单。按钮执行 loginUrl 脚本加 action，result 是当前输入，不自动覆盖保存值；默认登录先保存按原名称映射的文本，再执行 source.login。最多 64 行／64 KiB，style 的 Android Flex 布局未等价移植，iOS 使用表单排版；绝对 HTTP／HTTPS 按钮地址由用户点击打开。
 
 loginCheckJs 在搜索／详情／目录／正文及分页收到响应后执行，result 包含 StrResponse 的 body()／getBody()、url()／getUrl()、code()、headers() 等读取方法，返回对象进入解析阶段。保留 HTTP 错误正文使 401 能进入检查；检查仍返回非 2xx 时保留响应错误。java.getStrResponse(js,regex) 在该上下文重取原请求，重新合并登录头和 Cookie，保留方法／body／显式头及自动网页选项；最多 8 次。错误返回类型或脚本保留 loginCheckJs 字段及原因待确认。完整 OkHttp raw 响应／AnalyzeUrl 类型、Java 集合／流／Rhino source 对象仍有边界；真实账号、验证码和 Keychain 需真机验证。

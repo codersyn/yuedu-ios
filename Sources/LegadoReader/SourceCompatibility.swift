@@ -79,6 +79,10 @@ public enum SourceCompatibility {
                 if group == "ruleContent", let value = values["webJs"] as? String, !value.isEmpty {
                     add("ruleContent.webJs", .review, "网页 JS 仅在请求启用 webView 时执行；实际网页与设备行为需实测")
                 }
+                if group == "ruleContent", let regex = values["sourceRegex"] as? String, !regex.isEmpty {
+                    do { _ = try ReaderWebOptions(sourceURLRegex: regex); add("ruleContent.sourceRegex", .review, "资源捕获需要实际 WebKit 验证；Worker 等独立上下文尚不能完整观察") }
+                    catch { add("ruleContent.sourceRegex", kind(error), error.localizedDescription) }
+                }
                 for key in unsupportedFields {
                     if let value = values[key], !(value is NSNull), (value as? String)?.isEmpty != true {
                         add(group + "." + key, .unsupported, "此阶段的宿主／属性／交互尚未实现")
@@ -134,10 +138,6 @@ public enum SourceCompatibility {
         if let check = source.fields["loginCheckJs"] as? String, !check.isEmpty {
             do { script(try HTMLRules.script(check)?.code ?? check, field: "loginCheckJs") }
             catch { add("loginCheckJs", kind(error), error.localizedDescription) }
-        }
-        if let content = source.fields["ruleContent"] as? [String: Any], let regex = content["sourceRegex"] as? String, !regex.isEmpty {
-            do { _ = try ReaderWebOptions(sourceURLRegex: regex); add("ruleContent.sourceRegex", .review, "资源捕获需要实际 WebKit 验证；Worker 等独立上下文尚不能完整观察") }
-            catch { add("ruleContent.sourceRegex", kind(error), error.localizedDescription) }
         }
         for field in ["concurrentRate"] {
             if let text = source.fields[field] as? String, !text.isEmpty { add(field, .review, "此源配置尚未执行；样本通过也不能证明完整兼容") }

@@ -111,8 +111,9 @@ public struct BookReader {
                 guard action.utf8.count <= 65536 else { throw ReaderError.configuration("登录按钮脚本过长") }
                 let login = source.fields["loginUrl"] as? String ?? ""
                 let code = try HTMLRules.script(login)?.code ?? login
+                var bindings = ready.bindings; bindings["__loginForm"] = true
                 _ = try ScriptRuntime.evaluate(code + "\n" + action, result: data, baseURL: source.sourceURL,
-                    bindings: ready.bindings, library: ready.library, libraryLoader: ready.libraryLoader, variables: ready.variables,
+                    bindings: bindings, library: ready.library, libraryLoader: ready.libraryLoader, variables: ready.variables,
                     network: ready.network, cookies: ready.cookies, interaction: ready.interaction)
             } else {
                 let saved = data.isEmpty ? nil : String(decoding: try JSONSerialization.data(withJSONObject: data), as: UTF8.self)
