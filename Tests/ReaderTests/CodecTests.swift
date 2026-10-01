@@ -17,8 +17,12 @@ extension ReaderTests {
             == [[-5,-1],[-5,-1],[],[]], "byte overload selects Android alphabet and skips nonalphabet bytes")
         let nullable = try ScriptRuntime.evaluate("[java.base64Decode(null),java.base64DecodeToByteArray(null),java.base64DecodeToByteArray('  '),java.base64Decode('')]") as! [Any]
         try check(nullable.prefix(3).allSatisfy { $0 is NSNull } && nullable[3] as? String == "", "null/blank byte inputs and empty text retain distinct results")
-        for script in ["java.base64DecodeToByteArray('A')", "java.base64DecodeToByteArray('Zg=')", "java.base64DecodeToByteArray('Zg===')", "java.base64Decode('Zg==Zg==',0)", "java.base64Encode('f',1.5)", "java.base64Encode('f',2147483648)"] {
+        for script in ["java.base64DecodeToByteArray('A')", "java.base64DecodeToByteArray('Zg=')", "java.base64DecodeToByteArray('Zg===')", "java.base64Decode('Zg==Zg==',0)"] {
             do { _ = try ScriptRuntime.evaluate(script); throw NSError(domain: "invalid codec input accepted", code: 1) }
+            catch ScriptCodecs.DecodingError.invalidBase64 { }
+        }
+        for script in ["java.base64Encode('f',1.5)", "java.base64Encode('f',2147483648)"] {
+            do { _ = try ScriptRuntime.evaluate(script); throw NSError(domain: "invalid codec flags accepted", code: 1) }
             catch ReaderError.configuration { }
         }
         for script in ["java.base64Decode('Zg==',true)", "java.base64Encode('f','GBK')", "java.encodeURI('text',2)"] {
@@ -60,6 +64,15 @@ extension ReaderTests {
         let report = await SourceValidator.check(source, keyword: "中文", expectedTitle: "中文", fetch: fetch)
         try check(report.outcome == .samplePassed && report.observations.count == 5,
                   "production validator reads identity, toc and two distinct charset-decoded chapters")
+        var damaged = fields
+        damaged["ruleContent"] = ["content": "@js:java.bytesToStr(java.base64DecodeToByteArray(JSON.parse(src).body,0))"]
+        let damagedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: damaged)).sources[0]
+        let failed = await SourceValidator.check(damagedSource, keyword: "中文", expectedTitle: "中文", fetch: { request in
+            if request.url!.path == "/c1" { return ReaderPage(html: #"{"body":"Zg==Zg=="}"#, url: request.url!) }
+            return try await fetch(request)
+        })
+        try check(failed.outcome == .uncertain && failed.stage == "正文第 1 章" && failed.detail.contains("Base64"),
+                  "damaged response data is not falsely attributed to source configuration, compatibility or website availability")
         print("PASS production source validation with form search and charset Base64 chapters")
     }
 }

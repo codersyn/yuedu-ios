@@ -38,6 +38,8 @@ java.bytesToStr 提供默认 UTF-8 和现有编码的解码，UTF-8 错误字节
 
 Base64 文本默认／字符集重载对照固定依赖 Hutool 5.8.22；接受两种字母表、忽略非字母表字符，null 保持 null，非法 UTF-8 用替换字符。数值 flags 和字节数组重载对照 [Android Base64](https://developer.android.com/reference/android/util/Base64)，保留 URL_SAFE、NO_PADDING、NO_WRAP、CRLF、76 列换行、可选完整填充与空值区别；flags 为 Int32，其他位按原工具忽略。不是将 Android 所有编码／加密类型移植完成。EncoderUtils.kt Git blob 为 97f4d1dca68d007bfb6c39d292447e3519380d9f，Hutool 解码及 Base64 封装分别核验 92b95cb33f66164ae944585489a519eaad009c49／def62a6e69c68ebf655ff1a0d8831d19791bace6。
 
+0.12.1 区分已确定的非法 flags 参数与来源不确定的损坏编码数据：前者为规则配置参数错误，后者保留明确解码信息、阶段与原因待确认，不推断书源配置错误、引擎缺口或网站失效。生产检测覆盖有效响应与损坏 Base64 正文；未知算法和实际缺失接口仍为兼容边界。
+
 JS 返回值继续先序列化为 JSON，大小限 8 MiB；改用预先捕获的 JSC JSON 函数重新解析，经 512 层／百万节点检查后转换，避免 Foundation JSON 解析器吞掉字符串开头的 U+FEFF。这一验证覆盖规则返回、对象键和嵌套数据，未以此宣称所有存储／解析器的 Unicode 行为等价。
 
 0.12.0 提供 digestHex(data,algorithm)、digestBase64Str(data,algorithm)、HMacHex(data,algorithm,key) 和 HMacBase64(data,algorithm,key)，data／key 使用 UTF-8 字符串；六种摘要 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法，SHA 为 SHA1 别名。输出为小写十六进制或无换行 Base64。沿用工具输入 2 MiB／其他参数 JSON 1 KiB 限制；未知算法明确拒绝，不将 SHA3、SM3、Java SecretKey、原对称／非对称对象冒充为已实现。测试向量核对 [RFC 2202](https://www.rfc-editor.org/info/rfc2202/)／[RFC 4231](https://www.rfc-editor.org/info/rfc4231/) 及 Python hashlib／hmac 独立计算，并使用生产检测器验证签名请求头在全部阅读阶段生效。

@@ -12,6 +12,8 @@
 
 摘要／HMAC 提供原字符串签名的 `digestHex`、`digestBase64Str`、`HMacHex`、`HMacBase64`，支持 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法；输出为小写十六进制或无换行 Base64。未实现的原加密对象、变体和算法在实际调用时报告兼容边界。
 
+编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。
+
 脚本网络提供 `java.ajax/ajaxAll/connect`、双参数 `java.get/head` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。get／head／post 保留重定向状态和 Location，HEAD 不返回正文；connect 接受可选 JSON 请求头字符串，有显式头时替代源默认头。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小；ajax 和无显式头的 connect 仅向同源地址附加默认源请求头。原 Rhino／Jsoup 完整响应类型和同名属性重载仍有边界。
 
 每个书源阅读会话使用独立的内存 Cookie 容器，普通下载与脚本请求共享，并随书籍进入目录和正文。`enabledCookieJar` 关闭时停止自动收发 Cookie，显式 Cookie 请求头和脚本手动读写仍保留。脚本另提供日期格式化、MD5、十六进制、字节数组和 AES 的 ECB／CBC 解密工具；详细限制见引擎说明。

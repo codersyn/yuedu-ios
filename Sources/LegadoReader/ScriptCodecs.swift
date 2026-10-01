@@ -2,6 +2,14 @@ import Foundation
 import CoreFoundation
 
 enum ScriptCodecs {
+    enum DecodingError: Error, LocalizedError {
+        case invalidBase64(String)
+        var errorDescription: String? {
+            switch self {
+            case .invalidBase64(let detail): return "Base64 数据无法可靠解码：" + detail + "。数据可能来自规则或网站响应，原因需确认。"
+            }
+        }
+    }
     static func integer(_ value: Any, name: String) throws -> Int {
         guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
               number.doubleValue.isFinite, number.doubleValue.rounded() == number.doubleValue,
@@ -28,7 +36,7 @@ enum ScriptCodecs {
         var secondPadding = false; var ended = false
         for byte in text.utf8 {
             if let digit = digit(byte, urlSafe: ((flags ?? 0) & 8) != 0, both: flags == nil) {
-                guard !ended, !secondPadding else { throw ReaderError.configuration("Base64 填充之后出现数据") }
+                guard !ended, !secondPadding else { throw DecodingError.invalidBase64("填充之后出现数据") }
                 bits = (bits << 6) | digit; count += 1
                 if count == 4 {
                     output.append(UInt8((bits >> 16) & 255)); output.append(UInt8((bits >> 8) & 255)); output.append(UInt8(bits & 255))
@@ -40,10 +48,10 @@ enum ScriptCodecs {
                     output.append(UInt8((bits >> 4) & 255)); count = 0; secondPadding = true
                 } else if !ended, count == 3 {
                     output.append(UInt8((bits >> 10) & 255)); output.append(UInt8((bits >> 2) & 255)); count = 0; ended = true
-                } else { throw ReaderError.configuration("Base64 填充位置或数量无效") }
+                } else { throw DecodingError.invalidBase64("填充位置或数量无效") }
             }
         }
-        guard !secondPadding, flags == nil || count != 1 else { throw ReaderError.configuration("Base64 数据或填充不完整") }
+        guard !secondPadding, flags == nil || count != 1 else { throw DecodingError.invalidBase64("数据或填充不完整") }
         if count == 2 { output.append(UInt8((bits >> 4) & 255)) }
         else if count == 3 { output.append(UInt8((bits >> 10) & 255)); output.append(UInt8((bits >> 2) & 255)) }
         return output
