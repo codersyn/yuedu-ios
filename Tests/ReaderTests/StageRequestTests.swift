@@ -45,7 +45,7 @@ extension ReaderTests {
                         "next": try options("toc", ["page": "2"], headers: ["X-Stage": "toc"])]
                 } else {
                     try check(body["page"] == "2", "catalog POST page identity")
-                    data = ["chapters": [["name": "重复章", "url": chapterOne], ["name": "第二章", "url": chapterTwo]]]
+                    data = ["chapters": [["name": "第一章", "url": chapterOne], ["name": "第二章", "url": chapterTwo]]]
                 }
             case "/directory/read":
                 try check(request.httpMethod == "POST" && request.value(forHTTPHeaderField: "X-Stage") == "content", "chapter and content pagination use POST")

@@ -70,20 +70,9 @@ public enum HTMLRules {
 
     private static func selectStep(_ raw: String, parent: Element, explicitCSS: Bool) throws -> [Element] {
         var base = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        var indices: [Int]?; var exclude = false
+        var indices: DefaultIndices?
         if !explicitCSS {
-            let pattern = try NSRegularExpression(pattern: #"([.!])(-?\d+(?::-?\d+)*)$|\[(!?)(-?\d+(?:,-?\d+)*)\]$"#)
-            if let match = pattern.firstMatch(in: base, range: NSRange(base.startIndex..., in: base)) {
-                let ns = base as NSString
-                if match.range(at: 1).location != NSNotFound {
-                    exclude = ns.substring(with: match.range(at: 1)) == "!"
-                    indices = ns.substring(with: match.range(at: 2)).split(separator: ":").compactMap { Int($0) }
-                } else {
-                    exclude = ns.substring(with: match.range(at: 3)) == "!"
-                    indices = ns.substring(with: match.range(at: 4)).split(separator: ",").compactMap { Int($0) }
-                }
-                base = ns.substring(to: match.range.location)
-            }
+            if let parsed = try DefaultIndices.parse(base) { base = parsed.0; indices = parsed.1 }
         }
         let elements: [Element]
         if !explicitCSS, base == "children" || base.isEmpty { elements = parent.children().array() }
@@ -98,10 +87,7 @@ public enum HTMLRules {
         else if !explicitCSS, base.hasPrefix("text.") { elements = try parent.getElementsContainingOwnText(String(base.dropFirst(5))).array() }
         else { elements = try parent.select(base).array() }
         guard let indices else { return elements }
-        let resolved = indices.map { $0 < 0 ? elements.count + $0 : $0 }.filter { $0 >= 0 && $0 < elements.count }
-        if exclude { let excluded = Set(resolved); return elements.enumerated().filter { !excluded.contains($0.offset) }.map(\.element) }
-        var seen = Set<Int>()
-        return resolved.filter { seen.insert($0).inserted }.map { elements[$0] }
+        return try indices.resolve(elements.count).map { elements[$0] }
     }
 
     public static func nodes(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> [Element] {

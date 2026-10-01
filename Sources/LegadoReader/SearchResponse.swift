@@ -23,6 +23,8 @@ enum SearchResponse {
     // Only inspect an empty extraction: book records may legitimately have code/message fields.
     static func checkEmpty(_ node: RuleNode, rule: String) throws {
         switch node {
+        case .page(let text, let base): return try checkEmpty(ReaderRules.document(text, base: base), rule: rule)
+        case .captures: throw SearchResponseError.unmatched
         case .json(let value, _):
             if let error = apiFailure(value) { throw error }
             if try hasEmptyArray(rule, value: value) { return }

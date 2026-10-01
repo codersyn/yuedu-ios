@@ -15,9 +15,16 @@ public struct ReaderBook: Identifiable {
     var cookies: HTTPCookieStorage?
 }
 public struct ReaderChapter: Identifiable {
-    public let title: String
+    public var title: String
     public let url: URL
-    public var id: String { requestLink?.id ?? url.absoluteString }
+    public var id: String { isVolume ? volumeID : requestLink?.id ?? url.absoluteString }
+    public var isVolume = false
+    public var isVip = false
+    public var isPay = false
+    public var updateTime = ""
+    public var index = 0
+    var volumeID = ""
+    var nextChapterLink: ReaderLink? = nil
     var requestLink: ReaderLink? = nil
     var variables: [String: String] = [:]
     var book: ReaderBook? = nil
@@ -70,8 +77,10 @@ public struct BookReader {
         return ReaderPage(html: html, url: page.url, status: page.status, headers: page.headers)
     }
 
-    public static func downloadSynchronously(_ request: URLRequest, timeout: TimeInterval, cookieStorage: HTTPCookieStorage? = nil) throws -> ReaderPage {
-        let page = try SourceDownload.pageSynchronously(request, timeout: timeout, acceptHTTPError: true, cookieStorage: cookieStorage)
+    public static func downloadSynchronously(_ request: URLRequest, timeout: TimeInterval, cookieStorage: HTTPCookieStorage? = nil,
+                                            followRedirects: Bool = true) throws -> ReaderPage {
+        let page = try SourceDownload.pageSynchronously(request, timeout: timeout, acceptHTTPError: true,
+            cookieStorage: cookieStorage, followRedirects: followRedirects)
         return ReaderPage(html: try ReaderRequest.decode(page.data, declared: page.encoding), url: page.url,
             status: page.status, headers: page.headers)
     }
@@ -82,6 +91,7 @@ public struct BookReader {
         let headers = try headers(context: context)
         context.interaction?.headers = headers
         context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
+            directFetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar, followRedirects: false) },
             fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
         return context
     }
@@ -101,15 +111,15 @@ public struct BookReader {
         let groups: [(String, [String])]
         switch stage {
         case .search: groups = [("ruleSearch", ["bookList", "name", "bookUrl", "author"])]
-        case .chapters: groups = [("ruleBookInfo", ["init", "name", "author", "tocUrl"]), ("ruleToc", ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"])]
-        case .content: groups = [("ruleContent", ["content", "nextContentUrl"])]
+        case .chapters: groups = [("ruleBookInfo", ["init", "name", "author", "tocUrl"]), ("ruleToc", ["chapterList", "chapterName", "chapterUrl", "nextTocUrl", "isVolume", "isVip", "isPay", "updateTime"])]
+        case .content: groups = [("ruleContent", ["content", "title", "nextContentUrl"])]
         }
         for (group, keys) in groups {
             for key in keys {
                 do {
                     let value = try rule(group, key)
-                    if (key == "bookList" || key == "chapterList"), value.hasPrefix(":") { throw ReaderError.unsupported("正则列表／捕获组模式") }
-                    try ReaderRules.validate(value)
+                    let extraction = key == "chapterList" ? ReaderFlow.listRule(value).rule : value
+                    try ReaderRules.validate(extraction)
                 }
                 catch { throw ReaderError.rule(group + "." + key, error) }
             }
@@ -117,7 +127,7 @@ public struct BookReader {
         let hooks: [(String, [String])]
         switch stage {
         case .search: hooks = []
-        case .chapters: hooks = [("ruleToc", ["preUpdateJs", "formatJs", "isVolume", "isVip", "isPay"])]
+        case .chapters: hooks = []
         case .content: hooks = [("ruleContent", ["webJs", "sourceRegex"])]
         }
         for (group, keys) in hooks {
@@ -142,8 +152,12 @@ public struct BookReader {
         context.bindings["source"] = source.fields
         if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.requestLink?.template ?? book.url.absoluteString] }
         if let chapter {
-            context.bindings["chapter"] = ["title": chapter.title, "url": chapter.requestLink?.template ?? chapter.url.absoluteString]
+            context.bindings["chapter"] = ReaderFlow.chapterValue(chapter)
             context.bindings["title"] = chapter.title
+            context.bindings["nextChapterUrl"] = chapter.nextChapterLink?.template ?? ""
+            var current = context.bindings["book"] as? [String: Any] ?? [:]
+            current["durChapterTitle"] = chapter.title
+            context.bindings["book"] = current
         }
         context.library = source.fields["jsLib"] as? String ?? ""
         context.libraryLoader = scriptLibraries
@@ -173,6 +187,18 @@ public struct BookReader {
         guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         do { return try ReaderLink(value, base: base) }
         catch { throw ReaderError.rule(group + "." + key, error) }
+    }
+
+    private func links(_ group: String, _ key: String, in node: RuleNode, context: RuleContext, base: URL) throws -> [ReaderLink] {
+        do {
+            var seen = Set<String>()
+            return try ReaderRules.strings(rule(group, key), in: node, context: context).compactMap { text in
+                let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                if text.isEmpty || text.hasPrefix("javascript") { return nil }
+                let link = try ReaderLink(text, base: base)
+                return seen.insert(link.id).inserted ? link : nil
+            }
+        } catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
     private func fetchPage(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
@@ -229,7 +255,7 @@ public struct BookReader {
         let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
             base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx)
         let response = try await fetchPage(request, context: ctx)
-        let root = try ReaderRules.document(response.html, base: response.url)
+        let root = RuleNode.page(response.html, response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)
         if found.isEmpty { try SearchResponse.checkEmpty(root, rule: required("ruleSearch", "bookList")) }
         var seen = Set<String>(); var books: [ReaderBook] = []
@@ -249,16 +275,16 @@ public struct BookReader {
         return books
     }
 
-    public func chapters(_ book: ReaderBook) async throws -> [ReaderChapter] {
-        try await details(book).chapters
+    public func chapters(_ book: ReaderBook, refresh: Bool = false) async throws -> [ReaderChapter] {
+        try await details(book, refresh: refresh).chapters
     }
-    public func details(_ book: ReaderBook, progress: ((String) -> Void)? = nil) async throws -> ReaderBookDetails {
+    public func details(_ book: ReaderBook, refresh: Bool = false, progress: ((String) -> Void)? = nil) async throws -> ReaderBookDetails {
         try validateSource(stage: .chapters)
         let ctx = context(book: book)
-        return try await perform(context: ctx) { try await chapters(book, context: ctx, progress: progress) }
+        return try await perform(context: ctx) { try await chapters(book, refresh: refresh, context: ctx, progress: progress) }
     }
-    private func chapters(_ book: ReaderBook, context: RuleContext, progress: ((String) -> Void)?) async throws -> ReaderBookDetails {
-        let ctx = try readingContext(context: context)
+    private func chapters(_ book: ReaderBook, refresh: Bool, context: RuleContext, progress: ((String) -> Void)?) async throws -> ReaderBookDetails {
+        var ctx = try readingContext(context: context)
         progress?("详情")
         let bookLink = try book.requestLink ?? ReaderLink(book.url.absoluteString, base: book.url)
         let detailRequest = try request(bookLink, context: ctx, field: "ruleSearch.bookUrl")
@@ -266,20 +292,40 @@ public struct BookReader {
         let root: RuleNode
         do {
             root = try ReaderRules.initialized(rule("ruleBookInfo", "init"),
-                in: ReaderRules.document(detail.html, base: detail.url), context: ctx)
+                in: .page(detail.html, detail.url), context: ctx)
         } catch { throw ReaderError.rule("ruleBookInfo.init", error) }
         let nameRule = try rule("ruleBookInfo", "name"), authorRule = try rule("ruleBookInfo", "author")
         let name = try field("ruleBookInfo", "name", in: root, context: ctx)
         let author = try field("ruleBookInfo", "author", in: root, context: ctx)
         let tocRule = try rule("ruleBookInfo", "tocUrl")
         var tocLink = try tocRule.isEmpty ? nil : link("ruleBookInfo", "tocUrl", in: root, context: ctx, base: detail.url)
-        var requestField = "ruleBookInfo.tocUrl"
-        var visited = Set<ReaderRequestIdentity>(); var seen = Set<String>(); var chapters: [ReaderChapter] = []
+        if refresh {
+            let hook = try rule("ruleToc", "preUpdateJs")
+            if !hook.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                do {
+                    var value = ctx.bindings["book"] as? [String: Any] ?? [:]
+                    value["tocUrl"] = tocLink?.template ?? detail.url.absoluteString
+                    ctx.bindings["book"] = value
+                    let code = try HTMLRules.script(hook)?.code ?? hook
+                    let output = try ScriptRuntime.evaluate(code + "\n;book.tocUrl", baseURL: detail.url.absoluteString,
+                        bindings: ctx.bindings, library: ctx.library, libraryLoader: ctx.libraryLoader, variables: ctx.variables,
+                        network: ctx.network, cookies: ctx.cookies, interaction: ctx.interaction)
+                    if let text = output as? String, !text.isEmpty { tocLink = try ReaderLink(text, base: detail.url) }
+                } catch { throw ReaderError.rule("ruleToc.preUpdateJs", error) }
+            }
+        }
+        let listRule = ReaderFlow.listRule(try required("ruleToc", "chapterList"))
+        var queue: [(ReaderLink?, Bool, String)] = [(tocLink, true, "ruleBookInfo.tocUrl")]
+        var visited = Set<ReaderRequestIdentity>(); var chapters: [ReaderChapter] = []
         progress?("目录")
-        for index in 0..<10 {
+        var cursor = 0
+        while cursor < queue.count {
+            try Task.checkCancellation()
+            guard cursor < 10 else { throw ReaderError.paginationLimit }
+            let (tocLink, follow, requestField) = queue[cursor]
             let pageRequest: URLRequest
             let page: ReaderPage
-            if index == 0 && (tocLink == nil || tocLink?.template == detail.url.absoluteString) {
+            if cursor == 0 && (tocLink == nil || tocLink?.template == detail.url.absoluteString) {
                 pageRequest = detailRequest; page = detail
             } else {
                 guard let tocLink else { throw ReaderError.invalidURL }
@@ -288,57 +334,83 @@ public struct BookReader {
                 page = try await fetchPage(pageRequest, context: ctx)
             }
             guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
-            let document = try ReaderRules.document(page.html, base: page.url)
-            for node in try list("ruleToc", "chapterList", in: document, context: ctx) {
+            let document = RuleNode.page(page.html, page.url)
+            let nodes: [RuleNode]
+            do { nodes = try ReaderRules.nodes(listRule.rule, in: document, context: ctx) }
+            catch { throw ReaderError.rule("ruleToc.chapterList", error) }
+            for node in nodes {
                 var itemContext = ctx
                 itemContext.variables = RuleVariables(parent: ctx.variables)
                 let title = try field("ruleToc", "chapterName", in: node, context: itemContext, required: true)
-                guard let chapterLink = try link("ruleToc", "chapterUrl", in: node, context: itemContext, base: page.url) else { throw ReaderError.rule("ruleToc.chapterUrl", ReaderError.invalidURL) }
+                let volume = ReaderFlow.truth(try field("ruleToc", "isVolume", in: node, context: itemContext))
+                let chapterLink = try link("ruleToc", "chapterUrl", in: node, context: itemContext, base: page.url)
                 guard !title.isEmpty else { throw ReaderError.empty("章节名") }
-                if seen.insert(chapterLink.id).inserted {
-                    var currentBook = book; currentBook.variables = ctx.variables.snapshot
-                    chapters.append(ReaderChapter(title: title, url: chapterLink.url, requestLink: chapterLink, variables: itemContext.variables.snapshot, book: currentBook))
-                }
+                var currentBook = book; currentBook.variables = ctx.variables.snapshot
+                chapters.append(ReaderChapter(title: title, url: chapterLink?.url ?? page.url, isVolume: volume,
+                    isVip: ReaderFlow.truth(try field("ruleToc", "isVip", in: node, context: itemContext)),
+                    isPay: ReaderFlow.truth(try field("ruleToc", "isPay", in: node, context: itemContext)),
+                    updateTime: try field("ruleToc", "updateTime", in: node, context: itemContext),
+                    volumeID: book.id + "#volume-\(chapters.count)-" + title,
+                    requestLink: chapterLink, variables: itemContext.variables.snapshot, book: currentBook))
+                guard chapters.count <= 50000 else { throw ReaderError.unsupported("目录汇总超过 50000 项") }
             }
-            let next = try link("ruleToc", "nextTocUrl", in: document, context: ctx, base: page.url)
-            if next == nil {
-                guard !chapters.isEmpty else { throw ReaderError.empty("目录") }
-                return ReaderBookDetails(name: name, author: author, hasNameRule: !nameRule.isEmpty,
-                    hasAuthorRule: !authorRule.isEmpty, chapters: chapters)
+            if follow {
+                let next = try links("ruleToc", "nextTocUrl", in: document, context: ctx, base: page.url)
+                guard next.count <= 10 - queue.count else { throw ReaderError.paginationLimit }
+                queue += next.map { (Optional($0), next.count == 1, "ruleToc.nextTocUrl") }
             }
-            tocLink = next; requestField = "ruleToc.nextTocUrl"
+            cursor += 1
         }
-        throw ReaderError.paginationLimit
+        guard !chapters.isEmpty else { throw ReaderError.empty("目录") }
+        chapters = try ReaderFlow.finish(chapters, reverse: listRule.reverse, format: rule("ruleToc", "formatJs"), base: detail.url, context: ctx)
+        return ReaderBookDetails(name: name, author: author, hasNameRule: !nameRule.isEmpty,
+            hasAuthorRule: !authorRule.isEmpty, chapters: chapters)
     }
 
     public func content(_ chapter: ReaderChapter) async throws -> String {
+        if chapter.isVolume { return "" }
         try validateSource(stage: .content)
         let ctx = context(chapter: chapter)
         return try await perform(context: ctx) { try await content(chapter, context: ctx) }
     }
     private func content(_ chapter: ReaderChapter, context: RuleContext) async throws -> String {
-        let ctx = try readingContext(context: context)
-        var contentLink = try chapter.requestLink ?? ReaderLink(chapter.url.absoluteString, base: chapter.url)
-        var requestField = "ruleToc.chapterUrl"
+        var ctx = try readingContext(context: context)
+        let first = try chapter.requestLink ?? ReaderLink(chapter.url.absoluteString, base: chapter.url)
+        var queue: [(ReaderLink, Bool, String)] = [(first, true, "ruleToc.chapterUrl")]
         var visited = Set<ReaderRequestIdentity>(); var result: [String] = []
-        for _ in 0..<10 {
+        var cursor = 0; var bytes = 0; var base = chapter.url
+        while cursor < queue.count {
+            try Task.checkCancellation()
+            guard cursor < 10 else { throw ReaderError.paginationLimit }
+            let (contentLink, follow, requestField) = queue[cursor]
             let pageRequest = try request(contentLink, context: ctx, field: requestField)
             guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
             let page = try await fetchPage(pageRequest, context: ctx)
-            let document = try ReaderRules.document(page.html, base: page.url)
-            var body: String
+            base = page.url
+            let document = RuleNode.page(page.html, page.url)
+            if cursor == 0 {
+                let title = try field("ruleContent", "title", in: document, context: ctx)
+                if !title.isEmpty {
+                    ctx.bindings["title"] = title
+                    var value = ctx.bindings["chapter"] as? [String: Any] ?? [:]; value["title"] = title; ctx.bindings["chapter"] = value
+                    var book = ctx.bindings["book"] as? [String: Any] ?? [:]; book["durChapterTitle"] = title; ctx.bindings["book"] = book
+                }
+            }
+            let body: String
             do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }
             catch { throw ReaderError.rule("ruleContent.content", error) }
-            let replacement = try rule("ruleContent", "replaceRegex")
-            if !replacement.isEmpty {
-                body = try RuleSyntax.replace(body, parts: RuleSyntax.regexParts("##" + replacement))
-            }
             guard !body.isEmpty else { throw ReaderError.empty("正文") }
+            bytes += body.utf8.count
+            guard bytes <= 8 * 1024 * 1024 else { throw ReaderError.unsupported("正文汇总超过 8 MiB") }
             result.append(body)
-            let next = try link("ruleContent", "nextContentUrl", in: document, context: ctx, base: page.url)
-            guard let next else { return result.joined(separator: "\n\n") }
-            contentLink = next; requestField = "ruleContent.nextContentUrl"
+            if follow {
+                let next = try links("ruleContent", "nextContentUrl", in: document, context: ctx, base: page.url)
+                    .filter { $0.id != chapter.nextChapterLink?.id }
+                guard next.count <= 10 - queue.count else { throw ReaderError.paginationLimit }
+                queue += next.map { ($0, next.count == 1, "ruleContent.nextContentUrl") }
+            }
+            cursor += 1
         }
-        throw ReaderError.paginationLimit
+        return try ReaderFlow.replace(result.joined(separator: "\n\n"), rule: rule("ruleContent", "replaceRegex"), base: base, context: ctx)
     }
 }

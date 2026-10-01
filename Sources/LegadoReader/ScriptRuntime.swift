@@ -215,6 +215,7 @@ enum ScriptRuntime {
         function __response(url,method,body,headers) {
           var value=JSON.parse(__network(String(url),method,String(body),JSON.stringify(headers || {}),__parseBase));
           return {body:function(){return value.body;},code:function(){return value.code;},
+            statusCode:function(){return value.code;},isSuccessful:function(){return value.code>=200 && value.code<300;},
             header:function(name){return value.headers[String(name).toLowerCase()] || '';},
             headers:function(){return value.headers;},url:function(){return value.url;}};
         }
@@ -223,6 +224,8 @@ enum ScriptRuntime {
           get:function(key,headers){if(arguments.length===2)return __response(key,'GET','',headers);if(arguments.length!==1)throw new Error('java.get 需要变量名或 URL 与请求头');return __getVariable(String(key));},
           put:function(key,value){if(arguments.length!==2)throw new Error('java.put 需要键和值');__putVariable(String(key),String(value));return String(value);},
           ajax:function(url){if(arguments.length!==1)throw new Error('java.ajax 需要 URL');return __response(url,'AUTO','',{}).body();},
+          connect:function(url,header){if(arguments.length<1 || arguments.length>2 || (header!==undefined && header!==null && typeof header!=='string'))throw new Error('java.connect 需要 URL 和可选 JSON 请求头字符串');return __response(url,header==null ? 'AUTO' : 'CONNECT','',header==null ? {} : JSON.parse(header));},
+          head:function(url,headers){if(arguments.length!==2 || !headers || typeof headers!=='object' || Array.isArray(headers))throw new Error('java.head 需要 URL 和请求头对象');return __response(url,'HEAD','',headers);},
           ajaxAll:function(urls){if(!Array.isArray(urls))throw new Error('java.ajaxAll 需要 URL 数组');return urls.map(function(url){return __response(url,'AUTO','',{});});},
           post:function(url,body,headers){if(arguments.length<2 || arguments.length>3)throw new Error('java.post 需要 URL、正文及可选请求头');return __response(url,'POST',body,headers);},
           setContent:function(content,base){

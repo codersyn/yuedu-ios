@@ -19,6 +19,12 @@ enum RulePipeline {
         let output: Any?
         let base: URL
         switch node {
+        case .page(let text, let url):
+            base = url
+            output = try ReaderRules.evaluateText(code, result: prefix.isEmpty ? text : ReaderRules.string(prefix, in: node, context: context), text: text, base: base, context: context)
+        case .captures(let groups, let url):
+            base = url
+            output = try ReaderRules.evaluateText(code, result: prefix.isEmpty ? groups : ReaderRules.string(prefix, in: node, context: context), text: "", base: base, context: context)
         case .html(let element):
             guard let url = URL(string: element.getBaseUri()) else { throw ReaderError.invalidURL }
             base = url

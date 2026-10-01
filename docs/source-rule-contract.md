@@ -14,7 +14,7 @@
 - `app/src/main/java/io/legado/app/help/JsExtensions.kt`、`model/webBook/BookList.kt`、`BookInfo.kt`、`BookChapterList.kt`、`BookContent.kt`、`service/CheckSourceService.kt`：宿主签名、阅读链路及原校验过程。
 - [SharedJsScope.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/model/SharedJsScope.kt)、`utils/StringExtensions.kt`、`utils/NetworkUtils.kt`：远程库映射识别、声明顺序、共享作用域及 URL 解析；[libs.versions.toml](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/gradle/libs.versions.toml) 固定 Jayway JSONPath 2.10.0、Rhino 1.8.1。
 
-JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/ValueNodes.java)、[EvaluatorFactory](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/EvaluatorFactory.java) 和同版本路径 token／测试。不能用其他版本 README 中的概括替代具体实现；普通相等允许部分方向性的数字／字符串转换，类型安全相等区分类型，存在判断不等于 JS 真值判断，正则使用全文匹配。HTML 实体名采用 [W3C HTML 4 清单](https://www.w3.org/TR/html4/sgml/entities.html)，包括 lang／rang 和数值实体的 HTML 4 行为；不能直接以 HTML 5 全集替代。
+JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/ValueNodes.java)、[EvaluatorFactory](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/EvaluatorFactory.java)、[PropertyPathToken](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/path/PropertyPathToken.java)、[PathToken](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/path/PathToken.java) 和同版本测试。末端多属性选择合并成对象；默认缺失属性略过、null 保留，全部缺失也产生空对象；非末端则逐属性继续遍历。不能用其他版本 README 替代具体实现；普通相等允许方向性的数字／字符串转换，类型安全相等区分类型，存在不等于 JS 真值，正则使用全文匹配。HTML 实体采用 [W3C HTML 4 清单](https://www.w3.org/TR/html4/sgml/entities.html)，不能直接以 HTML 5 全集替代。
 
 ## 书源 JSON 的字段与阶段
 
@@ -55,9 +55,11 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 ## 本次实现与验收约定
 
+0.9.0 集中实施目录／正文汇总、正则捕获、默认索引、末端属性映射、URL 连续脚本及 connect/head。普通目录全局去重保留末项；`-` 保留首项再整体反转，`+` 去除后继续普通顺序。formatJs 共享 gInt／index，显式刷新触发 preUpdateJs；仅支持 tocUrl 和变量更新，完整原 Book 可变对象未复刻。卷、VIP／已购和时间字段保留，卷不进入正文检测。单分页递归、多 URL 按列表合并但不跟随子分页；正文遇下一章停止，合并后替换。格式异常严格报告而不是照搬原实现的忽略行为。原 regex／Jayway／Rhino 平台差异保持边界；完整回归、设备构建和真实探测证据见 ROADMAP.md，不以语法检查认定完成。
+
 0.8.1 已实现的请求兼容范围：复用请求解析器处理搜索、书籍详情、目录和正文链接，保留原始请求选项及提取时基址，不在显示书籍／章节时执行链接脚本。支持已有 GET／POST、单引号选项、请求头、字符串／JSON 请求体，并核对内嵌表达式、搜索页码选择和选项 js 的执行顺序。请求身份同时包含地址、方法和请求体，避免将同一 POST 端点的不同章节误去重；失败保留原始字段与类别。未知请求选项、自动 WebView、重试／服务器设置及完整 Rhino URL 脚本链仍单独报告边界。验收使用生产完整阅读检测、普通 GET 回归、分页循环、取消和非法／超限输入；仅源码检查或包构建不代表站点全部可用；40 组完整回归、真实阅友抽查及 iPhone 构建已通过，交付与真机状态见 ROADMAP.md。
 
-0.8.0 核对本参考版本的 Jayway JSONPath 2.10.0 与 Rhino 1.8.1，补齐常用过滤、递归过滤、存在／空值、比较／逻辑／集合组合及 getString/getStringList 的常用参数。过滤器采用有界解析器，不通过 eval 执行表达式；未知函数、步长、末端多属性映射拒绝，ICU 与 Java 正则不宣称全部等价。验证包含类型差异、缺失与 null、嵌套括号／引号、完整两章流程、无效输入和操作上限。
+0.8.0 核对本参考版本的 Jayway JSONPath 2.10.0 与 Rhino 1.8.1，补齐常用过滤、递归过滤、存在／空值、比较／逻辑／集合组合及 getString/getStringList 的常用参数。过滤器采用有界解析器，不通过 eval 执行表达式；未知函数和切片步长仍拒绝，ICU 与 Java 正则不宣称全部等价。验证包含类型差异、缺失与 null、嵌套括号／引号、完整两章流程、无效输入和操作上限。
 
 远程 jsLib 以 SharedJsScope.kt 的 JSON 名称到 URL 映射为依据，保持声明顺序、逐库执行；单个 HTTP URL 字符串不按远程库格式改写。下载与代码缓存仅限当前书源会话，无源请求头或 Cookie，失败不退化为空库；最多 8 项、每个阅读器 8 次下载尝试、每次最多 10 秒、一次解析下载窗口 30 秒、缓存代码合计 256 KiB。默认下载器对声明和流式大小提前取消。每次规则仍创建 VM，共享密封 Rhino 作用域保持待确认。动态 header 可在网络宿主建立前加载库；不以下载能力冒充完整 Rhino 实现。
 
@@ -68,18 +70,18 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |能力|当前实现／边界|检测处理|
 |---|---|---|
 |阶段对象／JSON 字符串|已有；保留导入原字段|类型不对为配置问题；解析器不能确认的文本为待确认|
-|默认／CSS|已有常用选择器；`@@` 按默认解析|复杂索引区间／步长及混合组合未完整对齐，静态通过不是全语法认证|
+|默认／CSS|已有常用选择器；`@@` 默认解析，含 [] 区间／步长／排除|区间含两端；点后冒号按多索引，复杂混合组合须差分|
 |XPath|系统 XPath 1.0，受限操作；不是 JsoupXpath 的全部扩展|未知函数／执行限制为引擎边界|
-|JSONPath|属性、深层、通配、正负索引、索引并集、非末端属性并集、简单切片及常用过滤|存在／null、比较／逻辑／集合／全文正则已有；函数、步长、内嵌过滤及末端多属性映射未实现；高精度数值、遍历顺序和 Java 正则仍须差分|
-|正则|替换与第四段首匹配提取|冒号列表／捕获组后续取值、Java 正则差异未完整实现|
+|JSONPath|属性、深层、通配、正负索引、索引并集、属性并集及末端映射、简单切片及常用过滤|函数、切片步长、内嵌过滤未实现；高精度数值、遍历顺序和 Java 正则仍须差分|
+|正则|替换、第四段首匹配、冒号列表连续 && 匹配与捕获组字段|复杂规则组合、Java／ICU 和类型差异仍须差分|
 |JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量|Java／Rhino 对象、作用域、动态属性、重载须分别验证|
 |变量|java.put/get、@put/@get 分层传递|source/book/chapter 自身完整方法、缓存／持久变量未实现|
-|HTTP|搜索／详情／目录／正文及分页共用 GET／POST 请求选项、脚本 AJAX/get/post、ajaxAll 响应数组|混合 URL 脚本链、自动 WebView、重试／服务器设置、connect/head/raw 等仍有缺口|
+|HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组|direct get/post/head 保留重定向；完整响应 raw／同名属性、自动 WebView、重试／服务器设置仍有缺口|
 |请求头与编码|静态／JS 头、单引号对象、常用中文编码|代理尚未实现，明确拒绝把 `proxy` 设置作为普通头发给网站|
 |Cookie|独立源会话、手动读写和网页确认同步|禁用自动 Cookie 开关与原实现未对齐，静态提示待确认|
 |JS 库|有界内联库和原格式远程 JSON 映射，按声明顺序逐库执行，源会话内缓存代码|下载／大小失败保留 jsLib 字段与原类别；共享密封作用域尚未对齐，静态提示待确认|
 |网页交互|人工 WKWebView 确认、startBrowserAwait 两参数|第三参数重取、自动 WebView／资源拦截、原生登录 UI／登录检测未实现|
-|详情／目录／正文|已有核心字段、有限顺序分页与文字阅读|formatJs、卷／VIP／付费属性、更新钩子、多分页 URL、JS 正文替换、字体／图片／付费交互仍需补齐|
+|详情／目录／正文|核心字段、全局去重／排序、formatJs、卷／VIP／已购、刷新钩子、多 URL 分页和合并后正则／JS 替换|Book 对象完整修改、标题持久化、reverseToc 设置、字体／图片／付费交互仍需补齐|
 |宿主工具|部分编码／日期／摘要／AES 工具|全部加密类、Java 标准类、压缩／文件／字体等不具备完整兼容|
 
 未覆盖项必须能被观察到；只在分支实际调用时才把宿主缺口作为本次失败的明确证据。静态引用不会证明分支一定执行；本轮没有 Android 全量差分或所有站点全量阅读证据。

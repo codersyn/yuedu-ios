@@ -7,14 +7,14 @@ import LegadoImport
 /// It describes implemented names, not complete signature or behavior equivalence.
 enum ScriptCapabilities {
     static let javaSupported: Set<String> = [
-        "getCookie", "get", "put", "ajax", "ajaxAll", "post", "setContent", "getString", "getStringList",
+        "getCookie", "get", "put", "ajax", "ajaxAll", "connect", "head", "post", "setContent", "getString", "getStringList",
         "getElements", "getElement", "startBrowserAwait", "toast", "encodeURI", "encodeURIComponent",
         "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16", "hexEncodeToString",
         "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes", "timeFormat",
         "randomUUID", "aesBase64Decode", "aesBase64DecodeToString"
     ]
     static let unavailable: [String: Set<String>] = [
-        "java": ["connect", "head", "webView", "webViewGetSource", "webViewGetOverrideUrl", "startBrowser",
+        "java": ["webView", "webViewGetSource", "webViewGetOverrideUrl", "startBrowser",
             "getVerificationCode", "importScript", "cacheFile", "downloadFile", "bytesToStr", "htmlFormat",
             "t2s", "s2t", "getWebViewUA", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
             "un7zFile", "unrarFile", "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent",

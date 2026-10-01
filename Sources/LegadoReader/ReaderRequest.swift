@@ -49,10 +49,7 @@ enum ReaderRequest {
         bindings["key"] = keyword.map { $0 as Any } ?? NSNull()
         bindings["page"] = page.map { $0 as Any } ?? NSNull()
         var template = template
-        if let js = try HTMLRules.script(template) {
-            guard js.prefix.isEmpty else { throw ReaderError.unsupported(field + " 混合 URL 脚本链") }
-            template = try HTMLRules.scriptString(ScriptRuntime.evaluate(js.code, result: template, baseURL: base.absoluteString, bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction))
-        }
+        if URLScripts.containsScript(template) { template = try URLScripts.evaluate(template, base: base, bindings: bindings, context: context) }
         guard template.utf8.count <= 1024 * 1024 else { throw ReaderError.unsupported(field + " 请求规则超过 1 MiB") }
         let parts = optionParts(template)
         let urlText = parts.address

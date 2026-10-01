@@ -8,13 +8,17 @@
 
 变量支持 `java.put/get` 和 `@put/@get`，按源、书籍、章节隔离并在阅读阶段间传递。XPath 使用系统 libxml2，支持节点、属性、文本、条件与标准函数；执行限制要求 iOS 16／macOS 13 或更新系统，拒绝加载外部资源。
 
-脚本网络提供 `java.ajax/ajaxAll`、双参数 `java.get` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小，默认源请求头只用于同源地址。
+脚本网络提供 `java.ajax/ajaxAll/connect`、双参数 `java.get/head` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。get／head／post 保留重定向状态和 Location，HEAD 不返回正文；connect 接受可选 JSON 请求头字符串，有显式头时替代源默认头。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小；ajax 和无显式头的 connect 仅向同源地址附加默认源请求头。原 Rhino／Jsoup 完整响应类型和同名属性重载仍有边界。
 
 每个书源阅读会话使用独立的内存 Cookie 容器，普通下载与脚本请求共享，并随书籍进入目录和正文。脚本提供 Cookie 读写／移除、日期格式化、MD5、十六进制、字节数组和 AES 的 ECB／CBC 解密工具；详细限制见引擎说明。
 
 静态请求选项、嵌套请求头与 JSON 请求体支持单引号字符串，非法参数会标明失败阶段。`java.getElement` 返回元素集合，提供长度、索引及 text／attr 等方法；`java.setContent` 更新脚本解析内容与链接基址。
 
 搜索、详情、目录、正文及其分页使用同一个 GET／POST 请求解析器，保留提取链接的请求选项和响应基址。支持请求级头覆盖、字符串／JSON 请求体、平衡括号的内嵌表达式、搜索页码 `<第一页,后续页>` 和选项 `js` 改写地址。同一个 POST 地址的不同书籍／章节按原链接规则区分，分页循环比较地址、方法和请求体。书籍／章节列表保存链接时不执行其中的 URL 脚本；请求失败显示具体规则字段。
+
+URL 支持普通文本与 `<js>…</js>`／`@js:` 连续段及 `@result` 传递，之后再展开关键字和请求参数。目录汇总后统一处理 `-`／`+`、重复条目、formatJs 的共享 gInt／index，保留卷、VIP／已购标记和更新时间。卷标题不进入正文抽查；目录重试执行 preUpdateJs。单下一页递归跟随，多 URL 分页按列表汇总且不递归跟随子页面，最多 10 页；正文分页遇到已知下一章停止，全文合并后执行正则或 JS 替换。格式／更新脚本失败保留字段，不自动判成整源失效。
+
+冒号正则列表支持连续 `&&` 匹配、捕获组和 `$1` 等后续字段取值；保持原始响应文本，不先经 HTML 重写。默认选择器方括号区间包含末端，支持正负索引、步长和排除；点后冒号仍表示多个索引。JSONPath 末端多属性选择返回合并对象，缺失属性略过、显式 null 保留；复杂 Jayway／Java 正则行为仍须分别验证。
 
 JSONPath 支持常用过滤：存在／null、比较、逻辑、集合和递归过滤。`java.getString(rule, Boolean)` 的第二参数控制 HTML 4 实体解码，URL 参数位于第三位；getString/getStringList 可使用显式 HTML／JSON 文本，简单对象内容按直接键访问。字符串列表保留项内换行，URL 列表去重。复杂对象宿主、JSONPath 函数／步长等边界见引擎说明。
 

@@ -28,6 +28,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     private var session: URLSession?
     private var initialHeaders: [String] = []
     private var acceptHTTPError = false
+    private var followRedirects = true
     private var cookieStorage: HTTPCookieStorage?
     private var maximumBytes = SourcePack.maximumBytes
     private var sizeError: Error {
@@ -61,7 +62,8 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
 
     /// For a synchronous JS host on a worker thread. Timeout cancels the session.
     public static func pageSynchronously(_ request: URLRequest, timeout: TimeInterval = 15, acceptHTTPError: Bool = false,
-                                        cookieStorage: HTTPCookieStorage? = nil, maximumBytes: Int = SourcePack.maximumBytes) throws -> Page {
+                                        cookieStorage: HTTPCookieStorage? = nil, maximumBytes: Int = SourcePack.maximumBytes,
+                                        followRedirects: Bool = true) throws -> Page {
         guard !Thread.isMainThread, timeout > 0, timeout <= 15, let url = request.url else { throw URLError(.cannotLoadFromNetwork) }
         _ = try SourceLink.resolve(url.absoluteString)
         _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
@@ -69,6 +71,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         guard maximumBytes > 0, maximumBytes <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
         delegate.maximumBytes = maximumBytes
         delegate.acceptHTTPError = acceptHTTPError
+        delegate.followRedirects = followRedirects
         delegate.cookieStorage = cookieStorage
         let result = SynchronousResult()
         delegate.completion = { result.complete($0) }
@@ -133,6 +136,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     public func urlSession(_ session: URLSession, task: URLSessionTask,
                            willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
                            completionHandler: @escaping (URLRequest?) -> Void) {
+        guard followRedirects else { completionHandler(nil); return }
         guard let url = request.url, (try? SourceLink.resolve(url.absoluteString)) != nil else {
             completionHandler(nil); finish(.failure(SourceImportError.invalidLink)); return
         }

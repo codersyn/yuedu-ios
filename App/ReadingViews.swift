@@ -94,20 +94,30 @@ struct ChapterListView: View {
             if busy { ProgressView("正在读取目录…") }
             if !error.isEmpty {
                 Text(error)
-                Button("重试") { Task { await load() } }.disabled(busy)
+                Button("重试") { Task { await load(refresh: true) } }.disabled(busy)
             }
-            ForEach(Array(chapters.enumerated()), id: \.element.id) { index, chapter in
-                NavigationLink(chapter.title) {
-                    ChapterReaderView(source: source, chapters: chapters, index: index, browser: browser, onStatus: onStatus)
+            ForEach(chapters) { chapter in
+                if chapter.isVolume {
+                    Text(chapter.title).font(.headline)
+                } else {
+                    NavigationLink {
+                        let readable = chapters.filter { !$0.isVolume }
+                        ChapterReaderView(source: source, chapters: readable, index: readable.firstIndex(where: { $0.id == chapter.id }) ?? 0, browser: browser, onStatus: onStatus)
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(chapter.title)
+                            if chapter.isVip { Text(chapter.isPay ? "VIP · 已购" : "VIP").font(.caption).foregroundColor(.secondary) }
+                        }
+                    }
                 }
             }
         }.navigationTitle(book.title).task { await load() }
     }
-    private func load() async {
+    private func load(refresh: Bool = false) async {
         busy = true; error = ""
         defer { busy = false }
         do {
-            chapters = try await BookReader(source: source, interaction: browser.interaction).chapters(book)
+            chapters = try await BookReader(source: source, interaction: browser.interaction).chapters(book, refresh: refresh)
             onStatus("本次目录成功，正文待验证")
         }
         catch { self.error = ReaderFailure.message(error); onStatus("目录：" + ReaderFailure.classify(error).rawValue) }

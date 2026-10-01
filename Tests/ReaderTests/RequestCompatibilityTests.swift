@@ -10,6 +10,16 @@ extension ReaderTests {
         try check(request.httpMethod == "GET" && request.value(forHTTPHeaderField: "User-Agent") == "FixtureAgent", "JS-generated single-quoted options and nested headers")
         try check(request.url?.absoluteString.contains("%E6%B5%8B%E8%AF%95%20%26.html") == true, "keyword expansion after script-generated options")
         try check(context.variables.get("url").contains("{{key}}"), "variable keeps the original script value")
+        let mixed = try ReaderRequest.search(template: "/seed<js>result+'/first'</js>@result/second<js>result+'/{{key}}'</js>", keyword: "中文", page: 1, base: base, headers: [:])
+        try check(mixed.url?.path == "/seed/first/second/中文", "literal and script URL segments pass the previous result in order")
+        let inline = try ReaderRequest.make(template: "/before@js:result+'/after';", base: base, headers: [:], field: "ruleToc.chapterUrl")
+        try check(inline.url?.path == "/before/after", "inline URL script receives the preceding literal")
+        let postponed = try ReaderLink("/before<js>java.put('urlExecuted','yes');result+'/after'</js>", base: base)
+        try check(postponed.url == base && context.variables.get("urlExecuted").isEmpty, "mixed link scripts are retained without execution while listing")
+        let absent = try ReaderRequest.make(template: "@js:if(key!==null||page!==null)throw new Error('unexpected defaults');'/no-search';", base: base, headers: [:], field: "ruleToc.chapterUrl")
+        try check(absent.url?.path == "/no-search", "non-search URL bindings preserve absent key and page")
+        do { _ = try ReaderRequest.make(template: "/before<js>result", base: base, headers: [:], field: "ruleToc.chapterUrl"); throw NSError(domain: "unclosed URL script accepted", code: 1) }
+        catch ReaderError.unsupported { }
         let options: [String: Any] = ["method": "POST", "body": "{'q':'{{key}}','page':'{{page}}'}"]
         let postTemplate = "/search," + String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
         let post = try ReaderRequest.search(template: postTemplate, keyword: "it's 中文", page: 2, base: base, headers: [:])

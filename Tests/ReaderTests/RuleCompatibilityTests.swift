@@ -40,9 +40,16 @@ extension ReaderTests {
         try check(cache.count == 4, "compiled plan cache evicts within its entry bound")
         try check(JSONPath.query("$['a\\'b']", in: ["a'b": 1]) as? [Int] == [1], "escaped property key")
         try check(JSONPath.query("$['a','b'].id", in: ["a": ["id": 1], "b": ["id": 2]]) as? [Int] == [1, 2], "nonterminal property union preserves declaration order")
+        let mapped = try JSONPath.query("$['a','absent','b']", in: ["a": 1, "b": NSNull(), "other": 3], cache: cache)
+        let map = mapped.first as? [String: Any]
+        try check(mapped.count == 1 && map?.count == 2 && map?["a"] as? Int == 1 && map?["b"] is NSNull, "terminal property union merges existing keys and retains explicit null")
+        let missing = try JSONPath.query("$['absent','missing']", in: ["a": 1]).first as? [String: Any]
+        try check(missing?.isEmpty == true, "all missing terminal properties produce an empty map")
+        let rows = try JSONPath.query("$[*]['name','id']", in: [["name": "甲", "id": 1], ["id": 2]]) as? [[String: Any]]
+        try check(rows?.count == 2 && rows?[0]["name"] as? String == "甲" && rows?[1].count == 1, "indefinite parent path produces one merged map per object")
         try check(JSONPath.selectsEmptyArray("$.items[?(@.id < 0)]", in: object), "real filtered empty result is recognized")
         try check(!JSONPath.selectsEmptyArray("$.absent[?(@.id < 0)]", in: object), "missing response branch is not a legitimate empty result")
-        for path in ["$['a','b']", "$.items[?(@.id ==)]", "$.items[?(@.id + 1)]", "$.items[?(@.tags.length() > 0)]", "$.items[?(@.name =~ /x/unknown)]", "$.items[0:3:2]"] {
+        for path in ["$.items[?(@.id ==)]", "$.items[?(@.id + 1)]", "$.items[?(@.tags.length() > 0)]", "$.items[?(@.name =~ /x/unknown)]", "$.items[0:3:2]"] {
             do { _ = try JSONPath.query(path, in: object, cache: cache); throw NSError(domain: "unsupported filter accepted", code: 1) }
             catch ReaderError.unsupported { }
         }

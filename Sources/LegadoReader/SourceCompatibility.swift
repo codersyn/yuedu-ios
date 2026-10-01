@@ -13,16 +13,16 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.8.1-requests-1"
+    public static let engineRevision = "0.9.0-core-1"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
-        "ruleToc": ["chapterList", "chapterName", "chapterUrl", "nextTocUrl"],
-        "ruleContent": ["content", "nextContentUrl"]
+        "ruleToc": ["chapterList", "chapterName", "chapterUrl", "nextTocUrl", "isVolume", "isVip", "isPay", "updateTime"],
+        "ruleContent": ["content", "title", "nextContentUrl"]
     ]
     static let required: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "bookUrl"],
-        "ruleToc": ["chapterList", "chapterName", "chapterUrl"],
+        "ruleToc": ["chapterList", "chapterName"],
         "ruleContent": ["content"]
     ]
     public static func inspect(_ source: SourceRecord) -> [SourceCompatibilityIssue] {
@@ -48,7 +48,7 @@ public enum SourceCompatibility {
                     (parts[0] != "java" && ScriptCapabilities.otherSupported[parts[0]]?.contains(parts[1]) != true) {
                     add(field, .review, "宿主引用 " + call + " 未确认；静态检查不能证明兼容")
                 }
-                if ["java.getString", "java.getStringList", "java.startBrowserAwait", "java.base64Decode", "java.base64Encode", "java.encodeURI"].contains(call) {
+                if ["java.getString", "java.getStringList", "java.startBrowserAwait", "java.base64Decode", "java.base64Encode", "java.encodeURI", "java.connect", "java.head", "java.get", "java.post", "java.ajaxAll"].contains(call) {
                     add(field, .review, call + " 尚未覆盖原实现的全部重载；实际签名及行为须核对")
                 }
             }
@@ -68,25 +68,27 @@ public enum SourceCompatibility {
                     do {
                         let text = try SourceRuleFields.string(source, group, key)
                         if text.isEmpty, required[group]?.contains(key) == true { add(field, .configuration, "缺少必要提取规则"); continue }
-                        if text.hasPrefix(":") { add(field, .unsupported, "正则列表／捕获组模式尚未实现"); continue }
-                        if (key == "chapterList" || key == "bookList"), text.hasPrefix("+") || text.hasPrefix("-") {
-                            add(field, .review, "列表排序修饰的跨页／JSON 行为尚未完整对齐")
-                        }
-                        try ReaderRules.validate(text)
+                        try ReaderRules.validate(key == "chapterList" ? ReaderFlow.listRule(text).rule : text)
                         if let js = try HTMLRules.script(text) { script(js.code, field: field) }
                         if let template = try RuleTemplate.parse(text) {
                             for case .expression(let expression) in template where !RuleTemplate.isRule(expression) { script(expression, field: field) }
                         }
                     } catch { add(field, kind(error), error.localizedDescription) }
                 }
-                let unsupportedFields = group == "ruleToc" ? ["preUpdateJs", "formatJs", "isVolume", "isVip", "isPay"] : group == "ruleContent" ? ["webJs", "sourceRegex", "imageDecode", "payAction"] : []
+                let unsupportedFields = group == "ruleContent" ? ["webJs", "sourceRegex", "imageDecode", "payAction"] : []
                 for key in unsupportedFields {
                     if let value = values[key], !(value is NSNull), (value as? String)?.isEmpty != true {
                         add(group + "." + key, .unsupported, "此阶段的宿主／属性／交互尚未实现")
                     }
                 }
                 if group == "ruleContent", let replacement = values["replaceRegex"] as? String, !replacement.isEmpty {
-                    if (try? HTMLRules.script(replacement)) != nil { add(group + ".replaceRegex", .unsupported, "JS 正文替换尚未实现") }
+                    if let js = try? HTMLRules.script(replacement) { script(js.code, field: group + ".replaceRegex") }
+                    else if (try? RuleSyntax.regexParts(replacement))?.count ?? 0 < 2 { add(group + ".replaceRegex", .unsupported, "正文替换需要 ## 或 JS 规则") }
+                }
+                if group == "ruleToc" {
+                    for key in ["preUpdateJs", "formatJs"] {
+                        if let text = values[key] as? String, !text.isEmpty { script((try? HTMLRules.script(text))?.code ?? text, field: group + "." + key) }
+                    }
                 }
             } catch { add(group, kind(error), error.localizedDescription) }
         }
@@ -99,6 +101,8 @@ public enum SourceCompatibility {
                     case .resources(let resources):
                         if !resources.isEmpty { add(field, .review, "库代码需在实际 JS 执行时下载；共享密封 Rhino 作用域尚未对齐") }
                     }
+                } else if field == "searchUrl" {
+                    for case .script(let code) in try URLScripts.segments(text) { script(code, field: field) }
                 } else if let js = try HTMLRules.script(text) { script(js.code, field: field) }
                 else if field == "header" { _ = try SourceHeaders.decode(text) }
                 if field == "searchUrl", let template = try RuleTemplate.parse(text) {

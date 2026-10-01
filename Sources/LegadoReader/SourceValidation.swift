@@ -105,9 +105,10 @@ public enum SourceValidator {
             let identity = details.hasNameRule && (book.author.isEmpty || details.hasAuthorRule)
             record("详情", identity ? "书名与已有作者身份一致" : "缺少完整身份核对规则，无法确认是否为同一本书")
             record("目录", "解析到 \(details.chapters.count) 章")
-            guard details.chapters.count >= 2 else { throw ReaderError.empty("不足两章，不能完成连续正文抽查") }
+            let readable = details.chapters.filter { !$0.isVolume }
+            guard readable.count >= 2 else { throw ReaderError.empty("不足两章正文，卷标题不计入连续正文抽查") }
             var previous = ""
-            for (index, chapter) in details.chapters.prefix(2).enumerated() {
+            for (index, chapter) in readable.prefix(2).enumerated() {
                 report.stage = "正文第 \(index + 1) 章"; progress?(report.stage)
                 try Task.checkCancellation()
                 let text = try await reader.content(chapter)

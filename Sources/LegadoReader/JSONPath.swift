@@ -71,7 +71,6 @@ enum JSONPath {
             } else { throw ReaderError.unsupported("JSONPath 语法") }
             guard steps.count <= 64 else { throw ReaderError.unsupported("JSONPath 超过 64 层") }
         }
-        if case .keys? = steps.last { throw ReaderError.unsupported("JSONPath 末端多属性映射尚未实现") }
         return steps
     }
 
@@ -103,14 +102,22 @@ enum JSONPath {
 
     static func query(steps: [Step], in root: Any, originalRoot: Any, budget: JSONPathBudget) throws -> [Any] {
         var values: [Any] = [root]
-        for step in steps {
+        for (position, step) in steps.enumerated() {
             var next: [Any] = []
             for value in values {
                 try budget.consume()
                 switch step {
                 case .key(let key): if let child = (value as? [String: Any])?[key] { try append(child, into: &next) }
                 case .keys(let keys):
-                    if let object = value as? [String: Any] { for key in keys { if let child = object[key] { try append(child, into: &next) } } }
+                    if let object = value as? [String: Any] {
+                        if position == steps.count - 1 {
+                            var merged: [String: Any] = [:]
+                            for key in keys { if let child = object[key] { merged[key] = child } }
+                            try append(merged, into: &next)
+                        } else {
+                            for key in keys { if let child = object[key] { try append(child, into: &next) } }
+                        }
+                    }
                 case .wildcard:
                     if let array = value as? [Any] {
                         guard array.count <= 10000 - next.count else { throw ReaderError.unsupported("JSONPath 结果超过 10000 项") }

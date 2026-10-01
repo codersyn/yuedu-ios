@@ -13,6 +13,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_HEAD(self):
+        self.send_response(302 if self.path == '/redirect' else 200)
+        if self.path == '/redirect':
+            self.send_header('Location', '/ok')
+        self.end_headers()
+
     def do_GET(self):
         if self.path == '/slow':
             time.sleep(1)

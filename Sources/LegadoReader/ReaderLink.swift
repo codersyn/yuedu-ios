@@ -12,7 +12,7 @@ struct ReaderLink {
         guard text.utf8.count <= 1024 * 1024 else { throw ReaderError.unsupported("链接请求规则超过 1 MiB") }
         guard !text.isEmpty else { throw ReaderError.invalidURL }
         self.base = base
-        if text.hasPrefix("@js:") || text.hasPrefix("<js>") {
+        if URLScripts.containsScript(text) {
             // The eventual address is unknown until request time; identity retains the rule.
             url = base
             value = base.absoluteString + "\n" + text

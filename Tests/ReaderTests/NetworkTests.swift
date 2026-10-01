@@ -18,10 +18,21 @@ extension ReaderTests {
             let values = try ScriptRuntime.evaluate(script, baseURL: "https://fixture.invalid/dir/page", variables: variables, network: network) as! [Any]
             try check(values[0] as? String == "book" && values[1] as? Int == 503 && values[2] as? String == "响应正文" && values[3] as? String == "yes", "get response and variable overload")
             try check(requests[0].url?.path == "/dir/api" && requests[0].value(forHTTPHeaderField: "X-Request") == "fixture", "relative network URL and explicit headers")
-            try check(requests[0].value(forHTTPHeaderField: "Authorization") == "Fixture secret", "same-origin source header")
+            try check(requests[0].value(forHTTPHeaderField: "Authorization") == nil && requests[1].value(forHTTPHeaderField: "Authorization") == "Fixture secret", "direct get uses explicit headers; ajax includes same-origin source headers")
             try check(requests[2].httpMethod == "POST" && requests[2].httpBody == Data("a=1".utf8), "post host body")
             _ = try network.request("https://other.invalid/test", method: "GET", body: "", headersJSON: "{}")
             try check(requests.last!.value(forHTTPHeaderField: "Authorization") == nil, "default header not sent to different origin")
+            let hosts = ScriptNetwork(base: base, headers: ["X-Source": "source"], directFetch: { request, _ in
+                requests.append(request)
+                return ReaderPage(html: "unused HEAD body", url: request.url!, status: 302, headers: ["location": "/redirect-target"])
+            }, fetch: { request, _ in
+                requests.append(request)
+                return ReaderPage(html: "connected", url: request.url!, headers: [:])
+            })
+            let response = try ScriptRuntime.evaluate("[java.connect('/c','{\"X-Explicit\":\"connect\"}').body(),java.head('/h',{'X-Explicit':'head'}).header('Location'),java.head('/h',{}).body()]", network: hosts) as? [String]
+            try check(response == ["connected", "/redirect-target", ""], "connect string headers and HEAD no-body redirect response")
+            try check(requests[4].value(forHTTPHeaderField: "X-Source") == nil && requests[4].value(forHTTPHeaderField: "X-Explicit") == "connect", "connect explicit header map replaces source defaults")
+            try check(requests[5].httpMethod == "HEAD" && requests[5].httpBody == nil && requests[5].value(forHTTPHeaderField: "X-Source") == nil, "direct HEAD method and headers")
             do { _ = try network.request("file:///etc/passwd", method: "GET", body: "", headersJSON: "{}"); throw NSError(domain: "host file URL accepted", code: 1) }
             catch ReaderError.invalidURL { }
             do { _ = try network.request("/x", method: "GET", body: "", headersJSON: #"{"Host":"other.invalid"}"#); throw NSError(domain: "host header accepted", code: 1) }

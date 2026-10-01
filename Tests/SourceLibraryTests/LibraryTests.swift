@@ -96,6 +96,12 @@ struct LibraryTests {
             var syncRequest = URLRequest(url: URL(string: base + "/redirect")!)
             let page = try SourceDownload.pageSynchronously(syncRequest)
             try require(page.data == valid && page.status == 200 && page.url.path == "/ok", "synchronous response metadata")
+            let stopped = try SourceDownload.pageSynchronously(syncRequest, acceptHTTPError: true, followRedirects: false)
+            try require(stopped.status == 302 && stopped.url.path == "/redirect" && stopped.headers["location"] == "/ok", "direct host retains redirect response and location")
+            syncRequest.httpMethod = "HEAD"
+            let head = try SourceDownload.pageSynchronously(syncRequest, acceptHTTPError: true, followRedirects: false)
+            try require(head.data.isEmpty, "HEAD response must have no body")
+            syncRequest.httpMethod = "GET"
             for route in ["/ok", "/declared-large"] {
                 var small = URLRequest(url: URL(string: base + route)!)
                 small.timeoutInterval = 2

@@ -4,6 +4,8 @@ import SwiftSoup
 enum RuleNode {
     case html(Element)
     case json(Any, URL)
+    case page(String, URL)
+    case captures([String], URL)
 }
 
 enum ReaderRules {
@@ -16,6 +18,7 @@ enum ReaderRules {
     }
     static func validate(_ rule: String, depth: Int = 0) throws {
         guard depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
+        if rule.hasPrefix(":") { try RegexRules.validate(rule); return }
         let variables = try VariableRules.extract(rule)
         if variables.rule != rule {
             for (_, value) in variables.values { try validate(value, depth: depth + 1) }
@@ -32,6 +35,7 @@ enum ReaderRules {
             return
         }
         let extraction = try RuleSyntax.regexParts(rule)[0]
+        if RegexRules.hasCapture(extraction) { return }
         if let template = try RuleTemplate.parse(extraction) {
             for case .expression(let expression) in template where RuleTemplate.isRule(expression) {
                 try validate(expression, depth: depth + 1)
@@ -54,6 +58,17 @@ enum ReaderRules {
         }
     }
     static func nodes(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
+        if rule.hasPrefix(":") {
+            let text: String, base: URL
+            switch node {
+            case .page(let raw, let url): text = raw; base = url
+            case .html(let root): text = try root.outerHtml(); base = URL(string: root.getBaseUri())!
+            case .json(let value, let url): text = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self); base = url
+            case .captures: throw ReaderError.unsupported("捕获组列表再次作为正则列表输入")
+            }
+            return try RegexRules.nodes(rule, text: text, base: base, context: context)
+        }
+        if case .page(let text, let base) = node { return try nodes(rule, in: document(text, base: base), context: context) }
         let variables = try VariableRules.extract(rule)
         if variables.rule != rule {
             try VariableRules.apply(variables.values, in: node, context: context)
@@ -65,6 +80,8 @@ enum ReaderRules {
             return try nodes(chain.suffix, in: transformed, context: nested)
         }
         switch node {
+        case .page: throw ReaderError.unsupported("未解析页面")
+        case .captures: throw ReaderError.unsupported("捕获组的嵌套列表提取")
         case .html(let element): return try HTMLRules.nodes(rule, in: element, context: context).map(RuleNode.html)
         case .json(let value, let base):
             guard !rule.isEmpty else { throw ReaderError.missing("JSON 列表规则") }
@@ -117,6 +134,8 @@ enum ReaderRules {
             return try string(chain.suffix, in: transformed, context: nested)
         }
         switch node {
+        case .page(let text, let base): return try string(rule, in: document(text, base: base), context: context)
+        case .captures(let groups, let base): return try RegexRules.string(rule, groups: groups, base: base, context: context)
         case .html(let element): return try HTMLRules.string(rule, in: element, context: context)
         case .json(let value, let base):
             if let js = try HTMLRules.script(rule) {
@@ -165,8 +184,15 @@ enum ReaderRules {
             })
     }
 
+    static func evaluateText(_ code: String, result: Any, text: String, base: URL, context: RuleContext) throws -> Any? {
+        var context = context; context.bindings["src"] = text
+        return try evaluateJSON(code, result: result, base: base, context: context)
+    }
+
     static func strings(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [String] {
         guard !rule.isEmpty else { return [] }
+        if case .page(let text, let base) = node { return try strings(rule, in: document(text, base: base), context: context) }
+        if case .captures = node { return try string(rule, in: node, context: context).components(separatedBy: "\n") }
         let variables = try VariableRules.extract(rule)
         if variables.rule != rule {
             try VariableRules.apply(variables.values, in: node, context: context)
@@ -210,6 +236,7 @@ enum ReaderRules {
     }
 
     static func content(_ rule: String, in node: RuleNode, context: RuleContext) throws -> String {
+        if case .page(let text, let base) = node { return try content(rule, in: document(text, base: base), context: context) }
         if let chain = try RulePipeline.split(rule) {
             let nested = try RulePipeline.nested(context)
             let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
@@ -225,6 +252,7 @@ enum ReaderRules {
 
     static func initialized(_ rule: String, in node: RuleNode, context: RuleContext) throws -> RuleNode {
         guard !rule.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return node }
+        if case .page(let text, let base) = node { return try initialized(rule, in: document(text, base: base), context: context) }
         let variables = try VariableRules.extract(rule)
         if variables.rule != rule {
             try VariableRules.apply(variables.values, in: node, context: context)
