@@ -16,7 +16,15 @@ enum ReaderRequest {
     }
     static func encoding(_ name: String) throws -> String.Encoding {
         switch name.lowercased().replacingOccurrences(of: "_", with: "-") {
-        case "utf-8", "utf8", "us-ascii": return .utf8
+        case "utf-8", "utf8": return .utf8
+        case "us-ascii", "ascii": return .ascii
+        case "utf-16", "utf16": return .utf16
+        case "utf-16le", "utf16le": return .utf16LittleEndian
+        case "utf-16be", "utf16be": return .utf16BigEndian
+        case "iso-8859-1", "iso8859-1", "latin1", "latin-1": return .isoLatin1
+        case "windows-1252", "cp1252": return .windowsCP1252
+        case "shift-jis", "shiftjis", "sjis": return .shiftJIS
+        case "euc-jp", "eucjp": return .japaneseEUC
         case "gbk", "gb2312", "gb18030":
             return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
         case "big5", "big-5":
@@ -25,13 +33,46 @@ enum ReaderRequest {
         }
     }
 
+    static func encoded(_ text: String, charset: String) throws -> Data {
+        let encoding = try encoding(charset)
+        if encoding == .ascii { return Data(text.unicodeScalars.map { $0.value < 128 ? UInt8($0.value) : 63 }) }
+        if encoding == .isoLatin1 { return Data(text.unicodeScalars.map { $0.value < 256 ? UInt8($0.value) : 63 }) }
+        if encoding == .utf16 {
+            if text.isEmpty { return Data() }
+            guard let bytes = text.data(using: .utf16BigEndian) else { throw ReaderError.encoding }
+            return Data([0xfe, 0xff]) + bytes
+        }
+        guard let bytes = text.data(using: encoding) else { throw ReaderError.encoding }
+        return bytes
+    }
+    static func decoded(_ data: Data, charset: String) throws -> String? {
+        let encoding = try encoding(charset)
+        if [.utf16, .utf16BigEndian, .utf16LittleEndian].contains(encoding) {
+            var bytes = Array(data); var littleEndian = encoding == .utf16LittleEndian
+            if encoding == .utf16 {
+                if bytes.starts(with: [0xff, 0xfe]) { littleEndian = true; bytes.removeFirst(2) }
+                else if bytes.starts(with: [0xfe, 0xff]) { bytes.removeFirst(2) }
+            }
+            var units: [UInt16] = []; units.reserveCapacity((bytes.count + 1) / 2)
+            var index = 0
+            while index + 1 < bytes.count {
+                let first = UInt16(bytes[index]), second = UInt16(bytes[index + 1])
+                units.append(littleEndian ? first | (second << 8) : (first << 8) | second)
+                index += 2
+            }
+            if index < bytes.count { units.append(0xfffd) }
+            return String(decoding: units, as: UTF16.self)
+        }
+        return String(data: data, encoding: encoding)
+    }
+
     static func decode(_ data: Data, declared: String?) throws -> String {
-        if let declared, !declared.isEmpty, let decoded = String(data: data, encoding: try encoding(declared)) { return decoded }
+        if let declared, !declared.isEmpty, let decoded = try decoded(data, charset: declared) { return decoded }
         let prefix = String(decoding: data.prefix(4096), as: UTF8.self)
         let regex = try NSRegularExpression(pattern: #"(?i)<meta\b[^>]*charset\s*=\s*["']?\s*([a-zA-Z0-9_-]+)"#)
         if let match = regex.firstMatch(in: prefix, range: NSRange(prefix.startIndex..., in: prefix)) {
             let charset = (prefix as NSString).substring(with: match.range(at: 1))
-            if let decoded = String(data: data, encoding: try encoding(charset)) { return decoded }
+            if let decoded = try decoded(data, charset: charset) { return decoded }
         }
         if let decoded = String(data: data, encoding: .utf8) { return decoded }
         throw ReaderError.encoding
@@ -72,7 +113,7 @@ enum ReaderRequest {
             return text.isEmpty ? fallback : text
         }
         let charset = try stringOption("charset", default: "utf-8")
-        guard let bytes = (keyword ?? "").data(using: try encoding(charset)) else { throw ReaderError.encoding }
+        let bytes = try encoded(keyword ?? "", charset: charset)
         let escaped = bytes.map { b -> String in
             if (65...90).contains(b) || (97...122).contains(b) || (48...57).contains(b) || [45,46,95,126].contains(b) {
                 return String(UnicodeScalar(b))
@@ -133,7 +174,8 @@ enum ReaderRequest {
                 request.httpBody = data
                 if request.value(forHTTPHeaderField: "Content-Type") == nil { request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") }
             } else {
-                guard let text = body as? String, let data = try expand(text).data(using: encoding(charset)) else { throw ReaderError.encoding }
+                guard let text = body as? String else { throw ReaderError.encoding }
+                let data = try encoded(expand(text), charset: charset)
                 request.httpBody = data
                 if request.value(forHTTPHeaderField: "Content-Type") == nil {
                     request.setValue("application/x-www-form-urlencoded; charset=\(charset)", forHTTPHeaderField: "Content-Type")
@@ -168,6 +210,6 @@ enum ReaderRequest {
             } else { delay = 0 }
             web = try ReaderWebOptions(javascript: stringOption("webJs"), delayMilliseconds: delay)
         }
-        return ReaderRequestPlan(request: request, web: web)
+        return ReaderRequestPlan(request: request, web: web, field: field)
     }
 }

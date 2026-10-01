@@ -30,4 +30,5 @@ public struct ReaderWebOptions {
 struct ReaderRequestPlan {
     var request: URLRequest
     let web: ReaderWebOptions?
+    let field: String
 }

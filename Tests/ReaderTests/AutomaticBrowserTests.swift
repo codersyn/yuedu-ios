@@ -33,18 +33,33 @@ extension ReaderTests {
             try check(captured?.web?.overrideURLRegex == "https://automatic.invalid/target", "override URL mode is distinct from HTML capture")
             let lateCookie = HTTPCookie(properties: [.name:"late", .value:"bad", .domain:"automatic.invalid", .path:"/"])!
             let lateHost = ReaderInteraction(present: { _, _ in }, dismiss: { _ in }, notify: { _ in }, automatic: { request, done in
+                let url = request.request.url!
                 DispatchQueue.global().asyncAfter(deadline: .now() + 0.08) {
-                    done(.success(ReaderBrowserResult(page: ReaderPage(html: "late", url: request.request.url!), cookies: [lateCookie])))
+                    done(.success(ReaderBrowserResult(page: ReaderPage(html: "late", url: url), cookies: [lateCookie])))
                 }
             })
             let timeout = ScriptInteraction(host: lateHost, base: base, timeout: 0.02)
             do { _ = try timeout.webView(plan.request, options: options, storage: jar); throw NSError(domain: "automatic timeout hidden", code: 1) }
             catch ReaderInteractionError.timedOut { }
-            Thread.sleep(forTimeInterval: 0.1)
+            try await Task.sleep(nanoseconds: 100_000_000)
             try check(ScriptCookies.call("getKey", url: base.absoluteString, value: "late", storage: jar).isEmpty, "late automatic callback cannot mutate cookies")
             let cancelled = ScriptInteraction(host: host, base: base); cancelled.cancel()
             do { _ = try cancelled.webView(plan.request, options: options, storage: jar); throw NSError(domain: "automatic cancellation ignored", code: 1) }
             catch ReaderInteractionError.cancelled { }
+            var uaQueries = 0
+            let uaHost = ReaderInteraction(present: { _, _ in }, dismiss: { _ in }, notify: { _ in }, automatic: { request, done in
+                uaQueries += 1
+                do {
+                    try check(request.web?.javascript == "navigator.userAgent" && request.request.value(forHTTPHeaderField: "User-Agent") == nil && request.html != nil,
+                              "device UA query renders offline with default WebKit UA")
+                    done(.success(ReaderBrowserResult(page: ReaderPage(html: "FixtureWebKitAgent", url: request.request.url!), cookies: [])))
+                } catch { done(.failure(error)) }
+            })
+            let uaVariables = RuleVariables(store: try ScriptStateStore())
+            let uaInteraction = ScriptInteraction(host: uaHost, base: base)
+            let ua = try ScriptRuntime.evaluate("[java.getWebViewUA(),java.getWebViewUA()]", baseURL: base.absoluteString,
+                variables: uaVariables, cookies: jar, interaction: uaInteraction) as? [String]
+            try check(ua == ["FixtureWebKitAgent","FixtureWebKitAgent"] && uaQueries == 1, "device UA is cached only in the current store's memory")
             print("PASS automatic URL options and script hosts, full override matching, missing backend, cancellation, timeout and late callback isolation")
 
             var visited: [String] = []; var nativePOST = 0

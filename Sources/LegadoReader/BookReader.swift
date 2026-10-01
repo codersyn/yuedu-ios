@@ -226,7 +226,12 @@ public struct BookReader {
         return try await Self.download(request, cookieStorage: automaticCookies ? context.cookies : nil)
     }
     private func fetchPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String = "") async throws -> ReaderPage {
-        guard let web = plan.web else { return try await fetchNative(plan.request, context: context) }
+        guard plan.web != nil else { return try await fetchNative(plan.request, context: context) }
+        do { return try await fetchWebPage(plan, context: context, webScript: webScript) }
+        catch { throw ReaderError.rule(plan.field, error) }
+    }
+    private func fetchWebPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String) async throws -> ReaderPage {
+        let web = plan.web!
         try Task.checkCancellation()
         let options = try ReaderWebOptions(javascript: web.javascript.isEmpty ? webScript : web.javascript,
                                            delayMilliseconds: web.delayMilliseconds)

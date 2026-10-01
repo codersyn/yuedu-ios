@@ -10,11 +10,11 @@ enum ScriptCapabilities {
         "getCookie", "ajax", "ajaxAll", "connect", "head", "post", "startBrowserAwait", "toast", "longToast", "log",
         "encodeURI", "encodeURIComponent", "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16",
         "hexEncodeToString", "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes",
-        "bytesToStr", "timeFormat", "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "webView", "webViewGetOverrideUrl"
+        "bytesToStr", "timeFormat", "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "webView", "webViewGetOverrideUrl", "getWebViewUA"
     ]
     static let extensionUnavailable: Set<String> = [
         "webViewGetSource", "startBrowser", "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
-        "t2s", "s2t", "getWebViewUA", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile", "un7zFile", "unrarFile",
+        "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile", "un7zFile", "unrarFile",
         "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent", "get7zStringContent", "getZipByteArrayContent",
         "getRarByteArrayContent", "get7zByteArrayContent", "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL",
         "logType", "androidId", "openUrl", "createSymmetricCrypto", "createAsymmetricCrypto", "digestHex", "HMacHex",
@@ -25,13 +25,13 @@ enum ScriptCapabilities {
         "getElements", "getElement", "startBrowserAwait", "toast", "encodeURI", "encodeURIComponent",
         "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16", "hexEncodeToString",
         "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes", "timeFormat",
-        "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "bytesToStr", "log", "longToast", "getSource", "webView", "webViewGetOverrideUrl"
+        "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "bytesToStr", "log", "longToast", "getSource", "webView", "webViewGetOverrideUrl", "getWebViewUA"
     ]
     static let unavailable: [String: Set<String>] = [
         "source": extensionUnavailable,
         "java": ["webViewGetSource", "startBrowser",
             "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
-            "t2s", "s2t", "getWebViewUA", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
+            "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
             "un7zFile", "unrarFile", "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent",
             "get7zStringContent", "getZipByteArrayContent", "getRarByteArrayContent", "get7zByteArrayContent",
             "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL", "logType",

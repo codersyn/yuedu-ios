@@ -26,5 +26,10 @@ extension ReaderTests {
         let root = try HTMLRules.document("<a href='/book'>书</a>", base: URL(string: "https://fixture.invalid")!)
         try check(HTMLRules.string("@js:java.getElement('a').attr('href')", in: root) == "/book", "single element host")
         print("PASS utility hashes, dates, byte encodings, AES vectors and invalid inputs")
+        try check(ScriptRuntime.evaluate("[java.strToBytes('é中','US-ASCII'),java.strToBytes('é中','ISO-8859-1'),java.strToBytes('A','UTF-16'),java.strToBytes('A','UTF-16LE')]") as? [[Int]] == [[63,63],[-23,63],[-2,-1,0,65],[65,0]],
+                  "ASCII/Latin1 replacement and Java UTF-16 default byte order with BOM")
+        try check(ScriptRuntime.evaluate("[java.bytesToStr([-2,-1,0,65],'UTF-16'),java.bytesToStr([0,65],'UTF-16'),java.bytesToStr([-1,-2,65,0],'UTF-16')]") as? [String] == ["A","A","A"],
+                  "UTF-16 decodes either BOM and defaults to big endian without BOM")
+        try check(ScriptRuntime.evaluate("java.bytesToStr([-2,-1,0,65],'UTF-16BE')") as? String == "\u{feff}A", "explicit UTF-16 byte order preserves the initial BOM as a character")
     }
 }

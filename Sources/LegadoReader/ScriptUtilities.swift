@@ -30,7 +30,7 @@ enum ScriptUtilities {
             guard let data = Data(base64Encoded: input.filter { !$0.isWhitespace }) else { throw ReaderError.unsupported("Base64 字符无效") }
             value = data.map { Int(Int8(bitPattern: $0)) }
         case "strToBytes":
-            guard let data = input.data(using: try ReaderRequest.encoding(option.isEmpty ? "utf-8" : option)) else { throw ReaderError.encoding }
+            let data = try ReaderRequest.encoded(input, charset: option.isEmpty ? "utf-8" : option)
             value = data.map { Int(Int8(bitPattern: $0)) }
         case "bytesToStr":
             let bytes = try ScriptBytes.values(JSONSerialization.jsonObject(with: Data(input.utf8)))
@@ -38,7 +38,7 @@ enum ScriptUtilities {
             let encoding = try ReaderRequest.encoding(option.isEmpty ? "utf-8" : option)
             if encoding == .utf8 { value = String(decoding: data, as: UTF8.self) }
             else {
-                guard let text = String(data: data, encoding: encoding) else { throw ReaderError.encoding }
+                guard let text = try ReaderRequest.decoded(data, charset: option.isEmpty ? "utf-8" : option) else { throw ReaderError.encoding }
                 value = text
             }
         case "aesBase64Decode", "aesBase64DecodeToString":

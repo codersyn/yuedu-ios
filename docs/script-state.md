@@ -30,4 +30,8 @@ java.bytesToStr 提供默认 UTF-8 和现有编码的解码，UTF-8 错误字节
 
 0.11.0 统一 java.get 与 @get 的 bookName/title 特殊值，并拒绝字节数组中的 Boolean／小数／超范围值；内存读回字节仍保留类型。每次脚本的变量、缓存、登录头及日志宿主共限 512 次，超限明确报告执行边界。
 
+源／书籍／缓存的 void 方法返回 JS undefined，putVariable 返回布尔值，source.put／java.put 返回保存字符串；不将这些返回类型统一成 null。变量 API 接受合法空字符串键，规则指令仍独立校验语法。
+
+编码增加 US-ASCII、ISO-8859-1、UTF-16／BE／LE、Windows-1252、Shift-JIS 和 EUC-JP。ASCII／Latin1 的无法表示字符按 Java 字符串编码替换为问号；UTF-16 默认编码使用大端 BOM，默认解码识别两种 BOM、无 BOM 时使用大端，显式 BE／LE 保留 BOM 字符，遵循 [Java 字符集规范](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/charset/Charset.html)。UTF-16 解码替换无效编码单元；其余可选编码的完整映射和无效字节替换行为仍须差分，不能声称所有 Java Charset 等价。
+
 验证入口与当前结果见 ROADMAP.md；本机存储检查、完整阅读回归、iPhone 构建和设备验收分别记录。

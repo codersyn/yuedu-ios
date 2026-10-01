@@ -137,6 +137,24 @@ enum ScriptRuntime {
             } catch { fail(error); return "" }
         }
         context.setObject(webBlock, forKeyedSubscript: "__web" as NSString)
+        let userAgent: @convention(block) () -> String = {
+            do {
+                try stateBudget()
+                if let cached = try variables.store.read("platformUA", "value", memoryOnly: true) {
+                    return try ScriptStateStore.object(cached) as? String ?? ""
+                }
+                guard let interaction else { throw ReaderInteractionError.unavailable }
+                let address = (bindings["source"] as? [String: Any])?["bookSourceUrl"] as? String ?? baseURL
+                let url = try SourceLink.resolve(address)
+                let page = try interaction.webView(URLRequest(url: url), html: "<!doctype html><html><body></body></html>",
+                    options: ReaderWebOptions(javascript: "navigator.userAgent"), storage: cookies)
+                guard !page.html.isEmpty, page.html.utf8.count <= 4096 else { throw ReaderInteractionError.invalid }
+                _ = try SourceHeaders.decode(["User-Agent": page.html])
+                try variables.store.write("platformUA", "value", value: ScriptStateStore.value(page.html), memoryOnly: true)
+                return page.html
+            } catch { fail(error); return "" }
+        }
+        context.setObject(userAgent, forKeyedSubscript: "__userAgent" as NSString)
         context.setObject(toastBlock, forKeyedSubscript: "__toast" as NSString)
         let getVariable: @convention(block) (String) -> String = { key in
             do { try stateBudget(); return try RuleVariables.lookup(key, bindings: bindings, variables: variables) }
@@ -358,6 +376,7 @@ enum ScriptRuntime {
           longToast:function(text){if(arguments.length!==1)throw new Error('java.longToast 需要提示文本');__toast(String(text));},
           webView:function(html,url,js){if(arguments.length!==3)throw new Error('webView 需要 HTML、URL 和 JS 三个参数');return __web(JSON.stringify([html,url,js,null]));},
           webViewGetOverrideUrl:function(html,url,js,pattern){if(arguments.length!==4 || typeof pattern!=='string' || !pattern)throw new Error('webViewGetOverrideUrl 需要 HTML、URL、JS 和跳转正则');return __web(JSON.stringify([html,url,js,pattern]));},
+          getWebViewUA:function(){if(arguments.length!==0)throw new Error('getWebViewUA 不接收参数');return __userAgent();},
           log:function(value){__log(String(value));return value;},
           bytesToStr:function(bytes,charset){if(!Array.isArray(bytes))throw new Error('bytesToStr 需要字节数组');return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes),charset===undefined ? '' : String(charset)));},
           encodeURI:function(text){return encodeURI(String(text));},
@@ -382,11 +401,14 @@ enum ScriptRuntime {
           var owner=entry[0], target=globalThis[owner];
           if(target && typeof target==='object')entry[1].forEach(function(method){target[method]=function(){return __stateCall(owner,method,arguments);};});
         });
+        if(typeof source==='object' && source!==null)source.setVariable=function(value){__stateCall('source','setVariable',[value]);};
+        if(typeof book==='object' && book!==null)book.put=function(value){__stateCall('book','put',[value]);};
         if(typeof source==='object' && source!==null){
           source.getSource=function(){return source;};
           source.getHeaderMap=function(login){if(login!==undefined && typeof login!=='boolean')throw new Error('getHeaderMap 参数需要 Boolean');return JSON.parse(__headers('getHeaderMap',login===true ? 'true' : 'false'));};
-          ['getLoginHeader','getLoginHeaderMap','removeLoginHeader','getLoginInfo','getLoginInfoMap','removeLoginInfo'].forEach(function(method){source[method]=function(){return JSON.parse(__headers(method,''));};});
-          source.putLoginHeader=function(value){return JSON.parse(__headers('putLoginHeader',String(value)));};
+          ['getLoginHeader','getLoginHeaderMap','getLoginInfo','getLoginInfoMap'].forEach(function(method){source[method]=function(){return JSON.parse(__headers(method,''));};});
+          ['removeLoginHeader','removeLoginInfo'].forEach(function(method){source[method]=function(){__headers(method,'');};});
+          source.putLoginHeader=function(value){__headers('putLoginHeader',String(value));};
           source.putLoginInfo=function(value){return JSON.parse(__headers('putLoginInfo',String(value)));};
           source.login=function(){var code=__loginCode();if(!code.trim())return;eval(code);if(typeof login!=='function')throw new Error('Function login not implements!!!');login.apply(source);};
           java.getSource=function(){return source;};
@@ -397,17 +419,18 @@ enum ScriptRuntime {
           cache[method]=function(){return __stateCall('cache',method,arguments);};
         });
         cache.getByteArray=function(key){var value=__stateCall('cache','getByteArray',[String(key)]);return value===null ? null : __bytes(value);};
+        ['delete','deleteMemory','deleteFile'].forEach(function(method){cache[method]=function(key){__stateCall('cache',method,[String(key)]);};});
         ['getMemory','getFromMemory'].forEach(function(method){cache[method]=function(key){var value=__stateCall('cache',method,[String(key)]);return value===null ? null : (value.kind==='bytes' ? __bytes(value.value) : value.value);};});
-        cache.putFile=function(key,value,seconds){return __stateCall('cache','putFile',[String(key),String(value),seconds===undefined ? 0 : seconds]);};
+        cache.putFile=function(key,value,seconds){__stateCall('cache','putFile',[String(key),String(value),seconds===undefined ? 0 : seconds]);};
         cache.put=function(key,value,seconds){
           var kind=value && value.__byteArray ? 'bytes' : 'string';
           if(value===undefined || typeof value==='function')throw new Error('缓存值需要可序列化数据');
-          return __stateCall('cache','put',[String(key),kind,kind==='bytes' ? value : String(value),seconds===undefined ? 0 : seconds,value]);
+          __stateCall('cache','put',[String(key),kind,kind==='bytes' ? value : String(value),seconds===undefined ? 0 : seconds,value]);
         };
         cache.putMemory=function(key,value){
           if(value===undefined || typeof value==='function')throw new Error('内存缓存值需要可序列化数据');
           var kind=value && value.__byteArray ? 'bytes' : 'json';
-          return __stateCall('cache','putMemory',[String(key),kind,value]);
+          __stateCall('cache','putMemory',[String(key),kind,value]);
         };
         ['md5Encode','md5Encode16','hexEncodeToString','hexDecodeToString','hexDecodeToByteArray',
          'base64DecodeToByteArray','strToBytes','timeFormat','randomUUID'].forEach(function(method){

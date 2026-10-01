@@ -51,7 +51,7 @@ final class RuleVariables {
     }
     private func putChecked(_ key: String, value: String) throws {
         lock.lock(); defer { lock.unlock() }
-        guard !key.isEmpty, key.utf8.count <= 1024, value.utf8.count <= 1024 * 1024,
+        guard key.utf8.count <= 1024, value.utf8.count <= 1024 * 1024,
               values[key] != nil || values.count < 256 else { throw ReaderError.unsupported("变量大小或数量超过限制") }
         let total = values.reduce(0) { total, item in total + item.key.utf8.count + item.value.utf8.count }
         let previous = values[key].map { key.utf8.count + $0.utf8.count } ?? 0

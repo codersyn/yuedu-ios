@@ -21,6 +21,9 @@ extension ReaderTests {
         try check(evaluate("chapter.putVariable('absent',null)===true && chapter.getVariable('x')==='' && java.get('x')==='book'") as? Bool == true,
                   "BookChapter delete always returns true and java.get falls back to book")
         try check(evaluate("source.setVariable(null);source.getVariable()") as? String == "", "source custom deletion")
+        try check(evaluate("source.setVariable('value')===undefined && book.put('value')===undefined && cache.put('void','value')===undefined && cache.delete('void')===undefined") as? Bool == true,
+                  "void source/book/cache methods return undefined rather than null")
+        try check(evaluate("java.put('','empty-key');java.get('')") as? String == "empty-key", "empty string variable keys are valid")
         try check(evaluate("cache.put('number',123);cache.getInt('number')===123 && cache.getFromMemory('number')===123") as? Bool == true, "string persistence and original primitive memory type")
         try check(evaluate("cache.put('fraction','12.5');cache.getInt('fraction')===null && cache.getDouble('fraction')===12.5") as? Bool == true, "typed numeric conversions reject invalid integers")
         try check(evaluate("cache.putFile('number','file');cache.get('number')==='123' && cache.getFile('number')==='file'") as? Bool == true, "file cache is separate from normal cache")
