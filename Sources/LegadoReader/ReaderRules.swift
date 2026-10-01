@@ -120,7 +120,7 @@ enum ReaderRules {
                         } }
                     }
                 }
-                let steps = try context.jsonPaths?.steps(rule) ?? JSONPath.parse(rule)
+                let steps = try context.jsonPaths.steps(rule)
                 let values = try JSONPath.query(steps: steps, in: value, originalRoot: value, budget: JSONPathBudget(order: order))
                 // getList accepts only the original outer List. Scalars, maps
                 // and key-set views are not a one-element book/chapter list.
@@ -176,7 +176,7 @@ enum ReaderRules {
                     return try HTMLRules.scriptString(evaluateJSON(expression, result: raw, base: base, context: nested))
                 }
             }
-            let steps = try context.jsonPaths?.steps(rule) ?? JSONPath.parse(rule)
+            let steps = try context.jsonPaths.steps(rule)
             let selected = try JSONPath.query(steps: steps, in: value, originalRoot: value, budget: JSONPathBudget(order: order))
             return try JSONPathText.strings(selected, steps: steps, order: order).joined(separator: "\n")
         }
@@ -240,7 +240,7 @@ enum ReaderRules {
             }
         }
         if try RuleTemplate.parse(rule) != nil { return [try string(rule, in: node, context: context)] }
-        let steps = try context.jsonPaths?.steps(rule) ?? JSONPath.parse(rule)
+        let steps = try context.jsonPaths.steps(rule)
         let selected = try JSONPath.query(steps: steps, in: value, originalRoot: value, budget: JSONPathBudget(order: order))
         return try JSONPathText.strings(selected, steps: steps, order: order)
     }
@@ -277,7 +277,7 @@ enum ReaderRules {
             return try RulePipeline.transformed(js.code, prefix: js.prefix, node: node, context: context)
         }
         if case .json(let value, let base, let order) = node {
-            let steps = try context.jsonPaths?.steps(rule) ?? JSONPath.parse(rule)
+            let steps = try context.jsonPaths.steps(rule)
             let values = try JSONPath.query(steps: steps, in: value, originalRoot: value, budget: JSONPathBudget(order: order))
             let selected = JSONPath.isDefinite(steps) ? values.first : (values.isEmpty ? nil : values as Any)
             guard let selected, !(selected is NSNull) else {
