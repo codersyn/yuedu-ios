@@ -44,7 +44,14 @@ enum ReaderRules {
         }
         if extraction.hasPrefix("$") || extraction.lowercased().hasPrefix("@json:") {
             for part in RuleSyntax.split(extraction, by: "||") { _ = try JSONPath.parse(part) }
-        } else { try HTMLRules.validate(rule) }
+        } else {
+            do { try HTMLRules.validate(rule) }
+            catch {
+                // Unmarked rules also use JSONPath when the actual response is JSON.
+                do { _ = try JSONPath.parse(extraction) }
+                catch { throw error }
+            }
+        }
     }
     static func nodes(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
         let variables = try VariableRules.extract(rule)
@@ -91,7 +98,7 @@ enum ReaderRules {
                         return (0..<(groups.map(\.count).max() ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }
                     }
                 }
-                selected = try JSONPath.query(rule, in: value).flatMap { $0 as? [Any] ?? [$0] }
+                selected = try JSONPath.query(rule, in: value, cache: context.jsonPaths).flatMap { $0 as? [Any] ?? [$0] }
             }
             guard selected.count <= 10000 else { throw ReaderError.unsupported("JSON 列表过大") }
             return selected.map { .json($0, base) }
@@ -141,7 +148,7 @@ enum ReaderRules {
                     return try HTMLRules.scriptString(evaluateJSON(expression, result: raw, base: base, context: nested))
                 }
             }
-            return try HTMLRules.scriptString(JSONPath.query(rule, in: value))
+            return try HTMLRules.scriptString(JSONPath.query(rule, in: value, cache: context.jsonPaths))
         }
     }
     static func evaluateJSON(_ code: String, result: Any, base: URL, context: RuleContext, source: Any? = nil) throws -> Any? {
@@ -150,11 +157,56 @@ enum ReaderRules {
         var bindings = context.bindings
         if let source { bindings["src"] = String(decoding: try JSONSerialization.data(withJSONObject: source, options: [.fragmentsAllowed]), as: UTF8.self) }
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
-            bindings: bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
+            bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
             extract: { rule, text, _, currentBase in
-                let value = (try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])) ?? text
-                return try string(rule, in: .json(value, URL(string: currentBase) ?? base), context: nested)
+                return try string(rule, in: document(text, base: URL(string: currentBase) ?? base), context: nested)
+            }, strings: { rule, text, _, currentBase in
+                return try strings(rule, in: document(text, base: URL(string: currentBase) ?? base), context: nested)
             })
+    }
+
+    static func strings(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [String] {
+        guard !rule.isEmpty else { return [] }
+        let variables = try VariableRules.extract(rule)
+        if variables.rule != rule {
+            try VariableRules.apply(variables.values, in: node, context: context)
+            return try strings(variables.rule, in: node, context: RulePipeline.nested(context))
+        }
+        if let chain = try RulePipeline.split(rule) {
+            let nested = try RulePipeline.nested(context)
+            return try strings(chain.suffix, in: RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested), context: nested)
+        }
+        if case .html(let root) = node { return try HTMLRules.strings(rule, in: root, context: context) }
+        guard case .json(let value, let base) = node else { return [] }
+        if let js = try HTMLRules.script(rule) {
+            let input = js.prefix.isEmpty ? String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self) : try string(js.prefix, in: node, context: context)
+            guard let output = try evaluateJSON(js.code, result: input, base: base, context: context, source: value) else { return [] }
+            if let array = output as? [Any] { return try array.map(HTMLRules.scriptString) }
+            return try HTMLRules.scriptString(output).components(separatedBy: "\n")
+        }
+        let regex = try RuleSyntax.regexParts(rule)
+        if regex.count > 1 { return try strings(regex[0], in: node, context: context).map { try RuleSyntax.replace($0, parts: regex) } }
+        for op in ["||", "&&", "%%"] {
+            let parts = RuleSyntax.split(rule, by: op)
+            if parts.count > 1 {
+                var groups: [[String]] = []; var count = 0
+                for part in parts {
+                    let values = try strings(part, in: node, context: context)
+                    if op == "||", !values.isEmpty { return values }
+                    count += values.count
+                    guard count <= 10000 else { throw ReaderError.unsupported("字符串列表超过 10000 项") }
+                    groups.append(values)
+                }
+                if op == "||" { return [] }
+                if op == "&&" { return groups.flatMap { $0 } }
+                return (0..<(groups.map(\.count).max() ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }
+            }
+        }
+        if try RuleTemplate.parse(rule) != nil { return [try string(rule, in: node, context: context)] }
+        let selected = try JSONPath.query(rule, in: value, cache: context.jsonPaths)
+        let values = selected.flatMap { $0 as? [Any] ?? [$0] }
+        guard values.count <= 10000 else { throw ReaderError.unsupported("字符串列表超过 10000 项") }
+        return try values.map { try HTMLRules.scriptString($0) }
     }
 
     static func content(_ rule: String, in node: RuleNode, context: RuleContext) throws -> String {
@@ -187,7 +239,7 @@ enum ReaderRules {
             return try RulePipeline.transformed(js.code, prefix: js.prefix, node: node, context: context)
         }
         if case .json(let value, let base) = node {
-            guard let selected = try JSONPath.query(rule, in: value).first, !(selected is NSNull) else {
+            guard let selected = try JSONPath.query(rule, in: value, cache: context.jsonPaths).first, !(selected is NSNull) else {
                 throw ReaderError.empty("详情初始化")
             }
             if let text = selected as? String {

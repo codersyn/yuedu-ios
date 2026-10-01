@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable {
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.7.0-rules-1"
+    public static let engineRevision = "0.8.0-rules-1"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -94,8 +94,11 @@ public enum SourceCompatibility {
             guard let text = source.fields[field] as? String, !text.isEmpty else { continue }
             do {
                 if field == "jsLib" {
-                    if ScriptCapabilities.remoteLibrary(text) { add(field, .unsupported, "远程库映射／URL 尚未加载") }
-                    else { script(text, field: field) }
+                    switch try ScriptLibrary.plan(text) {
+                    case .inline(let code): script(code, field: field)
+                    case .resources(let resources):
+                        if !resources.isEmpty { add(field, .review, "库代码需在实际 JS 执行时下载；共享密封 Rhino 作用域尚未对齐") }
+                    }
                 } else if let js = try HTMLRules.script(text) { script(js.code, field: field) }
                 else if field == "header" { _ = try SourceHeaders.decode(text) }
                 if field == "searchUrl", let template = try RuleTemplate.parse(text) {
@@ -122,5 +125,27 @@ public enum SourceCompatibility {
         }
         if source.fields["enabledCookieJar"] as? Bool == false { add("enabledCookieJar", .review, "禁用自动 Cookie 的开关尚未对齐，当前使用独立 Cookie 会话") }
         return issues
+    }
+}
+
+public struct SourceInspection {
+    public let key: String
+    public let fingerprint: String
+    public let issues: [SourceCompatibilityIssue]
+    public init(_ source: SourceRecord) {
+        key = SourceValidator.storageKey(source)
+        fingerprint = SourceValidator.fingerprint(source)
+        issues = SourceCompatibility.inspect(source)
+    }
+    public func isCurrent(_ report: SourceCheckReport) -> Bool {
+        report.engineRevision == SourceCompatibility.engineRevision && report.sourceFingerprint == fingerprint
+    }
+    public static func collect(_ sources: [SourceRecord]) throws -> [String: SourceInspection] {
+        var result: [String: SourceInspection] = [:]
+        for source in sources {
+            try Task.checkCancellation()
+            result[source.sourceURL] = SourceInspection(source)
+        }
+        return result
     }
 }

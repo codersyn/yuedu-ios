@@ -11,6 +11,8 @@ struct SourceValidationView: View {
     @State private var task: Task<Void, Never>?
     @State private var current = ""
     @State private var completed = 0
+    @State private var inspections: [String: SourceInspection] = [:]
+    @State private var inspectionError = ""
     @StateObject private var browser = ReaderBrowserController()
 
     var body: some View {
@@ -19,7 +21,8 @@ struct SourceValidationView: View {
                 TextField("检测关键词；留空用源内 checkKeyWord", text: $keyword).disabled(running)
                 Text("没有指定关键词的源不会联网检测。搜索首项只作为抽查样本；每条源依次验证详情身份、目录和前两章。")
                     .font(.footnote).foregroundColor(.secondary)
-                Button(running ? "正在检测 \(completed)／\(sources.count)" : "开始检测 \(sources.count) 条源") { start() }.disabled(running)
+                Button(running ? "正在检测 \(completed)／\(sources.count)" : "开始检测 \(sources.count) 条源") { start() }.disabled(running || inspections.count != sources.count)
+                if !inspectionError.isEmpty { Text(inspectionError).font(.footnote) }
                 if running {
                     ProgressView(current)
                     Button("停止检测") { task?.cancel() }
@@ -28,17 +31,18 @@ struct SourceValidationView: View {
             }
             ForEach(sources, id: \.sourceURL) { source in
                 Section(source.name) {
-                    let issues = SourceCompatibility.inspect(source)
+                    let inspection = inspections[source.sourceURL]
+                    let issues = inspection?.issues ?? []
                     if let host = URL(string: source.sourceURL)?.host { Text(host).font(.caption).foregroundColor(.secondary) }
                     Text("静态规则检查不会执行脚本，也不能证明网站可用。")
                         .font(.caption).foregroundColor(.secondary)
                     ForEach(issues) { issue in
                         Text("\(issue.field)：\(issue.detail)").font(.footnote)
                     }
-                    if issues.isEmpty { Text("未发现已知静态问题，仍需完整实测。").font(.footnote) }
-                    let report = reports[SourceValidator.storageKey(source)] ?? initialReports[SourceValidator.storageKey(source)]
-                    if let report {
-                        Text(report.isCurrent(for: source) ? report.summary : "旧检测已过期：规则或引擎版本已变更")
+                    if inspection == nil { Text("正在检查规则与检测记录…").font(.footnote) }
+                    else if issues.isEmpty { Text("未发现已知静态问题，仍需完整实测。").font(.footnote) }
+                    if let inspection, let report = reports[inspection.key] ?? initialReports[inspection.key] {
+                        Text(inspection.isCurrent(report) ? report.summary : "旧检测已过期：规则或引擎版本已变更")
                         Text(report.checkedAt, style: .date) + Text(" ") + Text(report.checkedAt, style: .time)
                         Text("关键词：\(report.keyword)；样本：\(report.bookName.isEmpty ? "尚未取得" : report.bookName)").font(.footnote)
                         Text(report.detail).font(.footnote)
@@ -49,6 +53,13 @@ struct SourceValidationView: View {
                 }
             }
         }.navigationTitle("书源检测")
+            .task {
+                let work = Task.detached(priority: .utility) { try SourceInspection.collect(sources) }
+                do {
+                    let values = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
+                    if !Task.isCancelled { inspections = values }
+                } catch { if !Task.isCancelled { inspectionError = "静态检查未完成：" + error.localizedDescription } }
+            }
             .sheet(item: $browser.session) { BrowserVerificationView(session: $0, notice: browser.notice) }
             .onDisappear { task?.cancel() }
     }

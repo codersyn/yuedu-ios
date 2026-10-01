@@ -48,7 +48,7 @@ extension ReaderTests {
         var noIdentity = fields; noIdentity["ruleBookInfo"] = ["tocUrl":"$.toc"]
         let partial = await SourceValidator.check(try source(noIdentity), keyword: "书", fetch: fetch())
         try check(partial.outcome == .partial, "content without detail identity is explicitly incomplete")
-        var broken = fields; broken["ruleContent"] = ["content":"$.data[?(@.x)]"]
+        var broken = fields; broken["ruleContent"] = ["content":"$.data[?(@.x.length() > 0)]"]
         let compatibility = await SourceValidator.check(try source(broken), keyword: "书", fetch: fetch())
         try check(compatibility.outcome == .compatibility && compatibility.stage == "正文第 1 章", "known unsupported rule reports its actual failure stage")
         var missing = fields; missing["ruleToc"] = ["chapterName":"$.name", "chapterUrl":"$.url"]
@@ -99,7 +99,7 @@ extension ReaderTests {
         print("PASS original stage formats, regex extraction, JS value bindings, response arrays and typed capability gaps")
 
         var auditFields = fields
-        auditFields["ruleContent"] = ["content":"$.items[?(@.x)]", "webJs":"document.body"]
+        auditFields["ruleContent"] = ["content":"$.items[?(@.x.length() > 0)]", "webJs":"document.body"]
         auditFields["jsLib"] = #"{"lib":"https://fixture.invalid/lib.js"}"#
         auditFields["searchUrl"] = #"/search,{"webView":true}"#
         let issues = SourceCompatibility.inspect(try source(auditFields))

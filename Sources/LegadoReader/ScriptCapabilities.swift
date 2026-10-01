@@ -64,14 +64,4 @@ enum ScriptCapabilities {
         })).sorted()
     }
 
-    static func remoteLibrary(_ text: String) -> Bool {
-        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.hasPrefix("http://") || text.hasPrefix("https://") { return true }
-        if let map = try? SourceRuleJSON.decode(text) as? [String: Any], !map.isEmpty,
-           map.values.allSatisfy({ value in
-               guard let url = value as? String else { return false }
-               return url.hasPrefix("http://") || url.hasPrefix("https://")
-           }) { return true }
-        return false
-    }
 }

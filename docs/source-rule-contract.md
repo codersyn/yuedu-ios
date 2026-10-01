@@ -12,6 +12,9 @@
 - `app/src/main/java/io/legado/app/data/entities/BookSource.kt`、`BaseSource.kt`、`rule/*Rule.kt`：字段类型、默认值、阶段对象和宿主。
 - `app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeRule.kt`、`AnalyzeUrl.kt`、`RuleAnalyzer.kt`、`AnalyzeByJSoup.kt`、`AnalyzeByXPath.kt`、`AnalyzeByJSonPath.kt`、`AnalyzeByRegex.kt`：规则识别、执行顺序、URL 请求与语法。
 - `app/src/main/java/io/legado/app/help/JsExtensions.kt`、`model/webBook/BookList.kt`、`BookInfo.kt`、`BookChapterList.kt`、`BookContent.kt`、`service/CheckSourceService.kt`：宿主签名、阅读链路及原校验过程。
+- [SharedJsScope.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/model/SharedJsScope.kt)、`utils/StringExtensions.kt`、`utils/NetworkUtils.kt`：远程库映射识别、声明顺序、共享作用域及 URL 解析；[libs.versions.toml](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/gradle/libs.versions.toml) 固定 Jayway JSONPath 2.10.0、Rhino 1.8.1。
+
+JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/ValueNodes.java)、[EvaluatorFactory](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/EvaluatorFactory.java) 和同版本路径 token／测试。不能用其他版本 README 中的概括替代具体实现；普通相等允许部分方向性的数字／字符串转换，类型安全相等区分类型，存在判断不等于 JS 真值判断，正则使用全文匹配。HTML 实体名采用 [W3C HTML 4 清单](https://www.w3.org/TR/html4/sgml/entities.html)，包括 lang／rang 和数值实体的 HTML 4 行为；不能直接以 HTML 5 全集替代。
 
 ## 书源 JSON 的字段与阶段
 
@@ -48,9 +51,15 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 原签名的关键差异：`java.put` 返回保存值；`getString/getStringList` 有内容与 URL 标记重载；`ajaxAll` 返回响应对象数组（不是 body 字符串数组）；`connect` 返回响应；`get/post/head` 提供网络响应；`startBrowserAwait` 有两参数及第三参数 refetch 重载。远程库共享密封作用域、缓存、文件／压缩、字体解析、加密、原生登录和 WebView 均须分别实现及验证，不能靠名称相似判定兼容。
 
-`java.setContent` 在原执行器返回解析宿主，可链式 getString。本项目已对齐此返回值。原 `getString` 还有第二参数 Boolean 的 unescape 重载；现有两参数 URL 提取约定与其重载选择存在差异，完整内容重载和 Rhino 实际选择仍须差分。静态检查会对这些尚未完整覆盖的宿主签名提示待确认，不把方法名出现就当作全部参数已兼容。
+`java.setContent` 返回解析宿主，可链式 getString；不改写已绑定的 result。`getString(rule, Boolean)` 的第二参数是 HTML 4 unescape 开关；内容重载为 `(rule, content, isUrl)`，URL 标记在第三参数。NativeObject 内容按直接键访问，与 JSON 文本的 JSONPath 分支不同；本项目支持简单字符串键／原始值和字符串列表，复杂 NativeObject 模板／返回值明确报告边界。`getStringList` 保留列表项中的换行，URL 模式去重。原始解析内容来自 src，不是上段 result。完整 Rhino 重载选择和宿主类型仍须差分，静态引用不会被当作所有签名已认证。
 
 ## 本次施工与验收计划
+
+0.8.0 核对本参考版本的 Jayway JSONPath 2.10.0 与 Rhino 1.8.1，补齐常用过滤、递归过滤、存在／空值、比较／逻辑／集合组合及 getString/getStringList 的常用参数。过滤器采用有界解析器，不通过 eval 执行表达式；未知函数、步长、末端多属性映射拒绝，ICU 与 Java 正则不宣称全部等价。验证包含类型差异、缺失与 null、嵌套括号／引号、完整两章流程、无效输入和操作上限。
+
+远程 jsLib 以 SharedJsScope.kt 的 JSON 名称到 URL 映射为依据，保持声明顺序、逐库执行；单个 HTTP URL 字符串不按远程库格式改写。下载与代码缓存仅限当前书源会话，无源请求头或 Cookie，失败不退化为空库；最多 8 项、每个阅读器 8 次下载尝试、每次最多 10 秒、一次解析下载窗口 30 秒、缓存代码合计 256 KiB。默认下载器对声明和流式大小提前取消。每次规则仍创建 VM，共享密封 Rhino 作用域保持待确认。动态 header 可在网络宿主建立前加载库；不以下载能力冒充完整 Rhino 实现。
+
+性能优化只缓存不可变 JSONPath 语法（每阅读器最多 128 项／256 KiB 路径文本），不缓存响应或过滤结果；检测页预计算规则指纹和静态问题，取消旧后台任务，规则变更仍使报告过期。验收检查缓存开关输出一致、变化响应不复用旧值、容量淘汰、源会话隔离及取消。实际验证与交付状态以 ROADMAP.md 为准。
 
 当前实现矩阵（“已有”仍须按固定样本和站点分别验证，不等于所有表达式等价）：
 
@@ -59,14 +68,14 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |阶段对象／JSON 字符串|已有；保留导入原字段|类型不对为配置问题；解析器不能确认的文本为待确认|
 |默认／CSS|已有常用选择器；`@@` 按默认解析|复杂索引区间／步长及混合组合未完整对齐，静态通过不是全语法认证|
 |XPath|系统 XPath 1.0，受限操作；不是 JsoupXpath 的全部扩展|未知函数／执行限制为引擎边界|
-|JSONPath|属性、深层、通配、正负索引、并集、简单切片|过滤器／函数／步长明确未实现|
+|JSONPath|属性、深层、通配、正负索引、索引并集、非末端属性并集、简单切片及常用过滤|存在／null、比较／逻辑／集合／全文正则已有；函数、步长、内嵌过滤及末端多属性映射未实现；高精度数值、遍历顺序和 Java 正则仍须差分|
 |正则|替换与第四段首匹配提取|冒号列表／捕获组后续取值、Java 正则差异未完整实现|
 |JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量|Java／Rhino 对象、作用域、动态属性、重载须分别验证|
 |变量|java.put/get、@put/@get 分层传递|source/book/chapter 自身完整方法、缓存／持久变量未实现|
 |HTTP|搜索 GET／POST、脚本 AJAX/get/post、ajaxAll 响应数组|详情／目录／正文 URL 请求对象、connect/head/raw 等仍有缺口|
 |请求头与编码|静态／JS 头、单引号对象、常用中文编码|代理尚未实现，明确拒绝把 `proxy` 设置作为普通头发给网站|
 |Cookie|独立源会话、手动读写和网页确认同步|禁用自动 Cookie 开关与原实现未对齐，静态提示待确认|
-|JS 库|有界内联库|远程 JSON 映射／URL、共享密封作用域未实现|
+|JS 库|有界内联库和原格式远程 JSON 映射，按声明顺序逐库执行，源会话内缓存代码|下载／大小失败保留 jsLib 字段与原类别；共享密封作用域尚未对齐，静态提示待确认|
 |网页交互|人工 WKWebView 确认、startBrowserAwait 两参数|第三参数重取、自动 WebView／资源拦截、原生登录 UI／登录检测未实现|
 |详情／目录／正文|已有核心字段、有限顺序分页与文字阅读|formatJs、卷／VIP／付费属性、更新钩子、多分页 URL、JS 正文替换、字体／图片／付费交互仍需补齐|
 |宿主工具|部分编码／日期／摘要／AES 工具|全部加密类、Java 标准类、压缩／文件／字体等不具备完整兼容|

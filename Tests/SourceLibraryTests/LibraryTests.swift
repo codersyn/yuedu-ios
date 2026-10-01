@@ -96,6 +96,12 @@ struct LibraryTests {
             var syncRequest = URLRequest(url: URL(string: base + "/redirect")!)
             let page = try SourceDownload.pageSynchronously(syncRequest)
             try require(page.data == valid && page.status == 200 && page.url.path == "/ok", "synchronous response metadata")
+            for route in ["/ok", "/declared-large"] {
+                var small = URLRequest(url: URL(string: base + route)!)
+                small.timeoutInterval = 2
+                do { _ = try SourceDownload.pageSynchronously(small, maximumBytes: 16); fatalError("custom response bound ignored") }
+                catch SourceDownloadError.tooLarge(let limit) { try require(limit == 16, "wrong custom response bound") }
+            }
             syncRequest.url = URL(string: base + "/error")!
             let failure = try SourceDownload.pageSynchronously(syncRequest, acceptHTTPError: true)
             try require(failure.status == 503 && !failure.data.isEmpty, "host response retains HTTP error status/body")

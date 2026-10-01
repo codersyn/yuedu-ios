@@ -47,6 +47,8 @@ public struct BookReader {
     private let hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)?
     private let cookies: HTTPCookieStorage?
     private let interaction: ReaderInteraction?
+    private let scriptLibraries: ScriptLibraryLoader
+    private let rulePaths = JSONPathCache()
     public init(source: SourceRecord,
                 cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
                 hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
@@ -54,6 +56,10 @@ public struct BookReader {
                 fetch: Fetch? = nil) {
         self.source = source; self.fetch = fetch; self.hostFetch = hostFetch
         cookies = cookieStorage; self.interaction = interaction
+        scriptLibraries = ScriptLibraryLoader(fetch: hostFetch ?? { request, timeout in
+            let page = try SourceDownload.pageSynchronously(request, timeout: timeout, maximumBytes: 256 * 1024)
+            return ReaderPage(html: try ReaderRequest.decode(page.data, declared: page.encoding), url: page.url, status: page.status, headers: page.headers)
+        })
     }
 
     public static func download(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil) async throws -> ReaderPage {
@@ -119,6 +125,7 @@ public struct BookReader {
 
     private func context(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) -> RuleContext {
         var context = RuleContext()
+        context.jsonPaths = rulePaths
         context.interaction = ScriptInteraction(host: interaction, base: try? SourceLink.resolve(source.sourceURL))
         let book = book ?? chapter?.book
         context.cookies = book?.sourceID == source.sourceURL ? book?.cookies : cookies
@@ -137,6 +144,7 @@ public struct BookReader {
             context.bindings["title"] = chapter.title
         }
         context.library = source.fields["jsLib"] as? String ?? ""
+        context.libraryLoader = scriptLibraries
         return context
     }
 
@@ -145,7 +153,7 @@ public struct BookReader {
             guard js.prefix.isEmpty else { throw ReaderError.unsupported("header 混合规则") }
             let ctx = suppliedContext ?? context()
             guard let value = try ScriptRuntime.evaluate(js.code, baseURL: source.sourceURL,
-                bindings: ctx.bindings, library: ctx.library, variables: ctx.variables, cookies: ctx.cookies, interaction: ctx.interaction) else { throw ReaderError.unsupported("header JS 未返回请求头") }
+                bindings: ctx.bindings, library: ctx.library, libraryLoader: ctx.libraryLoader, variables: ctx.variables, cookies: ctx.cookies, interaction: ctx.interaction) else { throw ReaderError.unsupported("header JS 未返回请求头") }
             return try SourceHeaders.decode(value)
         }
         return try SourceHeaders.decode(source.fields["header"])

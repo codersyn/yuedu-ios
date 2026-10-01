@@ -33,7 +33,7 @@ enum ReaderRequest {
         bindings["key"] = keyword; bindings["page"] = page
         var template = template
         if let js = try HTMLRules.script(template), js.prefix.isEmpty {
-            template = try HTMLRules.scriptString(ScriptRuntime.evaluate(js.code, baseURL: base.absoluteString, bindings: bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction))
+            template = try HTMLRules.scriptString(ScriptRuntime.evaluate(js.code, baseURL: base.absoluteString, bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction))
         }
         var urlText = template; var options: [String: Any] = [:]
         let marker = try NSRegularExpression(pattern: #",\s*\{"#)
@@ -62,7 +62,7 @@ enum ReaderRequest {
             let expanded = NSMutableString(string: value)
             for match in inline.matches(in: value, range: NSRange(value.startIndex..., in: value)).reversed() {
                 let code = original.substring(with: match.range(at: 1))
-                let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction)
+                let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction)
                 expanded.replaceCharacters(in: match.range, with: try HTMLRules.scriptString(result))
             }
             value = expanded as String

@@ -30,7 +30,7 @@ extension ReaderTests {
         try check(HTMLRules.string("@js:java.getElement('.missing').length", in: root) == "0", "empty collection is not null")
         let selected = try HTMLRules.nodes("@js:java.getElement('a')", in: root)
         try check(selected.count == 2, "collection export preserves all list entries")
-        let changed = try HTMLRules.string(#"@js:java.setContent('<a href="chapter">改后</a>','https://fixture.invalid/new/');java.getString('a@href',true)"#, in: root)
+        let changed = try HTMLRules.string(#"@js:java.setContent('<a href="chapter">改后</a>','https://fixture.invalid/new/');java.getString('a@href',null,true)"#, in: root)
         try check(changed == "https://fixture.invalid/new/chapter", "setContent changes parsed content and URL base")
         try check(HTMLRules.string("@js:java.getElement('a').text()", in: root) == "甲 乙", "fresh VM does not retain changed parse content")
         try check(ScriptRuntime.evaluate("source.getKey()", bindings: ["source": ["bookSourceUrl": base.absoluteString]]) as? String == base.absoluteString, "source identity host")

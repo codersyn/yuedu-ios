@@ -23,10 +23,21 @@ enum ScriptRuntime {
         (@convention(c) (JSContextRef?, UnsafeMutableRawPointer?) -> Bool)?, UnsafeMutableRawPointer?) -> Void
 
     static func evaluate(_ code: String, result: Any = "", baseURL: String = "",
-                         bindings: [String: Any] = [:], library: String = "", variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil, interaction: ScriptInteraction? = nil,
+                         bindings: [String: Any] = [:], library: String = "", libraryLoader: ScriptLibraryLoader? = nil, variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil, interaction: ScriptInteraction? = nil,
                          extract: ((String, String, Bool, String) throws -> String)? = nil,
+                         strings: ((String, String, Bool, String) throws -> [String])? = nil,
                          elements: ((String, String, Bool, String) throws -> [String])? = nil) throws -> Any? {
-        guard code.utf8.count + library.utf8.count <= 256 * 1024 else { throw ScriptError.tooLarge }
+        let libraries: [String]
+        if let libraryLoader { libraries = try libraryLoader.resolve(library) }
+        else {
+            switch try ScriptLibrary.plan(library) {
+            case .inline(let code): libraries = code.isEmpty ? [] : [code]
+            case .resources(let resources):
+                guard resources.isEmpty else { throw ScriptError.unsupported("当前阶段没有 jsLib 加载上下文") }
+                libraries = []
+            }
+        }
+        guard code.utf8.count + libraries.reduce(0, { $0 + $1.utf8.count }) <= 256 * 1024 else { throw ScriptError.tooLarge }
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "JSContextGroupSetExecutionTimeLimit"),
               let context = JSContext(virtualMachine: JSVirtualMachine()) else { throw ScriptError.unavailable }
         let setLimit = unsafeBitCast(symbol, to: SetLimit.self)
@@ -88,6 +99,7 @@ enum ScriptRuntime {
                 guard let network else { throw ReaderError.unsupported("当前执行阶段没有脚本网络上下文") }
                 var requestContext = RuleContext()
                 requestContext.bindings = bindings; requestContext.library = library
+                requestContext.libraryLoader = libraryLoader
                 requestContext.variables = variables; requestContext.network = network
                 requestContext.cookies = cookies
                 requestContext.interaction = interaction
@@ -111,6 +123,7 @@ enum ScriptRuntime {
         context.setObject(cookieBlock, forKeyedSubscript: "__cookie" as NSString)
         let stringBlock: @convention(block) (String, String, Bool, String) -> String = { rule, html, element, base in
             do {
+                guard html.utf8.count <= 8 * 1024 * 1024, rule.utf8.count <= 32 * 1024 else { throw ScriptError.tooLarge }
                 guard let extract else { throw ScriptError.failed("当前阶段没有 java.getString 解析上下文") }
                 return try extract(rule, html, element, base)
             } catch {
@@ -126,6 +139,19 @@ enum ScriptRuntime {
                 fail(error)
                 return []
             }
+        }
+        let stringsBlock: @convention(block) (String, String, Bool, String) -> [String] = { rule, text, element, base in
+            do {
+                guard text.utf8.count <= 8 * 1024 * 1024, rule.utf8.count <= 32 * 1024 else { throw ScriptError.tooLarge }
+                if let strings { return try strings(rule, text, element, base) }
+                guard let extract else { throw ScriptError.unsupported("当前阶段没有字符串列表解析上下文") }
+                let value = try extract(rule, text, element, base)
+                return value.isEmpty ? [] : value.components(separatedBy: "\n")
+            } catch { fail(error); return [] }
+        }
+        let unescape: @convention(block) (String) -> String = { text in
+            do { return try HTML4Entities.unescape(text) }
+            catch { fail(error); return "" }
         }
         let decode: @convention(block) (String) -> String = { [weak context] text in
             guard let data = Data(base64Encoded: text.filter { !$0.isWhitespace }), let value = String(data: data, encoding: .utf8) else {
@@ -146,10 +172,23 @@ enum ScriptRuntime {
         context.setObject(resolve, forKeyedSubscript: "__resolve" as NSString)
         context.setObject(stringBlock, forKeyedSubscript: "__extract" as NSString)
         context.setObject(elementsBlock, forKeyedSubscript: "__elements" as NSString)
+        context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
+        context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
         context.setObject(decode, forKeyedSubscript: "__decode" as NSString)
         context.setObject(encode, forKeyedSubscript: "__encode" as NSString)
         context.evaluateScript("""
-        var __parseContent=result, __parseBase=baseUrl;
+        var __parseContent=src, __parseBase=baseUrl;
+        function __parseInput(content) {
+          if(content===undefined || content===null)content=__parseContent;
+          return {text:content && content.__html!==undefined ? content.__html : (typeof content==='string' ? content : JSON.stringify(content)),element:!!(content && content.__html!==undefined)};
+        }
+        function __nativeInput(rule,content) {
+          if(content===undefined || content===null)content=__parseContent;
+          if(!content || typeof content!=='object' || Array.isArray(content) || content.__html!==undefined)return null;
+          if(/@js:|<js>|@get:|@put:|\\{\\{|\\{\\$|##/i.test(rule)){__unsupported('NativeObject 复杂提取规则尚未实现');return null;}
+          var key=rule.trim().replace(/^(?:@@|@(?:CSS|Json|XPath):)/i,'').trim();
+          return {value:Object.prototype.hasOwnProperty.call(content,key) ? content[key] : null};
+        }
         Object.defineProperty(Array.prototype, 'size', {value:function(){return this.length;}});
         Object.defineProperty(Array.prototype, 'get', {value:function(i){return this[i];}});
         Object.defineProperty(Array.prototype, 'isEmpty', {value:function(){return this.length===0;}});
@@ -187,10 +226,35 @@ enum ScriptRuntime {
             var text=content && content.__html!==undefined ? content.__html : (typeof content==='string' ? content : JSON.stringify(content));
             if(text===undefined)throw new Error('java.setContent 需要可解析内容');
             var current=base===undefined || base===null ? __parseBase : String(base);
-            __parseBase=__setContent(text,current);__parseContent=text;result=text;return java;
+            __parseBase=__setContent(text,current);__parseContent=content;return java;
           },
-          getString:function(rule,isUrl){if(arguments.length>2 || (arguments.length===2 && typeof isUrl!=='boolean')){__unsupported('java.getString 内容重载');return '';}var s=__extract(String(rule),String(__parseContent),false,__parseBase);return isUrl===true && s?__resolve(s,__parseBase):s;},
-          getStringList:function(rule){if(arguments.length!==1){__unsupported('java.getStringList 内容／URL 重载');return [];}var s=__extract(String(rule),String(__parseContent),false,__parseBase);return s?s.split('\\n'):[];},
+          getString:function(rule,content,isUrl){
+            if(arguments.length<1 || arguments.length>3 || Array.isArray(rule) || (arguments.length===3 && typeof isUrl!=='boolean')){__unsupported('java.getString 参数签名');return '';}
+            if(rule===null || rule===undefined || rule==='')return '';
+            var decode=true;
+            if(arguments.length===2 && typeof content==='boolean'){decode=content;content=null;}
+            var native=__nativeInput(String(rule),content), text;
+            if(native){
+              if(native.value!==null && typeof native.value==='object'){__unsupported('NativeObject 复杂返回值尚未实现');return '';}
+              text=native.value===null || native.value===undefined ? '' : String(native.value);
+            }else{var input=__parseInput(content);text=__extract(String(rule),input.text,input.element,__parseBase);}
+            if(decode)text=__unescape(text);
+            return isUrl===true ? (text.trim() ? __resolve(text,__parseBase) : __parseBase) : text;
+          },
+          getStringList:function(rule,content,isUrl){
+            if(arguments.length<1 || arguments.length>3 || Array.isArray(rule) || (arguments.length===3 && typeof isUrl!=='boolean')){__unsupported('java.getStringList 参数签名');return null;}
+            if(rule===null || rule===undefined || rule==='')return null;
+            var native=__nativeInput(String(rule),content), values;
+            if(native){
+              if(typeof native.value==='string')values=native.value.split('\\n');
+              else if(Array.isArray(native.value)){
+                if(native.value.some(function(value){return typeof value!=='string';})){__unsupported('NativeObject 非字符串列表尚未实现');return null;}
+                values=Array.from(native.value);
+              }else return null;
+            }else{var input=__parseInput(content);values=Array.from(__strings(String(rule),input.text,input.element,__parseBase));}
+            if(isUrl===true){var seen=Object.create(null);values=values.map(function(text){return __resolve(text,__parseBase);}).filter(function(url){if(!url || seen[url])return false;seen[url]=true;return true;});}
+            return values;
+          },
           getElements:function(rule){return __collection(__elements(String(rule),String(__parseContent),false,__parseBase).map(__element));},
           getElement:function(rule){return java.getElements(rule);},
           startBrowserAwait:function(url,title){
@@ -237,11 +301,8 @@ enum ScriptRuntime {
           entry[1].forEach(function(name){if(target[name]===undefined)target[name]=function(){__unsupported(owner+'.'+name);};});
         });
         """)
-        if !library.isEmpty {
-            guard !ScriptCapabilities.remoteLibrary(library) else {
-                throw ScriptError.unsupported("远程 jsLib 映射／URL 尚未加载")
-            }
-            context.evaluateScript(library)
+        for libraryCode in libraries {
+            context.evaluateScript(libraryCode)
             if let exception = context.exception {
                 if let nativeError, exception.toString() == "Error: " + nativeError.localizedDescription { throw nativeError }
                 throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败")

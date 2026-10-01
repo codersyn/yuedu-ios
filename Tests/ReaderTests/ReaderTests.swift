@@ -95,7 +95,7 @@ struct ReaderTests {
 
         let jsRoot = try HTMLRules.document("<a href='/chapter'>第一章</a><a href='/second'>第二章</a>", base: books[0].url)
         try check(try HTMLRules.string("tag.a.0@text@js:result + '·JS'", in: jsRoot) == "第一章·JS", "JS postprocessor")
-        try check(try HTMLRules.string("@js:java.getString('tag.a.0@href', true)", in: jsRoot) == "https://fixture.invalid/chapter", "JS URL extraction")
+        try check(try HTMLRules.string("@js:java.getString('tag.a.0@href', null, true)", in: jsRoot) == "https://fixture.invalid/chapter", "JS URL extraction uses the third argument")
         let jsNodes = try HTMLRules.nodes("@js:java.getElements('a').filter(function(x){return x.text()==='第二章';})", in: jsRoot)
         try check(jsNodes.count == 1 && (try jsNodes[0].text()) == "第二章", "JS element bridge")
         try check(try HTMLRules.string("<js>java.base64Decode('5Lit5paH')</js>", in: jsRoot) == "中文", "JS tag and base64")
@@ -142,7 +142,7 @@ struct ReaderTests {
         try check(try JSONPath.query("$.items[-1].name", in: object) as? [String] == ["c"], "JSON negative index")
         try check(try JSONPath.query("$.items[0:2].name", in: object) as? [String] == ["a", "b"], "JSON slice")
         try check(try JSONPath.query("$..name", in: object) as? [String] == ["a", "b", "c"], "JSON recursive field")
-        for invalid in ["$.items[", "$.items[?(@.name)]", "$.items[abc]", "$.items."] {
+        for invalid in ["$.items[", "$.items[?(@.name.length() > 0)]", "$.items[abc]", "$.items."] {
             do { _ = try JSONPath.query(invalid, in: object); throw NSError(domain: "invalid JSONPath accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
@@ -165,6 +165,7 @@ struct ReaderTests {
         try await requestCompatibility()
         try await browsers()
         try await sourceValidation()
+        try await ruleCompatibility()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

@@ -5,6 +5,8 @@ import SwiftSoup
 public struct RuleContext {
     var bindings: [String: Any] = [:]
     var library = ""
+    var libraryLoader: ScriptLibraryLoader?
+    var jsonPaths = JSONPathCache()
     var depth = 0
     var variables = RuleVariables()
     var network: ScriptNetwork?
@@ -33,16 +35,24 @@ extension HTMLRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         let base = root.getBaseUri()
-        func parse(_ html: String, element: Bool, base: String) throws -> Element {
+        func parse(_ html: String, element: Bool, base: String) throws -> RuleNode {
+            if !element {
+                guard let url = URL(string: base) else { throw ReaderError.invalidURL }
+                return try ReaderRules.document(html, base: url)
+            }
             let doc = try SwiftSoup.parse(html, base)
-            return element ? (doc.body()?.children().first() ?? doc) : doc
+            return .html(doc.body()?.children().first() ?? doc)
         }
         var bindings = context.bindings
         bindings["src"] = try root.outerHtml()
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base,
-            bindings: bindings, library: context.library, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
-            extract: { rule, html, element, base in try string(rule, in: parse(html, element: element, base: base), context: nested) },
-            elements: { rule, html, element, base in try nodes(rule, in: parse(html, element: element, base: base), context: nested).map { try $0.outerHtml() } })
+            bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
+            extract: { rule, html, element, base in try ReaderRules.string(rule, in: parse(html, element: element, base: base), context: nested) },
+            strings: { rule, html, element, base in try ReaderRules.strings(rule, in: parse(html, element: element, base: base), context: nested) },
+            elements: { rule, html, element, base in
+                guard case .html(let root) = try parse(html, element: element, base: base) else { throw ScriptRuntime.ScriptError.unsupported("JSON Element 宿主尚未实现") }
+                return try nodes(rule, in: root, context: nested).map { try $0.outerHtml() }
+            })
     }
 
     static func scriptString(_ value: Any?) throws -> String {

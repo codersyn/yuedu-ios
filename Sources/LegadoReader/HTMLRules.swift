@@ -191,6 +191,44 @@ public enum HTMLRules {
             }
         }
         if XPathRules.expression(rule) != nil { return try XPathRules.string(rule, root: root) }
+        return try plainStrings(rule, in: root).joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func strings(_ rule: String, in root: Element, context: RuleContext) throws -> [String] {
+        guard !rule.isEmpty else { return [] }
+        if let js = try script(rule) {
+            let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context)
+            guard let value = try evaluate(js.code, result: input, root: root, context: context) else { return [] }
+            if let array = value as? [Any] { return try array.map(scriptString) }
+            return try scriptString(value).components(separatedBy: "\n")
+        }
+        let regex = try RuleSyntax.regexParts(rule)
+        if regex.count > 1 {
+            let values = regex[0].isEmpty ? [try root.text()] : try strings(regex[0], in: root, context: context)
+            return try values.map { try RuleSyntax.replace($0, parts: regex) }
+        }
+        for op in ["||", "&&", "%%"] {
+            let parts = RuleSyntax.split(rule, by: op)
+            if parts.count > 1 {
+                var groups: [[String]] = []; var count = 0
+                for part in parts {
+                    let values = try strings(part, in: root, context: context)
+                    if op == "||", !values.isEmpty { return values }
+                    count += values.count
+                    guard count <= 10000 else { throw ReaderError.unsupported("字符串列表超过 10000 项") }
+                    groups.append(values)
+                }
+                if op == "||" { return [] }
+                if op == "&&" { return groups.flatMap { $0 } }
+                return (0..<(groups.map(\.count).max() ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }
+            }
+        }
+        if try RuleTemplate.parse(rule) != nil { return try string(rule, in: root, context: context).components(separatedBy: "\n") }
+        if XPathRules.expression(rule) != nil { return try XPathRules.values(rule, root: root, markup: false).map(\.0) }
+        return try plainStrings(rule, in: root)
+    }
+
+    private static func plainStrings(_ rule: String, in root: Element) throws -> [String] {
         var tokens = try parts(rule)
         let accessor: String
         if tokens.count > 1 { accessor = tokens.removeLast() }
@@ -211,7 +249,7 @@ public enum HTMLRules {
                 }
                 return try element.attr(accessor)
             }
-        }.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
     }
 
     public static func content(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> String {

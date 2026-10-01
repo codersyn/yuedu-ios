@@ -3,10 +3,12 @@ import Foundation
 public enum SourceDownloadError: Error, LocalizedError {
     case status(Int)
     case invalidResponse
+    case tooLarge(Int)
     public var errorDescription: String? {
         switch self {
         case .status(let code): return "下载失败，服务器返回 HTTP \(code)。"
         case .invalidResponse: return "服务器没有返回有效的 HTTP 响应。"
+        case .tooLarge(let limit): return "下载响应超过本次请求的 \(limit) 字节上限。"
         }
     }
 }
@@ -27,6 +29,10 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     private var initialHeaders: [String] = []
     private var acceptHTTPError = false
     private var cookieStorage: HTTPCookieStorage?
+    private var maximumBytes = SourcePack.maximumBytes
+    private var sizeError: Error {
+        maximumBytes == SourcePack.maximumBytes ? SourceImportError.tooLarge : SourceDownloadError.tooLarge(maximumBytes)
+    }
 
     public static func fetch(_ input: String) async throws -> Data {
         try await page(input).data
@@ -55,11 +61,13 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
 
     /// For a synchronous JS host on a worker thread. Timeout cancels the session.
     public static func pageSynchronously(_ request: URLRequest, timeout: TimeInterval = 15, acceptHTTPError: Bool = false,
-                                        cookieStorage: HTTPCookieStorage? = nil) throws -> Page {
+                                        cookieStorage: HTTPCookieStorage? = nil, maximumBytes: Int = SourcePack.maximumBytes) throws -> Page {
         guard !Thread.isMainThread, timeout > 0, timeout <= 15, let url = request.url else { throw URLError(.cannotLoadFromNetwork) }
         _ = try SourceLink.resolve(url.absoluteString)
         _ = try SourceHeaders.decode(request.allHTTPHeaderFields ?? [:])
         let delegate = SourceDownload()
+        guard maximumBytes > 0, maximumBytes <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
+        delegate.maximumBytes = maximumBytes
         delegate.acceptHTTPError = acceptHTTPError
         delegate.cookieStorage = cookieStorage
         let result = SynchronousResult()
@@ -108,16 +116,16 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         guard acceptHTTPError || (200..<300).contains(http.statusCode) else {
             completionHandler(.cancel); finish(.failure(SourceDownloadError.status(http.statusCode))); return
         }
-        guard response.expectedContentLength <= Int64(SourcePack.maximumBytes) else {
-            completionHandler(.cancel); finish(.failure(SourceImportError.tooLarge)); return
+        guard response.expectedContentLength <= Int64(maximumBytes) else {
+            completionHandler(.cancel); finish(.failure(sizeError)); return
         }
         self.response = http
         completionHandler(.allow)
     }
 
     public func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard data.count <= SourcePack.maximumBytes - buffer.count else {
-            finish(.failure(SourceImportError.tooLarge)); return
+        guard data.count <= maximumBytes - buffer.count else {
+            finish(.failure(sizeError)); return
         }
         buffer.append(data)
     }

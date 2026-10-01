@@ -23,6 +23,7 @@ final class ImportModel: ObservableObject {
     @Published var readingStatus: [String: String] = [:]
     @Published var checkReports: [String: SourceCheckReport] = [:]
     @Published var compatibility: [String: [SourceCompatibilityIssue]] = [:]
+    private var inspections: [String: SourceInspection] = [:]
     private var library: SourceLibrary?
     private var checkStore: SourceCheckStore?
     private var auditTask: Task<Void, Never>?
@@ -96,21 +97,25 @@ final class ImportModel: ObservableObject {
     }
     func status(_ source: SourceRecord) -> String {
         if let current = readingStatus[source.sourceURL] { return current }
-        if let report = checkReports[SourceValidator.storageKey(source)] {
-            return report.isCurrent(for: source) ? report.summary : "旧检测已过期，需重新实测"
+        guard let inspection = inspections[source.sourceURL] else { return "正在核对规则与检测记录" }
+        if let report = checkReports[inspection.key] {
+            return inspection.isCurrent(report) ? report.summary : "旧检测已过期，需重新实测"
         }
         let issues = compatibility[source.sourceURL] ?? []
         return issues.isEmpty ? "未实测阅读" : "未实测；静态发现 \(issues.count) 项配置／兼容问题"
     }
     private func audit() {
         auditTask?.cancel()
+        inspections = [:]; compatibility = [:]
         let records = sources
         auditTask = Task {
-            let inspected = await Task.detached(priority: .utility) {
-                Dictionary(uniqueKeysWithValues: records.map { ($0.sourceURL, SourceCompatibility.inspect($0)) })
-            }.value
-            guard !Task.isCancelled else { return }
-            compatibility = inspected
+            let work = Task.detached(priority: .utility) { try SourceInspection.collect(records) }
+            do {
+                let inspected = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
+                guard !Task.isCancelled else { return }
+                inspections = inspected
+                compatibility = inspected.mapValues(\.issues)
+            } catch { if !Task.isCancelled { message = "静态规则检查未完成：" + error.localizedDescription } }
         }
     }
 }
