@@ -4,6 +4,8 @@
 
 0.11.0 接入自动 WebView 请求计划、网页／跳转宿主和正文默认 webJs，统一特殊变量与字节类型校验。范围与未完成资源嗅探见 [自动网页宿主](automatic-webview.md)，设备与回归状态以 ROADMAP.md 为准。
 
+执行到 Packages／JavaImporter／importClass／importPackage／android／javax 互操作时，由明确的原生边界报告缺少 Rhino／Java 类型宿主；未知 JS 名称仍是待确认异常。此措施用于正确区分失败，不提供虚假的 Java 类或默认返回值。
+
 0.10.0 新增源／书籍／章节持久变量、分类型缓存、登录头与私有登录信息、显式登录脚本、字节解码和有界私有日志；规则状态与原实现差异见 [脚本状态与登录宿主](script-state.md)。完整回归、设备构建及真机验证状态以 ROADMAP.md 为准。
 
 0.9.0 集中补齐目录／正文汇总、提取及请求的已确认差异，持续施工和验收范围见 [兼容施工清单](compatibility-work.md)。完整构建与验证状态以 ROADMAP.md 为准。

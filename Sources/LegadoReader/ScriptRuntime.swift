@@ -282,6 +282,12 @@ enum ScriptRuntime {
         context.setObject(decode, forKeyedSubscript: "__decode" as NSString)
         context.setObject(encode, forKeyedSubscript: "__encode" as NSString)
         context.evaluateScript("""
+        ['Packages','android','javax'].forEach(function(name){
+          Object.defineProperty(globalThis,name,{configurable:true,get:function(){__unsupported('Rhino／Java 类型宿主 '+name);}});
+        });
+        ['JavaImporter','importClass','importPackage'].forEach(function(name){
+          globalThis[name]=function(){__unsupported('Rhino／Java 类型宿主 '+name);};
+        });
         var __parseContent=src, __parseBase=baseUrl;
         function __parseInput(content) {
           if(content===undefined || content===null)content=__parseContent;

@@ -85,6 +85,12 @@ extension ReaderTests {
             do { _ = try ScriptRuntime.evaluate(code, bindings:["source":["bookSourceUrl":"https://fixture.invalid"], "book": [:]]); throw NSError(domain:"missing host API silently accepted",code:1) }
             catch ScriptRuntime.ScriptError.unsupported { }
         }
+        for code in ["Packages.java.lang.String", "new JavaImporter()", "importPackage('java.util')", "android.os.Build"] {
+            do { _ = try ScriptRuntime.evaluate(code); throw NSError(domain:"Java interop reported as website/script failure",code:1) }
+            catch ScriptRuntime.ScriptError.unsupported { }
+        }
+        do { _ = try ScriptRuntime.evaluate("Packagez.java.lang.String"); throw NSError(domain:"unknown JS reference accepted",code:1) }
+        catch ScriptRuntime.ScriptError.failed { }
         do { _ = try ScriptRuntime.evaluate("1", library:#"{"lib":"https://fixture.invalid/lib.js"}"#); throw NSError(domain:"remote library silently ignored",code:1) }
         catch ScriptRuntime.ScriptError.unsupported { }
         var hostFields = fields; hostFields["ruleContent"] = ["content":"@js:java.queryTTF('x')"]
