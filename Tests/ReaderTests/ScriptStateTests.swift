@@ -25,7 +25,15 @@ extension ReaderTests {
         try check(evaluate("cache.put('fraction','12.5');cache.getInt('fraction')===null && cache.getDouble('fraction')===12.5") as? Bool == true, "typed numeric conversions reject invalid integers")
         try check(evaluate("cache.putFile('number','file');cache.get('number')==='123' && cache.getFile('number')==='file'") as? Bool == true, "file cache is separate from normal cache")
         try check(evaluate("cache.put('bytes',java.strToBytes('正文'));java.bytesToStr(cache.getByteArray('bytes'))") as? String == "正文", "signed bytes persist with their type marker")
+        try check(evaluate("cache.put('bytes-copy',cache.getFromMemory('bytes'));java.bytesToStr(cache.getByteArray('bytes-copy'))") as? String == "正文", "memory reads retain byte-array type for another cache write")
         try check(evaluate("java.bytesToStr([-1])") as? String == "�", "UTF-8 invalid bytes use replacement like Java String")
+        for code in ["java.bytesToStr([true])", "java.bytesToStr([1.5])", "java.bytesToStr([256])"] {
+            do { _ = try evaluate(code); throw NSError(domain: "invalid byte array accepted", code: 1) }
+            catch ReaderError.unsupported { }
+        }
+        var context = RuleContext(); context.bindings = bindings; context.variables = chapter
+        let node = try ReaderRules.document("{}", base: URL(string: "https://fixture.invalid")!)
+        try check(ReaderRules.string("@get:{bookName}|@get:{title}", in: node, context: context) == "书名|章名", "directive special variables match java.get")
         try check(evaluate("cache.putMemory('object',{value:'memory'});cache.getFromMemory('object').value") as? String == "memory", "memory-only JSON objects")
         try check(evaluate("cache.deleteMemory('object');cache.getFromMemory('object')===null") as? Bool == true, "memory-only deletion")
         try check(evaluate("cache.delete('number');cache.get('number')===null && cache.getFile('number')===null && cache.getFromMemory('number')===null") as? Bool == true, "cache deletion clears all associated types")
@@ -34,6 +42,8 @@ extension ReaderTests {
         try check(store.debugMessages.count == 32 && store.debugMessages.last == "line39", "debug messages are bounded and retained privately")
         do { _ = try evaluate("cache.put('bad','v',-1)"); throw NSError(domain: "negative JS TTL accepted", code: 1) }
         catch ReaderError.unsupported { }
+        do { _ = try evaluate("for(var i=0;i<513;i++)cache.get('missing')"); throw NSError(domain: "state host budget ignored", code: 1) }
+        catch ScriptRuntime.ScriptError.unsupported { }
         do { _ = try evaluate("cache.put('long','9007199254740992');cache.getLong('long')"); throw NSError(domain: "unsafe Int64 rounded", code: 1) }
         catch ReaderError.unsupported { }
         print("PASS source/book/chapter hosts, cache types, numeric bounds, byte decoding and private bounded logging")

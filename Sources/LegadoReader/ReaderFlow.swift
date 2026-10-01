@@ -61,7 +61,7 @@ enum ReaderFlow {
                 guard parts.count > 1 else { throw ReaderError.unsupported("正文替换需要 ## 或 JS 规则") }
                 for i in 1..<min(3, parts.count) {
                     if let template = try RuleTemplate.parse(parts[i]) {
-                        parts[i] = try RuleTemplate.render(template, variable: context.variables.get) { expression in
+                        parts[i] = try RuleTemplate.render(template, variable: context.variable) { expression in
                             if RuleTemplate.isRule(expression) { return try ReaderRules.string(expression, in: ReaderRules.document(normalized, base: base), context: context) }
                             return try HTMLRules.scriptString(ReaderRules.evaluateJSON(expression, result: normalized, base: base, context: context))
                         }

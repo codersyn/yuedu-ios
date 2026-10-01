@@ -81,7 +81,7 @@ extension ReaderTests {
         try check(HTMLRules.string("tag.a.0@text@js:result+'|'+String(src).includes('乙')", in:html) == "甲|true", "src is current parse input, not the preceding extracted result")
         let json = try ReaderRules.document(#"{"name":"甲","other":"乙"}"#, base:URL(string:"https://fixture.invalid")!)
         try check(ReaderRules.string("$.name@js:result+'|'+JSON.parse(src).other", in:json, context:RuleContext()) == "甲|乙", "JSON src/result remain distinct")
-        for code in ["java.webView('/x')", "java.queryTTF('x')", "book.getReadConfig()"] {
+        for code in ["java.webViewGetSource('/x')", "java.queryTTF('x')", "book.getReadConfig()"] {
             do { _ = try ScriptRuntime.evaluate(code, bindings:["source":["bookSourceUrl":"https://fixture.invalid"], "book": [:]]); throw NSError(domain:"missing host API silently accepted",code:1) }
             catch ScriptRuntime.ScriptError.unsupported { }
         }

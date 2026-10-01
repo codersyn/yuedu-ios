@@ -75,7 +75,7 @@ enum RegexRules {
                     if case .literal(let text) = part { return .literal(substitute(text)) }
                     return part
                 }
-                parts[i] = try RuleTemplate.render(literalParts, variable: context.variables.get) { code in
+                parts[i] = try RuleTemplate.render(literalParts, variable: context.variable) { code in
                     try HTMLRules.scriptString(ReaderRules.evaluateText(code, result: groups ?? [], text: "", base: base, context: context))
                 }
             } else { parts[i] = substitute(parts[i]) }

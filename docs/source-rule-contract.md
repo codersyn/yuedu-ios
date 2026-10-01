@@ -76,12 +76,12 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |JSONPath|属性、深层、通配、正负索引、索引并集、属性并集及末端映射、简单切片及常用过滤|函数、切片步长、内嵌过滤未实现；高精度数值、遍历顺序和 Java 正则仍须差分|
 |正则|替换、第四段首匹配、冒号列表连续 && 匹配与捕获组字段|复杂规则组合、Java／ICU 和类型差异仍须差分|
 |JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量|Java／Rhino 对象、作用域、动态属性、重载须分别验证|
-|变量|java.put/get、@put/@get 分层传递|source/book/chapter 自身完整方法、缓存／持久变量未实现|
-|HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组|direct get/post/head 保留重定向；完整响应 raw／同名属性、自动 WebView、重试／服务器设置仍有缺口|
+|变量|java.put/get、@put/@get 与源／书籍／章节自身变量，持久化、null 删除与分类型缓存|容量、严格 TTL、Java 对象及大值存储差异见 script-state.md；完整对象属性仍有缺口|
+|HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组、自动网页请求计划|direct get/post/head 保留重定向；完整响应 raw／同名属性、资源嗅探、重试／服务器设置仍有缺口；自动网页见 automatic-webview.md|
 |请求头与编码|静态／JS 头、单引号对象、常用中文编码|代理尚未实现，明确拒绝把 `proxy` 设置作为普通头发给网站|
 |Cookie|独立源会话、手动读写和网页确认同步，enabledCookieJar 控制自动收发|关闭自动容器仍保留显式 Cookie 头与手动宿主，不写系统共享容器|
 |JS 库|有界内联库和原格式远程 JSON 映射，按声明顺序逐库执行，源会话内缓存代码|下载／大小失败保留 jsLib 字段与原类别；共享密封作用域尚未对齐，静态提示待确认|
-|网页交互|人工 WKWebView 确认、startBrowserAwait 默认重取及第三参数 false|重取使用原 URL／已同步 Cookie；完整响应类型、自动 WebView／资源拦截、原生登录 UI／登录检测未实现|
+|网页交互|人工 WKWebView 确认、startBrowserAwait 默认重取及第三参数 false，自动网页／跳转宿主、登录头与显式 login|重取使用原 URL／已同步 Cookie；完整响应类型、资源嗅探、配置登录 UI／登录检测未实现，设备行为待验收|
 |详情／目录／正文|核心字段、全局去重／排序、formatJs、卷／VIP／已购、刷新钩子、多 URL 分页和合并后正则／JS 替换|Book 对象完整修改、标题持久化、reverseToc 设置、字体／图片／付费交互仍需补齐|
 |宿主工具|部分编码／日期／摘要／AES 工具|全部加密类、Java 标准类、压缩／文件／字体等不具备完整兼容|
 

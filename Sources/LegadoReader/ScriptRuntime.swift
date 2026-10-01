@@ -46,6 +46,11 @@ enum ScriptRuntime {
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
         var nativeError: Error?
+        var stateCalls = 0
+        func stateBudget() throws {
+            guard stateCalls < 512 else { throw ScriptError.unsupported("单次脚本变量／缓存／登录／日志宿主调用超过 512 次") }
+            stateCalls += 1
+        }
         let fail: (Error) -> Void = { [weak context] error in
             nativeError = error
             if let context { context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context) }
@@ -104,25 +109,53 @@ enum ScriptRuntime {
             }
         }
         context.setObject(browserBlock, forKeyedSubscript: "__browser" as NSString)
+        let webBlock: @convention(block) (String) -> String = { payload in
+            do {
+                guard payload.utf8.count <= 9 * 1024 * 1024,
+                      let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any], args.count == 4 else {
+                    throw ReaderError.unsupported("webView 参数格式或大小无效")
+                }
+                func optionalText(_ index: Int) throws -> String? {
+                    if args[index] is NSNull { return nil }
+                    guard let value = args[index] as? String else { throw ReaderError.unsupported("webView 参数需要字符串或 null") }
+                    return value
+                }
+                let html = try optionalText(0), address = try optionalText(1), js = try optionalText(2), pattern = try optionalText(3)
+                guard let interaction else { throw ReaderInteractionError.unavailable }
+                guard let base = URL(string: baseURL.isEmpty ? (bindings["source"] as? [String: Any])?["bookSourceUrl"] as? String ?? "" : baseURL) else { throw ReaderError.invalidURL }
+                let inline = html?.isEmpty == false ? html : nil
+                guard inline != nil || address?.isEmpty == false else { throw ReaderError.configuration("webView 需要 HTML 或 URL") }
+                let url = try BookReader.resolve(address?.isEmpty == false ? address! : base.absoluteString, base: base)
+                var request = URLRequest(url: url)
+                if let source = bindings["source"] as? [String: Any], let sourceURL = source["bookSourceUrl"] as? String,
+                   let origin = try? SourceLink.resolve(sourceURL), url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port {
+                    let headers = try ScriptHeaders.map(source: source, bindings: bindings, variables: variables, library: library,
+                        loader: libraryLoader, cookies: cookies, interaction: interaction, login: true)
+                    for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
+                }
+                return try interaction.webView(request, html: inline, options: ReaderWebOptions(javascript: js ?? "", overrideURLRegex: pattern), storage: cookies).html
+            } catch { fail(error); return "" }
+        }
+        context.setObject(webBlock, forKeyedSubscript: "__web" as NSString)
         context.setObject(toastBlock, forKeyedSubscript: "__toast" as NSString)
         let getVariable: @convention(block) (String) -> String = { key in
-            if key == "bookName", let book = bindings["book"] as? [String: Any] { return book["name"] as? String ?? "" }
-            if key == "title", let chapter = bindings["chapter"] as? [String: Any] { return chapter["title"] as? String ?? "" }
-            do { return try variables.get(key) } catch { fail(error); return "" }
+            do { try stateBudget(); return try RuleVariables.lookup(key, bindings: bindings, variables: variables) }
+            catch { fail(error); return "" }
         }
         let putVariable: @convention(block) (String, String) -> Void = { key, value in
-            do { try variables.put(key, value) }
+            do { try stateBudget(); try variables.put(key, value) }
             catch { fail(error) }
         }
         context.setObject(getVariable, forKeyedSubscript: "__getVariable" as NSString)
         context.setObject(putVariable, forKeyedSubscript: "__putVariable" as NSString)
         let state: @convention(block) (String, String, String) -> String = { owner, method, payload in
-            do { return try ScriptStateHost.call(owner, method, payload, variables: variables, bindings: bindings) }
+            do { try stateBudget(); return try ScriptStateHost.call(owner, method, payload, variables: variables, bindings: bindings) }
             catch { fail(error); return "null" }
         }
         context.setObject(state, forKeyedSubscript: "__state" as NSString)
         let headers: @convention(block) (String, String) -> String = { method, payload in
             do {
+                try stateBudget()
                 guard let source = bindings["source"] as? [String: Any] else { throw ReaderError.unsupported("缺少源请求头上下文") }
                 if method == "getHeaderMap" {
                     let headers = try ScriptHeaders.map(source: source, bindings: bindings, variables: variables,
@@ -141,7 +174,9 @@ enum ScriptRuntime {
             return text
         }
         context.setObject(loginCode, forKeyedSubscript: "__loginCode" as NSString)
-        let log: @convention(block) (String) -> Void = { variables.store.log($0) }
+        let log: @convention(block) (String) -> Void = { text in
+            do { try stateBudget(); variables.store.log(text) } catch { fail(error) }
+        }
         context.setObject(log, forKeyedSubscript: "__log" as NSString)
         let networkBlock: @convention(block) (String, String, String, String, String) -> String = { url, method, body, headers, currentBase in
             do {
@@ -321,6 +356,8 @@ enum ScriptRuntime {
           },
           toast:function(text){if(arguments.length!==1)throw new Error('java.toast 需要提示文本');__toast(String(text));},
           longToast:function(text){if(arguments.length!==1)throw new Error('java.longToast 需要提示文本');__toast(String(text));},
+          webView:function(html,url,js){if(arguments.length!==3)throw new Error('webView 需要 HTML、URL 和 JS 三个参数');return __web(JSON.stringify([html,url,js,null]));},
+          webViewGetOverrideUrl:function(html,url,js,pattern){if(arguments.length!==4 || typeof pattern!=='string' || !pattern)throw new Error('webViewGetOverrideUrl 需要 HTML、URL、JS 和跳转正则');return __web(JSON.stringify([html,url,js,pattern]));},
           log:function(value){__log(String(value));return value;},
           bytesToStr:function(bytes,charset){if(!Array.isArray(bytes))throw new Error('bytesToStr 需要字节数组');return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes),charset===undefined ? '' : String(charset)));},
           encodeURI:function(text){return encodeURI(String(text));},
@@ -360,6 +397,7 @@ enum ScriptRuntime {
           cache[method]=function(){return __stateCall('cache',method,arguments);};
         });
         cache.getByteArray=function(key){var value=__stateCall('cache','getByteArray',[String(key)]);return value===null ? null : __bytes(value);};
+        ['getMemory','getFromMemory'].forEach(function(method){cache[method]=function(key){var value=__stateCall('cache',method,[String(key)]);return value===null ? null : (value.kind==='bytes' ? __bytes(value.value) : value.value);};});
         cache.putFile=function(key,value,seconds){return __stateCall('cache','putFile',[String(key),String(value),seconds===undefined ? 0 : seconds]);};
         cache.put=function(key,value,seconds){
           var kind=value && value.__byteArray ? 'bytes' : 'string';

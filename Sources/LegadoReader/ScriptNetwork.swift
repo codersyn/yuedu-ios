@@ -36,9 +36,10 @@ final class ScriptNetwork {
         count += 1
         let requestBase = try baseURL.map(SourceLink.resolve) ?? base
         let explicit = try SourceHeaders.decode(JSONSerialization.jsonObject(with: Data(headersJSON.utf8)))
-        var request = try ReaderRequest.make(template: url, keyword: context.bindings["key"] as? String,
+        let plan = try ReaderRequest.plan(template: url, keyword: context.bindings["key"] as? String,
             page: context.bindings["page"] as? Int, base: requestBase,
             headers: method == "CONNECT" ? explicit : [:], context: context, field: "脚本请求")
+        var request = plan.request
         if method != "AUTO" && method != "CONNECT" { request.httpMethod = method }
         if method == "GET" || method == "HEAD" { request.httpBody = nil }
         if method == "POST" {
@@ -52,7 +53,22 @@ final class ScriptNetwork {
         }
         if method != "CONNECT" { for (key, value) in explicit { request.setValue(value, forHTTPHeaderField: key) } }
         request.timeoutInterval = min(15, remaining)
-        let response = try (method == "AUTO" || method == "CONNECT" ? fetch : directFetch)(request, request.timeoutInterval)
+        let response: ReaderPage
+        if let web = plan.web {
+            guard method == "AUTO" || method == "CONNECT" else { throw ReaderError.unsupported("直连 HTTP 宿主不支持 webView 选项") }
+            guard let interaction = context.interaction else { throw ReaderInteractionError.unavailable }
+            var html: String?
+            if request.httpMethod == "POST" {
+                let page = try fetch(request, request.timeoutInterval); html = page.html
+                guard page.html.utf8.count <= 8 * 1024 * 1024 - bytes else { throw ReaderError.unsupported("脚本网络响应总量超过 8 MiB") }
+                bytes += page.html.utf8.count
+                if let original = request.url, original.scheme != page.url.scheme || original.host != page.url.host || original.port != page.url.port {
+                    for key in (request.allHTTPHeaderFields ?? [:]).keys where key.lowercased() != "user-agent" { request.setValue(nil, forHTTPHeaderField: key) }
+                }
+                request.url = page.url; request.httpMethod = "GET"; request.httpBody = nil
+            }
+            response = try interaction.webView(request, html: html, options: web, storage: context.cookies, maximumWait: remaining)
+        } else { response = try (method == "AUTO" || method == "CONNECT" ? fetch : directFetch)(request, request.timeoutInterval) }
         let size = response.html.utf8.count
         guard size <= 8 * 1024 * 1024 - bytes else { throw ReaderError.unsupported("脚本网络响应总量超过 8 MiB") }
         bytes += size

@@ -22,12 +22,15 @@ public struct ReaderBrowserRequest: Identifiable {
     public let title: String
     public let cookies: [HTTPCookie]
     public let timeout: TimeInterval
+    public let web: ReaderWebOptions?
+    public let html: String?
     private let pending: () -> Bool
     public var isActive: Bool { pending() }
     fileprivate init(request: URLRequest, title: String, cookies: [HTTPCookie],
-                     timeout: TimeInterval, gate: BrowserWait) {
+                     timeout: TimeInterval, gate: BrowserWait, web: ReaderWebOptions? = nil, html: String? = nil) {
         id = UUID(); self.request = request; self.title = title; self.cookies = cookies
         self.timeout = timeout; pending = { gate.isPending }
+        self.web = web; self.html = html
     }
 }
 
@@ -43,9 +46,12 @@ public struct ReaderInteraction {
     let present: (ReaderBrowserRequest, @escaping Completion) -> Void
     let dismiss: (UUID) -> Void
     let notify: (String) -> Void
+    let automatic: ((ReaderBrowserRequest, @escaping Completion) -> Void)?
     public init(present: @escaping (ReaderBrowserRequest, @escaping Completion) -> Void,
-                dismiss: @escaping (UUID) -> Void, notify: @escaping (String) -> Void) {
+                dismiss: @escaping (UUID) -> Void, notify: @escaping (String) -> Void,
+                automatic: ((ReaderBrowserRequest, @escaping Completion) -> Void)? = nil) {
         self.present = present; self.dismiss = dismiss; self.notify = notify
+        self.automatic = automatic
     }
 }
 
@@ -75,6 +81,8 @@ final class ScriptInteraction {
     private var cancelled = false
     private var count = 0
     private var waiting: TimeInterval = 0
+    private var automaticCount = 0
+    private var automaticWaiting: TimeInterval = 0
     private let timeout: TimeInterval
     private let sourceBase: URL?
     var headers: [String: String] = [:]
@@ -130,6 +138,40 @@ final class ScriptInteraction {
         // This browser started from a source-local snapshot, never the global jar.
         for old in snapshot where !cookies.contains(where: { Self.key($0) == Self.key(old) }) { storage.deleteCookie(old) }
         for cookie in cookies { storage.setCookie(cookie) }
+        return result.page
+    }
+    func webView(_ request: URLRequest, html: String? = nil, options: ReaderWebOptions,
+                 storage: HTTPCookieStorage?, maximumWait: TimeInterval = 60) throws -> ReaderPage {
+        guard !Thread.isMainThread else { throw ReaderError.unsupported("自动网页请求不能阻塞主线程") }
+        guard let host, let automatic = host.automatic else { throw ReaderInteractionError.unavailable }
+        guard let storage, let url = request.url, (try? SourceLink.resolve(url.absoluteString)) != nil,
+              (html?.utf8.count ?? 0) <= 8 * 1024 * 1024 else { throw ReaderInteractionError.invalid }
+        _ = try SourceHeaders.decode(request.allHTTPHeaderFields)
+        let snapshot = try Self.checkedCookies(storage.cookies ?? [])
+        let gate = BrowserWait()
+        lock.lock()
+        if cancelled { lock.unlock(); throw ReaderInteractionError.cancelled }
+        if active != nil { lock.unlock(); throw ReaderInteractionError.busy }
+        let remaining = min(60 - automaticWaiting, timeout, maximumWait)
+        guard automaticCount < 8, remaining > 0 else { lock.unlock(); throw ReaderInteractionError.timedOut }
+        automaticCount += 1
+        let pending = ReaderBrowserRequest(request: request, title: "自动网页读取", cookies: snapshot,
+            timeout: remaining, gate: gate, web: options, html: html)
+        active = (pending, gate); lock.unlock()
+        let start = ProcessInfo.processInfo.systemUptime
+        defer {
+            lock.lock(); automaticWaiting += ProcessInfo.processInfo.systemUptime - start; active = nil; lock.unlock()
+            host.dismiss(pending.id)
+        }
+        automatic(pending) { gate.finish($0) }
+        let result = try gate.wait(remaining)
+        guard result.page.html.utf8.count <= 8 * 1024 * 1024,
+              (try? SourceLink.resolve(result.page.url.absoluteString)) != nil else { throw ReaderInteractionError.invalid }
+        let received = try Self.checkedCookies(result.cookies)
+        lock.lock(); defer { lock.unlock() }
+        guard !cancelled else { throw ReaderInteractionError.cancelled }
+        for old in snapshot where !received.contains(where: { Self.key($0) == Self.key(old) }) { storage.deleteCookie(old) }
+        for cookie in received { storage.setCookie(cookie) }
         return result.page
     }
     private static func key(_ cookie: HTTPCookie) -> String { cookie.domain + "\n" + cookie.path + "\n" + cookie.name }

@@ -75,7 +75,7 @@ public final class ScriptStateStore {
                     case "string": guard object is String else { throw ReaderError.configuration("脚本状态字符串类型无效") }
                     case "null": guard object is NSNull else { throw ReaderError.configuration("脚本状态删除标记无效") }
                     case "bytes":
-                        guard let bytes = object as? [Int], bytes.allSatisfy({ (-128...255).contains($0) }) else { throw ReaderError.configuration("脚本状态字节类型无效") }
+                        _ = try ScriptBytes.values(object)
                     default: break
                     }
                 }

@@ -33,8 +33,7 @@ enum ScriptUtilities {
             guard let data = input.data(using: try ReaderRequest.encoding(option.isEmpty ? "utf-8" : option)) else { throw ReaderError.encoding }
             value = data.map { Int(Int8(bitPattern: $0)) }
         case "bytesToStr":
-            guard let bytes = try JSONSerialization.jsonObject(with: Data(input.utf8)) as? [Int],
-                  bytes.allSatisfy({ (-128...255).contains($0) }) else { throw ReaderError.unsupported("字节数组格式或范围无效") }
+            let bytes = try ScriptBytes.values(JSONSerialization.jsonObject(with: Data(input.utf8)))
             let data = Data(bytes.map { UInt8(truncatingIfNeeded: $0) })
             let encoding = try ReaderRequest.encoding(option.isEmpty ? "utf-8" : option)
             if encoding == .utf8 { value = String(decoding: data, as: UTF8.self) }

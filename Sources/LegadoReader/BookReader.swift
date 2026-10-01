@@ -149,7 +149,7 @@ public struct BookReader {
         switch stage {
         case .search: hooks = []
         case .chapters: hooks = []
-        case .content: hooks = [("ruleContent", ["webJs", "sourceRegex"])]
+        case .content: hooks = [("ruleContent", ["sourceRegex"])]
         }
         for (group, keys) in hooks {
             for key in keys where !(try rule(group, key)).isEmpty { throw ReaderError.rule(group + "." + key, ReaderError.unsupported("此阶段宿主／章节属性尚未实现")) }
@@ -194,9 +194,9 @@ public struct BookReader {
             library: ctx.library, loader: ctx.libraryLoader, cookies: ctx.cookies, interaction: ctx.interaction, login: true)
     }
 
-    private func request(_ link: ReaderLink, context: RuleContext, field: String) throws -> URLRequest {
+    private func request(_ link: ReaderLink, context: RuleContext, field: String) throws -> ReaderRequestPlan {
         do {
-            return try ReaderRequest.make(template: link.template, base: link.base,
+            return try ReaderRequest.plan(template: link.template, base: link.base,
                 headers: headers(context: context), context: context, field: field)
         } catch { throw ReaderError.rule(field, error) }
     }
@@ -220,10 +220,29 @@ public struct BookReader {
         } catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
-    private func fetchPage(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
+    private func fetchNative(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
         try Task.checkCancellation()
         if let fetch { return try await fetch(request) }
         return try await Self.download(request, cookieStorage: automaticCookies ? context.cookies : nil)
+    }
+    private func fetchPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String = "") async throws -> ReaderPage {
+        guard let web = plan.web else { return try await fetchNative(plan.request, context: context) }
+        try Task.checkCancellation()
+        let options = try ReaderWebOptions(javascript: web.javascript.isEmpty ? webScript : web.javascript,
+                                           delayMilliseconds: web.delayMilliseconds)
+        var request = plan.request; var html: String?
+        if request.httpMethod == "POST" {
+            let page = try await fetchNative(request, context: context)
+            html = page.html
+            if let original = request.url, original.scheme != page.url.scheme || original.host != page.url.host || original.port != page.url.port {
+                for key in (request.allHTTPHeaderFields ?? [:]).keys where key.lowercased() != "user-agent" { request.setValue(nil, forHTTPHeaderField: key) }
+            }
+            request.url = page.url; request.httpMethod = "GET"; request.httpBody = nil
+        }
+        guard let interaction = context.interaction else { throw ReaderInteractionError.unavailable }
+        let page = try interaction.webView(request, html: html, options: options, storage: context.cookies)
+        guard (200...299).contains(page.status) else { throw SourceDownloadError.status(page.status) }
+        return page
     }
 
     private func rule(_ group: String, _ key: String) throws -> String {
@@ -271,8 +290,8 @@ public struct BookReader {
         ctx.bindings["key"] = keyword
         ctx.bindings["page"] = page
         ctx = try readingContext(context: ctx)
-        let request = try ReaderRequest.search(template: template, keyword: keyword, page: page,
-            base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx)
+        let request = try ReaderRequest.plan(template: template, keyword: keyword, page: page,
+            base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx, field: "searchUrl")
         let response = try await fetchPage(request, context: ctx)
         let root = RuleNode.page(response.html, response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)
@@ -350,12 +369,13 @@ public struct BookReader {
             let pageRequest: URLRequest
             let page: ReaderPage
             if cursor == 0 && (tocLink == nil || tocLink?.template == detail.url.absoluteString) {
-                pageRequest = detailRequest; page = detail
+                pageRequest = detailRequest.request; page = detail
             } else {
                 guard let tocLink else { throw ReaderError.invalidURL }
-                pageRequest = try request(tocLink, context: ctx, field: requestField)
+                let plan = try request(tocLink, context: ctx, field: requestField)
+                pageRequest = plan.request
                 guard !visited.contains(ReaderRequestIdentity(pageRequest)) else { throw ReaderError.paginationLimit }
-                page = try await fetchPage(pageRequest, context: ctx)
+                page = try await fetchPage(plan, context: ctx)
             }
             guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
             let document = RuleNode.page(page.html, page.url)
@@ -417,8 +437,8 @@ public struct BookReader {
             guard cursor < 10 else { throw ReaderError.paginationLimit }
             let (contentLink, follow, requestField) = queue[cursor]
             let pageRequest = try request(contentLink, context: ctx, field: requestField)
-            guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
-            let page = try await fetchPage(pageRequest, context: ctx)
+            guard visited.insert(ReaderRequestIdentity(pageRequest.request)).inserted else { throw ReaderError.paginationLimit }
+            let page = try await fetchPage(pageRequest, context: ctx, webScript: rule("ruleContent", "webJs"))
             base = page.url
             let document = RuleNode.page(page.html, page.url)
             if cursor == 0 {

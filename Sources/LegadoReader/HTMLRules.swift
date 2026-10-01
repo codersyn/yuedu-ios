@@ -171,7 +171,7 @@ public enum HTMLRules {
         if let template = try RuleTemplate.parse(rule) {
             guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
             var nested = context; nested.depth += 1
-            return try RuleTemplate.render(template, variable: context.variables.get) { expression in
+            return try RuleTemplate.render(template, variable: context.variable) { expression in
                 if RuleTemplate.isRule(expression) { return try string(expression, in: root, context: nested) }
                 return try scriptString(evaluate(expression, result: root.outerHtml(), root: root, context: nested))
             }

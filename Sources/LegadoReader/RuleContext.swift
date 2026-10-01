@@ -12,6 +12,9 @@ public struct RuleContext {
     var network: ScriptNetwork?
     var cookies: HTTPCookieStorage?
     var interaction: ScriptInteraction?
+    func variable(_ key: String) throws -> String {
+        try RuleVariables.lookup(key, bindings: bindings, variables: variables)
+    }
     public init() {}
 }
 

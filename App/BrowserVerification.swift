@@ -5,6 +5,7 @@ import WebKit
 final class ReaderBrowserController: ObservableObject {
     @Published var session: ReaderBrowserSession?
     @Published var notice = ""
+    private var automaticSessions: [UUID: ReaderAutomaticBrowser] = [:]
     var interaction: ReaderInteraction {
         ReaderInteraction(present: { [weak self] request, completion in
             DispatchQueue.main.async {
@@ -14,11 +15,18 @@ final class ReaderBrowserController: ObservableObject {
             }
         }, dismiss: { [weak self] id in
             DispatchQueue.main.async {
+                if let automatic = self?.automaticSessions.removeValue(forKey: id) { automatic.cancel(); return }
                 guard self?.session?.id == id else { return }
                 self?.session?.cancel(); self?.session = nil
             }
         }, notify: { [weak self] text in
             DispatchQueue.main.async { self?.notice = text }
+        }, automatic: { [weak self] request, completion in
+            DispatchQueue.main.async {
+                guard let self, request.isActive else { completion(.failure(ReaderInteractionError.cancelled)); return }
+                guard self.session == nil, self.automaticSessions.count < 2 else { completion(.failure(ReaderInteractionError.busy)); return }
+                self.automaticSessions[request.id] = ReaderAutomaticBrowser(request: request, completion: completion)
+            }
         })
     }
 }

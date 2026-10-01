@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.10.0-core-1"
+    public static let engineRevision = "0.11.0-core-1"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -75,7 +75,10 @@ public enum SourceCompatibility {
                         }
                     } catch { add(field, kind(error), error.localizedDescription) }
                 }
-                let unsupportedFields = group == "ruleContent" ? ["webJs", "sourceRegex", "imageDecode", "payAction"] : []
+                let unsupportedFields = group == "ruleContent" ? ["sourceRegex", "imageDecode", "payAction"] : []
+                if group == "ruleContent", let value = values["webJs"] as? String, !value.isEmpty {
+                    add("ruleContent.webJs", .review, "网页 JS 仅在请求启用 webView 时执行；实际网页与设备行为需实测")
+                }
                 for key in unsupportedFields {
                     if let value = values[key], !(value is NSNull), (value as? String)?.isEmpty != true {
                         add(group + "." + key, .unsupported, "此阶段的宿主／属性／交互尚未实现")
@@ -113,6 +116,7 @@ public enum SourceCompatibility {
                     for key in options.keys.sorted() where !ReaderRequest.supportedOptions.contains(key) {
                         add(field + "." + key, .unsupported, "请求选项尚未实现")
                     }
+                    if options["webView"] != nil { add(field + ".webView", .review, "自动网页请求需要 iOS WebView 宿主及真实网页验证；静态无问题不代表通过") }
                 }
             } catch {
                 if let header = error as? SourceHeaders.HeaderError, case .unsupportedProxy = header {

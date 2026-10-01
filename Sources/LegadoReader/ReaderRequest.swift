@@ -5,7 +5,7 @@ import LegadoImport
 #endif
 
 enum ReaderRequest {
-    static let supportedOptions: Set<String> = ["method", "body", "headers", "charset", "js"]
+    static let supportedOptions: Set<String> = ["method", "body", "headers", "charset", "js", "webView", "webJs", "webViewDelayTime"]
     private static let optionMarker = try! NSRegularExpression(pattern: #",\s*(?=\{)"#)
     private static let pageMarker = try! NSRegularExpression(pattern: #"<([^<>]*?)>"#)
 
@@ -43,6 +43,10 @@ enum ReaderRequest {
 
     static func make(template: String, keyword: String? = nil, page: Int? = nil, base: URL,
                      headers: [String: String], context: RuleContext = RuleContext(), field: String) throws -> URLRequest {
+        try plan(template: template, keyword: keyword, page: page, base: base, headers: headers, context: context, field: field).request
+    }
+    static func plan(template: String, keyword: String? = nil, page: Int? = nil, base: URL,
+                     headers: [String: String], context: RuleContext = RuleContext(), field: String) throws -> ReaderRequestPlan {
         guard template.utf8.count <= 1024 * 1024 else { throw ReaderError.unsupported(field + " 请求规则超过 1 MiB") }
         if let page, page < 1 { throw ReaderError.configuration(field + " 页码须大于零") }
         var bindings = context.bindings
@@ -78,7 +82,7 @@ enum ReaderRequest {
         func expand(_ text: String, encodedKey: Bool = true) throws -> String {
             var value = text
             if let parts = try RuleTemplate.parse(text) {
-                value = try RuleTemplate.render(parts, variable: { try context.variables.get($0) }) { code in
+                value = try RuleTemplate.render(parts, variable: context.variable) { code in
                     if code == "key" { return encodedKey ? escaped : keyword ?? "" }
                     if code == "page" { return page.map(String.init) ?? "" }
                     let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction)
@@ -146,6 +150,24 @@ enum ReaderRequest {
                 network: context.network, cookies: context.cookies, interaction: context.interaction)
             if let result, !(result is NSNull) { request.url = try BookReader.resolve(HTMLRules.scriptString(result), base: base) }
         }
-        return request
+        let enabled: Bool
+        if let value = options["webView"], !(value is NSNull) {
+            if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { enabled = number.boolValue }
+            else if let text = value as? String { enabled = text != "" && text != "false" }
+            else { enabled = true }
+        } else { enabled = false }
+        var web: ReaderWebOptions?
+        if enabled {
+            let delay: Int
+            if let value = options["webViewDelayTime"], !(value is NSNull) {
+                if let text = value as? String, let parsed = Int(text) { delay = parsed }
+                else if let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                        number.doubleValue.isFinite, number.doubleValue.rounded() == number.doubleValue,
+                        number.doubleValue >= Double(Int32.min), number.doubleValue <= Double(Int32.max) { delay = number.intValue }
+                else { throw ReaderError.configuration(field + ".webViewDelayTime 需要整数毫秒") }
+            } else { delay = 0 }
+            web = try ReaderWebOptions(javascript: stringOption("webJs"), delayMilliseconds: delay)
+        }
+        return ReaderRequestPlan(request: request, web: web)
     }
 }

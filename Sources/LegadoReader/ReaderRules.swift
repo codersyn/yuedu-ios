@@ -162,7 +162,7 @@ enum ReaderRules {
                 guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
                 var nested = context; nested.depth += 1
                 let raw = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
-                return try RuleTemplate.render(template, variable: context.variables.get) { expression in
+                return try RuleTemplate.render(template, variable: context.variable) { expression in
                     if RuleTemplate.isRule(expression) { return try string(expression, in: node, context: nested) }
                     return try HTMLRules.scriptString(evaluateJSON(expression, result: raw, base: base, context: nested))
                 }

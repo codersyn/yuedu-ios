@@ -28,4 +28,6 @@ source.login 执行配置的 login 函数，保留函数缺失／脚本错误；
 
 java.bytesToStr 提供默认 UTF-8 和现有编码的解码，UTF-8 错误字节使用替换字符；其他编码无效数据明确拒绝。java.log 返回原 JS 值，仅保留最近 32 条、每条最多 2048 字符的私有内存消息，不打印到公共日志；Java logType 仍未实现。longToast 使用现有提示宿主，没有 Android 消息时长语义。
 
+0.11.0 统一 java.get 与 @get 的 bookName/title 特殊值，并拒绝字节数组中的 Boolean／小数／超范围值；内存读回字节仍保留类型。每次脚本的变量、缓存、登录头及日志宿主共限 512 次，超限明确报告执行边界。
+
 验证入口与当前结果见 ROADMAP.md；本机存储检查、完整阅读回归、iPhone 构建和设备验收分别记录。

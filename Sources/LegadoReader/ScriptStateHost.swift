@@ -89,9 +89,7 @@ enum ScriptStateHost {
                 guard args.count >= 3, args.count <= 5, let kind = args[1] as? String,
                       ["string", "bytes", "json"].contains(kind) else { throw ReaderError.unsupported("缓存值类型不受支持") }
                 if kind == "bytes" {
-                    guard let bytes = args[2] as? [Int], bytes.allSatisfy({ (-128...255).contains($0) }) else {
-                        throw ReaderError.unsupported("缓存字节值超出范围")
-                    }
+                    _ = try ScriptBytes.values(args[2])
                 }
                 let value = try ScriptStateStore.value(args[2], kind: kind)
                 if method == "put" { try store.write(kind == "bytes" ? "cacheBytes" : "cache", key, value: value, seconds: seconds(3)) }
@@ -101,7 +99,10 @@ enum ScriptStateHost {
                 try store.write("cacheFile", key, value: ScriptStateStore.value(text(1)), seconds: seconds(2))
             case "getFile": result = try ScriptStateStore.object(store.read("cacheFile", key))
             case "getByteArray": result = try ScriptStateStore.object(store.read("cacheBytes", key))
-            case "getFromMemory", "getMemory": result = try ScriptStateStore.object(store.read("cacheMemory", key, memoryOnly: true))
+            case "getFromMemory", "getMemory":
+                if let value = try store.read("cacheMemory", key, memoryOnly: true) {
+                    result = ["kind":value.kind, "value":try ScriptStateStore.object(value)]
+                }
             case "get", "getInt", "getLong", "getDouble", "getFloat":
                 let value = try ScriptStateStore.object(store.read("cache", key))
                 if method == "get" { result = value }

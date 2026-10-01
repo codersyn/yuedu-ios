@@ -15,6 +15,11 @@ final class RuleVariables {
         self.owner = owner; self.namespace = namespace
     }
     func scope(_ owner: String) -> RuleVariables? { self.owner == owner ? self : parent?.scope(owner) }
+    static func lookup(_ key: String, bindings: [String: Any], variables: RuleVariables) throws -> String {
+        if key == "bookName", let book = bindings["book"] as? [String: Any] { return book["name"] as? String ?? "" }
+        if key == "title", let chapter = bindings["chapter"] as? [String: Any] { return chapter["title"] as? String ?? "" }
+        return try variables.get(key)
+    }
     func own(_ key: String) throws -> String {
         lock.lock(); defer { lock.unlock() }
         if let namespace {
