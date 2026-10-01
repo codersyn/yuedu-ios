@@ -30,7 +30,7 @@ enum RulePipeline {
             base = url
             let input = try prefix.isEmpty ? element.outerHtml() : ReaderRules.string(prefix, in: node, context: context)
             output = try HTMLRules.evaluate(code, result: input, root: element, context: context)
-        case .json(let value, let url):
+        case .json(let value, let url, _):
             base = url
             let input = try prefix.isEmpty
                 ? String(decoding: JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)

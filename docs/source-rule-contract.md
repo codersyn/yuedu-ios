@@ -60,7 +60,9 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 0.8.1 已实现的请求兼容范围：复用请求解析器处理搜索、书籍详情、目录和正文链接，保留原始请求选项及提取时基址，不在显示书籍／章节时执行链接脚本。支持已有 GET／POST、单引号选项、请求头、字符串／JSON 请求体，并核对内嵌表达式、搜索页码选择和选项 js 的执行顺序。请求身份同时包含地址、方法和请求体，避免将同一 POST 端点的不同章节误去重；失败保留原始字段与类别。未知请求选项、自动 WebView、重试／服务器设置及完整 Rhino URL 脚本链仍单独报告边界。验收使用生产完整阅读检测、普通 GET 回归、分页循环、取消和非法／超限输入；仅源码检查或包构建不代表站点全部可用；40 组完整回归、真实阅友抽查及 iPhone 构建已通过，交付与真机状态见 ROADMAP.md。
 
-0.8.0 核对本参考版本的 Jayway JSONPath 2.10.0 与 Rhino 1.8.1，补齐常用过滤、递归过滤、存在／空值、比较／逻辑／集合组合及 getString/getStringList 的常用参数。过滤器采用有界解析器，不通过 eval 执行表达式；未知函数和切片步长仍拒绝，ICU 与 Java 正则不宣称全部等价。验证包含类型差异、缺失与 null、嵌套括号／引号、完整两章流程、无效输入和操作上限。
+0.8.0 接入常用过滤和 getString/getStringList 参数；0.13.0 使用原 Jayway JSONPath 2.10.0 及固定 Maven 依赖实际执行自产输入，补齐函数、嵌套过滤和递归括号，并核对空值、负切片、对象顺序及链式行为。原 ArraySliceOperation 只读取前两个字段并忽略后续数值，不能将第三字段当作本项目缺失的步长。输入／原输出位于 Tests/ReaderTests/JSONPathReferenceCases.json，校验锁位于 JSONPathReference.lock.json，重跑入口为 scripts/check-jsonpath-reference.py；参考 JAR 仅用于开发测试。不存在的原函数是规则配置错误，响应类型／空值和未实现类型仍分别记录；ICU 与 Java 正则、完整应用级 Android 行为不由该对照证明。
+
+固定 [JsonSmartJsonProvider](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/spi/json/JsonSmartJsonProvider.java) 默认使用 DEFAULT_ORDERED；已核对所运行 JAR 的字节码，JSON 文本及 createMap 保留插入顺序，不能套入 HashMap 桶顺序。AnalyzeByJSonPath.getString 仅对外层 List 连接换行；getStringList 将各项各自 toString，null 为 null，Map 是键值表示，JSONArray 是 JSON，keys 返回的 Set 是集合表示。getList 仅接受 ArrayList；getObject 保留整个结果。原组合跳过空分支，%% 的长度取首个非空列表，getList 交错时跳过 null 项。完整 Java 数值文本和任意原宿主类型另行验收。
 
 远程 jsLib 以 SharedJsScope.kt 的 JSON 名称到 URL 映射为依据，保持声明顺序、逐库执行；单个 HTTP URL 字符串不按远程库格式改写。下载与代码缓存仅限当前书源会话，无源请求头或 Cookie，失败不退化为空库；最多 8 项、每个阅读器 8 次下载尝试、每次最多 10 秒、一次解析下载窗口 30 秒、缓存代码合计 256 KiB。默认下载器对声明和流式大小提前取消。每次规则仍创建 VM，共享密封 Rhino 作用域保持待确认。动态 header 可在网络宿主建立前加载库；不以下载能力冒充完整 Rhino 实现。
 
@@ -73,7 +75,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |阶段对象／JSON 字符串|已有；保留导入原字段|类型不对为配置问题；解析器不能确认的文本为待确认|
 |默认／CSS|已有常用选择器；`@@` 默认解析，含 [] 区间／步长／排除|区间含两端；点后冒号按多索引，复杂混合组合须差分|
 |XPath|系统 XPath 1.0，受限操作；不是 JsoupXpath 的全部扩展|未知函数／执行限制为引擎边界|
-|JSONPath|属性、深层、通配、正负索引、索引并集、属性并集及末端映射、简单切片及常用过滤|函数、切片步长、内嵌过滤未实现；高精度数值、遍历顺序和 Java 正则仍须差分|
+|JSONPath|属性、深层／递归括号、索引／属性并集、原切片、常用／嵌套过滤及固定函数，原版实际输出对照|JSON 文本保留 DEFAULT_ORDERED 提供器插入顺序；程序生成对象顺序、宽松参数、高精度及 Java 正则仍有边界，不宣称全量等价|
 |正则|替换、第四段首匹配、冒号列表连续 && 匹配与捕获组字段|复杂规则组合、Java／ICU 和类型差异仍须差分|
 |JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量|Java／Rhino 对象、作用域、动态属性、重载须分别验证|
 |变量|java.put/get、@put/@get 与源／书籍／章节自身变量，持久化、null 删除与分类型缓存|容量、严格 TTL、Java 对象及大值存储差异见 script-state.md；完整对象属性仍有缺口|

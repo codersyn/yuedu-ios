@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.12.1-core-1"
+    public static let engineRevision = "0.13.0-core-1"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],

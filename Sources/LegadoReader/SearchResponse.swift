@@ -25,7 +25,7 @@ enum SearchResponse {
         switch node {
         case .page(let text, let base): return try checkEmpty(ReaderRules.document(text, base: base), rule: rule)
         case .captures: throw SearchResponseError.unmatched
-        case .json(let value, _):
+        case .json(let value, _, _):
             if let error = apiFailure(value) { throw error }
             if try hasEmptyArray(rule, value: value) { return }
         case .html(let root):

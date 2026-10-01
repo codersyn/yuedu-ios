@@ -49,7 +49,9 @@ extension ReaderTests {
         try check(rows?.count == 2 && rows?[0]["name"] as? String == "甲" && rows?[1].count == 1, "indefinite parent path produces one merged map per object")
         try check(JSONPath.selectsEmptyArray("$.items[?(@.id < 0)]", in: object), "real filtered empty result is recognized")
         try check(!JSONPath.selectsEmptyArray("$.absent[?(@.id < 0)]", in: object), "missing response branch is not a legitimate empty result")
-        for path in ["$.items[?(@.id ==)]", "$.items[?(@.id + 1)]", "$.items[?(@.tags.length() > 0)]", "$.items[?(@.name =~ /x/unknown)]", "$.items[0:3:2]"] {
+        try check(JSONPath.query("$.items[?(@.tags.length() > 0)].id", in: object) as? [Int] == [1, 2], "array length function inside filter")
+        try check(JSONPath.query("$.items[0:3:2].id", in: object) as? [Int] == [1, 2, 3], "original slice parser ignores additional numeric fields")
+        for path in ["$.items[?(@.id ==)]", "$.items[?(@.id + 1)]", "$.items[?(@.name =~ /x/unknown)]"] {
             do { _ = try JSONPath.query(path, in: object, cache: cache); throw NSError(domain: "unsupported filter accepted", code: 1) }
             catch ReaderError.unsupported { }
         }

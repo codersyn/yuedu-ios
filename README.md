@@ -26,7 +26,7 @@ URL 支持普通文本与 `<js>…</js>`／`@js:` 连续段及 `@result` 传递�
 
 冒号正则列表支持连续 `&&` 匹配、捕获组和 `$1` 等后续字段取值；保持原始响应文本，不先经 HTML 重写。默认选择器方括号区间包含末端，支持正负索引、步长和排除；点后冒号仍表示多个索引。JSONPath 末端多属性选择返回合并对象，缺失属性略过、显式 null 保留；复杂 Jayway／Java 正则行为仍须分别验证。
 
-JSONPath 支持常用过滤：存在／null、比较、逻辑、集合和递归过滤。`java.getString(rule, Boolean)` 的第二参数控制 HTML 4 实体解码，URL 参数位于第三位；getString/getStringList 可使用显式 HTML／JSON 文本，简单对象内容按直接键访问。字符串列表保留项内换行，URL 列表去重。复杂对象宿主、JSONPath 函数／步长等边界见引擎说明。
+JSONPath 支持常用过滤、嵌套路径过滤，以及固定 Jayway 的 length／size、数值聚合、concat／append、keys、first／last／index 函数。JSON 文本和多属性选择保留原提供器的键插入顺序；程序生成对象的原顺序仍有边界。字符串／列表转换保留 null、嵌套数组／对象、集合及数字文本类型。切片沿用固定版本行为，第三段数值不会作为步长执行。`java.getString(rule, Boolean)` 的第二参数控制 HTML 4 实体解码，URL 参数位于第三位；getString/getStringList 可使用显式 HTML／JSON 文本，简单对象内容按直接键访问。字符串列表保留项内换行，URL 列表去重。复杂对象宿主与其余解析器边界见引擎说明。
 
 `jsLib` 支持内联代码及原阅读的名称到远程 HTTP／HTTPS URL 的 JSON 映射，按声明顺序执行。代码下载有大小、次数和时长限制，并在当前书源阅读会话内缓存；每次规则仍使用新的脚本 VM。规则语法缓存不保存书籍响应，检测信息在后台计算，原始书源规则保留。
 
@@ -48,6 +48,8 @@ URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGe
 bash scripts/check-import.sh
 python3 scripts/check-library.py
 ```
+
+完整阅读回归包含自产 JSONPath 输入及固定原版解析器输出，不需要 Java。重新核对参考结果时，使用现有 JDK 17 或更新版本运行 `python3 scripts/check-jsonpath-reference.py --download --java-home /absolute/path/to/jdk`；只下载校验和固定的开发测试 JAR 到项目临时目录，不进入 iOS 应用运行链。
 
 脚本编译库、检查程序和审查工具，运行断言检查；产物放在 `.tmp/import-tests/direct/`。不安装依赖或改动系统。使用直接编译路径是为了兼容缺少 XCTest／SwiftPM 模块的当前环境。
 

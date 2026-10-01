@@ -28,10 +28,12 @@ extension ReaderTests {
         let filterTemplate = "/book/{{$.items[?(@.enabled == true)].book_id}}"
         try ReaderRules.validate(filterTemplate)
         try check(ReaderRules.string(filterTemplate, in: filtered, context: RuleContext()) == "/book/123", "supported JSONPath filters work inside field templates")
-        for invalid in ["{{}}", "{{   }}", "a{{$.id", "{{'broken}}", "{{({a:1)}}", "{{$.x[?(@.id.length())]}}", "{$.id", "{$.}"] {
+        for invalid in ["{{}}", "{{   }}", "a{{$.id", "{{'broken}}", "{{({a:1)}}", "{{$.x[?(@.id + 1)]}}", "{$.id"] {
             do { try ReaderRules.validate(invalid); throw NSError(domain: "Malformed template accepted", code: 1) }
             catch ReaderError.unsupported { }
         }
+        do { try ReaderRules.validate("{$.}"); throw NSError(domain: "empty JSONPath property accepted", code: 1) }
+        catch ReaderError.configuration { }
         do {
             _ = try ReaderRules.string("{{throw new Error('fixture failure')}}", in: node, context: RuleContext())
             throw NSError(domain: "Template JS failure swallowed", code: 1)

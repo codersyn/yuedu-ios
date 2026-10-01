@@ -1,0 +1,3003 @@
+[
+  {
+    "id": "case-0",
+    "path": "$",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      {
+        "texts": [
+          "甲",
+          "乙",
+          3,
+          null,
+          true
+        ],
+        "limit": 2,
+        "mixed": [
+          1,
+          "x",
+          true,
+          null,
+          3
+        ],
+        "text": "abc",
+        "items": [
+          {
+            "children": [
+              {
+                "v": 1
+              }
+            ],
+            "id": 1,
+            "tags": [
+              "a"
+            ]
+          },
+          {
+            "children": [
+              {
+                "v": 3
+              }
+            ],
+            "id": 2,
+            "tags": []
+          },
+          {
+            "children": [],
+            "id": 3,
+            "tags": [
+              "b",
+              "c"
+            ]
+          }
+        ],
+        "nested": {
+          "a": 3,
+          "inner": {
+            "a": 2
+          }
+        },
+        "nums": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "empty": [],
+        "object": {
+          "a": 1,
+          "b": null
+        }
+      }
+    ],
+    "strings": [
+      "{texts=[\"甲\",\"乙\",3,null,true], limit=2, mixed=[1,\"x\",true,null,3], text=abc, items=[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}], nested={a=3, inner={a=2}}, nums=[1,2,3,4], empty=[], object={a=1, b=null}}"
+    ],
+    "string": "{texts=[\"甲\",\"乙\",3,null,true], limit=2, mixed=[1,\"x\",true,null,3], text=abc, items=[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}], nested={a=3, inner={a=2}}, nums=[1,2,3,4], empty=[], object={a=1, b=null}}",
+    "elements": []
+  },
+  {
+    "id": "case-1",
+    "path": "$.nums",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "string": "1\n2\n3\n4",
+    "elements": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "case-2",
+    "path": "$.missing",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "case-3",
+    "path": "$.items[*].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-4",
+    "path": "$.items[?(@.id>=2)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2,
+      3
+    ],
+    "strings": [
+      "2",
+      "3"
+    ],
+    "string": "2\n3",
+    "elements": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-5",
+    "path": "$.items[?(@.tags.length()>0)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      3
+    ],
+    "strings": [
+      "1",
+      "3"
+    ],
+    "string": "1\n3",
+    "elements": [
+      1,
+      3
+    ]
+  },
+  {
+    "id": "case-6",
+    "path": "$.items[?(@.children[?(@.v>2)])].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-7",
+    "path": "$.items[?(@.children[?(@.v>2)].length()>0)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-8",
+    "path": "$.items[?(@.id==$.nums.first())].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": [
+      1
+    ]
+  },
+  {
+    "id": "case-9",
+    "path": "$.items[?(@.tags.size()==0)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2
+    ],
+    "strings": [
+      "2"
+    ],
+    "string": "2",
+    "elements": [
+      2
+    ]
+  },
+  {
+    "id": "case-10",
+    "path": "$..a",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3,
+      2,
+      1
+    ],
+    "strings": [
+      "3",
+      "2",
+      "1"
+    ],
+    "string": "3\n2\n1",
+    "elements": [
+      3,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "case-11",
+    "path": "$..['a','b']",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      {
+        "a": 1,
+        "b": null
+      }
+    ],
+    "strings": [
+      "{a=1, b=null}"
+    ],
+    "string": "{a=1, b=null}",
+    "elements": [
+      {
+        "a": 1,
+        "b": null
+      }
+    ]
+  },
+  {
+    "id": "case-12",
+    "path": "$..[0]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "甲",
+      1,
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "b",
+      1
+    ],
+    "strings": [
+      "甲",
+      "1",
+      "{children=[{\"v\":1}], id=1, tags=[\"a\"]}",
+      "{v=1}",
+      "a",
+      "{v=3}",
+      "b",
+      "1"
+    ],
+    "string": "甲\n1\n{children=[{\"v\":1}], id=1, tags=[\"a\"]}\n{v=1}\na\n{v=3}\nb\n1",
+    "elements": [
+      "甲",
+      1,
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "b",
+      1
+    ]
+  },
+  {
+    "id": "case-13",
+    "path": "$..[-1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      true,
+      3,
+      {
+        "children": [],
+        "id": 3,
+        "tags": [
+          "b",
+          "c"
+        ]
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "c",
+      4
+    ],
+    "strings": [
+      "true",
+      "3",
+      "{children=[], id=3, tags=[\"b\",\"c\"]}",
+      "{v=1}",
+      "a",
+      "{v=3}",
+      "c",
+      "4"
+    ],
+    "string": "true\n3\n{children=[], id=3, tags=[\"b\",\"c\"]}\n{v=1}\na\n{v=3}\nc\n4",
+    "elements": [
+      true,
+      3,
+      {
+        "children": [],
+        "id": 3,
+        "tags": [
+          "b",
+          "c"
+        ]
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "c",
+      4
+    ]
+  },
+  {
+    "id": "case-14",
+    "path": "$..[0,1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "甲",
+      "乙",
+      1,
+      "x",
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "children": [
+          {
+            "v": 3
+          }
+        ],
+        "id": 2,
+        "tags": []
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "b",
+      "c",
+      1,
+      2
+    ],
+    "strings": [
+      "甲",
+      "乙",
+      "1",
+      "x",
+      "{children=[{\"v\":1}], id=1, tags=[\"a\"]}",
+      "{children=[{\"v\":3}], id=2, tags=[]}",
+      "{v=1}",
+      "a",
+      "{v=3}",
+      "b",
+      "c",
+      "1",
+      "2"
+    ],
+    "string": "甲\n乙\n1\nx\n{children=[{\"v\":1}], id=1, tags=[\"a\"]}\n{children=[{\"v\":3}], id=2, tags=[]}\n{v=1}\na\n{v=3}\nb\nc\n1\n2",
+    "elements": [
+      "甲",
+      "乙",
+      1,
+      "x",
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "children": [
+          {
+            "v": 3
+          }
+        ],
+        "id": 2,
+        "tags": []
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "b",
+      "c",
+      1,
+      2
+    ]
+  },
+  {
+    "id": "case-15",
+    "path": "$..[0:2]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "甲",
+      "乙",
+      1,
+      "x",
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "children": [
+          {
+            "v": 3
+          }
+        ],
+        "id": 2,
+        "tags": []
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "b",
+      "c",
+      1,
+      2
+    ],
+    "strings": [
+      "甲",
+      "乙",
+      "1",
+      "x",
+      "{children=[{\"v\":1}], id=1, tags=[\"a\"]}",
+      "{children=[{\"v\":3}], id=2, tags=[]}",
+      "{v=1}",
+      "a",
+      "{v=3}",
+      "b",
+      "c",
+      "1",
+      "2"
+    ],
+    "string": "甲\n乙\n1\nx\n{children=[{\"v\":1}], id=1, tags=[\"a\"]}\n{children=[{\"v\":3}], id=2, tags=[]}\n{v=1}\na\n{v=3}\nb\nc\n1\n2",
+    "elements": [
+      "甲",
+      "乙",
+      1,
+      "x",
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "children": [
+          {
+            "v": 3
+          }
+        ],
+        "id": 2,
+        "tags": []
+      },
+      {
+        "v": 1
+      },
+      "a",
+      {
+        "v": 3
+      },
+      "b",
+      "c",
+      1,
+      2
+    ]
+  },
+  {
+    "id": "case-16",
+    "path": "$.nums[0:3:2]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-17",
+    "path": "$.nums[0:3:-1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-18",
+    "path": "$.nums[:]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "case-19",
+    "path": "$.nums[-10:2]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3,
+      4,
+      1,
+      2
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "1",
+      "2"
+    ],
+    "string": "1\n2\n3\n4\n1\n2",
+    "elements": [
+      1,
+      2,
+      3,
+      4,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "case-20",
+    "path": "$.nums[0:-1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-21",
+    "path": "$.nums[-2:-1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": [
+      3
+    ]
+  },
+  {
+    "id": "case-22",
+    "path": "$.nums[1:20]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2,
+      3,
+      4
+    ],
+    "strings": [
+      "2",
+      "3",
+      "4"
+    ],
+    "string": "2\n3\n4",
+    "elements": [
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "case-23",
+    "path": "$.nums[2:1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-24",
+    "path": "$.nums[0:3:2:4]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-25",
+    "path": "$.nums[0:3:abc]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "case-26",
+    "path": "$.nums[0:2147483648]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "case-27",
+    "path": "$.nums[1:]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2,
+      3,
+      4
+    ],
+    "strings": [
+      "2",
+      "3",
+      "4"
+    ],
+    "string": "2\n3\n4",
+    "elements": [
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "case-28",
+    "path": "$.nums[:2]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2
+    ],
+    "strings": [
+      "1",
+      "2"
+    ],
+    "string": "1\n2",
+    "elements": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "case-29",
+    "path": "$.nums[-2:]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3,
+      4
+    ],
+    "strings": [
+      "3",
+      "4"
+    ],
+    "string": "3\n4",
+    "elements": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "case-30",
+    "path": "$.nums[:-1]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "case-31",
+    "path": "$.object.keys()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      [
+        "a",
+        "b"
+      ]
+    ],
+    "strings": [
+      "[a, b]"
+    ],
+    "string": "[a, b]",
+    "elements": []
+  },
+  {
+    "id": "case-32",
+    "path": "$.text.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      null
+    ],
+    "strings": [
+      "null"
+    ],
+    "string": "null",
+    "elements": []
+  },
+  {
+    "id": "case-33",
+    "path": "$.nums.unknown()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "case-34",
+    "path": "$.nums.index()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "IndexOutOfBoundsException"
+  },
+  {
+    "id": "case-35",
+    "path": "$.nums.index(1.5)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2
+    ],
+    "strings": [
+      "2"
+    ],
+    "string": "2",
+    "elements": []
+  },
+  {
+    "id": "case-36",
+    "path": "$.nums.index(20)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "IndexOutOfBoundsException"
+  },
+  {
+    "id": "case-37",
+    "path": "$.nums.append(5,6).length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      6
+    ],
+    "strings": [
+      "6"
+    ],
+    "string": "6",
+    "elements": []
+  },
+  {
+    "id": "case-38",
+    "path": "$.nums.append([5,6],null)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      [
+        1,
+        2,
+        3,
+        4,
+        "5,6]"
+      ]
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5,6]"
+    ],
+    "string": "1\n2\n3\n4\n5,6]",
+    "elements": [
+      1,
+      2,
+      3,
+      4,
+      "5,6]"
+    ]
+  },
+  {
+    "id": "case-39",
+    "path": "$.nums.append($.limit)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      [
+        1,
+        2,
+        3,
+        4,
+        2
+      ]
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "2"
+    ],
+    "string": "1\n2\n3\n4\n2",
+    "elements": [
+      1,
+      2,
+      3,
+      4,
+      2
+    ]
+  },
+  {
+    "id": "case-40",
+    "path": "$.texts.concat(\"末\",3,true,null)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "甲乙末3"
+    ],
+    "strings": [
+      "甲乙末3"
+    ],
+    "string": "甲乙末3",
+    "elements": []
+  },
+  {
+    "id": "case-41",
+    "path": "$.concat($.texts)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "甲乙3true"
+    ],
+    "strings": [
+      "甲乙3true"
+    ],
+    "string": "甲乙3true",
+    "elements": []
+  },
+  {
+    "id": "case-42",
+    "path": "$.nums.concat()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      ""
+    ],
+    "strings": [
+      ""
+    ],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-43",
+    "path": "$.sum($.nums)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      10.0
+    ],
+    "strings": [
+      "10.0"
+    ],
+    "string": "10.0",
+    "elements": []
+  },
+  {
+    "id": "case-44",
+    "path": "$.sum($.nums,10)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      20.0
+    ],
+    "strings": [
+      "20.0"
+    ],
+    "string": "20.0",
+    "elements": []
+  },
+  {
+    "id": "case-45",
+    "path": "$.length($.nums)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      9
+    ],
+    "strings": [
+      "9"
+    ],
+    "string": "9",
+    "elements": []
+  },
+  {
+    "id": "case-46",
+    "path": "$.length($.object)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      9
+    ],
+    "strings": [
+      "9"
+    ],
+    "string": "9",
+    "elements": []
+  },
+  {
+    "id": "case-47",
+    "path": "$.nums.sum(10,[20,30])",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      20.0
+    ],
+    "strings": [
+      "20.0"
+    ],
+    "string": "20.0",
+    "elements": []
+  },
+  {
+    "id": "case-48",
+    "path": "$.nums.first().length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "case-49",
+    "path": "$..id.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      6.0
+    ],
+    "strings": [
+      "6.0"
+    ],
+    "string": "6.0",
+    "elements": []
+  },
+  {
+    "id": "case-50",
+    "path": "$..tags.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": []
+  },
+  {
+    "id": "case-51",
+    "path": "$.items[*].tags.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      0,
+      2
+    ],
+    "strings": [
+      "1",
+      "0",
+      "2"
+    ],
+    "string": "1\n0\n2",
+    "elements": [
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "id": "case-52",
+    "path": "$.items[*].tags.first()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "a",
+      "b"
+    ],
+    "strings": [
+      "a",
+      "b"
+    ],
+    "string": "a\nb",
+    "elements": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "case-53",
+    "path": "$.items[?(@.id<0)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-54",
+    "path": "$.items[?(@.id<0)].id.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-55",
+    "path": "$.items[?(@.id+1)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-56",
+    "path": "$.nums[abc]",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "case-57",
+    "path": "$.items[?(@.children[?(@.v=~ /[\\]]/)])].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "case-58",
+    "path": "$.items[?(@.children[?(@.v>0)][0].v == 1)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-59",
+    "path": "$.items[?(@.id > $.nums.avg())].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": [
+      3
+    ]
+  },
+  {
+    "id": "case-60",
+    "path": "$.items[?(@.id == $.limit)].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2
+    ],
+    "strings": [
+      "2"
+    ],
+    "string": "2",
+    "elements": [
+      2
+    ]
+  },
+  {
+    "id": "case-61",
+    "path": "$.nums.min()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1.0
+    ],
+    "strings": [
+      "1.0"
+    ],
+    "string": "1.0",
+    "elements": []
+  },
+  {
+    "id": "case-62",
+    "path": "$.nums.max()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      4.0
+    ],
+    "strings": [
+      "4.0"
+    ],
+    "string": "4.0",
+    "elements": []
+  },
+  {
+    "id": "case-63",
+    "path": "$.nums.avg()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2.5
+    ],
+    "strings": [
+      "2.5"
+    ],
+    "string": "2.5",
+    "elements": []
+  },
+  {
+    "id": "case-64",
+    "path": "$.nums.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      10.0
+    ],
+    "strings": [
+      "10.0"
+    ],
+    "string": "10.0",
+    "elements": []
+  },
+  {
+    "id": "case-65",
+    "path": "$.nums.stddev()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1.118033988749895
+    ],
+    "strings": [
+      "1.118033988749895"
+    ],
+    "string": "1.118033988749895",
+    "elements": []
+  },
+  {
+    "id": "case-66",
+    "path": "$.nums.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      4
+    ],
+    "strings": [
+      "4"
+    ],
+    "string": "4",
+    "elements": []
+  },
+  {
+    "id": "case-67",
+    "path": "$.nums.size()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      4
+    ],
+    "strings": [
+      "4"
+    ],
+    "string": "4",
+    "elements": []
+  },
+  {
+    "id": "case-68",
+    "path": "$.nums.concat()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      ""
+    ],
+    "strings": [
+      ""
+    ],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-69",
+    "path": "$.nums.first()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": []
+  },
+  {
+    "id": "case-70",
+    "path": "$.nums.last()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      4
+    ],
+    "strings": [
+      "4"
+    ],
+    "string": "4",
+    "elements": []
+  },
+  {
+    "id": "case-71",
+    "path": "$.nums.index(0)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": []
+  },
+  {
+    "id": "case-72",
+    "path": "$.nums.index(-1)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      4
+    ],
+    "strings": [
+      "4"
+    ],
+    "string": "4",
+    "elements": []
+  },
+  {
+    "id": "case-73",
+    "path": "$.mixed.min()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1.0
+    ],
+    "strings": [
+      "1.0"
+    ],
+    "string": "1.0",
+    "elements": []
+  },
+  {
+    "id": "case-74",
+    "path": "$.mixed.max()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3.0
+    ],
+    "strings": [
+      "3.0"
+    ],
+    "string": "3.0",
+    "elements": []
+  },
+  {
+    "id": "case-75",
+    "path": "$.mixed.avg()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2.0
+    ],
+    "strings": [
+      "2.0"
+    ],
+    "string": "2.0",
+    "elements": []
+  },
+  {
+    "id": "case-76",
+    "path": "$.mixed.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      4.0
+    ],
+    "strings": [
+      "4.0"
+    ],
+    "string": "4.0",
+    "elements": []
+  },
+  {
+    "id": "case-77",
+    "path": "$.mixed.stddev()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1.0
+    ],
+    "strings": [
+      "1.0"
+    ],
+    "string": "1.0",
+    "elements": []
+  },
+  {
+    "id": "case-78",
+    "path": "$.mixed.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      5
+    ],
+    "strings": [
+      "5"
+    ],
+    "string": "5",
+    "elements": []
+  },
+  {
+    "id": "case-79",
+    "path": "$.mixed.size()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      5
+    ],
+    "strings": [
+      "5"
+    ],
+    "string": "5",
+    "elements": []
+  },
+  {
+    "id": "case-80",
+    "path": "$.mixed.concat()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      "x"
+    ],
+    "strings": [
+      "x"
+    ],
+    "string": "x",
+    "elements": []
+  },
+  {
+    "id": "case-81",
+    "path": "$.mixed.first()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": []
+  },
+  {
+    "id": "case-82",
+    "path": "$.mixed.last()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": []
+  },
+  {
+    "id": "case-83",
+    "path": "$.mixed.index(0)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": []
+  },
+  {
+    "id": "case-84",
+    "path": "$.mixed.index(-1)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": []
+  },
+  {
+    "id": "case-85",
+    "path": "$.empty.min()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-86",
+    "path": "$.empty.max()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-87",
+    "path": "$.empty.avg()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-88",
+    "path": "$.empty.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-89",
+    "path": "$.empty.stddev()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-90",
+    "path": "$.empty.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      0
+    ],
+    "strings": [
+      "0"
+    ],
+    "string": "0",
+    "elements": []
+  },
+  {
+    "id": "case-91",
+    "path": "$.empty.size()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      0
+    ],
+    "strings": [
+      "0"
+    ],
+    "string": "0",
+    "elements": []
+  },
+  {
+    "id": "case-92",
+    "path": "$.empty.concat()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      ""
+    ],
+    "strings": [
+      ""
+    ],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-93",
+    "path": "$.empty.first()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "IndexOutOfBoundsException"
+  },
+  {
+    "id": "case-94",
+    "path": "$.empty.last()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-95",
+    "path": "$.empty.index(0)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "IndexOutOfBoundsException"
+  },
+  {
+    "id": "case-96",
+    "path": "$.empty.index(-1)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-97",
+    "path": "$.object.min()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-98",
+    "path": "$.object.max()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-99",
+    "path": "$.object.avg()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-100",
+    "path": "$.object.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-101",
+    "path": "$.object.stddev()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-102",
+    "path": "$.object.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2
+    ],
+    "strings": [
+      "2"
+    ],
+    "string": "2",
+    "elements": []
+  },
+  {
+    "id": "case-103",
+    "path": "$.object.size()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2
+    ],
+    "strings": [
+      "2"
+    ],
+    "string": "2",
+    "elements": []
+  },
+  {
+    "id": "case-104",
+    "path": "$.object.concat()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      ""
+    ],
+    "strings": [
+      ""
+    ],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-105",
+    "path": "$.object.first()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-106",
+    "path": "$.object.last()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-107",
+    "path": "$.object.index(0)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-108",
+    "path": "$.object.index(-1)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-109",
+    "path": "$.text.min()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-110",
+    "path": "$.text.max()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-111",
+    "path": "$.text.avg()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-112",
+    "path": "$.text.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-113",
+    "path": "$.text.stddev()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-114",
+    "path": "$.text.length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      null
+    ],
+    "strings": [
+      "null"
+    ],
+    "string": "null",
+    "elements": []
+  },
+  {
+    "id": "case-115",
+    "path": "$.text.size()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      null
+    ],
+    "strings": [
+      "null"
+    ],
+    "string": "null",
+    "elements": []
+  },
+  {
+    "id": "case-116",
+    "path": "$.text.concat()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      ""
+    ],
+    "strings": [
+      ""
+    ],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "case-117",
+    "path": "$.text.first()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-118",
+    "path": "$.text.last()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-119",
+    "path": "$.text.index(0)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "case-120",
+    "path": "$.text.index(-1)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "name-0",
+    "path": "$.a$b",
+    "documentJSON": "{\"a!b\":3,\"a:b\":2,\"x\":4,\"a$b\":1}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": []
+  },
+  {
+    "id": "name-1",
+    "path": "$.a:b",
+    "documentJSON": "{\"a!b\":3,\"a:b\":2,\"x\":4,\"a$b\":1}",
+    "values": [
+      2
+    ],
+    "strings": [
+      "2"
+    ],
+    "string": "2",
+    "elements": []
+  },
+  {
+    "id": "name-2",
+    "path": "$.a!b",
+    "documentJSON": "{\"a!b\":3,\"a:b\":2,\"x\":4,\"a$b\":1}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": []
+  },
+  {
+    "id": "name-3",
+    "path": "$['x','missing']",
+    "documentJSON": "{\"a!b\":3,\"a:b\":2,\"x\":4,\"a$b\":1}",
+    "values": [
+      {
+        "x": 4
+      }
+    ],
+    "strings": [
+      "{x=4}"
+    ],
+    "string": "{x=4}",
+    "elements": []
+  },
+  {
+    "id": "name-4",
+    "path": "$..['x','missing']",
+    "documentJSON": "{\"a!b\":3,\"a:b\":2,\"x\":4,\"a$b\":1}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "regex-0",
+    "path": "$.items[?(@.children[?(@.v =~ /3/)])].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "regex-1",
+    "path": "$.items[?(@.children[?(@.v =~ /[3]/)])].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "regex-2",
+    "path": "$.items[?(@.children[?(@.v =~ /x]/)])].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "regex-3",
+    "path": "$.items[?(@.children[?(@.v =~ /x/)])].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      2,
+      3
+    ],
+    "strings": [
+      "1",
+      "2",
+      "3"
+    ],
+    "string": "1\n2\n3",
+    "elements": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "mutation-130",
+    "path": "$.nums.append(5).sum($.nums)",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      30.0
+    ],
+    "strings": [
+      "30.0"
+    ],
+    "string": "30.0",
+    "elements": []
+  },
+  {
+    "id": "mutation-131",
+    "path": "$.nums.append(5).length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      5
+    ],
+    "strings": [
+      "5"
+    ],
+    "string": "5",
+    "elements": []
+  },
+  {
+    "id": "mutation-132",
+    "path": "$.nums.append().length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "collision-133",
+    "path": "$.*",
+    "documentJSON": "{\"Aa\":1,\"BB\":2}",
+    "values": [
+      1,
+      2
+    ],
+    "strings": [
+      "1",
+      "2"
+    ],
+    "string": "1\n2",
+    "elements": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "collision-134",
+    "path": "$.keys()",
+    "documentJSON": "{\"Aa\":1,\"BB\":2}",
+    "values": [
+      [
+        "Aa",
+        "BB"
+      ]
+    ],
+    "strings": [
+      "[Aa, BB]"
+    ],
+    "string": "[Aa, BB]",
+    "elements": []
+  },
+  {
+    "id": "collision-135",
+    "path": "$..*",
+    "documentJSON": "{\"Aa\":1,\"BB\":2}",
+    "values": [
+      1,
+      2
+    ],
+    "strings": [
+      "1",
+      "2"
+    ],
+    "string": "1\n2",
+    "elements": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": "collision-136",
+    "path": "$.*",
+    "documentJSON": "{\"BB\":2,\"Aa\":1}",
+    "values": [
+      2,
+      1
+    ],
+    "strings": [
+      "2",
+      "1"
+    ],
+    "string": "2\n1",
+    "elements": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "collision-137",
+    "path": "$.keys()",
+    "documentJSON": "{\"BB\":2,\"Aa\":1}",
+    "values": [
+      [
+        "BB",
+        "Aa"
+      ]
+    ],
+    "strings": [
+      "[BB, Aa]"
+    ],
+    "string": "[BB, Aa]",
+    "elements": []
+  },
+  {
+    "id": "collision-138",
+    "path": "$..*",
+    "documentJSON": "{\"BB\":2,\"Aa\":1}",
+    "values": [
+      2,
+      1
+    ],
+    "strings": [
+      "2",
+      "1"
+    ],
+    "string": "2\n1",
+    "elements": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "scan-139",
+    "path": "$..*",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      [
+        "甲",
+        "乙",
+        3,
+        null,
+        true
+      ],
+      2,
+      [
+        1,
+        "x",
+        true,
+        null,
+        3
+      ],
+      "abc",
+      [
+        {
+          "children": [
+            {
+              "v": 1
+            }
+          ],
+          "id": 1,
+          "tags": [
+            "a"
+          ]
+        },
+        {
+          "children": [
+            {
+              "v": 3
+            }
+          ],
+          "id": 2,
+          "tags": []
+        },
+        {
+          "children": [],
+          "id": 3,
+          "tags": [
+            "b",
+            "c"
+          ]
+        }
+      ],
+      {
+        "a": 3,
+        "inner": {
+          "a": 2
+        }
+      },
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [],
+      {
+        "a": 1,
+        "b": null
+      },
+      "甲",
+      "乙",
+      3,
+      null,
+      true,
+      1,
+      "x",
+      true,
+      null,
+      3,
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "children": [
+          {
+            "v": 3
+          }
+        ],
+        "id": 2,
+        "tags": []
+      },
+      {
+        "children": [],
+        "id": 3,
+        "tags": [
+          "b",
+          "c"
+        ]
+      },
+      [
+        {
+          "v": 1
+        }
+      ],
+      1,
+      [
+        "a"
+      ],
+      {
+        "v": 1
+      },
+      1,
+      "a",
+      [
+        {
+          "v": 3
+        }
+      ],
+      2,
+      [],
+      {
+        "v": 3
+      },
+      3,
+      [],
+      3,
+      [
+        "b",
+        "c"
+      ],
+      "b",
+      "c",
+      3,
+      {
+        "a": 2
+      },
+      2,
+      1,
+      2,
+      3,
+      4,
+      1,
+      null
+    ],
+    "strings": [
+      "[\"甲\",\"乙\",3,null,true]",
+      "2",
+      "[1,\"x\",true,null,3]",
+      "abc",
+      "[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}]",
+      "{a=3, inner={a=2}}",
+      "[1,2,3,4]",
+      "[]",
+      "{a=1, b=null}",
+      "甲",
+      "乙",
+      "3",
+      "null",
+      "true",
+      "1",
+      "x",
+      "true",
+      "null",
+      "3",
+      "{children=[{\"v\":1}], id=1, tags=[\"a\"]}",
+      "{children=[{\"v\":3}], id=2, tags=[]}",
+      "{children=[], id=3, tags=[\"b\",\"c\"]}",
+      "[{\"v\":1}]",
+      "1",
+      "[\"a\"]",
+      "{v=1}",
+      "1",
+      "a",
+      "[{\"v\":3}]",
+      "2",
+      "[]",
+      "{v=3}",
+      "3",
+      "[]",
+      "3",
+      "[\"b\",\"c\"]",
+      "b",
+      "c",
+      "3",
+      "{a=2}",
+      "2",
+      "1",
+      "2",
+      "3",
+      "4",
+      "1",
+      "null"
+    ],
+    "string": "[\"甲\",\"乙\",3,null,true]\n2\n[1,\"x\",true,null,3]\nabc\n[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}]\n{a=3, inner={a=2}}\n[1,2,3,4]\n[]\n{a=1, b=null}\n甲\n乙\n3\nnull\ntrue\n1\nx\ntrue\nnull\n3\n{children=[{\"v\":1}], id=1, tags=[\"a\"]}\n{children=[{\"v\":3}], id=2, tags=[]}\n{children=[], id=3, tags=[\"b\",\"c\"]}\n[{\"v\":1}]\n1\n[\"a\"]\n{v=1}\n1\na\n[{\"v\":3}]\n2\n[]\n{v=3}\n3\n[]\n3\n[\"b\",\"c\"]\nb\nc\n3\n{a=2}\n2\n1\n2\n3\n4\n1\nnull",
+    "elements": [
+      [
+        "甲",
+        "乙",
+        3,
+        null,
+        true
+      ],
+      2,
+      [
+        1,
+        "x",
+        true,
+        null,
+        3
+      ],
+      "abc",
+      [
+        {
+          "children": [
+            {
+              "v": 1
+            }
+          ],
+          "id": 1,
+          "tags": [
+            "a"
+          ]
+        },
+        {
+          "children": [
+            {
+              "v": 3
+            }
+          ],
+          "id": 2,
+          "tags": []
+        },
+        {
+          "children": [],
+          "id": 3,
+          "tags": [
+            "b",
+            "c"
+          ]
+        }
+      ],
+      {
+        "a": 3,
+        "inner": {
+          "a": 2
+        }
+      },
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [],
+      {
+        "a": 1,
+        "b": null
+      },
+      "甲",
+      "乙",
+      3,
+      null,
+      true,
+      1,
+      "x",
+      true,
+      null,
+      3,
+      {
+        "children": [
+          {
+            "v": 1
+          }
+        ],
+        "id": 1,
+        "tags": [
+          "a"
+        ]
+      },
+      {
+        "children": [
+          {
+            "v": 3
+          }
+        ],
+        "id": 2,
+        "tags": []
+      },
+      {
+        "children": [],
+        "id": 3,
+        "tags": [
+          "b",
+          "c"
+        ]
+      },
+      [
+        {
+          "v": 1
+        }
+      ],
+      1,
+      [
+        "a"
+      ],
+      {
+        "v": 1
+      },
+      1,
+      "a",
+      [
+        {
+          "v": 3
+        }
+      ],
+      2,
+      [],
+      {
+        "v": 3
+      },
+      3,
+      [],
+      3,
+      [
+        "b",
+        "c"
+      ],
+      "b",
+      "c",
+      3,
+      {
+        "a": 2
+      },
+      2,
+      1,
+      2,
+      3,
+      4,
+      1,
+      null
+    ]
+  },
+  {
+    "id": "scan-140",
+    "path": "$..[0].sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      2.0
+    ],
+    "strings": [
+      "2.0"
+    ],
+    "string": "2.0",
+    "elements": []
+  },
+  {
+    "id": "scan-141",
+    "path": "$..[0,1].length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      0
+    ],
+    "strings": [
+      "0"
+    ],
+    "string": "0",
+    "elements": []
+  },
+  {
+    "id": "scan-142",
+    "path": "$..[?(@.id)].id.sum()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      6.0
+    ],
+    "strings": [
+      "6.0"
+    ],
+    "string": "6.0",
+    "elements": []
+  },
+  {
+    "id": "scan-143",
+    "path": "$.items[?(@.id > $..id.avg())].id",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": [
+      3
+    ]
+  },
+  {
+    "id": "scan-144",
+    "path": "$['items','nums'].length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      3,
+      4
+    ],
+    "strings": [
+      "3",
+      "4"
+    ],
+    "string": "3\n4",
+    "elements": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": "scan-145",
+    "path": "$.items[*].tags.length( )",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      1,
+      0,
+      2
+    ],
+    "strings": [
+      "1",
+      "0",
+      "2"
+    ],
+    "string": "1\n0\n2",
+    "elements": [
+      1,
+      0,
+      2
+    ]
+  },
+  {
+    "id": "scan-146",
+    "path": "$.nums.index(0).length()",
+    "documentJSON": "{\"texts\":[\"甲\",\"乙\",3,null,true],\"limit\":2,\"mixed\":[1,\"x\",true,null,3],\"text\":\"abc\",\"items\":[{\"children\":[{\"v\":1}],\"id\":1,\"tags\":[\"a\"]},{\"children\":[{\"v\":3}],\"id\":2,\"tags\":[]},{\"children\":[],\"id\":3,\"tags\":[\"b\",\"c\"]}],\"nested\":{\"a\":3,\"inner\":{\"a\":2}},\"nums\":[1,2,3,4],\"empty\":[],\"object\":{\"a\":1,\"b\":null}}",
+    "values": [
+      null
+    ],
+    "strings": [
+      "null"
+    ],
+    "string": "null",
+    "elements": []
+  },
+  {
+    "id": "adapter-0",
+    "path": "$.data",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      [
+        null,
+        [
+          1,
+          "a\nb"
+        ],
+        {
+          "z": 2,
+          "a": 1
+        },
+        true,
+        "x\ny"
+      ]
+    ],
+    "strings": [
+      "null",
+      "[1,\"a\\nb\"]",
+      "{z=2, a=1}",
+      "true",
+      "x\ny"
+    ],
+    "string": "null\n[1,\"a\\nb\"]\n{z=2, a=1}\ntrue\nx\ny",
+    "elements": [
+      null,
+      [
+        1,
+        "a\nb"
+      ],
+      {
+        "z": 2,
+        "a": 1
+      },
+      true,
+      "x\ny"
+    ]
+  },
+  {
+    "id": "adapter-1",
+    "path": "$.data[*]",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      null,
+      [
+        1,
+        "a\nb"
+      ],
+      {
+        "z": 2,
+        "a": 1
+      },
+      true,
+      "x\ny"
+    ],
+    "strings": [
+      "null",
+      "[1,\"a\\nb\"]",
+      "{z=2, a=1}",
+      "true",
+      "x\ny"
+    ],
+    "string": "null\n[1,\"a\\nb\"]\n{z=2, a=1}\ntrue\nx\ny",
+    "elements": [
+      null,
+      [
+        1,
+        "a\nb"
+      ],
+      {
+        "z": 2,
+        "a": 1
+      },
+      true,
+      "x\ny"
+    ]
+  },
+  {
+    "id": "adapter-2",
+    "path": "$.data[1]",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      [
+        1,
+        "a\nb"
+      ]
+    ],
+    "strings": [
+      "1",
+      "a\nb"
+    ],
+    "string": "1\na\nb",
+    "elements": [
+      1,
+      "a\nb"
+    ]
+  },
+  {
+    "id": "adapter-3",
+    "path": "$.nil",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      null
+    ],
+    "strings": [
+      "null"
+    ],
+    "string": "null",
+    "elements": []
+  },
+  {
+    "id": "adapter-4",
+    "path": "$.number",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      1.5
+    ],
+    "strings": [
+      "1.5"
+    ],
+    "string": "1.5",
+    "elements": []
+  },
+  {
+    "id": "adapter-5",
+    "path": "$.whole",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      1.0
+    ],
+    "strings": [
+      "1.0"
+    ],
+    "string": "1.0",
+    "elements": []
+  },
+  {
+    "id": "adapter-6",
+    "path": "$.slash",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      "/中\t\u0001"
+    ],
+    "strings": [
+      "/中\t\u0001"
+    ],
+    "string": "/中\t\u0001",
+    "elements": []
+  },
+  {
+    "id": "adapter-7",
+    "path": "$.object",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      {
+        "BB": 2,
+        "Aa": 1
+      }
+    ],
+    "strings": [
+      "{BB=2, Aa=1}"
+    ],
+    "string": "{BB=2, Aa=1}",
+    "elements": []
+  },
+  {
+    "id": "adapter-8",
+    "path": "$.object.keys()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      [
+        "BB",
+        "Aa"
+      ]
+    ],
+    "strings": [
+      "[BB, Aa]"
+    ],
+    "string": "[BB, Aa]",
+    "elements": []
+  },
+  {
+    "id": "adapter-9",
+    "path": "$.object.keys().length()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "adapter-10",
+    "path": "$.object.keys().append(5)",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "adapter-11",
+    "path": "$.object.keys().first()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "adapter-12",
+    "path": "$.object.keys().concat()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "error": "PathNotFoundException"
+  },
+  {
+    "id": "adapter-13",
+    "path": "$.empty.sum(1)",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      1.0
+    ],
+    "strings": [
+      "1.0"
+    ],
+    "string": "1.0",
+    "elements": []
+  },
+  {
+    "id": "adapter-14",
+    "path": "$.empty",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      []
+    ],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "adapter-15",
+    "path": "$.data.length()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      5
+    ],
+    "strings": [
+      "5"
+    ],
+    "string": "5",
+    "elements": []
+  },
+  {
+    "id": "type-extra-0",
+    "path": "$.object.keys(0).length()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      null
+    ],
+    "strings": [
+      "null"
+    ],
+    "string": "null",
+    "elements": []
+  },
+  {
+    "id": "type-extra-1",
+    "path": "$.object.keys(0).append(5)",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      [
+        "BB",
+        "Aa"
+      ]
+    ],
+    "strings": [
+      "[BB, Aa]"
+    ],
+    "string": "[BB, Aa]",
+    "elements": []
+  },
+  {
+    "id": "type-extra-2",
+    "path": "$.object.keys(0).concat()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      ""
+    ],
+    "strings": [
+      ""
+    ],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "type-extra-3",
+    "path": "$.object.keys(0).index(0)",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "error": "JsonPathException"
+  },
+  {
+    "id": "type-extra-4",
+    "path": "$.data[2].keys()",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      [
+        "z",
+        "a"
+      ]
+    ],
+    "strings": [
+      "[z, a]"
+    ],
+    "string": "[z, a]",
+    "elements": []
+  },
+  {
+    "id": "type-extra-5",
+    "path": "$.data[2].*",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      2,
+      1
+    ],
+    "strings": [
+      "2",
+      "1"
+    ],
+    "string": "2\n1",
+    "elements": [
+      2,
+      1
+    ]
+  },
+  {
+    "id": "type-extra-6",
+    "path": "$.data[2]['a','z']",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      {
+        "a": 1,
+        "z": 2
+      }
+    ],
+    "strings": [
+      "{a=1, z=2}"
+    ],
+    "string": "{a=1, z=2}",
+    "elements": []
+  },
+  {
+    "id": "type-extra-7",
+    "path": "$.data[2]['z','a']",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      {
+        "z": 2,
+        "a": 1
+      }
+    ],
+    "strings": [
+      "{z=2, a=1}"
+    ],
+    "string": "{z=2, a=1}",
+    "elements": []
+  },
+  {
+    "id": "type-extra-8",
+    "path": "$.concat($.data[2])",
+    "documentJSON": "{\"data\":[null,[1,\"a\\nb\"],{\"z\":2,\"a\":1},true,\"x\\ny\"],\"number\":1.5,\"whole\":1.0,\"slash\":\"/中\\t\\u0001\",\"empty\":[],\"nil\":null,\"object\":{\"BB\":2,\"Aa\":1}}",
+    "values": [
+      "{z=2, a=1}"
+    ],
+    "strings": [
+      "{z=2, a=1}"
+    ],
+    "string": "{z=2, a=1}",
+    "elements": []
+  },
+  {
+    "id": "escape-number-0",
+    "path": "$.arr",
+    "documentJSON": "{\"arr\":[[\"/\",{\"z\":2,\"a\":\"中\\u0001\"}]],\"n1\":1e7,\"n2\":1e-4,\"n3\":-0.0,\"n4\":1e23}",
+    "values": [
+      [
+        [
+          "/",
+          {
+            "z": 2,
+            "a": "中\u0001"
+          }
+        ]
+      ]
+    ],
+    "strings": [
+      "[\"\\/\",{\"z\":2,\"a\":\"中\\u0001\"}]"
+    ],
+    "string": "[\"\\/\",{\"z\":2,\"a\":\"中\\u0001\"}]",
+    "elements": [
+      [
+        "/",
+        {
+          "z": 2,
+          "a": "中\u0001"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "escape-number-1",
+    "path": "$.arr[*]",
+    "documentJSON": "{\"arr\":[[\"/\",{\"z\":2,\"a\":\"中\\u0001\"}]],\"n1\":1e7,\"n2\":1e-4,\"n3\":-0.0,\"n4\":1e23}",
+    "values": [
+      [
+        "/",
+        {
+          "z": 2,
+          "a": "中\u0001"
+        }
+      ]
+    ],
+    "strings": [
+      "[\"\\/\",{\"z\":2,\"a\":\"中\\u0001\"}]"
+    ],
+    "string": "[\"\\/\",{\"z\":2,\"a\":\"中\\u0001\"}]",
+    "elements": [
+      [
+        "/",
+        {
+          "z": 2,
+          "a": "中\u0001"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "escape-number-2",
+    "path": "$.n1",
+    "documentJSON": "{\"arr\":[[\"/\",{\"z\":2,\"a\":\"中\\u0001\"}]],\"n1\":1e7,\"n2\":1e-4,\"n3\":-0.0,\"n4\":1e23}",
+    "values": [
+      10000000.0
+    ],
+    "strings": [
+      "1.0E7"
+    ],
+    "string": "1.0E7",
+    "elements": []
+  },
+  {
+    "id": "escape-number-3",
+    "path": "$.n2",
+    "documentJSON": "{\"arr\":[[\"/\",{\"z\":2,\"a\":\"中\\u0001\"}]],\"n1\":1e7,\"n2\":1e-4,\"n3\":-0.0,\"n4\":1e23}",
+    "values": [
+      0.0001
+    ],
+    "strings": [
+      "1.0E-4"
+    ],
+    "string": "1.0E-4",
+    "elements": []
+  },
+  {
+    "id": "escape-number-4",
+    "path": "$.n3",
+    "documentJSON": "{\"arr\":[[\"/\",{\"z\":2,\"a\":\"中\\u0001\"}]],\"n1\":1e7,\"n2\":1e-4,\"n3\":-0.0,\"n4\":1e23}",
+    "values": [
+      -0.0
+    ],
+    "strings": [
+      "-0.0"
+    ],
+    "string": "-0.0",
+    "elements": []
+  },
+  {
+    "id": "escape-number-5",
+    "path": "$.n4",
+    "documentJSON": "{\"arr\":[[\"/\",{\"z\":2,\"a\":\"中\\u0001\"}]],\"n1\":1e7,\"n2\":1e-4,\"n3\":-0.0,\"n4\":1e23}",
+    "values": [
+      1e+23
+    ],
+    "strings": [
+      "9.999999999999999E22"
+    ],
+    "string": "9.999999999999999E22",
+    "elements": []
+  }
+]

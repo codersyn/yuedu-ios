@@ -142,10 +142,12 @@ struct ReaderTests {
         try check(try JSONPath.query("$.items[-1].name", in: object) as? [String] == ["c"], "JSON negative index")
         try check(try JSONPath.query("$.items[0:2].name", in: object) as? [String] == ["a", "b"], "JSON slice")
         try check(try JSONPath.query("$..name", in: object) as? [String] == ["a", "b", "c"], "JSON recursive field")
-        for invalid in ["$.items[", "$.items[?(@.name.length() > 0)]", "$.items[abc]", "$.items."] {
+        for invalid in ["$.items[", "$.items[abc]", "$.items."] {
             do { _ = try JSONPath.query(invalid, in: object); throw NSError(domain: "invalid JSONPath accepted", code: 1) }
-            catch ReaderError.unsupported { }
+            catch ReaderError.configuration { }
         }
+        do { _ = try JSONPath.query("$.items[?(@.name + 1)]", in: object); throw NSError(domain: "unsupported arithmetic accepted", code: 1) }
+        catch ReaderError.unsupported { }
         let jsonNode = try ReaderRules.document(#"{"title":"JSON bridge"}"#, base: books[0].url)
         try check(try ReaderRules.string("@js:java.getString('$.title')", in: jsonNode, context: RuleContext()) == "JSON bridge", "JSON Java string bridge")
         let jsonPost = try ReaderRequest.search(template: #"/search,{"method":"POST","body":{"query":"{{key}}","page":"{{page}}"}}"#,
@@ -177,6 +179,8 @@ struct ReaderTests {
         try await automaticBrowsers()
         try await sourceValidation()
         try await ruleCompatibility()
+        try jsonPathReference()
+        try await jsonPathFlow()
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

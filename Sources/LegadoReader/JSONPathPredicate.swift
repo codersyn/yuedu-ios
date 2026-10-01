@@ -15,9 +15,10 @@ struct JSONPathPredicate {
     }
     let expression: Expression
 
-    init(_ text: String) throws {
+    init(_ text: String, depth: Int = 0) throws {
+        guard depth < 32 else { throw ReaderError.unsupported("JSONPath 嵌套过滤超过 32 层") }
         guard text.utf8.count <= 8192 else { throw ReaderError.unsupported("JSONPath 过滤表达式超过 8 KiB") }
-        var parser = Parser(chars: Array(text))
+        var parser = Parser(chars: Array(text), parseDepth: depth)
         expression = try parser.logical(or: true, depth: 0)
         parser.spaces()
         guard parser.index == parser.chars.count else { throw ReaderError.unsupported("JSONPath 过滤表达式含未支持的尾部语法") }
@@ -31,15 +32,7 @@ struct JSONPathPredicate {
         case .regex(let regex): return regex
         case .path(let steps, let fromRoot):
             let values = try JSONPath.query(steps: steps, in: fromRoot ? root : item, originalRoot: root, budget: budget)
-            guard !values.isEmpty else { return nil }
-            let definite = steps.allSatisfy { step in
-                switch step {
-                case .key: return true
-                case .index(let indices): return indices.count == 1
-                default: return false
-                }
-            }
-            return definite ? values[0] : values
+            return JSONPath.isDefinite(steps) ? values.first : values
         }
     }
     private func evaluate(_ expression: Expression, item: Any, root: Any, budget: JSONPathBudget) throws -> Bool {
@@ -157,6 +150,7 @@ struct JSONPathPredicate {
 
     private struct Parser {
         let chars: [Character]
+        let parseDepth: Int
         var index = 0
         var nodes = 0
         mutating func spaces() { while index < chars.count, chars[index].isWhitespace { index += 1 } }
@@ -200,13 +194,15 @@ struct JSONPathPredicate {
                 index += 1
                 while index < chars.count {
                     let c = chars[index]
-                    if c == "[" { _ = try enclosed(open: "[", close: "]"); continue }
-                    if c.isLetter || c.isNumber || c == "." || c == "_" || c == "-" || c == "*" { index += 1 }
+                    if c == "[" || c == "(" {
+                        // Original filter path operands count brackets before compiling nested paths.
+                        _ = try JSONPath.group(chars, index: &index, open: c, close: c == "[" ? "]" : ")", regexAware: c != "["); continue
+                    }
+                    if c.isLetter || c.isNumber || ".-_*$+:".contains(c) { index += 1 }
                     else { break }
                 }
                 let path = "$" + String(chars[(start + 1)..<index])
-                guard !path.contains("[?") else { throw ReaderError.unsupported("JSONPath 过滤内嵌过滤尚未实现") }
-                return .path(try JSONPath.parse(path), root: first == "$")
+                return .path(try JSONPath.parse(path, depth: parseDepth + 1), root: first == "$")
             }
             if first == "'" || first == "\"" {
                 let text = try quoted()
@@ -274,9 +270,21 @@ struct JSONPathPredicate {
 }
 
 final class JSONPathBudget {
+    let order: JSONMapOrder?
     private var remaining = 100_000
+    private var depth = 0
     private let deadline = ProcessInfo.processInfo.systemUptime + 2
+    init(order: JSONMapOrder? = nil) { self.order = order }
+    func keys(_ value: Any) throws -> [String] {
+        if let order { return try order.keys(value) }
+        return (value as? [String: Any])?.keys.sorted() ?? []
+    }
     var available: Bool { remaining > 0 && ProcessInfo.processInfo.systemUptime < deadline }
+    func enter() throws {
+        guard depth < 32 else { throw ReaderError.unsupported("JSONPath 嵌套执行超过 32 层") }
+        depth += 1
+    }
+    func leave() { depth -= 1 }
     func consume() throws {
         guard available else { throw ReaderError.unsupported("JSONPath 超过操作次数或执行时间限制") }
         remaining -= 1
