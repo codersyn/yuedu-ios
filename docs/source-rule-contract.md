@@ -13,6 +13,7 @@
 - `app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeRule.kt`、`AnalyzeUrl.kt`、`RuleAnalyzer.kt`、`AnalyzeByJSoup.kt`、`AnalyzeByXPath.kt`、`AnalyzeByJSonPath.kt`、`AnalyzeByRegex.kt`：规则识别、执行顺序、URL 请求与语法。
 - `app/src/main/java/io/legado/app/help/JsExtensions.kt`、`model/webBook/BookList.kt`、`BookInfo.kt`、`BookChapterList.kt`、`BookContent.kt`、`service/CheckSourceService.kt`：宿主签名、阅读链路及原校验过程。
 - [SharedJsScope.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/model/SharedJsScope.kt)、`utils/StringExtensions.kt`、`utils/NetworkUtils.kt`：远程库映射识别、声明顺序、共享作用域及 URL 解析；[libs.versions.toml](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/gradle/libs.versions.toml) 固定 Jayway JSONPath 2.10.0、Rhino 1.8.1。
+- `help/source/SourceVerificationHelp.kt`、`ui/browser/WebViewActivity.kt`、[WebViewModel.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/ui/browser/WebViewModel.kt)：验证确认后的页面来源，固定 Git blob 分别为 `80b5143`、`a271f4a`、`202707c`。两参数 startBrowserAwait 默认重取最初 URL，第三参数 false 读取浏览器 outerHTML；不能把确认浏览器当成网络重取已成功。
 
 JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/ValueNodes.java)、[EvaluatorFactory](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/EvaluatorFactory.java)、[PropertyPathToken](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/path/PropertyPathToken.java)、[PathToken](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/path/PathToken.java) 和同版本测试。末端多属性选择合并成对象；默认缺失属性略过、null 保留，全部缺失也产生空对象；非末端则逐属性继续遍历。不能用其他版本 README 替代具体实现；普通相等允许方向性的数字／字符串转换，类型安全相等区分类型，存在不等于 JS 真值，正则使用全文匹配。HTML 实体采用 [W3C HTML 4 清单](https://www.w3.org/TR/html4/sgml/entities.html)，不能直接以 HTML 5 全集替代。
 
@@ -78,9 +79,9 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |变量|java.put/get、@put/@get 分层传递|source/book/chapter 自身完整方法、缓存／持久变量未实现|
 |HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组|direct get/post/head 保留重定向；完整响应 raw／同名属性、自动 WebView、重试／服务器设置仍有缺口|
 |请求头与编码|静态／JS 头、单引号对象、常用中文编码|代理尚未实现，明确拒绝把 `proxy` 设置作为普通头发给网站|
-|Cookie|独立源会话、手动读写和网页确认同步|禁用自动 Cookie 开关与原实现未对齐，静态提示待确认|
+|Cookie|独立源会话、手动读写和网页确认同步，enabledCookieJar 控制自动收发|关闭自动容器仍保留显式 Cookie 头与手动宿主，不写系统共享容器|
 |JS 库|有界内联库和原格式远程 JSON 映射，按声明顺序逐库执行，源会话内缓存代码|下载／大小失败保留 jsLib 字段与原类别；共享密封作用域尚未对齐，静态提示待确认|
-|网页交互|人工 WKWebView 确认、startBrowserAwait 两参数|第三参数重取、自动 WebView／资源拦截、原生登录 UI／登录检测未实现|
+|网页交互|人工 WKWebView 确认、startBrowserAwait 默认重取及第三参数 false|重取使用原 URL／已同步 Cookie；完整响应类型、自动 WebView／资源拦截、原生登录 UI／登录检测未实现|
 |详情／目录／正文|核心字段、全局去重／排序、formatJs、卷／VIP／已购、刷新钩子、多 URL 分页和合并后正则／JS 替换|Book 对象完整修改、标题持久化、reverseToc 设置、字体／图片／付费交互仍需补齐|
 |宿主工具|部分编码／日期／摘要／AES 工具|全部加密类、Java 标准类、压缩／文件／字体等不具备完整兼容|
 

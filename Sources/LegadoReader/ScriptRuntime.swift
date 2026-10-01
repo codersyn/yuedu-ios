@@ -62,12 +62,30 @@ enum ScriptRuntime {
             } catch { context?.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "" }
         }
         context.setObject(setContent, forKeyedSubscript: "__setContent" as NSString)
-        let browserBlock: @convention(block) (String, String, String) -> String = { [weak context] url, title, base in
-            let start = ProcessInfo.processInfo.systemUptime
-            defer { network?.excludeBrowserWait(ProcessInfo.processInfo.systemUptime - start) }
+        let browserBlock: @convention(block) (String, String, String, Bool) -> String = { [weak context] url, title, base, refetch in
             do {
                 guard let interaction else { throw ReaderInteractionError.unavailable }
-                let page = try interaction.browse(url, title: title, base: base, storage: cookies)
+                func browse() throws -> ReaderPage {
+                    let start = ProcessInfo.processInfo.systemUptime
+                    defer { network?.excludeBrowserWait(ProcessInfo.processInfo.systemUptime - start) }
+                    return try interaction.browse(url, title: title, base: base, storage: cookies)
+                }
+                let page = try browse()
+                if refetch {
+                    guard let network else { throw ReaderError.unsupported("验证后重取需要脚本网络上下文") }
+                    var requestContext = RuleContext()
+                    requestContext.bindings = bindings; requestContext.library = library
+                    requestContext.libraryLoader = libraryLoader; requestContext.variables = variables
+                    requestContext.network = network; requestContext.cookies = cookies; requestContext.interaction = interaction
+                    let value = try network.request(url, method: "AUTO", body: "", headersJSON: "{}",
+                        baseURL: base.isEmpty ? nil : base, context: requestContext)
+                    guard let response = try JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any],
+                          let body = response["body"] as? String, !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                        throw ReaderInteractionError.invalid
+                    }
+                    return value
+                }
+                guard !page.html.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ReaderInteractionError.invalid }
                 return String(decoding: try JSONSerialization.data(withJSONObject: ["body": page.html, "url": page.url.absoluteString,
                     "code": page.status, "headers": page.headers]), as: UTF8.self)
             } catch {
@@ -263,9 +281,9 @@ enum ScriptRuntime {
           },
           getElements:function(rule){return __collection(__elements(String(rule),String(__parseContent),false,__parseBase).map(__element));},
           getElement:function(rule){return java.getElements(rule);},
-          startBrowserAwait:function(url,title){
-            if(arguments.length<1 || arguments.length>2)throw new Error('startBrowserAwait 仅支持 URL 与可选标题');
-            var value=JSON.parse(__browser(String(url),title===undefined?'网页验证':String(title),__parseBase));
+          startBrowserAwait:function(url,title,refetch){
+            if(arguments.length<1 || arguments.length>3 || (arguments.length===3 && typeof refetch!=='boolean'))throw new Error('startBrowserAwait 需要 URL、可选标题及 Boolean 重取参数');
+            var value=JSON.parse(__browser(String(url),title===undefined?'网页验证':String(title),__parseBase,refetch===undefined ? true : refetch));
             return {url:value.url,body:function(){return value.body;},urlString:function(){return value.url;},
               code:function(){return value.code;},statusCode:function(){return value.code;},
               isSuccessful:function(){return value.code>=200 && value.code<300;},headers:function(){return value.headers;}};

@@ -100,11 +100,11 @@ java.ajax／无显式头的 connect 使用源请求规则及同源默认头，co
 
 ## Cookie 会话
 
-为每个书源阅读会话创建独立的内存 Cookie 容器，普通下载与脚本网络共享，并随书籍传递到目录和正文；不使用系统共享容器，不写入磁盘。接入 `cookie.get/set/remove/getKey` 及 `java.getCookie`，遵守 URL、请求头与大小校验。源默认请求头和自动 Cookie 保持各自的域边界。真实回环 Set-Cookie／回传、不同容器隔离和跨阅读器实例测试已通过；网页人工验证的真实站点效果仍需单独验收。
+为每个书源阅读会话创建独立的内存 Cookie 容器，普通下载与脚本网络共享，并随书籍传递到目录和正文；不使用系统共享容器，不写入磁盘。enabledCookieJar 缺省为 true，显式 false／null 时不向普通或脚本下载器传递自动容器；手动 Cookie 宿主、显式头及网页会话仍保留。接入 `cookie.get/set/remove/getKey` 及 `java.getCookie`，遵守 URL、头和大小校验。源默认头和自动 Cookie 保持各自域边界。回环验证自动关闭后无会话泄漏、显式 Cookie 仍发送；跨阶段手动读写不被关闭。
 
 ## 网页人工验证
 
-`ReaderInteraction` 提供可注入的界面回调，`java.startBrowserAwait(url, title?)` 等待人工确认后返回包含 body()、url 属性／urlString()、code()／statusCode()、isSuccessful()、headers() 的网页响应；第三参数等未覆盖签名明确拒绝。`java.toast` 只向当前界面显示文本。iOS 使用每次验证独立的 WKWebsiteDataStore.nonPersistent()，导入当前源会话 Cookie，确认后才同步添加和删除；取消、超时、迟到回调及非法返回均不能改写会话。Cookie 限 256 个／64 KiB，网页正文限 8 MiB，每阶段总等待 300 秒、最多 3 次，禁止主线程等待。
+`ReaderInteraction` 提供可注入界面回调。startBrowserAwait 两参数默认 refetchAfterSuccess=true，确认并同步 Cookie 后用同一有界请求器重取最初 URL；第三参数 false 返回浏览器 HTML，非 Boolean 拒绝。重取失败保留原错误，空内容不冒充验证成功；真实 HTTP 状态和最终地址仍保留，不照搬原 StrResponse(url,body) 固定 200 的元数据。响应包含 body()、url 属性／urlString()、code()／statusCode()、isSuccessful()、headers()；完整 raw／同名方法类型仍有边界。`java.toast` 只向当前界面显示文本。iOS 使用独立非持久 WKWebsiteDataStore，确认后同步 Cookie；取消、超时、迟到回调及非法返回均不能改写会话。Cookie 限 256 个／64 KiB，正文限 8 MiB，每阶段等待 300 秒／最多 3 次，禁止主线程等待。
 
 任务取消、关闭页面与取消按钮会终止等待；验证错误保留专用类型，缺少界面是引擎边界，主动取消／超时是“网页验证未完成”。人工等待不消耗脚本 CPU 或脚本网络的 30 秒窗口，原有请求次数和响应大小限制仍有效。导航仅接受 HTTP／HTTPS，跨站清除初始自定义头，Cookie 交给 WebKit 域／路径规则，不绕过 TLS；拒绝相机和麦克风请求。没有文件宿主、系统共享 Cookie 或自动验证码处理。WKWebView 的网页 JS 由独立网页进程执行，不等同于规则 VM 的 CPU 限制。
 

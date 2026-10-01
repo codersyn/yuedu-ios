@@ -58,6 +58,9 @@ public struct BookReader {
     private let interaction: ReaderInteraction?
     private let scriptLibraries: ScriptLibraryLoader
     private let rulePaths = JSONPathCache()
+    private var automaticCookies: Bool {
+        source.fields["enabledCookieJar"] == nil || source.fields["enabledCookieJar"] as? Bool == true
+    }
     public init(source: SourceRecord,
                 cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
                 hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
@@ -87,7 +90,7 @@ public struct BookReader {
 
     private func readingContext(context supplied: RuleContext) throws -> RuleContext {
         var context = supplied
-        let jar = context.cookies
+        let jar = automaticCookies ? context.cookies : nil
         let headers = try headers(context: context)
         context.interaction?.headers = headers
         context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
@@ -204,7 +207,7 @@ public struct BookReader {
     private func fetchPage(_ request: URLRequest, context: RuleContext) async throws -> ReaderPage {
         try Task.checkCancellation()
         if let fetch { return try await fetch(request) }
-        return try await Self.download(request, cookieStorage: context.cookies)
+        return try await Self.download(request, cookieStorage: automaticCookies ? context.cookies : nil)
     }
 
     private func rule(_ group: String, _ key: String) throws -> String {

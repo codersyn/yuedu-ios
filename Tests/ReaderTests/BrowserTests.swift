@@ -23,6 +23,7 @@ extension ReaderTests {
         }, dismiss: { _ in }, notify: { _ in })
         let reader = BookReader(source: source, cookieStorage: storage, hostFetch: { request, _ in
             try check(ScriptCookies.call("getKey", url: base.absoluteString, value: "session", storage: storage) == "verified", "script fetch sees confirmed browser cookies")
+            if request.url!.path == "/login" { return ReaderPage(html: "<p>重取验证页</p>", url: request.url!) }
             try check(URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first?.value == "正确书", "verification retry retains search keyword")
             return ReaderPage(html: "<div class=book><a href='/book'>正确书</a></div>", url: request.url!)
         }, interaction: interaction, fetch: { request in
@@ -72,11 +73,29 @@ extension ReaderTests {
         }, dismiss: { _ in }, notify: { notices.append($0) })
         let interaction = ScriptInteraction(host: host, base: base)
         interaction.headers = ["Authorization": "FixtureSecret"]
-        let values = try ScriptRuntime.evaluate("java.toast('完成后确认');var r=java.startBrowserAwait('/login','验证');[r.body(),r.url,r.urlString(),r.code(),r.isSuccessful(),cookie.getKey(baseUrl,'session')];",
+        let values = try ScriptRuntime.evaluate("java.toast('完成后确认');var r=java.startBrowserAwait('/login','验证',false);[r.body(),r.url,r.urlString(),r.code(),r.isSuccessful(),cookie.getKey(baseUrl,'session')];",
             baseURL: base.absoluteString, cookies: storage, interaction: interaction) as! [Any]
         try check(values[0] as? String == "<p>已确认</p>" && values[1] as? String == "https://fixture.invalid/done" && values[2] as? String == "https://fixture.invalid/done" && values[3] as? Int == 200 && values[4] as? Bool == true && values[5] as? String == "confirmed", "browser response has body and final URL; cookie visible before script resumes")
         try check(notices == ["完成后确认"] && storage.cookies?.contains(where: { $0.name == "old" }) == false, "toast forwarded and browser cookie deletion synchronized")
         try check(isolated.cookies?.count == 1 && isolated.cookies?.first?.name == "other", "browser never touches another source jar")
+        var fetched: [String] = []
+        let refetchNetwork = ScriptNetwork(base: base, headers: [:]) { request, _ in
+            try check(ScriptCookies.call("getKey", url: base.absoluteString, value: "session", storage: storage) == "confirmed", "confirmed cookies are synchronized before refetch")
+            fetched.append(request.url!.path)
+            return ReaderPage(html: "重取正文", url: request.url!, status: 201)
+        }
+        let refetchHost = ScriptInteraction(host: host, base: base)
+        let refetched = try ScriptRuntime.evaluate("var r=java.startBrowserAwait('/login','验证');[r.body(),r.code(),r.url];", baseURL: base.absoluteString,
+            network: refetchNetwork, cookies: storage, interaction: refetchHost) as? [Any]
+        try check(refetched?[0] as? String == "重取正文" && refetched?[1] as? Int == 201 && refetched?[2] as? String == "https://fixture.invalid/login" && fetched == ["/login"], "default browser verification refetches original URL with actual HTTP metadata")
+        let noRefetch = try ScriptRuntime.evaluate("java.startBrowserAwait('/login','验证',false).body()", baseURL: base.absoluteString,
+            network: refetchNetwork, cookies: storage, interaction: refetchHost)
+        try check(noRefetch as? String == "<p>已确认</p>" && fetched.count == 1, "explicit false returns browser HTML without a network retry")
+        let failingNetwork = ScriptNetwork(base: base, headers: [:]) { _, _ in throw URLError(.cannotConnectToHost) }
+        do { _ = try ScriptRuntime.evaluate("java.startBrowserAwait('/login','验证',true)", baseURL: base.absoluteString,
+            network: failingNetwork, cookies: storage, interaction: refetchHost); throw NSError(domain: "refetch failure hidden by browser success", code: 1) }
+        catch let error as URLError { try check(error.code == .cannotConnectToHost, "network failure retains its category after successful verification") }
+        print("PASS default and explicit browser refetch, confirmed cookies, original URL and retry failure")
         let cross = ScriptInteraction(host: ReaderInteraction(present: { request, completion in
             do {
                 try check(request.request.value(forHTTPHeaderField: "Authorization") == nil, "source header not sent to a different browser origin")
@@ -120,7 +139,7 @@ extension ReaderTests {
         let slow = ScriptInteraction(host: ReaderInteraction(present: { request, completion in
             DispatchQueue.global().asyncAfter(deadline: .now() + 0.7) { completion(.success(ReaderBrowserResult(page: ReaderPage(html: "human-wait", url: request.request.url!), cookies: []))) }
         }, dismiss: { _ in }, notify: { _ in }))
-        try check(ScriptRuntime.evaluate("java.startBrowserAwait('/login','验证').body()+'-resumed'", baseURL: base.absoluteString, cookies: storage, interaction: slow) as? String == "human-wait-resumed", "human wait does not consume JS CPU budget")
+        try check(ScriptRuntime.evaluate("java.startBrowserAwait('/login','验证',false).body()+'-resumed'", baseURL: base.absoluteString, cookies: storage, interaction: slow) as? String == "human-wait-resumed", "human wait does not consume JS CPU budget")
         var time: TimeInterval = 0
         let network = ScriptNetwork(base: base, headers: [:], clock: { time }) { request, _ in ReaderPage(html: "ok", url: request.url!) }
         _ = try network.request("/before", method: "GET", body: "", headersJSON: "{}")

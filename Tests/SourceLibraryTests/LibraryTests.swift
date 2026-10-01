@@ -130,6 +130,14 @@ struct LibraryTests {
         }.value
         let jarHeaders = try JSONSerialization.jsonObject(with: jarResponse.data) as! [String: String]
         try require(jarHeaders["Cookie"]?.contains("session=fixture") == true, "cookie not shared between async and script requests")
+        let disabled = try await SourceDownload.page(URLRequest(url: URL(string: base + "/headers")!))
+        let disabledHeaders = try JSONSerialization.jsonObject(with: disabled.data) as! [String: String]
+        try require(disabledHeaders["Cookie"] == "", "automatic cookie disable leaked a previous session")
+        var explicitCookie = URLRequest(url: URL(string: base + "/headers")!)
+        explicitCookie.setValue("manual=kept", forHTTPHeaderField: "Cookie")
+        let manualCookie = try await SourceDownload.page(explicitCookie)
+        let manualHeaders = try JSONSerialization.jsonObject(with: manualCookie.data) as! [String: String]
+        try require(manualHeaders["Cookie"] == "manual=kept", "disabled automatic cookies dropped explicitly supplied cookie header")
         let isolated = try await SourceDownload.page(URLRequest(url: URL(string: base + "/headers")!), cookieStorage: URLSessionConfiguration.ephemeral.httpCookieStorage)
         let isolatedHeaders = try JSONSerialization.jsonObject(with: isolated.data) as! [String: String]
         try require(isolatedHeaders["Cookie"] == "", "independent cookie container leaked state")

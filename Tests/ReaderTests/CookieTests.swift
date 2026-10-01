@@ -39,6 +39,12 @@ extension ReaderTests {
         let chapters = try await BookReader(source: source, fetch: fetch).chapters(books[0])
         let body = try await BookReader(source: source, fetch: fetch).content(chapters[0])
         try check(body == "shared-正文", "source cookie session survives reader recreation across stages")
+        var manual = fields; manual["enabledCookieJar"] = false
+        let manualSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: manual)).sources[0]
+        let manualReader = BookReader(source: manualSource, fetch: fetch)
+        let manualBooks = try await manualReader.search("目标书"), manualChapters = try await manualReader.chapters(manualBooks[0])
+        let manualBody = try await manualReader.content(manualChapters[0])
+        try check(manualBody == "shared-正文" && !SourceCompatibility.inspect(manualSource).contains { $0.field == "enabledCookieJar" }, "disabling automatic cookies retains explicit cookie hosts and no obsolete boundary finding")
         print("PASS cookie host API, domains, unsafe input and cross-stage session")
     }
 }

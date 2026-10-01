@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.9.0-core-1"
+    public static let engineRevision = "0.9.0-core-2"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -49,7 +49,7 @@ public enum SourceCompatibility {
                     add(field, .review, "宿主引用 " + call + " 未确认；静态检查不能证明兼容")
                 }
                 if ["java.getString", "java.getStringList", "java.startBrowserAwait", "java.base64Decode", "java.base64Encode", "java.encodeURI", "java.connect", "java.head", "java.get", "java.post", "java.ajaxAll"].contains(call) {
-                    add(field, .review, call + " 尚未覆盖原实现的全部重载；实际签名及行为须核对")
+                    add(field, .review, call + " 的完整宿主类型、属性与行为仍须差分；名称已实现不等于全部等价")
                 }
             }
             if text.contains("Packages.") || text.contains("JavaImporter") || text.contains("importClass(") || text.contains("importPackage(") {
@@ -127,7 +127,6 @@ public enum SourceCompatibility {
            (try? HTMLRules.script(login)) != nil || login.hasPrefix("function ") {
             add("loginUrl", .review, "登录 URL 是脚本，原生登录执行尚未实现；不能直接当网址打开")
         }
-        if source.fields["enabledCookieJar"] as? Bool == false { add("enabledCookieJar", .review, "禁用自动 Cookie 的开关尚未对齐，当前使用独立 Cookie 会话") }
         return issues
     }
 }
