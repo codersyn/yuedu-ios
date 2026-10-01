@@ -1,0 +1,31 @@
+# 脚本变量、缓存与登录宿主
+
+以 source-rule-contract.md 的固定历史提交为依据，独立实现行为；不复制 Android 实现为运行依赖。新增核对文件：BaseBook.kt（Git blob a469dcd99da68d3951a034c5715327e9f4c91900）、BookChapter.kt（558f03e84b68351fd2876b7050d981a1c6365456）、RuleDataInterface.kt（c7a58ce4020d198b9edaaf788c82aea598437421）、CacheManager.kt（a24f2bdd36deeb816b4f18b79e6c81d310895131）。下载内容均核验 Git blob SHA-1。
+
+## 变量与对象
+
+source.get/put 是源内键值；source.setVariable/getVariable 是另一个完整自定义字符串，null 清除。source.getTag 返回源名称，getKey 返回源地址，getSource 返回当前脚本的同一个 source 对象。book/chapter.getVariable 仅读取自身；putVariable 保存字符串，null 删除；固定 Book 和 BookChapter 覆盖方法始终返回 true。book.get/put 使用自身 custom 键。
+
+java.put 与 @put 写当前章节、书籍或源作用域。java.get 与 @get 按章节、书籍、源顺序读取非空值；java.get 的 bookName/title 使用本次书籍／章节绑定。搜索先解析书名、作者，再解析书籍 URL；目录字段提取期间已有当前 chapter 对象。待解析项获得 URL 后绑定持久身份。状态按源、书籍和章节隔离，标识包含原请求规则；名称空间用 SHA-256 编码。持久 null 标记阻止旧快照恢复已删除值。
+
+iOS 默认实例在应用私有 Application Support 保存一个原子 JSON 文件，权限 0600，启用首次解锁后文件保护。所有阅读器共享同一实例；宿主不接收文件路径。注入实例及 macOS 探测默认仅在内存运行，文件回归显式注入任务临时地址。损坏、未知版本、超限或写入失败明确抛错，不回退为空状态。单值最多 1 MiB、总编码最多 4 MiB、最多 4096 项；现有单变量作用域最多 256 个值。原 Android 大变量数据库机制没有照搬，Java 对象和超出这些范围的状态不能视为兼容。
+
+## 缓存
+
+cache 是按调用方键共享的应用缓存，保留原全局命名语义。put/get 使用字符串；getInt/getLong/getDouble/getFloat 返回数字或 null。getLong 超过 JS 精确整数范围明确拒绝。字节工具产生带非枚举类型标记的有符号数组，cache.put 将其存入字节区，getByteArray 恢复标记。putFile/getFile 使用独立字符串区，不暴露真实磁盘路径。delete 清理关联区，deleteFile 仅清理文件区。
+
+putMemory/getFromMemory/deleteMemory 仅保留本实例可序列化数据；getMemory 是额外兼容别名。cache.put 同时保留原始 JS 数据的可序列化副本，get 仍读取持久字符串；对象引用身份、Java 对象和任意不可序列化值未实现。有效期以秒计，零为永久，非负整数，最大 Int32。读到期值返回 null；实现严格到期，未照搬 Android 字符串内存命中绕过期限的行为。缓存与变量合计受存储边界约束。
+
+## 请求头与登录
+
+source.getHeaderMap(false) 解析静态或动态源头；true 合并登录头，大小写不敏感覆盖且不产生重复字段。缺 User-Agent 时使用显式 iPhone Safari 默认值，不冒充 Android 的用户配置或设备实际 WebView UA。错误保留，没有照搬原 getHeaderMap 吞异常后返回默认头的行为。动态头递归最多 8 层。
+
+putLoginHeader 保存字符串 JSON 并替换当前源 Cookie；removeLoginHeader 清除头和该源 Cookie。正常阅读请求自动合并，脚本同源 ajax／默认 connect 在请求时重新读取，立即使用刚保存的头。显式 connect/get/head/post 保持既有头部语义。登录头沿用原 CacheManager 的字符串存储方式，位于应用私有保护文件。
+
+getLoginInfo/Map、putLoginInfo 和 removeLoginInfo 操作当前源登录字符串；iOS 默认实例使用私有 Keychain，设备解锁时可访问，不跨设备同步。测试／注入实例仅保留内存，避免触碰用户钥匙串。单源登录字符串最多 64 KiB；钥匙串错误明确返回，不冒充保存成功。没有使用 Android ID 派生 AES，也不声称支持读取 Android 的加密缓存格式。
+
+source.login 执行配置的 login 函数，保留函数缺失／脚本错误；纳入现有 JS CPU 和代码边界。源可使用已实现的 JsExtensions 工具。应用网页登录入口对显式 JS 登录配置执行脚本，普通地址继续打开验证页。loginUi／loginCheckJs 自动表单和完整原 Rhino source 对象仍未实现，真实账号、验证码和设备 Keychain 需真机验证。
+
+java.bytesToStr 提供默认 UTF-8 和现有编码的解码，UTF-8 错误字节使用替换字符；其他编码无效数据明确拒绝。java.log 返回原 JS 值，仅保留最近 32 条、每条最多 2048 字符的私有内存消息，不打印到公共日志；Java logType 仍未实现。longToast 使用现有提示宿主，没有 Android 消息时长语义。
+
+验证入口与当前结果见 ROADMAP.md；本机存储检查、完整阅读回归、iPhone 构建和设备验收分别记录。

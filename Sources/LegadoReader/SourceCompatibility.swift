@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.9.0-core-2"
+    public static let engineRevision = "0.10.0-core-1"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -125,7 +125,7 @@ public enum SourceCompatibility {
         }
         if let login = source.fields["loginUrl"] as? String, !login.isEmpty,
            (try? HTMLRules.script(login)) != nil || login.hasPrefix("function ") {
-            add("loginUrl", .review, "登录 URL 是脚本，原生登录执行尚未实现；不能直接当网址打开")
+            add("loginUrl", .review, "登录脚本可由 source.login 执行；配置登录 UI 和账号交互仍需单独验证，样本通过不代表登录完成")
         }
         return issues
     }

@@ -78,7 +78,7 @@ enum ReaderRequest {
         func expand(_ text: String, encodedKey: Bool = true) throws -> String {
             var value = text
             if let parts = try RuleTemplate.parse(text) {
-                value = try RuleTemplate.render(parts, variable: { context.variables.get($0) }) { code in
+                value = try RuleTemplate.render(parts, variable: { try context.variables.get($0) }) { code in
                     if code == "key" { return encodedKey ? escaped : keyword ?? "" }
                     if code == "page" { return page.map(String.init) ?? "" }
                     let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction)

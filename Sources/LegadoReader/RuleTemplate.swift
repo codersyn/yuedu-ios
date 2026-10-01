@@ -50,7 +50,7 @@ enum RuleTemplate {
         return parts
     }
 
-    static func render(_ parts: [Part], variable: ((String) -> String)? = nil, evaluate: (String) throws -> String) throws -> String {
+    static func render(_ parts: [Part], variable: ((String) throws -> String)? = nil, evaluate: (String) throws -> String) throws -> String {
         var output = ""
         for part in parts {
             let value: String
@@ -59,7 +59,7 @@ enum RuleTemplate {
             case .expression(let expression): value = try evaluate(expression)
             case .variable(let key):
                 guard let variable else { throw ReaderError.unsupported("缺少变量上下文") }
-                value = variable(key)
+                value = try variable(key)
             }
             guard output.utf8.count + value.utf8.count <= 8 * 1024 * 1024 else {
                 throw ReaderError.unsupported("字段模板输出超过 8 MiB")

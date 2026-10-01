@@ -105,13 +105,44 @@ enum ScriptRuntime {
         }
         context.setObject(browserBlock, forKeyedSubscript: "__browser" as NSString)
         context.setObject(toastBlock, forKeyedSubscript: "__toast" as NSString)
-        let getVariable: @convention(block) (String) -> String = { variables.get($0) }
+        let getVariable: @convention(block) (String) -> String = { key in
+            if key == "bookName", let book = bindings["book"] as? [String: Any] { return book["name"] as? String ?? "" }
+            if key == "title", let chapter = bindings["chapter"] as? [String: Any] { return chapter["title"] as? String ?? "" }
+            do { return try variables.get(key) } catch { fail(error); return "" }
+        }
         let putVariable: @convention(block) (String, String) -> Void = { key, value in
             do { try variables.put(key, value) }
             catch { fail(error) }
         }
         context.setObject(getVariable, forKeyedSubscript: "__getVariable" as NSString)
         context.setObject(putVariable, forKeyedSubscript: "__putVariable" as NSString)
+        let state: @convention(block) (String, String, String) -> String = { owner, method, payload in
+            do { return try ScriptStateHost.call(owner, method, payload, variables: variables, bindings: bindings) }
+            catch { fail(error); return "null" }
+        }
+        context.setObject(state, forKeyedSubscript: "__state" as NSString)
+        let headers: @convention(block) (String, String) -> String = { method, payload in
+            do {
+                guard let source = bindings["source"] as? [String: Any] else { throw ReaderError.unsupported("缺少源请求头上下文") }
+                if method == "getHeaderMap" {
+                    let headers = try ScriptHeaders.map(source: source, bindings: bindings, variables: variables,
+                        library: library, loader: libraryLoader, cookies: cookies, interaction: interaction, login: payload == "true")
+                    return String(decoding: try JSONSerialization.data(withJSONObject: headers), as: UTF8.self)
+                }
+                return try ScriptHeaders.call(method, payload: payload, source: source, variables: variables, cookies: cookies)
+            } catch { fail(error); return "null" }
+        }
+        context.setObject(headers, forKeyedSubscript: "__headers" as NSString)
+        let loginCode: @convention(block) () -> String = {
+            let text = (bindings["source"] as? [String: Any])?["loginUrl"] as? String ?? ""
+            guard text.utf8.count <= 256 * 1024 else { fail(ScriptError.tooLarge); return "" }
+            if text.hasPrefix("@js:") { return String(text.dropFirst(4)) }
+            if text.hasPrefix("<js>"), let range = text.range(of: "</js>", options: .backwards) { return String(text[text.index(text.startIndex, offsetBy: 4)..<range.lowerBound]) }
+            return text
+        }
+        context.setObject(loginCode, forKeyedSubscript: "__loginCode" as NSString)
+        let log: @convention(block) (String) -> Void = { variables.store.log($0) }
+        context.setObject(log, forKeyedSubscript: "__log" as NSString)
         let networkBlock: @convention(block) (String, String, String, String, String) -> String = { url, method, body, headers, currentBase in
             do {
                 guard let network else { throw ReaderError.unsupported("当前执行阶段没有脚本网络上下文") }
@@ -289,6 +320,9 @@ enum ScriptRuntime {
               isSuccessful:function(){return value.code>=200 && value.code<300;},headers:function(){return value.headers;}};
           },
           toast:function(text){if(arguments.length!==1)throw new Error('java.toast 需要提示文本');__toast(String(text));},
+          longToast:function(text){if(arguments.length!==1)throw new Error('java.longToast 需要提示文本');__toast(String(text));},
+          log:function(value){__log(String(value));return value;},
+          bytesToStr:function(bytes,charset){if(!Array.isArray(bytes))throw new Error('bytesToStr 需要字节数组');return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes),charset===undefined ? '' : String(charset)));},
           encodeURI:function(text){return encodeURI(String(text));},
           encodeURIComponent:function(text){return encodeURIComponent(String(text));},
           timeFormatUTC:function(time,format,offset){return JSON.parse(__utility('timeFormatUTC',String(time),JSON.stringify([format,offset])));},
@@ -301,17 +335,48 @@ enum ScriptRuntime {
           getKey:function(url,key){return __cookie('getKey',String(url),String(key));},
           set:function(url,value){__cookie('set',String(url),String(value));},
           setCookie:function(url,value){this.set(url,value);},
-          replaceCookie:function(url,value){this.set(url,value);},
+          replaceCookie:function(url,value){__cookie('replace',String(url),String(value));},
           remove:function(url){__cookie('remove',String(url),'');},
           removeCookie:function(url){this.remove(url);}
         };
-        if(typeof source==='object' && source!==null)source.getKey=function(){return String(this.bookSourceUrl || '');};
+        function __stateCall(owner,method,args){return JSON.parse(__state(owner,method,JSON.stringify(Array.from(args))));}
+        [['source',['getKey','getTag','getSource','get','put','getVariable','setVariable']],
+         ['book',['getVariable','putVariable','get','put']],['chapter',['getVariable','putVariable']]].forEach(function(entry){
+          var owner=entry[0], target=globalThis[owner];
+          if(target && typeof target==='object')entry[1].forEach(function(method){target[method]=function(){return __stateCall(owner,method,arguments);};});
+        });
+        if(typeof source==='object' && source!==null){
+          source.getSource=function(){return source;};
+          source.getHeaderMap=function(login){if(login!==undefined && typeof login!=='boolean')throw new Error('getHeaderMap 参数需要 Boolean');return JSON.parse(__headers('getHeaderMap',login===true ? 'true' : 'false'));};
+          ['getLoginHeader','getLoginHeaderMap','removeLoginHeader','getLoginInfo','getLoginInfoMap','removeLoginInfo'].forEach(function(method){source[method]=function(){return JSON.parse(__headers(method,''));};});
+          source.putLoginHeader=function(value){return JSON.parse(__headers('putLoginHeader',String(value)));};
+          source.putLoginInfo=function(value){return JSON.parse(__headers('putLoginInfo',String(value)));};
+          source.login=function(){var code=__loginCode();if(!code.trim())return;eval(code);if(typeof login!=='function')throw new Error('Function login not implements!!!');login.apply(source);};
+          java.getSource=function(){return source;};
+        }
+        function __bytes(value){Object.defineProperty(value,'__byteArray',{value:true});return value;}
+        var cache={};
+        ['get','getInt','getLong','getDouble','getFloat','getFile','getMemory','getFromMemory','delete','deleteMemory','deleteFile'].forEach(function(method){
+          cache[method]=function(){return __stateCall('cache',method,arguments);};
+        });
+        cache.getByteArray=function(key){var value=__stateCall('cache','getByteArray',[String(key)]);return value===null ? null : __bytes(value);};
+        cache.putFile=function(key,value,seconds){return __stateCall('cache','putFile',[String(key),String(value),seconds===undefined ? 0 : seconds]);};
+        cache.put=function(key,value,seconds){
+          var kind=value && value.__byteArray ? 'bytes' : 'string';
+          if(value===undefined || typeof value==='function')throw new Error('缓存值需要可序列化数据');
+          return __stateCall('cache','put',[String(key),kind,kind==='bytes' ? value : String(value),seconds===undefined ? 0 : seconds,value]);
+        };
+        cache.putMemory=function(key,value){
+          if(value===undefined || typeof value==='function')throw new Error('内存缓存值需要可序列化数据');
+          var kind=value && value.__byteArray ? 'bytes' : 'json';
+          return __stateCall('cache','putMemory',[String(key),kind,value]);
+        };
         ['md5Encode','md5Encode16','hexEncodeToString','hexDecodeToString','hexDecodeToByteArray',
          'base64DecodeToByteArray','strToBytes','timeFormat','randomUUID'].forEach(function(method){
-          java[method]=function(input,option){return JSON.parse(__utility(method,String(input===undefined?'':input),option===undefined?'':String(option)));};
+          java[method]=function(input,option){var value=JSON.parse(__utility(method,String(input===undefined?'':input),option===undefined?'':String(option)));return /ByteArray$|^strToBytes$/.test(method) ? __bytes(value) : value;};
         });
         ['aesBase64Decode','aesBase64DecodeToString'].forEach(function(method){
-          java[method]=function(data,key,transformation,iv){return JSON.parse(__utility(method,String(data),JSON.stringify([String(key),String(transformation || 'AES'),String(iv || '')])));};
+          java[method]=function(data,key,transformation,iv){var value=JSON.parse(__utility(method,String(data),JSON.stringify([String(key),String(transformation || 'AES'),String(iv || '')])));return method==='aesBase64Decode' ? __bytes(value) : value;};
         });
         """)
         guard context.exception == nil else { throw ScriptError.failed(context.exception.toString() ?? "初始化失败") }
@@ -325,6 +390,8 @@ enum ScriptRuntime {
           entry[1].forEach(function(name){if(target[name]===undefined)target[name]=function(){__unsupported(owner+'.'+name);};});
         });
         """)
+        let inherited = String(decoding: try JSONSerialization.data(withJSONObject: ScriptCapabilities.extensionSupported.sorted()), as: UTF8.self)
+        context.evaluateScript("if(typeof source==='object' && source!==null)\(inherited).forEach(function(method){source[method]=java[method];});")
         for libraryCode in libraries {
             context.evaluateScript(libraryCode)
             if let exception = context.exception {

@@ -32,6 +32,16 @@ enum ScriptUtilities {
         case "strToBytes":
             guard let data = input.data(using: try ReaderRequest.encoding(option.isEmpty ? "utf-8" : option)) else { throw ReaderError.encoding }
             value = data.map { Int(Int8(bitPattern: $0)) }
+        case "bytesToStr":
+            guard let bytes = try JSONSerialization.jsonObject(with: Data(input.utf8)) as? [Int],
+                  bytes.allSatisfy({ (-128...255).contains($0) }) else { throw ReaderError.unsupported("字节数组格式或范围无效") }
+            let data = Data(bytes.map { UInt8(truncatingIfNeeded: $0) })
+            let encoding = try ReaderRequest.encoding(option.isEmpty ? "utf-8" : option)
+            if encoding == .utf8 { value = String(decoding: data, as: UTF8.self) }
+            else {
+                guard let text = String(data: data, encoding: encoding) else { throw ReaderError.encoding }
+                value = text
+            }
         case "aesBase64Decode", "aesBase64DecodeToString":
             guard let args = try JSONSerialization.jsonObject(with: Data(option.utf8)) as? [String], args.count == 3,
                   let inputData = Data(base64Encoded: input.filter { !$0.isWhitespace }) else { throw ReaderError.unsupported("AES 参数或 Base64 无效") }

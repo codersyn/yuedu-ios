@@ -19,7 +19,7 @@ enum ScriptCookies {
                 if host == domain || host.hasSuffix("." + domain) { storage.deleteCookie(cookie) }
             }
             return ""
-        case "set":
+        case "set", "replace":
             _ = try SourceHeaders.decode(["Cookie": value])
             var updates: [HTTPCookie] = []
             for pair in value.split(separator: ";") {
@@ -36,6 +36,7 @@ enum ScriptCookies {
                 updates.append(cookie)
             }
             guard updates.count <= 128 else { throw ReaderError.unsupported("Cookie 数量超过限制") }
+            if method == "replace" { _ = try call("remove", url: text, value: "", storage: storage) }
             for cookie in updates { storage.setCookie(cookie) }
             return ""
         default: throw ReaderError.unsupported("Cookie 操作")

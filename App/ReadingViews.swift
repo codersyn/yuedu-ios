@@ -74,7 +74,10 @@ struct SourceSearchView: View {
         let url = (source.fields["loginUrl"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? source.sourceURL
         searchTask = Task {
             defer { busy = false }
-            do { try await reader.verifyWebsite(url); error = "网页已确认，可重新搜索。" }
+            do {
+                if reader.usesLoginScript { try await reader.login(); error = "登录脚本已执行，可重新搜索验证阅读。" }
+                else { try await reader.verifyWebsite(url); error = "网页已确认，可重新搜索。" }
+            }
             catch { self.error = ReaderFailure.message(error) }
         }
     }

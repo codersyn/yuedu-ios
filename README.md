@@ -6,7 +6,7 @@
 
 模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。导入仅标记格式正确；列表显示域名、本次实际阅读阶段和完整检测报告。报告重启后保留，源规则或引擎修订变化后显示过期；普通阅读阶段状态只保留本次会话。点击书源可进入搜索、目录和正文。支持范围由 HTML 规则、请求参数与 JS 桥共同决定，不支持的语法会报错；字段提取支持 `{{$.book_id}}`、`{$.wapBookId}` 等模板，JSON 列表支持合并、备用与交错组合。搜索为空时会区分可识别的接口错误、网页验证、确实存在的空 JSON 列表和无法确认原因的规则未匹配。具体范围见 [引擎说明](docs/reader-engine.md)。
 
-变量支持 `java.put/get` 和 `@put/@get`，按源、书籍、章节隔离并在阅读阶段间传递。XPath 使用系统 libxml2，支持节点、属性、文本、条件与标准函数；执行限制要求 iOS 16／macOS 13 或更新系统，拒绝加载外部资源。
+变量支持 `java.put/get`、`@put/@get` 和 source/book/chapter 自身变量，按源、书籍、章节隔离并持久保存，null 删除不会被旧快照恢复。缓存提供字符串、数值、字节、文件字符串及内存接口和过期时间；变量与缓存只使用应用私有存储。登录脚本可保存／清除登录头及登录信息，普通请求自动合并登录头；iOS 登录信息使用私有 Keychain。具体语义、容量和原实现差异见 [脚本状态与登录宿主](docs/script-state.md)。XPath 使用系统 libxml2，支持节点、属性、文本、条件与标准函数；执行限制要求 iOS 16／macOS 13 或更新系统，拒绝加载外部资源。
 
 脚本网络提供 `java.ajax/ajaxAll/connect`、双参数 `java.get/head` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。get／head／post 保留重定向状态和 Location，HEAD 不返回正文；connect 接受可选 JSON 请求头字符串，有显式头时替代源默认头。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小；ajax 和无显式头的 connect 仅向同源地址附加默认源请求头。原 Rhino／Jsoup 完整响应类型和同名属性重载仍有边界。
 

@@ -9,13 +9,16 @@ final class ScriptNetwork {
     private let directFetch: Fetch
     private let base: URL
     private let headers: [String: String]
+    private let headersProvider: (() throws -> [String: String])?
     private let clock: () -> TimeInterval
     private var started: TimeInterval?
     private var count = 0
     private var bytes = 0
     init(base: URL, headers: [String: String], clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+         headersProvider: (() throws -> [String: String])? = nil,
          directFetch: Fetch? = nil, fetch: @escaping Fetch) {
         self.base = base; self.headers = headers; self.clock = clock; self.fetch = fetch
+        self.headersProvider = headersProvider
         self.directFetch = directFetch ?? fetch
     }
     func excludeBrowserWait(_ duration: TimeInterval) { if let started { self.started = started + duration } }
@@ -45,7 +48,7 @@ final class ScriptNetwork {
             }
         }
         if method == "AUTO", let url = request.url, url.scheme == base.scheme, url.host == base.host, url.port == base.port {
-            for (key, value) in headers where request.value(forHTTPHeaderField: key) == nil { request.setValue(value, forHTTPHeaderField: key) }
+            for (key, value) in try headersProvider?() ?? headers where request.value(forHTTPHeaderField: key) == nil { request.setValue(value, forHTTPHeaderField: key) }
         }
         if method != "CONNECT" { for (key, value) in explicit { request.setValue(value, forHTTPHeaderField: key) } }
         request.timeoutInterval = min(15, remaining)

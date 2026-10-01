@@ -81,15 +81,15 @@ extension ReaderTests {
         try check(HTMLRules.string("tag.a.0@text@js:result+'|'+String(src).includes('乙')", in:html) == "甲|true", "src is current parse input, not the preceding extracted result")
         let json = try ReaderRules.document(#"{"name":"甲","other":"乙"}"#, base:URL(string:"https://fixture.invalid")!)
         try check(ReaderRules.string("$.name@js:result+'|'+JSON.parse(src).other", in:json, context:RuleContext()) == "甲|乙", "JSON src/result remain distinct")
-        for code in ["java.webView('/x')", "cache.get('x')", "source.get('x')"] {
-            do { _ = try ScriptRuntime.evaluate(code, bindings:["source":["bookSourceUrl":"https://fixture.invalid"]]); throw NSError(domain:"missing host API silently accepted",code:1) }
+        for code in ["java.webView('/x')", "java.queryTTF('x')", "book.getReadConfig()"] {
+            do { _ = try ScriptRuntime.evaluate(code, bindings:["source":["bookSourceUrl":"https://fixture.invalid"], "book": [:]]); throw NSError(domain:"missing host API silently accepted",code:1) }
             catch ScriptRuntime.ScriptError.unsupported { }
         }
         do { _ = try ScriptRuntime.evaluate("1", library:#"{"lib":"https://fixture.invalid/lib.js"}"#); throw NSError(domain:"remote library silently ignored",code:1) }
         catch ScriptRuntime.ScriptError.unsupported { }
-        var hostFields = fields; hostFields["ruleContent"] = ["content":"@js:cache.get('x')"]
+        var hostFields = fields; hostFields["ruleContent"] = ["content":"@js:java.queryTTF('x')"]
         let hostReport = await SourceValidator.check(try source(hostFields), keyword: "书", fetch: fetch())
-        try check(hostReport.outcome == .compatibility && hostReport.detail.contains("cache.get"), "missing documented host method is engine evidence, not generic script or website failure")
+        try check(hostReport.outcome == .compatibility && hostReport.detail.contains("queryTTF"), "missing documented host method is engine evidence, not generic script or website failure")
         let network = ScriptNetwork(base: URL(string:"https://fixture.invalid")!, headers:[:]) { request, _ in
             ReaderPage(html: request.url!.path, url: request.url!, status:201)
         }

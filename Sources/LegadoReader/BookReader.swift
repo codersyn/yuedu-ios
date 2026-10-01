@@ -52,7 +52,7 @@ public struct BookReader {
     public typealias Fetch = (URLRequest) async throws -> ReaderPage
     private let source: SourceRecord
     private let fetch: Fetch?
-    private let sourceVariables = RuleVariables()
+    private let sourceVariables: RuleVariables
     private let hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)?
     private let cookies: HTTPCookieStorage?
     private let interaction: ReaderInteraction?
@@ -63,10 +63,12 @@ public struct BookReader {
     }
     public init(source: SourceRecord,
                 cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
+                stateStore: ScriptStateStore = .shared,
                 hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
                 interaction: ReaderInteraction? = nil,
                 fetch: Fetch? = nil) {
         self.source = source; self.fetch = fetch; self.hostFetch = hostFetch
+        sourceVariables = RuleVariables(store: stateStore, owner: "source", namespace: ScriptStateStore.namespace("source", source.sourceURL))
         cookies = cookieStorage; self.interaction = interaction
         scriptLibraries = ScriptLibraryLoader(fetch: hostFetch ?? { request, timeout in
             let page = try SourceDownload.pageSynchronously(request, timeout: timeout, maximumBytes: 256 * 1024)
@@ -93,13 +95,29 @@ public struct BookReader {
         let jar = automaticCookies ? context.cookies : nil
         let headers = try headers(context: context)
         context.interaction?.headers = headers
+        let headerContext = context
         context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
+            headersProvider: { try self.headers(context: headerContext) },
             directFetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar, followRedirects: false) },
             fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
         return context
     }
 
     public enum Stage { case search, chapters, content }
+
+    public var usesLoginScript: Bool {
+        guard let text = source.fields["loginUrl"] as? String else { return false }
+        return (try? HTMLRules.script(text)) != nil || text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("function ")
+    }
+    public func login() async throws {
+        let ctx = context()
+        try await perform(context: ctx) {
+            let ready = try readingContext(context: ctx)
+            _ = try ScriptRuntime.evaluate("source.login()", baseURL: source.sourceURL, bindings: ready.bindings,
+                library: ready.library, libraryLoader: ready.libraryLoader, variables: ready.variables,
+                network: ready.network, cookies: ready.cookies, interaction: ready.interaction)
+        }
+    }
 
     public func verifyWebsite(_ url: String, title: String = "网页登录／验证") async throws {
         let ctx = context()
@@ -146,11 +164,14 @@ public struct BookReader {
         context.cookies = book?.sourceID == source.sourceURL ? book?.cookies : cookies
         context.variables = sourceVariables
         if let book, book.sourceID.isEmpty || book.sourceID == source.sourceURL {
-            let inherited = RuleVariables(book.sourceVariables, parent: sourceVariables)
-            context.variables = RuleVariables(book.variables, parent: inherited)
+            let inherited = RuleVariables(book.sourceVariables, parent: sourceVariables, owner: "source",
+                                          namespace: ScriptStateStore.namespace("source", source.sourceURL))
+            context.variables = RuleVariables(book.variables, parent: inherited, owner: "book",
+                                              namespace: ScriptStateStore.namespace("book", source.sourceURL, book.id))
         }
         if let chapter, book == nil || book?.sourceID == "" || book?.sourceID == source.sourceURL {
-            context.variables = RuleVariables(chapter.variables, parent: context.variables)
+            context.variables = RuleVariables(chapter.variables, parent: context.variables, owner: "chapter",
+                                              namespace: ScriptStateStore.namespace("chapter", source.sourceURL, book?.id ?? "", chapter.id))
         }
         context.bindings["source"] = source.fields
         if let book { context.bindings["book"] = ["name": book.title, "author": book.author, "bookUrl": book.requestLink?.template ?? book.url.absoluteString] }
@@ -168,14 +189,9 @@ public struct BookReader {
     }
 
     private func headers(context suppliedContext: RuleContext? = nil) throws -> [String: String] {
-        if let text = source.fields["header"] as? String, let js = try HTMLRules.script(text) {
-            guard js.prefix.isEmpty else { throw ReaderError.unsupported("header 混合规则") }
-            let ctx = suppliedContext ?? context()
-            guard let value = try ScriptRuntime.evaluate(js.code, baseURL: source.sourceURL,
-                bindings: ctx.bindings, library: ctx.library, libraryLoader: ctx.libraryLoader, variables: ctx.variables, cookies: ctx.cookies, interaction: ctx.interaction) else { throw ReaderError.unsupported("header JS 未返回请求头") }
-            return try SourceHeaders.decode(value)
-        }
-        return try SourceHeaders.decode(source.fields["header"])
+        let ctx = suppliedContext ?? context()
+        return try ScriptHeaders.map(source: source.fields, bindings: ctx.bindings, variables: ctx.variables,
+            library: ctx.library, loader: ctx.libraryLoader, cookies: ctx.cookies, interaction: ctx.interaction, login: true)
     }
 
     private func request(_ link: ReaderLink, context: RuleContext, field: String) throws -> URLRequest {
@@ -264,12 +280,17 @@ public struct BookReader {
         var seen = Set<String>(); var books: [ReaderBook] = []
         for node in found {
             var itemContext = ctx
-            itemContext.variables = RuleVariables(parent: ctx.variables)
+            itemContext.variables = RuleVariables(parent: ctx.variables, owner: "book")
+            itemContext.bindings["book"] = ["name": "", "author": "", "bookUrl": ""]
             let title = try field("ruleSearch", "name", in: node, context: itemContext, required: true)
+            itemContext.bindings["book"] = ["name": title, "author": "", "bookUrl": ""]
+            let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
+            itemContext.bindings["book"] = ["name": title, "author": author, "bookUrl": ""]
             guard let link = try link("ruleSearch", "bookUrl", in: node, context: itemContext, base: response.url) else { throw ReaderError.rule("ruleSearch.bookUrl", ReaderError.invalidURL) }
             guard !title.isEmpty else { throw ReaderError.empty("书名") }
+            try itemContext.variables.bind(ScriptStateStore.namespace("book", source.sourceURL, link.id))
+            itemContext.bindings["book"] = ["name": title, "author": author, "bookUrl": link.template]
             if seen.insert(link.id).inserted {
-                let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
                 books.append(ReaderBook(title: title, author: author, url: link.url, requestLink: link,
                     variables: itemContext.variables.snapshot, sourceVariables: ctx.variables.snapshot,
                     sourceID: source.sourceURL, cookies: ctx.cookies))
@@ -343,11 +364,20 @@ public struct BookReader {
             catch { throw ReaderError.rule("ruleToc.chapterList", error) }
             for node in nodes {
                 var itemContext = ctx
-                itemContext.variables = RuleVariables(parent: ctx.variables)
+                itemContext.variables = RuleVariables(parent: ctx.variables, owner: "chapter")
+                itemContext.bindings["chapter"] = ["title": "", "url": "", "index": chapters.count,
+                                                  "baseUrl": page.url.absoluteString, "bookUrl": book.id]
                 let title = try field("ruleToc", "chapterName", in: node, context: itemContext, required: true)
+                itemContext.bindings["title"] = title
+                var chapterValue = itemContext.bindings["chapter"] as! [String: Any]
+                chapterValue["title"] = title; itemContext.bindings["chapter"] = chapterValue
                 let volume = ReaderFlow.truth(try field("ruleToc", "isVolume", in: node, context: itemContext))
                 let chapterLink = try link("ruleToc", "chapterUrl", in: node, context: itemContext, base: page.url)
                 guard !title.isEmpty else { throw ReaderError.empty("章节名") }
+                let chapterID = volume ? book.id + "#volume-\(chapters.count)-" + title : chapterLink?.id ?? page.url.absoluteString
+                try itemContext.variables.bind(ScriptStateStore.namespace("chapter", source.sourceURL, book.id, chapterID))
+                chapterValue["url"] = chapterLink?.template ?? page.url.absoluteString
+                itemContext.bindings["chapter"] = chapterValue
                 var currentBook = book; currentBook.variables = ctx.variables.snapshot
                 chapters.append(ReaderChapter(title: title, url: chapterLink?.url ?? page.url, isVolume: volume,
                     isVip: ReaderFlow.truth(try field("ruleToc", "isVip", in: node, context: itemContext)),

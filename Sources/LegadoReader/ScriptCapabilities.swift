@@ -6,33 +6,39 @@ import LegadoImport
 /// Explicit host inventory against the fixed historical Legado contract.
 /// It describes implemented names, not complete signature or behavior equivalence.
 enum ScriptCapabilities {
+    static let extensionSupported: Set<String> = [
+        "getCookie", "ajax", "ajaxAll", "connect", "head", "post", "startBrowserAwait", "toast", "longToast", "log",
+        "encodeURI", "encodeURIComponent", "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16",
+        "hexEncodeToString", "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes",
+        "bytesToStr", "timeFormat", "randomUUID", "aesBase64Decode", "aesBase64DecodeToString"
+    ]
     static let javaSupported: Set<String> = [
         "getCookie", "get", "put", "ajax", "ajaxAll", "connect", "head", "post", "setContent", "getString", "getStringList",
         "getElements", "getElement", "startBrowserAwait", "toast", "encodeURI", "encodeURIComponent",
         "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16", "hexEncodeToString",
         "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes", "timeFormat",
-        "randomUUID", "aesBase64Decode", "aesBase64DecodeToString"
+        "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "bytesToStr", "log", "longToast", "getSource"
     ]
     static let unavailable: [String: Set<String>] = [
         "java": ["webView", "webViewGetSource", "webViewGetOverrideUrl", "startBrowser",
-            "getVerificationCode", "importScript", "cacheFile", "downloadFile", "bytesToStr", "htmlFormat",
+            "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
             "t2s", "s2t", "getWebViewUA", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
             "un7zFile", "unrarFile", "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent",
             "get7zStringContent", "getZipByteArrayContent", "getRarByteArrayContent", "get7zByteArrayContent",
-            "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL", "longToast", "log", "logType",
+            "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL", "logType",
             "androidId", "openUrl", "reGetBook", "refreshTocUrl", "initUrl", "getHeaderMap", "getStrResponse",
             "getResponse", "createSymmetricCrypto", "createAsymmetricCrypto", "digestHex", "HMacHex",
             "rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"],
-        "source": ["getTag", "get", "put", "login", "getHeaderMap", "getLoginHeader", "getLoginHeaderMap",
-            "putLoginHeader", "removeLoginHeader", "getLoginInfo", "getLoginInfoMap", "putLoginInfo",
-            "removeLoginInfo", "setVariable", "getVariable", "getSource"],
-        "cache": ["get", "put", "delete", "getInt", "getLong", "getDouble", "getFloat", "getByteArray",
-            "getFile", "putFile", "deleteFile", "getMemory", "putMemory"],
-        "book": ["getVariable", "putVariable", "getReadConfig", "getReverseToc"],
-        "chapter": ["getVariable", "putVariable"]
+        "book": ["getReadConfig", "getReverseToc"]
     ]
     static let otherSupported: [String: Set<String>] = [
-        "source": ["getKey"],
+        "source": Set(["getKey", "getTag", "getSource", "get", "put", "setVariable", "getVariable", "getHeaderMap",
+                   "getLoginHeader", "getLoginHeaderMap", "putLoginHeader", "removeLoginHeader", "getLoginInfo",
+                   "getLoginInfoMap", "putLoginInfo", "removeLoginInfo", "login"]).union(extensionSupported),
+        "book": ["get", "put", "getVariable", "putVariable"],
+        "chapter": ["getVariable", "putVariable"],
+        "cache": ["get", "put", "delete", "getInt", "getLong", "getDouble", "getFloat", "getByteArray",
+                  "getFile", "putFile", "deleteFile", "getMemory", "getFromMemory", "putMemory", "deleteMemory"],
         "cookie": ["get", "getCookie", "getKey", "set", "setCookie", "replaceCookie", "remove", "removeCookie"]
     ]
 
