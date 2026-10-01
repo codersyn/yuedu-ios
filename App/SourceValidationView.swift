@@ -54,7 +54,8 @@ struct SourceValidationView: View {
             }
         }.navigationTitle("书源检测")
             .task {
-                let work = Task.detached(priority: .utility) { try SourceInspection.collect(sources) }
+                let records = sources
+                let work = Task.detached(priority: .utility) { try SourceInspection.collect(records) }
                 do {
                     let values = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
                     if !Task.isCancelled { inspections = values }

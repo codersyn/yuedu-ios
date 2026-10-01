@@ -3,8 +3,8 @@ import Foundation
 import LegadoImport
 #endif
 
-public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable {
-    public enum Kind: String, Codable { case configuration, unsupported, review }
+public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendable {
+    public enum Kind: String, Codable, Sendable { case configuration, unsupported, review }
     public let field: String
     public let kind: Kind
     public let detail: String
@@ -128,7 +128,7 @@ public enum SourceCompatibility {
     }
 }
 
-public struct SourceInspection {
+public struct SourceInspection: Sendable {
     public let key: String
     public let fingerprint: String
     public let issues: [SourceCompatibilityIssue]
