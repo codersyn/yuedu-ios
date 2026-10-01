@@ -40,4 +40,6 @@ Base64 文本默认／字符集重载对照固定依赖 Hutool 5.8.22；接受�
 
 JS 返回值继续先序列化为 JSON，大小限 8 MiB；改用预先捕获的 JSC JSON 函数重新解析，经 512 层／百万节点检查后转换，避免 Foundation JSON 解析器吞掉字符串开头的 U+FEFF。这一验证覆盖规则返回、对象键和嵌套数据，未以此宣称所有存储／解析器的 Unicode 行为等价。
 
+0.12.0 提供 digestHex(data,algorithm)、digestBase64Str(data,algorithm)、HMacHex(data,algorithm,key) 和 HMacBase64(data,algorithm,key)，data／key 使用 UTF-8 字符串；六种摘要 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法，SHA 为 SHA1 别名。输出为小写十六进制或无换行 Base64。沿用工具输入 2 MiB／其他参数 JSON 1 KiB 限制；未知算法明确拒绝，不将 SHA3、SM3、Java SecretKey、原对称／非对称对象冒充为已实现。测试向量核对 [RFC 2202](https://www.rfc-editor.org/info/rfc2202/)／[RFC 4231](https://www.rfc-editor.org/info/rfc4231/) 及 Python hashlib／hmac 独立计算，并使用生产检测器验证签名请求头在全部阅读阶段生效。
+
 验证入口与当前结果见 ROADMAP.md；本机存储检查、完整阅读回归、iPhone 构建和设备验收分别记录。

@@ -18,7 +18,6 @@ final class ReaderAutomaticBrowser: NSObject, WKNavigationDelegate, WKUIDelegate
         self.request = request; self.completion = completion
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
-        configuration.processPool = WKProcessPool()
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 375, height: 812), configuration: configuration)
         super.init()
@@ -28,7 +27,7 @@ final class ReaderAutomaticBrowser: NSObject, WKNavigationDelegate, WKUIDelegate
             guard let self else { return }
             for cookie in request.cookies {
                 await withCheckedContinuation { continuation in
-                    webView.configuration.websiteDataStore.httpCookieStore.setCookie(cookie) { continuation.resume() }
+                    self.webView.configuration.websiteDataStore.httpCookieStore.setCookie(cookie) { continuation.resume() }
                 }
                 guard request.isActive, !finished else { return }
             }

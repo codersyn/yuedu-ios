@@ -31,6 +31,8 @@
 
 0.11.0 接入 URL 自动网页请求与网页／跳转宿主，按 [自动网页验收范围](automatic-webview.md) 验证 GET／POST、正文默认脚本、取消、超时与 Cookie；完整资源嗅探未实现，iOS 真机网页行为仍待确认。
 
+0.12.0 继续对照固定 JsEncodeUtils.kt（Git blob bdba435f7a5722c424884d06ebe3b2e7ee9cd704）补齐 digestHex／digestBase64Str／HMacHex／HMacBase64 的字符串签名，支持系统已有的 MD5、SHA1、SHA224、SHA256、SHA384、SHA512；未知算法是明确兼容边界，空 HMAC 密钥和签名错误不伪装成功。核对全部原加密方法名，尚未实现的对象和变体在实际调用时报告宿主缺口，未知拼写仍为待确认 JS 错误。验证标准为 RFC／独立向量、继承 source 方法、动态签名头贯穿完整阅读、失败分类及设备构建，不以接口清单充当功能实现。
+
 连续复验已定位 UTF-16BE 的原生结果正确、纯 JS 返回丢失 BOM，本机重现 Foundation 的 JSONSerialization／JSONDecoder 连转义字符也丢失。返回值使用预先捕获的 JSC JSON 序列化／解析函数，经 8 MiB、512 层和百万节点限制后转换为普通数据；保留对象键与嵌套字符串，不能用删去字符或弱化断言规避。另集中核对 JsExtensions／EncoderUtils 的常用工具签名：encodeURI 为 URLEncoder 表单编码、timeFormatUTC 的 SimpleTimeZone 偏移是毫秒，Base64 数值标志与字符集重载不得忽略。使用自产已知向量、分段证据、无效参数和完整阅读流程验证，不用宿主名称存在充当等价证明。
 
 其余原 source/book/chapter 类型、共享 Rhino 作用域、完整宿主类型、自动 WebView／资源拦截、配置登录 UI 和原解析器扩展继续处理；不能用同名空方法或静态无发现抵消这些缺口。全量 Android 差分、全部网站实测以及涉及用户账号／验证码的真机结果仍未取得。已授权的常规开发和检查继续适用；需要实际本人操作的检查单独说明依赖。

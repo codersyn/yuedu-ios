@@ -10,7 +10,7 @@ URL 选项 webView 启用后台 WKWebView，webJs 提供网页内 JS，webViewDe
 
 java.webView(html,url,js) 返回自动网页脚本的字符串结果；html 非空时加载内联 HTML，否则访问 URL。java.webViewGetOverrideUrl(html,url,js,regex) 等待完整匹配的导航 URL，不把当前网页 HTML 冒充跳转结果。source 继承这些已实现 JsExtensions 方法。正则采用 ICU、有时间及大小边界，Java 正则完整差分仍待完成。仅提供 HTML 而没有 URL 时使用当前 HTTP 基址，而非原 Android 的无基址 loadData；依赖无基址行为的脚本仍须差分。
 
-iOS 宿主不显示验证页面，使用独立非持久数据容器与进程池。加载前同步源会话 Cookie，完成后才合并有效 Cookie；取消、超时、进程终止及迟到回调不能当作成功。网页 JS 缺返回值时有界重试，正常空字符串仍作为原始结果交给正文校验。等待网页完成后延迟 1 秒加配置延迟，再执行 DOM 脚本。跳转模式只返回实际后续导航匹配，不匹配首次加载请求。
+iOS 宿主不显示验证页面，使用独立非持久数据容器。现代 WebKit 的多 WKProcessPool 已无隔离效果，不以进程池实例声称进程隔离。加载前同步源会话 Cookie，完成后才合并有效 Cookie；取消、超时、进程终止及迟到回调不能当作成功。网页 JS 缺返回值时有界重试，正常空字符串仍作为原始结果交给正文校验。等待网页完成后延迟 1 秒加配置延迟，再执行 DOM 脚本。跳转模式只返回实际后续导航匹配，不匹配首次加载请求。
 
 java.getWebViewUA 使用无网络资源的内联页面读取设备默认 navigator.userAgent，不传源自定义 User-Agent；结果仅在本次存储实例的内存中缓存。原 Android WebSettings 与实际 iOS WebKit UA 不相同，真实设备结果仍须确认。自动网页错误保留请求字段与阶段，缺宿主不能变成无字段的泛化错误。
 

@@ -166,6 +166,8 @@ struct ReaderTests {
         try utilities()
         try codecs()
         try await codecFlow()
+        try digests()
+        try await digestFlow()
         try await cookies()
         try await requestCompatibility()
         try await stageRequests()

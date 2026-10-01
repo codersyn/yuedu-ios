@@ -18,6 +18,9 @@ enum ScriptUtilities {
         guard input.utf8.count <= 2 * 1024 * 1024, option.utf8.count <= 1024 else { throw ReaderError.unsupported("宿主工具参数超过大小限制") }
         let value: Any
         switch method {
+        case "digestHex", "digestBase64Str", "HMacHex", "HMacBase64":
+            guard let args = try JSONSerialization.jsonObject(with: Data(option.utf8)) as? [String] else { throw ReaderError.configuration("摘要／HMac 参数需要字符串") }
+            value = try ScriptDigests.call(method, text: input, options: args)
         case "md5Encode", "md5Encode16":
             let digest = hex(Data(Insecure.MD5.hash(data: Data(input.utf8))))
             value = method == "md5Encode16" ? String(digest.dropFirst(8).prefix(16)) : digest

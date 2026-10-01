@@ -469,6 +469,13 @@ enum ScriptRuntime {
         ['aesBase64Decode','aesBase64DecodeToString'].forEach(function(method){
           java[method]=function(data,key,transformation,iv){var value=JSON.parse(__utility(method,String(data),JSON.stringify([String(key),String(transformation || 'AES'),String(iv || '')])));return method==='aesBase64Decode' ? __bytes(value) : value;};
         });
+        ['digestHex','digestBase64Str','HMacHex','HMacBase64'].forEach(function(method){
+          java[method]=function(data,algorithm,key){
+            var keyed=method.indexOf('HMac')===0;
+            if(arguments.length!==(keyed?3:2) || typeof algorithm!=='string' || (keyed && typeof key!=='string'))throw new Error('摘要／HMac 参数签名无效');
+            return JSON.parse(__utility(method,String(data),JSON.stringify(keyed ? [algorithm,key] : [algorithm])));
+          };
+        });
         """)
         guard context.exception == nil else { throw ScriptError.failed(context.exception.toString() ?? "初始化失败") }
         let missing = ScriptCapabilities.unavailable.mapValues { Array($0).sorted() }
