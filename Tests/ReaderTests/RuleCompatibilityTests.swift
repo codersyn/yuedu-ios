@@ -120,10 +120,7 @@ extension ReaderTests {
         ]
         let record = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         var libraryCalls = 0
-        let report = await SourceValidator.check(record, keyword:"书", hostFetch: { request, _ in
-            libraryCalls += 1
-            return ReaderPage(html:request.url!.path == "/one.js" ? "var trace=['first'];" : "trace.push('second');function decorate(x){return x;}",url:request.url!)
-        }, fetch: { request in
+        let report = await SourceValidator.check(record, keyword:"书", fetch: { request in
             try check(request.value(forHTTPHeaderField:"X-Fixture") == "first,second", "dynamic header can use remote libraries before request context exists")
             let value: [String: Any]
             switch request.url!.path {
@@ -133,6 +130,9 @@ extension ReaderTests {
             default: value=["parts":[["hasContent":0,"text":"错误页"],["hasContent":1,"text":String(repeating:request.url!.path == "/one" ? "甲正文" : "乙正文",count:50)]]]
             }
             return ReaderPage(html:String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self),url:request.url!)
+        }, hostFetch: { request, _ in
+            libraryCalls += 1
+            return ReaderPage(html:request.url!.path == "/one.js" ? "var trace=['first'];" : "trace.push('second');function decorate(x){return x;}",url:request.url!)
         })
         try check(report.outcome == .samplePassed && report.bookName == "目标书" && libraryCalls == 2, "filter and remote-library backed complete reading with identity/two chapters")
         let inspection = SourceInspection(record)
