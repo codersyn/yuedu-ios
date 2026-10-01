@@ -53,7 +53,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 `java.setContent` 返回解析宿主，可链式 getString；不改写已绑定的 result。`getString(rule, Boolean)` 的第二参数是 HTML 4 unescape 开关；内容重载为 `(rule, content, isUrl)`，URL 标记在第三参数。NativeObject 内容按直接键访问，与 JSON 文本的 JSONPath 分支不同；本项目支持简单字符串键／原始值和字符串列表，复杂 NativeObject 模板／返回值明确报告边界。`getStringList` 保留列表项中的换行，URL 模式去重并按原工具忽略 javascript 占位；其他非 HTTP／HTTPS 协议是当前宿主边界。原始解析内容来自 src，不是上段 result。完整 Rhino 重载选择和宿主类型仍须差分，静态引用不会被当作所有签名已认证。
 
-## 本次施工与验收计划
+## 本次实现与验收约定
 
 0.8.0 核对本参考版本的 Jayway JSONPath 2.10.0 与 Rhino 1.8.1，补齐常用过滤、递归过滤、存在／空值、比较／逻辑／集合组合及 getString/getStringList 的常用参数。过滤器采用有界解析器，不通过 eval 执行表达式；未知函数、步长、末端多属性映射拒绝，ICU 与 Java 正则不宣称全部等价。验证包含类型差异、缺失与 null、嵌套括号／引号、完整两章流程、无效输入和操作上限。
 
