@@ -161,11 +161,14 @@ enum ScriptRuntime {
             return value
         }
         let encode: @convention(block) (String) -> String = { Data($0.utf8).base64EncodedString() }
-        let resolve: @convention(block) (String, String) -> String = { [weak context] value, baseText in
-            guard let base = URL(string: baseText), let url = URL(string: value, relativeTo: base)?.absoluteURL,
-                  ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
-                context?.exception = JSValue(newErrorFromMessage: "规则未返回有效 URL", in: context)
-                return ""
+        let resolve: @convention(block) (String, String) -> String = { value, baseText in
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.hasPrefix("javascript") { return "" }
+            guard let base = URL(string: baseText), let url = URL(string: trimmed, relativeTo: base)?.absoluteURL else {
+                fail(ReaderError.invalidURL); return ""
+            }
+            guard ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
+                fail(ReaderError.unsupported("URL 宿主仅支持 HTTP／HTTPS，其他协议尚未实现")); return ""
             }
             return url.absoluteString
         }

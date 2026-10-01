@@ -51,7 +51,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 原签名的关键差异：`java.put` 返回保存值；`getString/getStringList` 有内容与 URL 标记重载；`ajaxAll` 返回响应对象数组（不是 body 字符串数组）；`connect` 返回响应；`get/post/head` 提供网络响应；`startBrowserAwait` 有两参数及第三参数 refetch 重载。远程库共享密封作用域、缓存、文件／压缩、字体解析、加密、原生登录和 WebView 均须分别实现及验证，不能靠名称相似判定兼容。
 
-`java.setContent` 返回解析宿主，可链式 getString；不改写已绑定的 result。`getString(rule, Boolean)` 的第二参数是 HTML 4 unescape 开关；内容重载为 `(rule, content, isUrl)`，URL 标记在第三参数。NativeObject 内容按直接键访问，与 JSON 文本的 JSONPath 分支不同；本项目支持简单字符串键／原始值和字符串列表，复杂 NativeObject 模板／返回值明确报告边界。`getStringList` 保留列表项中的换行，URL 模式去重。原始解析内容来自 src，不是上段 result。完整 Rhino 重载选择和宿主类型仍须差分，静态引用不会被当作所有签名已认证。
+`java.setContent` 返回解析宿主，可链式 getString；不改写已绑定的 result。`getString(rule, Boolean)` 的第二参数是 HTML 4 unescape 开关；内容重载为 `(rule, content, isUrl)`，URL 标记在第三参数。NativeObject 内容按直接键访问，与 JSON 文本的 JSONPath 分支不同；本项目支持简单字符串键／原始值和字符串列表，复杂 NativeObject 模板／返回值明确报告边界。`getStringList` 保留列表项中的换行，URL 模式去重并按原工具忽略 javascript 占位；其他非 HTTP／HTTPS 协议是当前宿主边界。原始解析内容来自 src，不是上段 result。完整 Rhino 重载选择和宿主类型仍须差分，静态引用不会被当作所有签名已认证。
 
 ## 本次施工与验收计划
 

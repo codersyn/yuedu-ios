@@ -24,7 +24,11 @@ extension ReaderTests {
         try HTMLRules.validate("/book/{{@@a@data-id}}")
         try check(try HTMLRules.string("/book/{{@@a@data-id}}", in: html) == "/book/42", "HTML field template")
         try check(try ReaderRules.string("{{java.getString('$.book_id')}}", in: node, context: RuleContext()) == "123", "template JS extraction bridge")
-        for invalid in ["{{}}", "{{   }}", "a{{$.id", "{{'broken}}", "{{({a:1)}}", "{{$.x[?(@.id)]}}", "{$.id", "{$.}"] {
+        let filtered = try ReaderRules.document(#"{"items":[{"enabled":false,"book_id":"wrong"},{"enabled":true,"book_id":"123"}]}"#, base: base)
+        let filterTemplate = "/book/{{$.items[?(@.enabled == true)].book_id}}"
+        try ReaderRules.validate(filterTemplate)
+        try check(ReaderRules.string(filterTemplate, in: filtered, context: RuleContext()) == "/book/123", "supported JSONPath filters work inside field templates")
+        for invalid in ["{{}}", "{{   }}", "a{{$.id", "{{'broken}}", "{{({a:1)}}", "{{$.x[?(@.id.length())]}}", "{$.id", "{$.}"] {
             do { try ReaderRules.validate(invalid); throw NSError(domain: "Malformed template accepted", code: 1) }
             catch ReaderError.unsupported { }
         }

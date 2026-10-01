@@ -72,8 +72,10 @@ extension ReaderTests {
         catch ReaderError.unsupported { }
         let list = try HTMLRules.evaluate("java.getStringList('values',{values:['第一行\\n第二行','末项']})", result:"", root:html, context:RuleContext()) as? [String]
         try check(list == ["第一行\n第二行", "末项"], "list content retains embedded newlines")
-        let urls = try HTMLRules.evaluate("java.getStringList('a@href','<a href=chapter></a><a href=chapter></a>',true)", result:"", root:html, context:RuleContext()) as? [String]
+        let urls = try HTMLRules.evaluate("java.getStringList('a@href','<a href=chapter></a><a href=chapter></a><a href=javascript:void(0)></a>',true)", result:"", root:html, context:RuleContext()) as? [String]
         try check(urls == [base.appendingPathComponent("chapter").absoluteString], "URL list resolution and deduplication")
+        do { _ = try HTMLRules.string("@js:java.getString('href',{href:'data:text/plain,body'},true)",in:html); throw NSError(domain:"unsupported URL protocol accepted",code:1) }
+        catch ReaderError.unsupported { }
         try check(ScriptRuntime.evaluate("java.getStringList('')") == nil, "empty rule returns the original null list")
         print("PASS original getString/getStringList overloads, HTML 4 unescape, explicit inputs, src/result isolation and URL lists")
 
