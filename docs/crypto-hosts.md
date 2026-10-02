@@ -8,10 +8,16 @@
 
 原 AES／DES／3DES 方法名均接入对象。保留固定源码中 `aesEncodeToString` 实际解密、`aesEncodeArgsBase64Str` 的 key／iv 实际用 UTF-8、3DES Args 仅解 Base64 密钥而 IV 使用 UTF-8 的历史行为，不依据注释改写签名。
 
-`createAsymmetricCrypto` 提供 RSA PKCS1、NoPadding 和 OAEP SHA1；默认公钥方向，包括私钥加密／公钥解密。默认生成临时 1024 位密钥对以对齐 Hutool；不向钥匙串写入对象密钥。setter 输入是 PKCS8 私钥／X509 SPKI 公钥的 DER 字节；字符串按原行为使用 UTF-8，不擅自解 PEM／Base64。支持显式分块尺寸；未设置时按原 AsymmetricCrypto 整次处理。`createSign` 提供 SHA1／224／256／384／512 with RSA、NONEwithRSA 的 sign／signHex／verify，密钥格式同上。EC、DSA、SM 系列、OAEP SHA256 的 MGF 参数及 Java Cipher／随机数／流对象仍有具体边界，未知算法明确拒绝。
+`createAsymmetricCrypto` 提供 RSA PKCS1、NoPadding 和 OAEP SHA1；默认公钥方向，包括私钥加密／公钥解密。默认生成临时 1024 位密钥对以对齐 Hutool；不向钥匙串写入对象密钥。setter 输入是 PKCS8 私钥／X509 SPKI 公钥的 DER 字节；字符串按原行为使用 UTF-8，不擅自解 PEM／Base64。支持显式分块尺寸；未设置时按原 AsymmetricCrypto 整次处理。`createSign` 提供 SHA1／224／256／384／512 with RSA、NONEwithRSA 的 sign／signHex／verify，密钥格式同上。
+
+ECDSA 签名接入 Security，CryptoKit 用于从私钥标量恢复公钥点；支持 P-256／P-384／P-521、SHA1／224／256／384／512 with ECDSA 和 NONEwithECDSA。默认生成 P-256 临时密钥，不写入 Keychain；私钥导入 PKCS8，公钥导入 X509 SPKI。私钥／公钥 setter 各自修改对应密钥，不自动改写另一端。导出为固定 SunEC 参考执行器的 DER 编码；密钥对象提供 getEncoded／getAlgorithm／getFormat，取得的对象保存读取时的快照，每次 getEncoded 返回新字节数组。工厂对象另提供 getPrivateKeyBase64／getPublicKeyBase64。
+
+NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Signature、Cipher、参数／随机数／流对象、Charset 重载、ECIES／其他曲线、DSA／SM、MD5withRSA 和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
 
 单次输入最多 1 MiB，一次 JS 最多 32 个对象、128 次宿主调用、16 MiB 参数总量，DER 最多 16 KiB。密钥、密文和原文不记入公共日志；参数／密文错误保持原因待确认，不能判定书源配置错误或网站失效。未知算法和未实现方法才归为明确兼容边界。
 
-参考执行器运行校验和固定的 Hutool JAR，180 项覆盖四种算法、五种模式、三种填充与空／块／Unicode 输入，包括 8 项非对齐失败；另有原 RSA 双向密文与 SHA256 签名。SunJCE 拒绝 Hutool 将完整 transformation 放在 AES／Blowfish SecretKey 算法名中的行为，参考向量显式使用算法名密钥，保留这一差异。这是实际 Hutool 密码运算对照，不能称为 Android 密钥工厂或全对象差分。RSA 密钥是自产测试数据，不是用户凭据。
+参考执行器运行校验和固定的 Hutool JAR，180 项覆盖四种算法、五种模式、三种填充与空／块／Unicode 输入，包括 8 项非对齐失败；另有原 RSA 双向密文与 SHA256 签名，以及三种曲线、六种签名算法、空／ASCII／中文输入的 54 项 ECDSA 向量。ECDSA 签名包含随机数，只比较交叉验签，不要求重新生成逐字节相同的签名。SunJCE 拒绝 Hutool 将完整 transformation 放在 AES／Blowfish SecretKey 算法名中的行为，参考向量显式使用算法名密钥，保留这一差异。这是实际 Hutool 密码运算对照，不能称为 Android 密钥工厂或全对象差分。所有测试密钥为自产数据，不是用户凭据。
 
 现代阅读回归运行生产 JS 对象、旧别名和两章解密。重新核对 JVM 向量使用 `python3 scripts/check-crypto-reference.py --download --java-home /absolute/path/to/jdk`；JAR 只在 `.tmp/crypto-reference/`，不进入 iOS。原生验证、生产 JS 回归、iPhone 构建与 Android／真机验收分别记录在 ROADMAP.md。
+
+签名桥的独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块及 JS 桥，复用完整阅读回归的 SignatureChecks；请求脚手架仅用于夹具的 UTF-8 输入，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、密钥往返／快照、篡改、错误 DER／曲线／跨算法、原始摘要及对象／调用预算。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。JVM 核对工厂默认曲线、密钥导入、签名结果及失败行为；实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。

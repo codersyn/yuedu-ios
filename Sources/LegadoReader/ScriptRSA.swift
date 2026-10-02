@@ -45,7 +45,16 @@ enum ScriptKeyDER {
     }
 }
 
-final class ScriptRSA {
+protocol ScriptAsymmetricObject: AnyObject {
+    var keyAlgorithm: String { get }
+    func setKey(_ data: Data, privateKey: Bool) throws
+    func encoded(privateKey: Bool) throws -> Data
+    func sign(_ data: Data) throws -> Data
+    func verify(_ data: Data, signature: Data) throws -> Bool
+}
+
+final class ScriptRSA: ScriptAsymmetricObject {
+    let keyAlgorithm = "RSA"
     private var privateKey: SecKey
     private var publicKey: SecKey
     let algorithm: String

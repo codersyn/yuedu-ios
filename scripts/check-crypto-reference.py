@@ -9,6 +9,7 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument('--java-home', required=True)
 parser.add_argument('--download', action='store_true')
+parser.add_argument('--native-signatures', type=Path, help='Verify native signature output with the original Hutool implementation')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 output = root / '.tmp/crypto-reference'
@@ -35,5 +36,9 @@ result = subprocess.run([str(jdk / 'bin/java'), '-cp', str(output) + ':' + ':'.j
 value = json.loads(result.stdout)
 if value != json.loads(fixture.read_text()):
     raise SystemExit('Original crypto reference changed; inspect the difference locally without printing key material')
-print('PASS Hutool 5.8.22 cipher reference: 180 cases, RSA ciphertext directions and SHA256 signature')
+print('PASS Hutool 5.8.22 reference: 180 cipher cases, RSA ciphertext/signature and 54 ECDSA signature/key cases')
 print('Cipher vectors use explicit AES/Blowfish algorithm keys; Android key-factory/provider equivalence is separate')
+if args.native_signatures:
+    result = subprocess.run([str(jdk / 'bin/java'), '-cp', str(output) + ':' + ':'.join(jars),
+                             'CryptoReference', str(fixture), str(args.native_signatures)], capture_output=True, text=True, check=True)
+    print(result.stdout.strip())

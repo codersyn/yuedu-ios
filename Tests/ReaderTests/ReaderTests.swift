@@ -172,6 +172,7 @@ struct ReaderTests {
         try digests()
         try await digestFlow()
         try cryptography()
+        try signatures()
         try await cryptoFlow()
         try await cookies()
         try await requestCompatibility()

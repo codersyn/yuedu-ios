@@ -10,7 +10,7 @@
 
 `java.encodeURI` 使用 Java 表单编码和可选字符集；全局 JS URI 函数保持自身语义。Base64 支持文本字符集／数值标志重载和字节数组、URL_SAFE、填充及换行；`timeFormatUTC` 使用原工具的毫秒时区偏移。接口边界和执行限制见脚本宿主文档。
 
-摘要／HMAC 提供原字符串签名的 `digestHex`、`digestBase64Str`、`HMacHex`、`HMacBase64`，支持 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法；输出为小写十六进制或无换行 Base64。对称加密对象、RSA／签名对象及 AES／DES／3DES 旧接口已接入系统实现，范围、历史参数差异及具体边界见 [加密宿主](docs/crypto-hosts.md)。
+摘要／HMAC 提供原字符串签名的 `digestHex`、`digestBase64Str`、`HMacHex`、`HMacBase64`，支持 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法；输出为小写十六进制或无换行 Base64。对称加密对象、RSA／ECDSA 签名对象及 AES／DES／3DES 旧接口已接入系统实现；ECDSA 覆盖 P-256／P-384／P-521、五种 SHA 与 NONE 签名。密钥提供 DER／Base64 读取、算法／格式及读取快照；范围、历史参数差异及具体边界见 [加密宿主](docs/crypto-hosts.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。
 

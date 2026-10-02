@@ -20,6 +20,7 @@
 - `Sources/CXPath/`：系统 libxml2 的有界 XPath 头文件桥与模块声明；不加载外部资源，不注册网络或文件函数。
 - `Vendor/SwiftSoup/`：固定版本 HTML/CSS 解析源码及 MIT 许可证，不直接修改；`scripts/check-reader.sh` 在现代 Swift 工具链运行离线阅读流程测试。
 - `Tests/SourceLibraryTests/`：本地保存和下载失败路径；`python3 scripts/check-library.py` 使用回环 HTTP 测试服务。
+- `scripts/check-signature-host.sh`：当前 Mac 可运行的独立签名桥检查，复用生产加密模块及 `Tests/ReaderTests/SignatureChecks.swift`，不依赖 SwiftSoup。请求脚手架只覆盖夹具的 UTF-8，不代替完整 ScriptRuntime／阅读回归；输出的自产签名可由固定 JVM 参考执行器交叉验证。
 - `scripts/build-ios.sh`：使用完整 Xcode 的 iPhone SDK 编译无签名应用，交付物位于忽略的 `build/ios/`；需自签才能安装。
 - `.github/workflows/import-checks.yml`：仅手动触发的原生检查与 iOS SDK 类型检查；启动前核实授权范围内的费用边界。
 - 候选阅读器仍在审查，不得将未经评估的项目直接作为已完成实现。

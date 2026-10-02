@@ -155,7 +155,7 @@ final class ScriptSymmetricCrypto {
 /// Per-VM objects. No crypto state, keys or plaintext are written to disk or logs.
 final class ScriptCryptoSession {
     private var symmetric: [Int: ScriptSymmetricCrypto] = [:]
-    private var asymmetric: [Int: ScriptRSA] = [:]
+    private var asymmetric: [Int: ScriptAsymmetricObject] = [:]
     private var nextID = 0
     private var calls = 0
     private var bytes = 0
@@ -181,8 +181,12 @@ final class ScriptCryptoSession {
         guard let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any] else { throw ScriptCryptoError.invalid }
         let output: Any
         if method == "createAsymmetricCrypto" || method == "createSign" {
-            guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128, nextID < 32 else { throw ScriptCryptoError.invalid }
-            let crypto = try ScriptRSA(algorithm, signature: method == "createSign")
+            guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+            guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
+            let crypto: ScriptAsymmetricObject
+            if method == "createSign" && algorithm.uppercased().hasSuffix("WITHECDSA") {
+                crypto = try ScriptECSign(algorithm)
+            } else { crypto = try ScriptRSA(algorithm, signature: method == "createSign") }
             nextID += 1; asymmetric[nextID] = crypto; output = nextID
         } else if method.hasPrefix("rsa.") {
             guard let id = args.first as? Int, let crypto = asymmetric[id] else { throw ScriptCryptoError.invalid }
@@ -192,12 +196,15 @@ final class ScriptCryptoSession {
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 try crypto.setKey(Self.data(args[1]), privateKey: name == "setPrivateKey"); output = NSNull()
             case "getPrivateKey", "getPublicKey": output = Self.signed(try crypto.encoded(privateKey: name == "getPrivateKey"))
+            case "getPrivateKeyBase64", "getPublicKeyBase64": output = try crypto.encoded(privateKey: name == "getPrivateKeyBase64").base64EncodedString()
+            case "getKeyAlgorithm": output = crypto.keyAlgorithm
             case "setEncryptBlockSize", "setDecryptBlockSize":
-                guard args.count == 2, let size = args[1] as? Int, size == -1 || (1...1048576).contains(size) else { throw ScriptCryptoError.invalid }
+                guard let crypto = crypto as? ScriptRSA, args.count == 2, let size = args[1] as? Int, size == -1 || (1...1048576).contains(size) else { throw ScriptCryptoError.invalid }
                 if name == "setEncryptBlockSize" { crypto.encryptBlockSize = size } else { crypto.decryptBlockSize = size }
                 output = NSNull()
-            case "getEncryptBlockSize": output = crypto.encryptBlockSize
-            case "getDecryptBlockSize": output = crypto.decryptBlockSize
+            case "getEncryptBlockSize", "getDecryptBlockSize":
+                guard let crypto = crypto as? ScriptRSA else { throw ScriptCryptoError.invalid }
+                output = name == "getEncryptBlockSize" ? crypto.encryptBlockSize : crypto.decryptBlockSize
             case "sign", "signHex", "verify":
                 guard args.count == (name == "verify" ? 3 : 2) else { throw ScriptCryptoError.invalid }
                 let data = try Self.data(args[1])
@@ -207,7 +214,7 @@ final class ScriptCryptoSession {
                     output = name == "signHex" ? ScriptUtilities.hex(signature) as Any : Self.signed(signature) as Any
                 }
             case "encrypt", "encryptHex", "encryptBase64", "decrypt", "decryptStr":
-                guard args.count == 3, args[2] is Bool || args[2] is NSNull else { throw ScriptCryptoError.invalid }
+                guard let crypto = crypto as? ScriptRSA, args.count == 3, args[2] is Bool || args[2] is NSNull else { throw ScriptCryptoError.invalid }
                 let result = try crypto.crypt(Self.data(args[1], ciphertext: name.hasPrefix("decrypt")),
                     encrypt: !name.hasPrefix("decrypt"), usePublicKey: args[2] as? Bool == true)
                 if name == "encryptHex" { output = ScriptUtilities.hex(result) }
@@ -217,7 +224,8 @@ final class ScriptCryptoSession {
             default: throw ReaderError.unsupported("非对称加密对象方法尚未实现：" + name)
             }
         } else if method == "createSymmetricCrypto" {
-            guard args.count == 3, let transformation = args[0] as? String, transformation.utf8.count <= 128, nextID < 32 else { throw ScriptCryptoError.invalid }
+            guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+            guard args.count == 3, let transformation = args[0] as? String, transformation.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
             let key = args[1] is NSNull ? nil : try Self.data(args[1])
             let iv = args[2] is NSNull ? nil : try Self.data(args[2])
             let crypto = try ScriptSymmetricCrypto(transformation, key: key, iv: iv)
@@ -262,10 +270,22 @@ final class ScriptCryptoSession {
         if(arguments.length!==1 || typeof algorithm!=='string')throw new Error('加密对象工厂参数签名无效');
         var id=__cryptoCall(factory,[algorithm]),obj={};
         ['setPrivateKey','setPublicKey'].forEach(function(name){obj[name]=function(value){__cryptoCall('rsa.'+name,[id,value]);return obj;};});
-        ['getPrivateKey','getPublicKey'].forEach(function(name){obj[name]=function(){return {getEncoded:function(){return __bytes(__cryptoCall('rsa.'+name,[id]));}};};});
+        ['getPrivateKey','getPublicKey'].forEach(function(name){obj[name]=function(){
+          var encoded=__bytes(__cryptoCall('rsa.'+name,[id])),algorithm=__cryptoCall('rsa.getKeyAlgorithm',[id]);
+          return {getEncoded:function(){return __bytes(encoded.slice());},getAlgorithm:function(){return algorithm;},getFormat:function(){return name==='getPrivateKey'?'PKCS#8':'X.509';}};
+        };});
+        ['getPrivateKeyBase64','getPublicKeyBase64'].forEach(function(name){obj[name]=function(){return __cryptoCall('rsa.'+name,[id]);};});
+        // These methods exist in the pinned Hutool objects; invoking an unavailable object API
+        // must expose an engine boundary instead of an undefined-method error.
+        var unavailable=factory==='createSign'?['setParameter','getSignature','setSignature','setCertificate','init','initKeys','setKey']:['getCipher','getAlgorithmParameterSpec','setAlgorithmParameterSpec','setRandom','init','initKeys','setKey'];
+        unavailable.forEach(function(name){obj[name]=function(){__cryptoCall('rsa.'+name,[id]);};});
         if(factory==='createSign'){
-          ['sign','signHex'].forEach(function(name){obj[name]=function(data){var v=__cryptoCall('rsa.'+name,[id,data]);return name==='sign'?__bytes(v):v;};});
-          obj.verify=function(data,signature){return __cryptoCall('rsa.verify',[id,data,signature]);};
+          ['sign','signHex'].forEach(function(name){obj[name]=function(data){
+            if(arguments.length===2)__cryptoCall('rsa.'+name+' 的 Charset/stream 重载',[id]);
+            if(arguments.length!==1)throw new Error('签名参数签名无效；Charset／流重载需要原宿主对象');
+            var v=__cryptoCall('rsa.'+name,[id,data]);return name==='sign'?__bytes(v):v;
+          };});
+          obj.verify=function(data,signature){if(arguments.length!==2)throw new Error('verify 需要两个参数');return __cryptoCall('rsa.verify',[id,data,signature]);};
         }else{
           ['setEncryptBlockSize','setDecryptBlockSize'].forEach(function(name){obj[name]=function(value){__cryptoCall('rsa.'+name,[id,value]);};});
           ['getEncryptBlockSize','getDecryptBlockSize'].forEach(function(name){obj[name]=function(){return __cryptoCall('rsa.'+name,[id]);};});

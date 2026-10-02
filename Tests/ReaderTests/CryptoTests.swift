@@ -61,12 +61,23 @@ extension ReaderTests {
     }
 
     static func cryptoFlow() async throws {
+        let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/CryptoReferenceCases.json"))) as! [String: Any]
+        let ec = (fixtures["ec"] as! [[String: Any]])[0]
+        let privateHex = ec["privateKey"] as! String, publicHex = ec["publicKey"] as! String
         var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产加密阅读",
             "searchUrl":"/search?q={{key}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
             "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
             "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],
             "ruleContent":["content":"$.cipher@js:java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef','abcdef0123456789').decryptStr(result)"]]
+        fields["header"] = """
+        @js:var signer=source.createSign('SHA256withECDSA').setPrivateKey(java.hexDecodeToByteArray('\(privateHex)'));
+        JSON.stringify({'X-Fixture-Signature':signer.signHex('自产请求签名')});
+        """
         let fetch: BookReader.Fetch = { request in
+            let verifier = try ScriptECSign("SHA256withECDSA")
+            try verifier.setKey(ScriptUtilities.unhex(publicHex), privateKey: false)
+            try check(verifier.verify(Data("自产请求签名".utf8), signature: ScriptUtilities.unhex(request.value(forHTTPHeaderField: "X-Fixture-Signature") ?? "")),
+                      "production request header carries a verifiable ECDSA signature at every stage")
             let value: [String:Any]
             switch request.url!.path {
             case "/search": value = ["books":[["name":"加密书","author":"自产作者","url":"/book"]]]
@@ -86,6 +97,21 @@ extension ReaderTests {
         let malformed = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let failure = await SourceValidator.check(malformed, keyword:"加密书",fetch:fetch)
         try check(failure.outcome == .uncertain && failure.stage.contains("正文"), "bad ciphertext remains a concrete uncertain content-stage failure")
-        print("PASS encrypted production identity/toc/two-chapter flow and malformed ciphertext classification")
+        fields["ruleContent"] = ["content":"@js:java.createSign('SHA256withECDSA').verify([1],[0,1,2])"]
+        let badSignature = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let signatureFailure = await SourceValidator.check(badSignature, keyword:"加密书",fetch:fetch)
+        try check(signatureFailure.outcome == .uncertain && signatureFailure.stage.contains("正文"), "malformed signature stays uncertain at the observed content stage")
+        fields["ruleContent"] = ["content":"@js:java.createSign('SHA256withECDSA').getSignature()"]
+        let unavailable = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let boundary = await SourceValidator.check(unavailable, keyword:"加密书",fetch:fetch)
+        try check(boundary.outcome == .compatibility && boundary.stage.contains("正文") && boundary.detail.contains("getSignature"),
+                  "known unavailable Signature object is an explicit engine boundary, never a dead website")
+        print("PASS signed production search/detail/toc/two-chapter requests and distinct ciphertext/signature/host failure categories")
+    }
+
+    static func signatures() throws {
+        _ = try SignatureChecks.run { script, bindings in try ScriptRuntime.evaluate(script, bindings: bindings) }
+        try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, metadata, immutable snapshots and failure/budget paths through production JS")
     }
 }
