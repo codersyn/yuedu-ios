@@ -79,15 +79,17 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |正则|替换、第四段首匹配、冒号列表连续 && 匹配与捕获组字段|复杂规则组合、Java／ICU 和类型差异仍须差分|
 |JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量|Java／Rhino 对象、作用域、动态属性、重载须分别验证|
 |变量|java.put/get、@put/@get 与源／书籍／章节自身变量，持久化、null 删除与分类型缓存|容量、严格 TTL、Java 对象及大值存储差异见 script-state.md；完整对象属性仍有缺口|
-|HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组、自动网页请求计划|direct get/post/head 保留重定向；完整响应 raw／同名属性、资源嗅探、重试／服务器设置仍有缺口；自动网页见 automatic-webview.md|
+|HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组、自动网页请求计划|direct get/post/head 保留重定向；完整响应 raw／同名属性、Worker 资源、重试／服务器设置仍有缺口；自动网页见 automatic-webview.md|
 |请求头与编码|静态／JS 头、单引号对象、常用中文编码|代理尚未实现，明确拒绝把 `proxy` 设置作为普通头发给网站|
 |Cookie|独立源会话、手动读写和网页确认同步，enabledCookieJar 控制自动收发|关闭自动容器仍保留显式 Cookie 头与手动宿主，不写系统共享容器|
 |JS 库|有界内联库和原格式远程 JSON 映射，按声明顺序逐库执行，源会话内缓存代码|下载／大小失败保留 jsLib 字段与原类别；共享密封作用域尚未对齐，静态提示待确认|
-|网页交互|人工 WKWebView 确认、startBrowserAwait 默认重取及第三参数 false，自动网页／跳转宿主、登录头与显式 login|重取使用原 URL／已同步 Cookie；完整响应类型、资源嗅探、配置登录 UI／登录检测未实现，设备行为待验收|
+|网页交互|人工 WKWebView 确认、startBrowserAwait 默认重取及第三参数 false，自动网页／跳转／实际资源捕获、登录头、配置登录表单及 loginCheckJs|重取使用原请求和刷新后的登录头／Cookie；完整响应类型、Worker 资源、Android 完整 UI 与 iOS 27 设备行为仍待验收|
 |详情／目录／正文|核心字段、全局去重／排序、formatJs、卷／VIP／已购、刷新钩子、多 URL 分页和合并后正则／JS 替换|Book 对象完整修改、标题持久化、reverseToc 设置、字体／图片／付费交互仍需补齐|
-|宿主工具|部分编码／日期／摘要／HMAC／AES 工具；完整原加密方法名核对并显式分类|全部加密类、Java 标准类、压缩／文件／字体等不具备完整兼容；名称已登记不能当作实现|
+|宿主工具|部分编码／日期／摘要／HMAC、已限定范围的对称／RSA／签名对象及原旧接口；方法名核对并显式分类|具体算法和对象方法见 crypto-hosts.md；Java 标准类、压缩／文件／字体等不具备完整兼容，名称已登记不能当作实现|
 
 未覆盖项必须能被观察到；只在分支实际调用时才把宿主缺口作为本次失败的明确证据。静态引用不会证明分支一定执行；本轮没有 Android 全量差分或所有站点全量阅读证据。
+
+宿主缺口清单仅登记固定原实现中存在的方法。已核验的 JsEncodeUtils、JsExtensions、AnalyzeRule、AnalyzeUrl 和 BaseSource 中不存在 rsaEncode／rsaDecode／aesEncode／aesDecode／desEncode／desDecode 这 6 个短名称；它们不是上述完整加密接口的原生别名。静态调用保持待确认，运行时未定义保持 JS 异常，书源库自行定义时正常使用，不注入“未实现”占位覆盖其特性检测。实际加密工厂的未知算法仍独立报告兼容边界。
 
 - 对原语义明确的差异先加回归：阶段对象字符串、`###` 提取、java.put 返回值、src/title 绑定；不批量重写用户书源。
 - 静态检查所有实际阅读字段，报告具体路径的缺失、类型错误、明确不支持语法与宿主引用；静态检查通过仍为“尚未实测”，动态分支和库不靠正则证明兼容。

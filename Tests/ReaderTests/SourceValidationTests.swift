@@ -96,6 +96,24 @@ extension ReaderTests {
         var hostFields = fields; hostFields["ruleContent"] = ["content":"@js:java.queryTTF('x')"]
         let hostReport = await SourceValidator.check(try source(hostFields), keyword: "书", fetch: fetch())
         try check(hostReport.outcome == .compatibility && hostReport.detail.contains("queryTTF"), "missing documented host method is engine evidence, not generic script or website failure")
+        for owner in ["java", "source"] {
+            for name in ["rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"] {
+                let call = owner + "." + name + "('x')"
+                var unknownFields = fields; unknownFields["ruleContent"] = ["content":"@js:" + call]
+                let unknownSource = try source(unknownFields)
+                let findings = SourceCompatibility.inspect(unknownSource).filter { $0.field == "ruleContent.content" }
+                try check(findings.contains { $0.kind == .review } && !findings.contains { $0.kind == .unsupported },
+                          "method absent from original host is uncertain rather than an invented compatibility gap")
+                let unknownReport = await SourceValidator.check(unknownSource,keyword:"书",fetch:fetch())
+                try check(unknownReport.outcome == .uncertain && unknownReport.stage == "正文第 1 章",
+                          "undefined non-original method retains uncertain content failure")
+                let custom = try ScriptRuntime.evaluate("typeof " + owner + "." + name + "==='undefined'",bindings:["source":["bookSourceUrl":"https://fixture.invalid"]])
+                try check(custom as? Bool == true,"invented native stub must not mask library feature detection")
+                let library = "if(typeof " + owner + "." + name + "==='undefined'){" + owner + "." + name + "=function(value){return value+'：库定义';};}"
+                try check(ScriptRuntime.evaluate(call,bindings:["source":["bookSourceUrl":"https://fixture.invalid"]],library:library) as? String == "x：库定义",
+                          "source library can define and call its own method without native placeholder interference")
+            }
+        }
         let network = ScriptNetwork(base: URL(string:"https://fixture.invalid")!, headers:[:]) { request, _ in
             ReaderPage(html: request.url!.path, url: request.url!, status:201)
         }

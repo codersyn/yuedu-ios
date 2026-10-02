@@ -25,8 +25,7 @@ enum ScriptCapabilities {
         "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile", "un7zFile", "unrarFile",
         "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent", "get7zStringContent", "getZipByteArrayContent",
         "getRarByteArrayContent", "get7zByteArrayContent", "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL",
-        "logType", "androidId", "openUrl",
-        "rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"
+        "logType", "androidId", "openUrl"
     ])
     static let javaSupported: Set<String> = Set([
         "getCookie", "get", "put", "ajax", "ajaxAll", "connect", "head", "post", "setContent", "getString", "getStringList",
@@ -45,8 +44,7 @@ enum ScriptCapabilities {
             "get7zStringContent", "getZipByteArrayContent", "getRarByteArrayContent", "get7zByteArrayContent",
             "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL", "logType",
             "androidId", "openUrl", "reGetBook", "refreshTocUrl", "initUrl", "getHeaderMap",
-            "getResponse",
-            "rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"]),
+            "getResponse"]),
         "book": ["getReadConfig", "getReverseToc"]
     ]
     static let otherSupported: [String: Set<String>] = [
