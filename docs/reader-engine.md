@@ -4,7 +4,7 @@
 
 0.11.0 接入自动 WebView 请求计划、网页／跳转宿主和正文默认 webJs，统一特殊变量与字节类型校验。范围与未完成资源嗅探见 [自动网页宿主](automatic-webview.md)，设备与回归状态以 ROADMAP.md 为准。
 
-执行到 Packages／JavaImporter／importClass／importPackage／android／javax 互操作时，由明确的原生边界报告缺少 Rhino／Java 类型宿主；未知 JS 名称仍是待确认异常。此措施用于正确区分失败，不提供虚假的 Java 类或默认返回值。
+Packages／JavaImporter／android／javax 的常用字符串、密码、签名、密钥、编码与字节类已有有界原生桥，具体类型／重载及原版对照见 [Java 类型桥](java-types.md)。原 ScriptBindings 标准作用域没有全局 importClass／importPackage，仅 JavaImporter 对象提供这两个方法；不再添加全局占位。未知类及确实未实现的方法明确报告兼容边界，未知 JS 名称仍是待确认异常；完整 Rhino／Java 类型和作用域不能仅凭类名存在认定等价。
 
 0.10.0 新增源／书籍／章节持久变量、分类型缓存、登录头与私有登录信息、显式登录脚本、字节解码和有界私有日志；规则状态与原实现差异见 [脚本状态与登录宿主](script-state.md)。完整回归、设备构建及真机验证状态以 ROADMAP.md 为准。
 

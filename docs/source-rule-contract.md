@@ -77,7 +77,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 |XPath|系统 XPath 1.0，受限操作；不是 JsoupXpath 的全部扩展|未知函数／执行限制为引擎边界|
 |JSONPath|属性、深层／递归括号、索引／属性并集、原切片、常用／嵌套过滤及固定函数，原版实际输出对照|JSON 文本保留 DEFAULT_ORDERED 提供器插入顺序；程序生成对象顺序、宽松参数、高精度及 Java 正则仍有边界，不宣称全量等价|
 |正则|替换、第四段首匹配、冒号列表连续 && 匹配与捕获组字段|复杂规则组合、Java／ICU 和类型差异仍须差分|
-|JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量|Java／Rhino 对象、作用域、动态属性、重载须分别验证|
+|JS 规则链与模板|已有常用 JS、链式转换、单双花括号、变量及 [明确 Java 类桥](java-types.md)|完整 Java／Rhino 对象、作用域、动态属性、重载仍须分别验证|
 |变量|java.put/get、@put/@get 与源／书籍／章节自身变量，持久化、null 删除与分类型缓存|容量、严格 TTL、Java 对象及大值存储差异见 script-state.md；完整对象属性仍有缺口|
 |HTTP|阶段及分页共用 GET／POST 选项、URL 连续脚本、AJAX/connect/get/post/head、ajaxAll 响应数组、自动网页请求计划|direct get/post/head 保留重定向；完整响应 raw／同名属性、Worker 资源、重试／服务器设置仍有缺口；自动网页见 automatic-webview.md|
 |请求头与编码|静态／JS 头、单引号对象、常用中文编码|代理尚未实现，明确拒绝把 `proxy` 设置作为普通头发给网站|
