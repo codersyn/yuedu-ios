@@ -100,6 +100,14 @@ extension ReaderTests {
           ''+String(c.doFinal(Base64.decode(result,Base64.NO_WRAP)));
         }
         """]
+        fields["header"] = """
+        @js:var imports=new JavaImporter(Packages.java.security,Packages.java.security.spec,Packages.android.util,Packages.java.lang);
+        with(imports){var key=KeyFactory.getInstance('EC').generatePrivate(PKCS8EncodedKeySpec(Base64.decode('\(try ScriptUtilities.unhex(privateHex).base64EncodedString())',2)));
+          var s=Signature.getInstance('SHA256withECDSA');s.initSign(key);s.update(String('自产请求签名').getBytes());
+          var signed=s.sign(),hex='';for(var i=0;i<signed.length;i++)hex+=('0'+(signed[i]&255).toString(16)).slice(-2);
+          JSON.stringify({'X-Fixture-Signature':hex});
+        }
+        """
         let javaSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let javaPassed = await SourceValidator.check(javaSource, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
         try check(javaPassed.outcome == .samplePassed, "original JavaImporter/Cipher/Base64/String pattern decrypts both chapters through production rules")

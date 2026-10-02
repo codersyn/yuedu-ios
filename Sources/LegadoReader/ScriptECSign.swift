@@ -28,12 +28,12 @@ final class ScriptECSign: ScriptAsymmetricObject {
     private static let ecOID = Data([0x2a,0x86,0x48,0xce,0x3d,0x02,0x01])
     let keyAlgorithm = "EC"
     private let algorithm: SecKeyAlgorithm
-    private var privateKey: SecKey
-    private var publicKey: SecKey
-    private var privateDER: Data
-    private var publicDER: Data
+    private var privateKey: SecKey?
+    private var publicKey: SecKey?
+    private var privateDER = Data()
+    private var publicDER = Data()
 
-    init(_ name: String) throws {
+    init(_ name: String, generateKeys: Bool = true) throws {
         switch name.uppercased().replacingOccurrences(of: "-", with: "") {
         case "SHA1WITHECDSA": algorithm = .ecdsaSignatureMessageX962SHA1
         case "SHA224WITHECDSA": algorithm = .ecdsaSignatureMessageX962SHA224
@@ -44,6 +44,7 @@ final class ScriptECSign: ScriptAsymmetricObject {
         default: throw ReaderError.unsupported("签名算法尚未实现：" + name)
         }
         // Hutool's default EC factory selects P-256. This does not create a Keychain item.
+        guard generateKeys else { return }
         let generated = P256.Signing.PrivateKey()
         let scalar = generated.rawRepresentation, point = generated.publicKey.x963Representation
         privateKey = try Self.key(point + scalar, privateKey: true)
@@ -111,8 +112,12 @@ final class ScriptECSign: ScriptAsymmetricObject {
         }
     }
 
-    func encoded(privateKey: Bool) throws -> Data { privateKey ? privateDER : publicDER }
+    func encoded(privateKey: Bool) throws -> Data {
+        guard (privateKey ? self.privateKey : publicKey) != nil else { throw ScriptCryptoError.invalid }
+        return privateKey ? privateDER : publicDER
+    }
     func sign(_ data: Data) throws -> Data {
+        guard let privateKey else { throw ScriptCryptoError.invalid }
         guard data.count <= 1024 * 1024 else { throw ReaderError.unsupported("签名数据超过限制") }
         if algorithm == .ecdsaSignatureDigestX962, data.count > 64 { throw ScriptCryptoError.failed }
         var error: Unmanaged<CFError>?
@@ -120,6 +125,7 @@ final class ScriptECSign: ScriptAsymmetricObject {
         return signature as Data
     }
     func verify(_ data: Data, signature: Data) throws -> Bool {
+        guard let publicKey else { throw ScriptCryptoError.invalid }
         guard data.count <= 1024 * 1024, signature.count <= 16384 else { throw ReaderError.unsupported("签名数据超过限制") }
         if algorithm == .ecdsaSignatureDigestX962, data.count > 64 { throw ScriptCryptoError.failed }
         // Hutool propagates malformed DER as a crypto error. A valid but incorrect signature returns false.

@@ -55,15 +55,15 @@ protocol ScriptAsymmetricObject: AnyObject {
 
 final class ScriptRSA: ScriptAsymmetricObject {
     let keyAlgorithm = "RSA"
-    private var privateKey: SecKey
-    private var publicKey: SecKey
+    private var privateKey: SecKey?
+    private var publicKey: SecKey?
     let algorithm: String
     let signAlgorithm: SecKeyAlgorithm?
     private let encryption: SecKeyAlgorithm
     private let padding: String
     var encryptBlockSize = -1
     var decryptBlockSize = -1
-    init(_ algorithm: String, signature: Bool) throws {
+    init(_ algorithm: String, signature: Bool, generateKeys: Bool = true) throws {
         self.algorithm = algorithm
         if signature {
             switch algorithm.uppercased().replacingOccurrences(of: "-", with: "") {
@@ -90,6 +90,7 @@ final class ScriptRSA: ScriptAsymmetricObject {
             default: throw ReaderError.unsupported("RSA 填充尚未实现：" + padding)
             }
         }
+        guard generateKeys else { return }
         var error: Unmanaged<CFError>?
         guard let generated = SecKeyCreateRandomKey([kSecAttrKeyType: kSecAttrKeyTypeRSA, kSecAttrKeySizeInBits: 1024] as CFDictionary, &error),
               let publicKey = SecKeyCopyPublicKey(generated) else { throw ScriptCryptoError.failed }
@@ -105,18 +106,28 @@ final class ScriptRSA: ScriptAsymmetricObject {
     }
     func encoded(privateKey: Bool) throws -> Data {
         var error: Unmanaged<CFError>?
-        guard let data = SecKeyCopyExternalRepresentation(privateKey ? self.privateKey : publicKey, &error) else { throw ScriptCryptoError.failed }
+        guard let key = privateKey ? self.privateKey : publicKey else { throw ScriptCryptoError.invalid }
+        guard let data = SecKeyCopyExternalRepresentation(key, &error) else { throw ScriptCryptoError.failed }
         return ScriptKeyDER.wrap(data as Data, privateKey: privateKey)
     }
     func sign(_ data: Data) throws -> Data {
-        guard let signAlgorithm else { throw ScriptCryptoError.invalid }
+        guard let signAlgorithm, let privateKey else { throw ScriptCryptoError.invalid }
         var error: Unmanaged<CFError>?
         guard let value = SecKeyCreateSignature(privateKey, signAlgorithm, data as CFData, &error) else { throw ScriptCryptoError.failed }
         return value as Data
     }
     func verify(_ data: Data, signature: Data) throws -> Bool {
-        guard let signAlgorithm else { throw ScriptCryptoError.invalid }
+        guard let signAlgorithm, let publicKey else { throw ScriptCryptoError.invalid }
         var error: Unmanaged<CFError>?
+        if signAlgorithm == .rsaSignatureDigestPKCS1v15Raw {
+            // macOS 12 Security faults on an empty raw-PKCS1 message. Recover the
+            // public RSA representative and compare the complete type-1 block.
+            let block = SecKeyGetBlockSize(publicKey)
+            guard data.count <= block - 11, signature.count == block else { return false }
+            let expected = Data([0, 1]) + Data(repeating: 255, count: block - data.count - 3) + Data([0]) + data
+            guard let recovered = SecKeyCreateEncryptedData(publicKey, .rsaEncryptionRaw, signature as CFData, &error) else { return false }
+            return recovered as Data == expected
+        }
         return SecKeyVerifySignature(publicKey, signAlgorithm, data as CFData, signature as CFData, &error)
     }
     func crypt(_ data: Data, encrypt: Bool, usePublicKey: Bool) throws -> Data {
@@ -125,7 +136,7 @@ final class ScriptRSA: ScriptAsymmetricObject {
         let configured = encrypt ? encryptBlockSize : decryptBlockSize
         let size = configured < 0 ? max(data.count, 1) : configured
         guard size > 0, size <= 1024 * 1024, data.count / size <= 4096 else { throw ScriptCryptoError.invalid }
-        let key = usePublicKey ? publicKey : privateKey
+        guard let key = usePublicKey ? publicKey : privateKey else { throw ScriptCryptoError.invalid }
         let block = SecKeyGetBlockSize(key)
         var output = Data()
         for start in stride(from: 0, to: data.count, by: size) {
@@ -159,5 +170,9 @@ final class ScriptRSA: ScriptAsymmetricObject {
             output.append(plain)
         }
         return output
+    }
+    func signatureSize() throws -> Int {
+        guard let publicKey else { throw ScriptCryptoError.invalid }
+        return SecKeyGetBlockSize(publicKey)
     }
 }

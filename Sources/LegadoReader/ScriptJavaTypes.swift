@@ -4,7 +4,7 @@ import Foundation
 enum ScriptJavaTypes {
     static let javascript = #"""
     (function(){
-      var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),params=new WeakMap();
+      var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -79,6 +79,22 @@ enum ScriptJavaTypes {
       var MessageDigest={getInstance:function(algorithm){if(arguments.length!==1)unsupported('MessageDigest.getInstance Provider 重载');algorithm=NativeString(algorithm);return digestObject(algorithm,false,call('createDigest',[algorithm,false]));},
         isEqual:function(a,b){if(a===b)return true;if(a===null||b===null)return false;a=bytes(a);b=bytes(b);var different=a.length^b.length;for(var i=0;i<a.length;i++)different|=(a[i]&255)^((b[i%b.length]||0)&255);return different===0;}};
       var Mac={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Mac.getInstance Provider 重载');algorithm=NativeString(algorithm);return digestObject(algorithm,true,call('createDigest',[algorithm,true]));}};
+      function encodedSpec(format,privateKey){return function(value){if(arguments.length!==1)unsupported('EncodedKeySpec 构造重载');var data=bytes(value).slice(),object={getEncoded:function(){return __bytes(data.slice());},getFormat:function(){return format;}};encodedSpecs.set(object,{data:data,privateKey:privateKey});return object;};}
+      var PKCS8EncodedKeySpec=encodedSpec('PKCS#8',true),X509EncodedKeySpec=encodedSpec('X.509',false);
+      var KeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('KeyFactory.getInstance Provider 重载');algorithm=NativeString(algorithm);var name=algorithm.toUpperCase();if(name!=='RSA'&&name!=='EC')unsupported('KeyFactory '+algorithm);
+        function generate(spec,privateKey){var value=encodedSpecs.get(spec);if(!value||value.privateKey!==privateKey)throw new Error('KeyFactory KeySpec 不匹配');var data=call('javaKey',[name,value.data,privateKey]),object={getEncoded:function(){return __bytes(data.slice());},getAlgorithm:function(){return name;},getFormat:function(){return privateKey?'PKCS#8':'X.509';}};keys.set(object,{data:data,algorithm:name,privateKey:privateKey});return object;}
+        return {getAlgorithm:function(){return algorithm;},generatePrivate:function(spec){return generate(spec,true);},generatePublic:function(spec){return generate(spec,false);},getProvider:function(){unsupported('KeyFactory.getProvider');},
+          getKeySpec:function(key,type){var value=keys.get(key);if(!value||value.algorithm!==name)throw new Error('KeyFactory Key 不匹配');if(type!==(value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec))unsupported('KeyFactory.getKeySpec 类型');return type(__bytes(value.data));},
+          translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm!==name||typeof value.privateKey!=='boolean')throw new Error('KeyFactory Key 不匹配');return generate((value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec)(__bytes(value.data)),value.privateKey);}};
+      }};
+      var Signature={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Signature.getInstance Provider 重载');algorithm=NativeString(algorithm);var id=call('createJavaSignature',[algorithm]);
+        function init(key,signing){var material=keys.get(key);if(!material||material.privateKey!==signing)throw new Error('Signature 密钥类型不匹配');call('signature.init',[id,material.data,material.algorithm,signing]);}
+        return {getAlgorithm:function(){return algorithm;},initSign:function(key){if(arguments.length!==1)unsupported('Signature.initSign SecureRandom');init(key,true);},initVerify:function(key){if(arguments.length!==1)unsupported('Signature.initVerify Certificate');init(key,false);},
+          update:function(value,offset,length){var data;if(arguments.length===1&&typeof value==='number'){value=integer(value);if(value<-128||value>127)throw new Error('Java byte 参数越界');data=__bytes([value]);}else if(arguments.length===1)data=bytes(value);else if(arguments.length===3)data=slice(value,offset,length);else unsupported('Signature.update ByteBuffer');call('signature.update',[id,data]);},
+          sign:function(target,offset,length){if(arguments.length===0)return __bytes(call('signature.sign',[id]));if(arguments.length!==3)unsupported('Signature.sign 重载');target=bytes(target);offset=integer(offset);length=integer(length);if(offset<0||length<0||offset>target.length-length)throw new Error('Signature 输出缓冲区范围无效');var result=call('signature.sign',[id]);if(result.length>length)throw new Error('Signature 输出缓冲区不足');for(var i=0;i<result.length;i++)target[offset+i]=result[i];return result.length;},
+          verify:function(value,offset,length){var data=arguments.length===1?bytes(value):arguments.length===3?slice(value,offset,length):null;if(!data)unsupported('Signature.verify 重载');return call('signature.verify',[id,data]);},
+          getProvider:function(){unsupported('Signature.getProvider');},setParameter:function(){unsupported('Signature.setParameter');},getParameters:function(){unsupported('Signature.getParameters');},getParameter:function(){unsupported('Signature.getParameter');},clone:function(){unsupported('Signature.clone');}};
+      }};
       function GCMParameterSpec(bits,value,offset,length){
         bits=integer(bits);if(bits<0)throw new Error('GCM tag 长度无效');
         var data=arguments.length===2?bytes(value).slice():slice(value,offset,length);
@@ -125,11 +141,12 @@ enum ScriptJavaTypes {
         equals:function(a,b){return a===b||(a!==null&&b!==null&&a.length===b.length&&a.every(function(v,i){return (v&255)===(b[i]&255);}));},
         fill:function(value,a,b,c){value=bytes(value);var n=integer(arguments.length===2?a:c);if(n<-128||n>127)throw new Error('Java byte 参数越界');if(arguments.length===2){for(var i=0;i<value.length;i++)value[i]=n;}else if(arguments.length===4){a=integer(a);b=integer(b);if(a<0||b<a||b>value.length)throw new Error('数组范围无效');for(var i=a;i<b;i++)value[i]=n;}else unsupported('Arrays.fill 重载');},
         toString:function(value){if(value===null)throw new Error('Arrays.toString(null) 重载不明确');return '['+bytes(value).map(function(v){return (v<<24)>>24;}).join(', ')+']';}};
-      function add(name,value){classes[name]=value;Object.defineProperty(value,'__javaClass',{value:name});}
+      function add(name,value){if(typeof value!=='function'){var methods=value;value=function(){throw new Error('Java 类没有可调用的公开构造函数：'+name);};Object.assign(value,methods);}classes[name]=value;Object.defineProperty(value,'__javaClass',{value:name});}
       add('java.lang.String',JavaString);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
       add('javax.crypto.spec.IvParameterSpec',IvParameterSpec);add('javax.crypto.spec.GCMParameterSpec',GCMParameterSpec);
       add('javax.crypto.spec.DESKeySpec',DESKeySpec);add('javax.crypto.spec.DESedeKeySpec',DESedeKeySpec);add('javax.crypto.SecretKeyFactory',SecretKeyFactory);
       add('java.security.MessageDigest',MessageDigest);add('javax.crypto.Mac',Mac);
+      add('java.security.Signature',Signature);add('java.security.KeyFactory',KeyFactory);add('java.security.spec.PKCS8EncodedKeySpec',PKCS8EncodedKeySpec);add('java.security.spec.X509EncodedKeySpec',X509EncodedKeySpec);
       add('android.util.Base64',AndroidBase64);add('java.util.Base64',JavaBase64);add('java.util.Arrays',Arrays);
       function namespace(name){if(packages[name])return packages[name];var target=Object.create(null);
         Object.defineProperty(target,'__javaPackage',{value:name});

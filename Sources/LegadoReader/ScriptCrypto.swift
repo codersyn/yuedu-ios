@@ -159,6 +159,7 @@ final class ScriptCryptoSession {
     private var ciphers: [Int: ScriptJavaCipher] = [:]
     private var nextID = 0
     private var digests: [Int: ScriptJavaDigest] = [:]
+    private var javaSignatures: [Int: ScriptJavaSignature] = [:]
     private var calls = 0
     private var bytes = 0
     static func data(_ value: Any, charset: String = "utf-8", ciphertext: Bool = false) throws -> Data {
@@ -182,7 +183,29 @@ final class ScriptCryptoSession {
         calls += 1; bytes += payload.utf8.count
         guard let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any] else { throw ScriptCryptoError.invalid }
         let output: Any
-        if method == "createDigest" {
+        if method == "javaKey" {
+            guard args.count == 3, let algorithm = args[0] as? String, let privateKey = args[2] as? Bool else { throw ScriptCryptoError.invalid }
+            output = Self.signed(try ScriptJavaSignature.key(Self.data(args[1]), algorithm: algorithm, privateKey: privateKey))
+        } else if method == "createJavaSignature" {
+            guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+            guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
+            let signature = try ScriptJavaSignature(algorithm)
+            nextID += 1; javaSignatures[nextID] = signature; output = nextID
+        } else if method.hasPrefix("signature.") {
+            guard let id = args.first as? Int, let signature = javaSignatures[id] else { throw ScriptCryptoError.invalid }
+            switch String(method.dropFirst(10)) {
+            case "init":
+                guard args.count == 4, let algorithm = args[2] as? String, let signing = args[3] as? Bool else { throw ScriptCryptoError.invalid }
+                try signature.initialize(Self.data(args[1]), algorithm: algorithm, signing: signing); output = NSNull()
+            case "update", "verify":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                let data = try Self.data(args[1])
+                if method == "signature.verify" { output = try signature.verify(data) }
+                else { try signature.update(data); output = NSNull() }
+            case "sign": output = Self.signed(try signature.sign())
+            default: throw ReaderError.unsupported("Signature 对象方法尚未实现")
+            }
+        } else if method == "createDigest" {
             guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
             guard args.count == 2, let algorithm = args[0] as? String, algorithm.utf8.count <= 128, let keyed = args[1] as? Bool else { throw ScriptCryptoError.invalid }
             let digest = try ScriptJavaDigest(algorithm, keyed: keyed)

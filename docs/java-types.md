@@ -19,14 +19,18 @@
 |java.util.Base64|基本／URL／MIME 编码与解码、withoutPadding；MIME 无末尾换行；基本／URL 拒绝杂字符，MIME 的双填充必须连续；自定义 MIME 换行和流包装仍未实现|
 |java.util.Arrays|有界 byte[] copyOf／copyOfRange、equals、fill 和 toString；不是任意 Java 数组类型|
 |java.security.MessageDigest／javax.crypto.Mac|六种 MD5／SHA 系摘要及 HMAC，二进制／单字节／范围更新、reset、digest／doFinal、输出缓冲区、长度／算法、独立 clone；Provider、ByteBuffer 等仍未实现|
+|KeyFactory／PKCS8EncodedKeySpec／X509EncodedKeySpec|RSA／EC 的 DER 导入与算法／格式／字节快照、generatePrivate／generatePublic、getKeySpec／translateKey；未知算法、其他 KeySpec／Provider 仍未实现|
+|java.security.Signature|RSA／ECDSA 的五种 SHA 与 NONE，未初始化错误、initSign／initVerify、单字节／范围 update、sign／verify 及输出缓冲区；参数／Provider／ByteBuffer／clone 等仍未实现|
 
 Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。宿主缺口和原生预算被 catch 也不能恢复成功。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
+
+Java Signature 工厂不生成默认密钥，未初始化不能 update／sign／verify；原 Hutool 工厂保留其随机默认密钥。实际参考显示，密钥算法不匹配的 initSign 失败保留之前状态；错误长度的 RSA 验签清掉消息，而畸形 ECDSA DER 验签保留消息，分别按已测行为处理。macOS 12.7.6 的 Security 对空消息 NONEwithRSA 验签会触发原生浮点异常；改用系统 RSA 公钥原语恢复并核对完整 PKCS#1 type-1 填充块，原版空／ASCII／中文向量全部保留，不绕过空消息测试。类的 typeof 为 function；完整 Java 类实例、原型／强制类型转换和作用域仍不是全部等价。
 
 每个 VM 共享密码对象的 32 个对象／128 次调用／16 MiB 参数预算；类型编码另有 128 次／16 MiB 预算，单次字节与累计 Cipher／摘要消息／GCM AAD 各限 1 MiB。未知类在访问时明确报告具体 Packages 路径；这些约束不提供空成功结果。
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 181 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。完整阅读回归复用同一组脚本，并增加实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／对象超限另行验证，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 257 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。完整阅读回归复用同一组脚本，并增加 Java 类签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
 
 ```bash
 bash scripts/check-java-types-host.sh

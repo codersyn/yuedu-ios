@@ -9168,5 +9168,1526 @@
         -121
       ]
     ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-181",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"\",\"reference\":\"MEUCIFvLOwDgrfD9NbSAkep3+6g298Ij1l7VYvBhvDCPbbUlAiEAu5lXMKbhaOXzOeDYhP94T3Zz6kzVgY3fpsuxgM2glYQ=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-182",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MEQCIA4SRb/GDU2wn1kJEXwuyDfYwZRNm0kHi7QDkBrEAAneAiB/8aoWJlKvCAijOv/B6ob0hoj49f9VWdaVAlHu7nMa+A==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-183",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MEUCIBsYDe55MXZeFc9xc8Ss2vZzv54wTok7NkcKcbzvoPEgAiEAiho4kqMzTSn9NfF/S8T+UH3PkUTgMuEZu0nyiTMqbKU=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-184",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"\",\"reference\":\"MEYCIQDCFsfAfDNAIVZEpN16uXbFdtqczEle7H0aVmHne/Vv+QIhAPTRWpNxmaTOCUZoPfcSShW54Zs+U6q04Hl+IB9E5ep0\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-185",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MEYCIQCcof6E2pCq85Bbo8+CBHxI6Jt5uybgwcoQISDaLUg9WgIhAJf99AXR1mo3ZKKj1n/W3shkcnGpZAHXA5jqQP5DOD/Q\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-186",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MEUCIQCajI2u03pWERXxhU2VNfbS9M7dtownqUZ2nU+T7LzskgIgKnMmcQYt22AAkT3s03+fzIz7fb86TC9yE0ud6o7S2xE=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-187",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"\",\"reference\":\"MEYCIQCAOA6bmwsHteWtgKcgWuDuQR+oq5hv49ckof67p0PN/gIhANVE4rYGwhl/Icp+pCMW+YQmC5/maNLcRqU09ZCiRhmf\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-188",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MEUCIQCgtVZJl8sCWqFP354m0A4aAxvrfeLx08Mbi4AU8rd+RgIgGSsra/XCfiOkuMautN0Tkv2wT1Pndnvz6v9JwWYol+g=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-189",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MEQCIFFRbTLCXq9+zb+yePwVspF4k59uO6M1q1kIjWWJTNPFAiA0uc2JBPcZ2UHaWOTopiK/3BHlFHeUm8V2xQGKmtvOvQ==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-190",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"\",\"reference\":\"MEUCICiPjPaTKzJ/Qma/u5mDWZBoA0v4SRrTrE1/rhXs4/bCAiEA0FPC0b8zY0kDBWVVsglOuCypJKp6g26irY5mRKSDPWM=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-191",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MEUCIQCYi+jCNyVg/TSKMbj29x30H+GgshtxPXYWh7BSMRmqggIgQN9F46WhJGpWBxq6ujk2jiA+rEFITevy7WZ/y3lq138=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-192",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MEUCIArrBUGVU0CJAlXKspYb3oCs7+1KYtxKyL9bPLrmAHvbAiEA2XhfCck459rQ4FuZN/WeKZlq2Aiyvh8PJkfXvcrAmPg=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-193",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"\",\"reference\":\"MEUCIQDzuQf2ONn5ZEGQ9jF1Cum9nsmUmnIRmdLJ2YV+uWtwWQIgW/iN5+htx8c/iZK3DO20u1mBaqv2MFwIaF1RYee29Ac=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-194",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MEYCIQD2qYXe5DFCnC5OssXzsn5xv2ZIV6cexwXF8pEMWHzytAIhAIfXdCYwXjwwFxH36IaqTis8663tjtpe2N2uBz0mugqx\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-195",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MEQCIAjijbAp8XxVUAn5iyoU0UmoSuPv1hIpFDEgyh3gLoNRAiA8ISjWBubz24ou3fuloODQZOqvyMPdEnUZiOroonoCAw==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-196",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"\",\"reference\":\"MEUCIQCa9Z9k72u5loMs6yGBVZBj264/97agVUEGvw388Lc1WwIgM9LaFNeLbClly0+apEqdhnbvUcxm/IEIm5LnRjvAdLA=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-197",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MEYCIQCt3Qu+wtAZDFADKbyrcrSCVZAddWP3brIDJMzrM9ZW3AIhAKOrqTSiz0NYKwpvlnqe43pljIzNxZJq/DqfX8s7EiLV\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-198",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MEYCIQDjpz3QW6gsyBxE+9/poiNLQDgDKxiJypMlQX+FkiL2vAIhALCcHl18U5iyS3hDYZZTBVytww0cZptRaeQAO6p4Js8S\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-199",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"\",\"reference\":\"MGUCMGKMubA0Sibj7zqJte21iwb0UiZziI5I3RIFa0yLenXgVFOvpn4GwNnci9KTIflM7AIxAN0aI2zEp441KumZ7yhfF/l8BG3Cv42Ta5QutyBI4jnq81o+VJmbHmkWkPrIxyQH1Q==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-200",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MGUCMBYMdrtBIHAaj8iS5gFeo15AFIQj159732+yabD75g/C3uZhxmzLt8sRQ3+yfcmfugIxALOsBjaA37BVj/S9WAi8PE6Eb0gNLLvy4fcydhqJacCFb156ApJJ/+1ubLQU81J5XA==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-201",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MGUCMAS4LejNuJNTulyxPSWEDPsS2GeDgb1rv3LFdNP/0UOKkTsr8SdUSouqb7DBalCyogIxANNhHdtn0Yv8LRw7PM5v4h8jR01Csd06qb16XQJyO2fmf0QS1T0nGpOdoTWjl9+3BQ==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-202",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"\",\"reference\":\"MGUCMQDualEqMBog66PL66NDetGxxXuFozrawppWEe7AZa1bwD7bms/eiuXesV5xmWPFwF8CMFQwlLiSy/GlxFiyMkyrINScgARdUOFZ3hjp1fYyO0iaVqvPFDSauag1zFQfWZKYyQ==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-203",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MGQCMA5HkJTKIoBt29l4hyPghAC6jL5A1H+FIF/wTuqbiNEfajUuEzsqALO4BYFNTucvagIwf1+iO59Qb2kt627hG8wn5DIO8m+XLMs7IbWLnwwaw+PriNlixdX0F5LCiTiuJqXe\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-204",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MGYCMQD9fVU6Hwg+aIg4E1KfjuGe1TEicvIv3L5ZzcX7Ni4D7aDe9SH5Lx4SKfhT3AqN7wgCMQD7BSQ/3HFCOuPWBVT1M/MHVTZWl1+FYQlLJ4QCka6vfCYg7GODXAN3lVZeE/EXZ9o=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-205",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"\",\"reference\":\"MGYCMQCstkcoidzJJ7u5ZVR5BBi92b2ONiL9PHUGuQvs9EXz4Rbr1JQtI0MWcVOmGTrcMcQCMQDIvs/lzy/ID8PLydhf+jQoKz40RLq7EyvXml9YbeuUso3sSpb8J/0xw5PHgmfXMU0=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-206",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MGUCMQD8jI5t7nbcSIgUFzpWi0Y//Wu3W9inye1at+MWgEzm2q4Kpz27TkuVxKsaZR3nMWsCMCVW4Vk7+GyFBFcdAXsYuT0Xl02s8Oqt4fcAaf0JSxntq9Go5nDbVP7U9O8tFysGTA==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-207",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MGQCMB4whzTq5GmHy3eZduYpCttQ2/gBl93yZCcBlbs+9BsXX43er+UiwQE0aJRl3hjUrQIwBoQsbeRaPS/sD+K6Am1tijGs7KAW1O75QzlepHgiAJnbOQZmSaqUm0XewwerocDl\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-208",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"\",\"reference\":\"MGUCMBV2F+BTn8H6Z6hkUbLGyG3Mrh4AZCbxkyMGxJ6+zopPTav6R39zrHFEBTl9GoeI1AIxAON9zDPUIKhUu6nrbXXu4bzSYJVZw5On6neKE6plFeBtWV6XquRki+jbS3JaQTJONQ==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-209",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MGUCMHvLV+UUSUqSCHFEkwrVlfcEMeBA37ynX957e2+CfdYuwzZWOawr5nsBdVhuQCGC+QIxALBCC7/ryj9EuSlBkOaiGkTbbKEOS1zzjX2xteulhT1AEXBvZHOmJuhLBVNCBJz+ww==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-210",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MGUCMQDnSeErXoqbBpZ89sp6XvzmpxoA7lvoUcEmzihc45t2ctYMYSLxz1Vp+mKhnNqvQUACMHZBz8CV2qPL5LH1noXfI7ixxk+VpHsCqL7hZPtG0WkWYqtSnUoapQcUCsVhx9A4ew==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-211",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"\",\"reference\":\"MGYCMQCDU6b1d8VGh020GAwnt0uahEkeOO+3H7qKBnRuU5g7jwoNOcTo1poIMM8AJN9OST4CMQCJbpv23ABhauvOvZW/kkOD6KAr+r32RIgYMIcy+heM64QnuJtmi/a4ey5H5iRnr9A=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-212",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MGUCMQCaVDmZmBu0FNja3d87ec2cPo613eCTgS8RlMq68lDCKWqyB7E6RYsSyUK52YNhZj0CMEffRrIXm4327kGUkzC0gfaEaL+tPpanCsby42lNb1fT8EiYCU09N0YkEzGFQH2w6w==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-213",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MGUCMEiJQbyXfGqz+WBTBxvsPqxlx3SQmuL9PT2jXxerar6vIGPP7UX81DZ3F0vg20cdegIxAPY4LgNC0oM1Aq0u1nZ+xLqi6kfXiWeQ/u53zWFjoFQ2eNOJGYrCxr5yr8zDcwNSUg==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-214",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"\",\"reference\":\"MGYCMQCEIQeJPH+lY/fK8PaAB5S9EyVGt4Cq0fYw/PRld0fZ3s+6XIsigiRCiZPe/PUCGcgCMQCgw2q0L3lQWxB8aAGt+fPCXmWdFaj5eCPkPZmJJ955gwc0vmm3jD4TeN8VebK/0/4=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-215",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MGQCMDhtBiXOj9VQAJLa2+zf21Akz16JHzIMA8NKO1S3Y8QA3AVhBd62k83owELhVijtqgIwRRCiL/Mq2W5ihd9YlTxpycs46W1B7K99M2BI2KW2cLIVmKuLTezHf/UkejO+v5uo\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-216",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"ME4CAQAwEAYHKoZIzj0CAQYFK4EEACIENzA1AgEBBDAzxgx3DC+I4NqNm9Ixszh7mSCx50fURRZJrU33gfH6JOORqi7sOXnai4TAngi4eTI=\",\"publicKey\":\"MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEWPk5QR3pd5YIKNZV1p8OO7WAAK2EWbhiF6hLCj2KII6Tf7wGCp8UCLa6DRTnGokbmbX0zZ0UwaMgxpMsW0jDwW51IijtA+0Yth3D7uMbdeW7WfCnkKOysPDjLRRA3t0j\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MGQCMC8tjMLscdsoVZfDd9eBCNj+4xEzm3fGHuN6AODHsoH9/FsGZWd4T/qjMtkj1GtEvAIwGZ7DOdOBxCq2s3nmJtXTDh9CXdi0yIuVPg7Quhhhjv+JJMbKKlw81ifmW+fCy+iC\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-217",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"\",\"reference\":\"MIGGAkEMSu4qk6xjJ1QSYhLuq5rU77O64q5de04pcU8zTJUdlzn0kUCODnNYmpVvflFkRpvKk9fzb/ZtUcsIYYxIVDjongJBFyBaRu1HLyhHDhwc8+QQj7ys9uDSi/gCvPWSLodFZPZGvCnksuE2+VmH0V9xqLPJZfIDXfqDd9qco29rlx0IEEY=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-218",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MIGGAkEPWNZuqWGhpFtcPJ33FS5ZhRRMBHvRErCXv3NClDp/VHPXTwFgIf6qnFkOQzyGAb7Gzv7xP7c1wNdoxkJkqMVENQJBFpPKGI+hbYtIS+NWBPYdIX/e/cA5xgYSkerwSsUOhOXOcm0xYvj3NwadN0AB7EXo9OVpLR3JaWFD3gSxF5VlfDk=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA1withECDSA-219",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MIGHAkFWZKUH3zKhYV8sym1B0rPbNbaGk0Pfe9j/n5mmW4NUSq6GsTLSok9ilwmCu8QZSB4fmZXdMo7Go912NsRucJL1hQJCAIWWSVzo9V57tJ6ZiJt2cE5p9OgDrF54+LKKqSJzvQPSc0MIKDVoYwnaNJZa+mlo2r3wUMt180FhLHKrBSNBAf2K\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA1withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-220",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"\",\"reference\":\"MIGIAkIBDUAwEbqmYRH3Nbw0HtmEsUI7eQXGguBpOLMkcRSUSXwVEXdIf8y+IcbVabqwmWnF/+//Vosd860NH7ZuT5meGtgCQgE3Xd3Q6FVXa/FaN1zqk4Hs+s1/PzDm6CqlHZVfeLt6XbiH6bOudyQEc2C6lTmi52LoXDnFMd0vWho1fJgLs5v1Zw==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-221",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MIGHAkF10r90QMC0COV2YaEqJc638lm7Gw/CUVWyQeHiPRwy1BrvtLo2VjwjufkhtqM97ZjfS3LLUtQHgg2hVtEvrs04gAJCANukWtuYXr4tVyJwnQ7/LhwEt1+VHXEoCJMi6XYg2DPI9TnSdDcgTYa0AUJF2of0oqXh3ReFTi8TZlc+H6ALDSnp\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA224withECDSA-222",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MIGIAkIB4WFoHBt/aMlZop3dUkHH+9tTRlplAZugQi4fv8uA9D+hJgFAOM7aLWaFJFRGNBmxeA1GyeyOZ1XJFeV1C0HaEHsCQgH5hLOt0IYhGzvVJxngXxYjFjImy/9KuusBxeZIaYzcdZ0OuJwnMbHbBW3GX5mD7/ZdTVRobJW2QHR1GJh+4KEOAA==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA224withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-223",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"\",\"reference\":\"MIGGAkEZqrEQDoNWdTdCILrsGMed9voAU6SNB0DeMxVSZh9CW5BwkyMRmKRPpR+lnMmu4gFqCHg/1vARrR9cNRDLqa4o1AJBQe/hMkMemojdgcxbQzL090x0QHFi1wtqJBLqpyJcAJAP79kTqGfEhMx3xxKV1vpUEnqJIpVc01nIGRwrFMFRYhc=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-224",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MIGHAkIBKj57QqciLnWNxPji7LIgMEmet9BaiU8TfXGxMw3Klgfe/D8PHF8t2RWJcHYTXhYZlOXuDQ5fEr2UpdEzDRmffOcCQSxyZfNCvTRWoVYQX+hsHPPaRvoh1JPv7r0ItOY6onUiSsDia9coA5t31EQJBnE+URKYIEHKDW5RHe8P4h/S5FVC\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA256withECDSA-225",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MIGIAkIAgcFBOFNEc9LqRcE5QeF3UV0CcMiX+JhF5bfuWGg1x2W/hgEjRDaaLrj8hFDLXtIOWRSwrfZ9Z9vfdRHbe8UHM4QCQgDFBMRdun1rnGkUuyJZdjRYC81zTrwx0tPa9nt40LWSy2BURoczWu8moez6TH21UZuc0Ql3V1zGMrv+Bi9l485buw==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA256withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-226",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"\",\"reference\":\"MIGHAkFizrEZXJFKNh2EmEuR16U/cjL/635kjEH8l/1IhwHrJa7VmZJ6RKYwF9kzoo/zeWX6xosRoF+XEYyC6aKkUIbapAJCAKvxpzh9SOGLFNZegbsF3qlDGPtU6brUeMUrygklNNbpzpmPjD9ZBHdC+dxDPRoM5dpOW55JAjuLg6U8PpOzn9V9\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-227",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MIGHAkFYOsDb+VQK9i6lJ5uHHL+pipLiky+leEKYGwB6T5nt2mxq/Tm+zBGB+otMLsuOy8SuJ2SGOAwN9J5+5hYOHDAYwQJCAZ3yI9aGf4t4HEg6y2zhDY79VLR/AtDEh4lmTDeD1ohHcMJFAxyDszJlDFrVAfe/D0zuNGxqFRKc5rLQt4JfvfPW\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA384withECDSA-228",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MIGIAkIBZD9FuX82aMGEeVFIJWHsdavrtIw+g4H87llvtGbgSR+nMBrHZFfLg9Vh9RJSqddD+H/IupOj0zFSsxDH0N1qbLMCQgDWJeSjVPhLYVe3HC8waYHnO/LkuTh9GHvrMsN89D4g06vQNZpNLXjKk8Ofo9zkKauLUZ1SjQwonaM83PIzqpJddg==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA384withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-229",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"\",\"reference\":\"MIGGAkFwp1oH35ETS+GUmdKBUasSKV0EdnlmhqwPAMFTWn34Jtea63HYQuRtBo5qNoXnMPu7jY/u5rBdSEi98FsgrAQvHwJBcFb1JuZh8c7zcCEZDNUHVZCDOoSScAREMPPbcSSAYhlHKCQFndv/dilWmspV8I/NuYiddITonzYkuo4/ZTEtKVs=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-230",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MIGIAkIAhdPafnNaY8OXNGo2ZX3Yyl+sJWyBJ14zKI6yGYg1hhYjvA0juEYvtwn2HHoVztdCs3EsfC3GswjdA/kHNUwo8mMCQgCMJjAdpnMBqZgRe7wZwsQSw7N9d2HsOCYul+MhWICtJTojrYxKEcEny+1hOccA3k1pNXTSR4Oim24g9/ytcwjK+A==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-SHA512withECDSA-231",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MIGIAkIBbNWWvDDPsdjjY4sfHNgtWjmTHOtYkRTxVtYsiziRDPubH0zNj17bTBbfj11L43BUcytNCI8PSqEWUXSInO9gzsYCQgGdwfqqaJ6zbE9ewvv8AbE7ZphYnQ4XU2Vj321ODXHLslCztOUhY6UENzgxeKiPvd+WvpPrTDTOlqqf8863WU/WAg==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "SHA512withECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-232",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"\",\"reference\":\"MIGHAkEuNMhd+Y+jUWsfzvTPdaDgKwlpy/AYc0rytHoW/s9LitV+T/0emmfKmFppNRp1/FhI0zkt2Npw30y7RLrcd8HmWwJCAemiKhu+4dLlVKJhsyI/V8pSWo55ZYdHWeBr1r8vH2/llpN29T2CdAaxRl2lrTIde+184viE24pQYweG1ETV5f8r\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-233",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"QVNDSUkgc2lnbmluZyBmaXh0dXJl\",\"reference\":\"MIGIAkIBcXDIwvscg1WBQbUkwMsFHCoTd2c8L35p/Ep17ssHsp2zsWOHuzGjhhEEeH5P7uDJtZf/RemUJyQymYyU+RxsVGICQgDT3SmsgoGgzKn1wagsXwgHxnEt0IxLRegQf3Z/TGAZms4HfGesBxm9D6t4qzhLG7IOu3W1q2vNfR/j+cyVTt63uQ==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-NONEwithECDSA-234",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithECDSA\",\"keyAlgorithm\":\"EC\",\"privateKey\":\"MGACAQAwEAYHKoZIzj0CAQYFK4EEACMESTBHAgEBBEIAuXNbMIHwXMfkWkikiaEXQCu+EXLKkJviZX2zxP3YG7cWJL1r5nl6SlzsLnOKYm6owGvyIJlNchQcJb7RS4DavGg=\",\"publicKey\":\"MIGbMBAGByqGSM49AgEGBSuBBAAjA4GGAAQBvN9uBaw/n6e3S3v+flbO6ehHPVwAFyXFR2SZqrYYQyMHxOKYmGbiS2hGR5bRx/dubknT7OOpXsgSXaKFRfDxgakAnOAQ8p8Xgez4sP9Z9AB9DuKLp1HQ7QhtZooiIy1wVhHqc9EahhCBrcTOIYIefowPTGSXEWXvmUUY1KqJSUWIJCk=\",\"plain\":\"5Lit5paH562+5ZCN77yM6Ieq5Lqn5rWL6K+V44CC\",\"reference\":\"MIGIAkIBwXkX/Nz9/Yp6CF3gXOHKZ2Tb40IkVWYawutMZQLzRzzdfR6s9jtnM87SVOU6jSTEKp4goQL398KH7qmSN2Fi2UsCQgCTdJBwJvPiBkxqYnUN1cYxYQFmWAdp5xtmYPrgkEsHMUyXGwo9578TOtfUE8DZwjEiHuNJrKLnF86bVnorOZ3ZGQ==\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "EC",
+      "NONEwithECDSA",
+      "EC",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-RSA",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withRSA\",\"keyAlgorithm\":\"RSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"6Ieq5LqnIFJTQSDmtYvor5XvvIzpnZ7nlKjmiLfmlbDmja7jgII=\",\"reference\":\"Es59c6mqPjOJfFnAPjSsC1O4E3eEHqpgrQLBayzehU2h3eAd8U887EyTyOH+n7EwMzvSK1GOwC47lMTyaC16pzkPFiZjeAnsNUV9C3sGqRBhNW2wrxxZFEz6+Kx9OAvzsnIZ70GK966h5tzfEw/9O0uE/9DZka/vkeEK2P4B2CY=\"},B=Packages.android.util.Base64,A=Packages.java.util.Arrays,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),privateKey=k.generatePrivate(P(B.decode(f.privateKey,2))),publicKey=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2),errors=[];try{s.update(data);errors.push(false);}catch(e){errors.push(true);}try{s.sign();errors.push(false);}catch(e){errors.push(true);}try{s.verify(B.decode(f.reference,2));errors.push(false);}catch(e){errors.push(true);}var original=privateKey.getEncoded(),snapshot=privateKey.getEncoded();snapshot[0]=0;s.initVerify(publicKey);s.update(data,0,data.length);var reference=s.verify(B.decode(f.reference,2));s.initSign(privateKey);s.update(data);var own=s.sign();s.initVerify(publicKey);s.update(data);var valid=s.verify(own);s.initSign(privateKey);var empty=s.sign();s.initVerify(publicKey);var emptyValid=s.verify(empty);s.initSign(privateKey);s.update(data);var out=A.copyOf(data,256),written=s.sign(out,2,250);s.initVerify(publicKey);s.update(data);var bufferValid=s.verify(out,2,written);return [errors,''+k.getAlgorithm(),''+s.getAlgorithm(),''+privateKey.getAlgorithm(),''+privateKey.getFormat(),''+publicKey.getFormat(),A.equals(original,privateKey.getEncoded()),A.equals(original,k.getKeySpec(privateKey,P).getEncoded()),A.equals(original,k.translateKey(privateKey).getEncoded()),reference,valid,emptyValid,bufferValid,written>0&&written<=250];})();",
+    "expected": [
+      [
+        true,
+        true,
+        true
+      ],
+      "RSA",
+      "SHA256withRSA",
+      "RSA",
+      "PKCS#8",
+      "X.509",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-errors-EC",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withECDSA\",\"keyAlgorithm\":\"EC\",\"otherAlgorithm\":\"RSA\",\"privateKey\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"publicKey\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==\",\"otherPrivate\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"plain\":\"\",\"reference\":\"MEUCIFvLOwDgrfD9NbSAkep3+6g298Ij1l7VYvBhvDCPbbUlAiEAu5lXMKbhaOXzOeDYhP94T3Zz6kzVgY3fpsuxgM2glYQ=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),other=K.getInstance(f.otherAlgorithm).generatePrivate(P(B.decode(f.otherPrivate,2))),data=B.decode(f.plain,2),ref=B.decode(f.reference,2),s=S.getInstance(f.algorithm);s.initVerify(pub);s.update(data);var invalid=false;try{s.verify(B.decode('AAEC',2));}catch(e){invalid=true;}var after;try{after=s.verify(ref);}catch(e){after='error';}s.initSign(pri);s.update(data);var mismatch=false;try{s.initSign(other);}catch(e){mismatch=true;}var signed;try{signed=s.sign();}catch(e){signed=null;}var state;if(signed!==null){s.initVerify(pub);s.update(data);state=s.verify(signed);}else state='uninitialized';var badSpec=false;try{k.generatePrivate(P(B.decode('AAEC',2)));}catch(e){badSpec=true;}return [invalid,after,mismatch,state,badSpec];})();",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-errors-RSA",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withRSA\",\"keyAlgorithm\":\"RSA\",\"otherAlgorithm\":\"EC\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"otherPrivate\":\"MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==\",\"plain\":\"6Ieq5LqnIFJTQSDmtYvor5XvvIzpnZ7nlKjmiLfmlbDmja7jgII=\",\"reference\":\"Es59c6mqPjOJfFnAPjSsC1O4E3eEHqpgrQLBayzehU2h3eAd8U887EyTyOH+n7EwMzvSK1GOwC47lMTyaC16pzkPFiZjeAnsNUV9C3sGqRBhNW2wrxxZFEz6+Kx9OAvzsnIZ70GK966h5tzfEw/9O0uE/9DZka/vkeEK2P4B2CY=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance(f.keyAlgorithm),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),other=K.getInstance(f.otherAlgorithm).generatePrivate(P(B.decode(f.otherPrivate,2))),data=B.decode(f.plain,2),ref=B.decode(f.reference,2),s=S.getInstance(f.algorithm);s.initVerify(pub);s.update(data);var invalid=false;try{s.verify(B.decode('AAEC',2));}catch(e){invalid=true;}var after;try{after=s.verify(ref);}catch(e){after='error';}s.initSign(pri);s.update(data);var mismatch=false;try{s.initSign(other);}catch(e){mismatch=true;}var signed;try{signed=s.sign();}catch(e){signed=null;}var state;if(signed!==null){s.initVerify(pub);s.update(data);state=s.verify(signed);}else state='uninitialized';var badSpec=false;try{k.generatePrivate(P(B.decode('AAEC',2)));}catch(e){badSpec=true;}return [invalid,after,mismatch,state,badSpec];})();",
+    "expected": [
+      true,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA1withRSA-",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "LWCizi3V+cV08j7cLdymynEAyf0wTNpJgCp4XVRgVlnjYkOMqxaE5fPgvL6JZX+Xc338ZPrmGs0MPyRPzvmvXJghTqJ8gwoGY9TO3MQGEg0RnFScoBN//GmzsBSPkWm6QG6s6aBAXmkIDTI8S3eKURT7Tgs5Y1MDmqAImSGwLxI=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA1withRSA-6173636969",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"YXNjaWk=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "ZIbwItSXADZ7gdE7+Xjjf1/sBmdxOYIaLagewWzxEtz7YySC+8swB8i3Unc6gn68q5M0dDUUmtjZFnf9UNFlco6bPThC5s7q3+aDydcrreaZlrr4IJJmexRXF6JddSBhLl8Rn+QH/gjyc33ml20KlatV6UyVh88dTe3q9evcYb4=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA1withRSA-e4b8ade69687",
+    "code": "(function(){var f={\"algorithm\":\"SHA1withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"5Lit5paH\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "k6a9jv/hHBHtTkbg0t50h/lIsqzvdBGjeXHXQqHCq9Jlu8VB40uYCGX7Gp0epKFQiFoeCLeq1gxZpgy/oPgilpDO3rXEpzi0a3PBuib5MFnD2PH9VYnQ9W9D7+n8VuUep4OaimZqv4Pjmy5gJacJ+sjDnBu1k6kdvh61fqu5F+w=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA224withRSA-",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "Zseiar5ibLwPNp9OGGDvxiRFxSoTzpmdtVyxqULsPbLLqbSwVk21KVQRaY0XbUmt6QTy0puJjiV13b4cMe1iP31vA3jBJD71cLZKn05mT90wXLqKEU4H8FMYAIImMRam8LVRRdPge/h7YXr6XqZjBKKuusZypwR29VgzUcOzS40=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA224withRSA-6173636969",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"YXNjaWk=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "SmcfFgVTbfiWCUIURo8w40latq7Hp1IZ76guJZ3eL71Gp7bfOHGu0RI3IlkB3T0QqQoyIJYODg/ay0FeKXWxdSImWvnE87FeTfIqyGZIw8F4yrkTOgtaqPd2XSo1ihhEuGt7+Ju3e6ojcFbWcwsGmvarBJv221+Gx8tqfjwMwf4=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA224withRSA-e4b8ade69687",
+    "code": "(function(){var f={\"algorithm\":\"SHA224withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"5Lit5paH\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "Vt/d6Qb08ve95Awsbfk/6P1XojJhDxw3PPy2olSRlZBo+q8dcPIp1jgldvEcTiLjhEv0wyDa9r6V/OKpjTB72zAXgd7emltRet7wyN8ldvxG05PjnzHji2SYfNV3BC0VMSP/moBrU0jpWTxNbsVWYKcKzZMwYcsRMZjUJox9GqA=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA256withRSA-",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "HGowyldYuHwmi4Ynp57sYMY4j9BK8Q2qwzwlAPUU/p9RHskqLs/4PCD2zMeZGtshFWdcZtdivMKSSt2/Ms0NRLP3v8eoKomzL9WGq3asr5bty2n34NCuLMnHQ7vy+IhLdoShmXxRZx5FSHmNWfjofWxFOAjQRkZ3q+LI13mEPY0=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA256withRSA-6173636969",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"YXNjaWk=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "XsJLyg+pg4W0kM8XFrdoOqm4neiY2kUxHzP1R58wlF7/AMqf/MB8h26RxXuIhk4GCHPp7Jkx0wWWxuBhuIRte5tdSU5XILcE0VVcl22oUUem2K/V9AgvPvmCRfldosW+dTsk7oV8jiL8R32qjTp4WFVJqz1La4xwKem2sghrdx4=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA256withRSA-e4b8ade69687",
+    "code": "(function(){var f={\"algorithm\":\"SHA256withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"5Lit5paH\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "qhqnJmBBtdNe/YyxwEmg9CKjPiPdoeODcH230KOT3obqcy5apqNULncVPeTqWlGeh4iaxXUYNHDMKUwjrU3E50vyael8P1t+ugDag97YCTABPV764rP4F28MFeERWjFBZhAo7jzUwwldvc43Kewq3hd6qdGIVcIm8A/WQE1nQq8=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA384withRSA-",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "S2Z8HpjfsQKZ1mA0PNyRrHqrJgpg7yeNVAZXNWygJmw15jSzH+zCqGs81tneiczdMLzZHw9eVfCXk3Os5wLjnz150WpRlfpvEoYmLGfFwYZOkB/9pWM7COb415D0ueWXveI83JOTK3OB4RVZ3kVcVGXgZlSN2O8ZjZ5E6QUcYdk=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA384withRSA-6173636969",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"YXNjaWk=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "gnM9EYV9H3XL/VqmUjVbj2W02GrBSkrpDMzAhEXPqiH8cLd56SbJ72wj/aqTmgzSSJJpbTIG2lDEtCsXK1ypookNZWbFaCiPiG8USimZ4EJa+wjkiHAMejtmhETpfrWDD+/iHYDMre+iW3Otfxzc4kJP5ltSoGB2JSnaNl3ItG8=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA384withRSA-e4b8ade69687",
+    "code": "(function(){var f={\"algorithm\":\"SHA384withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"5Lit5paH\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "pYP9HH4yXHRQi8RN5BsGTie22TniCKYt4UYmj2zZDnRGS/XYBdd57dk2cstfYdK0A5Mzptsy91lR6wYtaIfzjUaJ3j4YvvASNv8tOl5qtmgYcHMXwdyc1Cx03hw7KV22zyI0v/M0lQNN/u4WeQn3hpDh8tlxk2LJjqjzmwL5ICM=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA512withRSA-",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "dfqaffi6yW6fYsDNXKmFOherwY/TLvfNypcMORbaJdAbll47FaN3On6mW7Ns/Ao+7mBoM0dpx4kbL4sMBuI4Wan7qw+BdgDeyss1XP5FB8d20SCrqQ0mNjU9fukwnqAueaprKjEAuLhBnhfLJeVCfj1FfDvwIdYbjaqaO/JnsII=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA512withRSA-6173636969",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"YXNjaWk=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "aQqVO08Ew+cOcgPpybeveIBNFYKEYONJV8Ab/HkdHu88OpSpA4msrT7DlEB66yiRGhVssmtVYrcsr2SYf3nFa/I0dhaKfny1NfwOKZlS0t4UK+xLu6H0915wqgN/sJRuu8RZXVqU8Xu2bTkJarJEz4FbJnINnmCodQWu7RTsdA4=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-SHA512withRSA-e4b8ade69687",
+    "code": "(function(){var f={\"algorithm\":\"SHA512withRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"5Lit5paH\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "nvIfCW84o57wTv1ePK8NPQuLWMv9jEFV6GSzmLNcRx3RSvn9sRyY7mUVCaG5IGvDUcUUM3cT136Hb+soLVyxqhTVKRpeub9U8Pt1+BmJOhT0jjF0V06NA5iVEwHDFjYLVtZQNDpYZdhxxuTcZmlRaUdlPsBqFefXZEweBEXq9oQ=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-NONEwithRSA-",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "KAFHHY4o0fGyi9vGcI8IG5VewArOPSW8navU9n5jTa+jmwpfS85zt8xZHhNgfER5wpE2Ye580dnasYMSYgJIh2yTTvvX/FKa5me1+YQiL8QphjDf3quHoEkdZV8QhvLSJ14lfjywAr/G7d1riUXRMhLImWg4ck4ItMLuSxcyb/Q=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-NONEwithRSA-6173636969",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"YXNjaWk=\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "Ic3XW9H+KflN8a0Zwknk4F35X5migupdG0/wgUM9Z1Ll0xgtlO6kxQaJ661Tr9eSZF2+uD7v/a3tm20TUBvGeBF2PQeYOL8G3xLFxj4V8b3OUE6CJU6vRXWTyGKbipynKBcYtnRpfFmZgiC8o1mtUwycIuSBkcEnmpXFAQOYr1M=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-signature-vector-NONEwithRSA-e4b8ade69687",
+    "code": "(function(){var f={\"algorithm\":\"NONEwithRSA\",\"privateKey\":\"MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=\",\"publicKey\":\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB\",\"plain\":\"5Lit5paH\"},B=Packages.android.util.Base64,S=Packages.java.security.Signature,K=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,X=Packages.java.security.spec.X509EncodedKeySpec,k=K.getInstance('RSA'),pri=k.generatePrivate(P(B.decode(f.privateKey,2))),pub=k.generatePublic(X(B.decode(f.publicKey,2))),s=S.getInstance(f.algorithm),data=B.decode(f.plain,2);s.initSign(pri);s.update(data);var sig=s.sign();s.initVerify(pub);s.update(data);var valid=s.verify(sig);s.update(B.decode('d3Jvbmc=',2));var wrong=s.verify(sig);return [''+B.encodeToString(sig,2),valid,wrong];})();",
+    "expected": [
+      "k7DcRuW8kjFfb80RKn7vby7MKKPCveaVdngOI2c+mjQZlJgHajiwUmo5bvlLbHrrlNzEhg8Rt6NwsfhNv/6ha1BcvyZf/78Gofp/HvbPgDc/WIApG7/Wzsy1vbUC/5CYIzZIyrDv3k59rX3SQwwF8bzXQnnFF67kJ3D7bWQX8C0=",
+      true,
+      false
+    ]
+  },
+  {
+    "id": "java-class-typeof",
+    "code": "(function(){return [typeof Packages.java.lang.String,typeof Packages.javax.crypto.Cipher,typeof Packages.javax.crypto.SecretKeyFactory,typeof Packages.javax.crypto.Mac,typeof Packages.java.security.MessageDigest,typeof Packages.java.security.Signature,typeof Packages.java.security.KeyFactory,typeof Packages.java.security.spec.PKCS8EncodedKeySpec,typeof Packages.android.util.Base64,typeof Packages.java.util.Base64,typeof Packages.java.util.Arrays];})();",
+    "expected": [
+      "function",
+      "function",
+      "function",
+      "function",
+      "function",
+      "function",
+      "function",
+      "function",
+      "function",
+      "function",
+      "function"
+    ]
   }
 ]

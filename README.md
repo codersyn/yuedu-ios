@@ -14,7 +14,7 @@
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。
 
-`Packages`／`JavaImporter` 的常用 Java 字符串、密码、密钥工厂、Base64、字节数组、摘要和 Mac 类已接入有界原生桥；支持书源常见的 `with(imports)` 分段加解密路径，全局 JS String 保持原样。类与重载范围、原版参考及独立检查入口见 [Java／Android 类桥](docs/java-types.md)。未知类明确报兼容边界，不能用类名存在证明完整 Java／Rhino 等价。
+`Packages`／`JavaImporter` 的常用 Java 字符串、密码、密钥工厂、签名、Base64、字节数组、摘要和 Mac 类已接入有界原生桥；支持书源常见的 `with(imports)` 分段加解密与签名路径，全局 JS String 保持原样。类与重载范围、原版参考及独立检查入口见 [Java／Android 类桥](docs/java-types.md)。未知类明确报兼容边界，不能用类名存在证明完整 Java／Rhino 等价。
 
 脚本网络提供 `java.ajax/ajaxAll/connect`、双参数 `java.get/head` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。get／head／post 保留重定向状态和 Location，HEAD 不返回正文；connect 接受可选 JSON 请求头字符串，有显式头时替代源默认头。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小；ajax 和无显式头的 connect 仅向同源地址附加默认源请求头。原 Rhino／Jsoup 完整响应类型和同名属性重载仍有边界。
 

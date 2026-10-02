@@ -25,6 +25,8 @@
 
 该路径继续覆盖源包实际出现的 DES／DESede KeySpec 与密钥工厂、MessageDigest 和 Mac 的二进制／分段输入；未知算法和参数类型仍保留兼容证据。参考测试必须使用真实 Rhino 标准作用域、固定 AOSP Base64 源码与原 JDK 密码类，不运行下载书源中的不可信脚本。普通数据／密码异常可由规则 try/catch 处理，宿主缺口和资源预算不能被吞掉；初始化失败和非法密钥不得复用上一把密钥。新原始输出与生产桥输出逐项比较。
 
+已测类桥同步后继续处理实际源包出现的 Signature／KeyFactory／PKCS8EncodedKeySpec／X509EncodedKeySpec：密钥导入需验证算法和 DER、读取快照；签名对象按 initSign／initVerify／update／sign／verify 的状态机执行，不以随机默认密钥替代未初始化错误。固定原版密钥／签名交叉验证，覆盖未初始化、错误类型／DER、分段、重复签名／验签及输出缓冲区；未知 Provider／参数／算法保留具体边界。原 Hutool 工厂仍保留既有随机生成密钥行为，Java 类工厂不能因此生成多余密钥。完整生产与设备验收仍单独记录。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。
