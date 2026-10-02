@@ -77,7 +77,7 @@ final class ScriptSymmetricCrypto {
         return data
     }
     func setIV(_ data: Data) { iv = data }
-    func crypt(_ data: Data, encrypt: Bool) throws -> Data {
+    func crypt(_ data: Data, encrypt: Bool, authenticating aad: Data = Data()) throws -> Data {
         guard data.count <= 1024 * 1024 else { throw ReaderError.unsupported("单次加密输入超过 1 MiB") }
         let vector: Data?
         if mode == CCMode(kCCModeECB), !gcm {
@@ -96,12 +96,12 @@ final class ScriptSymmetricCrypto {
                 let nonce = try AES.GCM.Nonce(data: vector!)
                 let secret = SymmetricKey(data: key)
                 if encrypt {
-                    let sealed = try AES.GCM.seal(data, using: secret, nonce: nonce)
+                    let sealed = try AES.GCM.seal(data, using: secret, nonce: nonce, authenticating: aad)
                     return sealed.ciphertext + sealed.tag
                 }
                 guard data.count >= 16 else { throw ScriptCryptoError.failed }
                 let box = try AES.GCM.SealedBox(nonce: nonce, ciphertext: data.dropLast(16), tag: data.suffix(16))
-                return try AES.GCM.open(box, using: secret)
+                return try AES.GCM.open(box, using: secret, authenticating: aad)
             } catch { throw ScriptCryptoError.failed }
         }
         var input = data
@@ -156,7 +156,9 @@ final class ScriptSymmetricCrypto {
 final class ScriptCryptoSession {
     private var symmetric: [Int: ScriptSymmetricCrypto] = [:]
     private var asymmetric: [Int: ScriptAsymmetricObject] = [:]
+    private var ciphers: [Int: ScriptJavaCipher] = [:]
     private var nextID = 0
+    private var digests: [Int: ScriptJavaDigest] = [:]
     private var calls = 0
     private var bytes = 0
     static func data(_ value: Any, charset: String = "utf-8", ciphertext: Bool = false) throws -> Data {
@@ -180,7 +182,54 @@ final class ScriptCryptoSession {
         calls += 1; bytes += payload.utf8.count
         guard let args = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [Any] else { throw ScriptCryptoError.invalid }
         let output: Any
-        if method == "createAsymmetricCrypto" || method == "createSign" {
+        if method == "createDigest" {
+            guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+            guard args.count == 2, let algorithm = args[0] as? String, algorithm.utf8.count <= 128, let keyed = args[1] as? Bool else { throw ScriptCryptoError.invalid }
+            let digest = try ScriptJavaDigest(algorithm, keyed: keyed)
+            nextID += 1; digests[nextID] = digest; output = nextID
+        } else if method.hasPrefix("digest.") {
+            guard let id = args.first as? Int, let digest = digests[id] else { throw ScriptCryptoError.invalid }
+            switch String(method.dropFirst(7)) {
+            case "init", "update", "doFinal":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                let data = try Self.data(args[1])
+                if method == "digest.doFinal" { output = Self.signed(try digest.finish(data)) }
+                else { if method == "digest.init" { try digest.initialize(data) } else { try digest.update(data) }; output = NSNull() }
+            case "reset": try digest.reset(); output = NSNull()
+            case "getLength": output = digest.length
+            case "clone":
+                guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+                nextID += 1; digests[nextID] = try digest.clone(); output = nextID
+            default: throw ReaderError.unsupported("摘要／Mac 对象方法尚未实现")
+            }
+        } else if method == "createCipher" {
+            guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+            guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
+            let cipher = try ScriptJavaCipher(algorithm)
+            nextID += 1; ciphers[nextID] = cipher; output = nextID
+        } else if method.hasPrefix("cipher.") {
+            guard let id = args.first as? Int, let cipher = ciphers[id] else { throw ScriptCryptoError.invalid }
+            switch String(method.dropFirst(7)) {
+            case "init":
+                guard args.count == 6, let op = args[1] as? Int, let algorithm = args[3] as? String else { throw ScriptCryptoError.invalid }
+                try cipher.initialize(operation: op, key: Self.data(args[2]), keyAlgorithm: algorithm,
+                    iv: args[4] is NSNull ? nil : Self.data(args[4]), tagBits: args[5] is NSNull ? nil : args[5] as? Int)
+                output = NSNull()
+            case "getIV": output = cipher.iv.map(Self.signed) as Any? ?? NSNull()
+            case "getBlockSize": output = cipher.blockSize
+            case "getOutputSize":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                output = try cipher.outputSize(ScriptCodecs.integer(args[1], name: "Cipher 输出长度"))
+            case "updateAAD":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                try cipher.updateAAD(Self.data(args[1])); output = NSNull()
+            case "update", "doFinal":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                if method == "cipher.update" { output = try cipher.update(Self.data(args[1])).map(Self.signed) as Any? ?? NSNull() }
+                else { output = try Self.signed(cipher.finish(Self.data(args[1]))) }
+            default: throw ReaderError.unsupported("Cipher 对象方法尚未实现：" + method)
+            }
+        } else if method == "createAsymmetricCrypto" || method == "createSign" {
             guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
             guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
             let crypto: ScriptAsymmetricObject

@@ -1,0 +1,35 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import org.mozilla.javascript.*;
+
+/** Execute only committed synthetic fixtures in the original Rhino standard scope. */
+public final class JavaTypesReference {
+    public static void main(String[] args) throws Exception {
+        String input = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
+        Context cx = Context.enter();
+        cx.setLanguageVersion(Context.VERSION_ES6);
+        try {
+            Scriptable reader = cx.initStandardObjects();
+            ScriptableObject.putProperty(reader, "fixtureJSON", input);
+            NativeArray fixtures = (NativeArray) cx.evaluateString(reader, "JSON.parse(fixtureJSON)", "fixtures", 1, null);
+            StringBuilder output = new StringBuilder("[");
+            for (int i = 0; i < fixtures.getLength(); i++) {
+                Scriptable fixture = (Scriptable) fixtures.get(i, fixtures);
+                String code = Context.toString(fixture.get("code", fixture));
+                Scriptable scope = cx.initStandardObjects();
+                Object result;
+                try {
+                    result = cx.evaluateString(scope, code, "synthetic-fixture-" + i, 1, null);
+                } catch (RhinoException ex) {
+                    throw new IllegalStateException("Unexpected reference error in fixture " + i, ex);
+                }
+                ScriptableObject.putProperty(scope, "fixtureResult", result);
+                String value = Context.toString(cx.evaluateString(scope, "JSON.stringify(fixtureResult)", "serialize", 1, null));
+                if (i != 0) output.append(',');
+                output.append(value);
+            }
+            output.append(']');
+            Files.writeString(Path.of(args[1]), output, StandardCharsets.UTF_8);
+        } finally { Context.exit(); }
+    }
+}

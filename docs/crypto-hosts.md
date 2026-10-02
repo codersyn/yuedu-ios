@@ -12,7 +12,7 @@
 
 ECDSA 签名接入 Security，CryptoKit 用于从私钥标量恢复公钥点；支持 P-256／P-384／P-521、SHA1／224／256／384／512 with ECDSA 和 NONEwithECDSA。默认生成 P-256 临时密钥，不写入 Keychain；私钥导入 PKCS8，公钥导入 X509 SPKI。私钥／公钥 setter 各自修改对应密钥，不自动改写另一端。导出为固定 SunEC 参考执行器的 DER 编码；密钥对象提供 getEncoded／getAlgorithm／getFormat，取得的对象保存读取时的快照，每次 getEncoded 返回新字节数组。工厂对象另提供 getPrivateKeyBase64／getPublicKeyBase64。
 
-NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Signature、Cipher、参数／随机数／流对象、Charset 重载、ECIES／其他曲线、DSA／SM、MD5withRSA 和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
+NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Cipher 的常用对称／分段／AAD、密钥工厂和 MessageDigest／Mac 已按 [明确类桥范围](java-types.md) 接入；Java Signature、其余 Cipher 重载、参数／随机数／流对象、Charset 对象重载、ECIES／其他曲线、DSA／SM、MD5withRSA 和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
 
 单次输入最多 1 MiB，一次 JS 最多 32 个对象、128 次宿主调用、16 MiB 参数总量，DER 最多 16 KiB。密钥、密文和原文不记入公共日志；参数／密文错误保持原因待确认，不能判定书源配置错误或网站失效。未知算法和未实现方法才归为明确兼容边界。
 

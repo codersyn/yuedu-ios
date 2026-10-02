@@ -21,6 +21,10 @@
 
 当前签名批次已接入 ECDSA 三种曲线与六种算法，按原 Hutool 实际执行补上 PKCS8／X509、密钥快照／格式／Base64 读取和畸形签名的失败语义。54 项原签名本机验证与 60 项本机签名原版验证通过；生产请求签名贯穿两章阅读及失败分类已加入回归。完整阅读／设备编译仍须独立完成，引擎指纹升至 0.14.0-core-3，使旧报告过期；完整 Java Signature／Cipher、ECIES／DSA／SM 和平台提供器差异没有据此标为完成。
 
+下一连续批次处理实际源包中的 JavaImporter／Packages 路径：先核对原 Rhino 1.8.1 的包／类导入、Java String／有符号字节与 Cipher／SecretKeySpec／IvParameterSpec，以及 Android／Java Base64。使用固定 JVM／Android 参考源码的自产成功／失败用例，再将有界系统密码模块接入该路径；未知类和文件／进程／反射仍明确拒绝，不用空返回冒充支持。类作用域不得覆盖全局 JS String，导入顺序、with 作用域、构造函数、编码、分段 Cipher 与失效初始化须分别验证。整条搜索至两章正文进入生产回归；独立 JSC 桥、本机／JVM、完整阅读、设备编译和真机分别记录。此清单不能据此勾选任意 Java／Android 已兼容。
+
+该路径继续覆盖源包实际出现的 DES／DESede KeySpec 与密钥工厂、MessageDigest 和 Mac 的二进制／分段输入；未知算法和参数类型仍保留兼容证据。参考测试必须使用真实 Rhino 标准作用域、固定 AOSP Base64 源码与原 JDK 密码类，不运行下载书源中的不可信脚本。普通数据／密码异常可由规则 try/catch 处理，宿主缺口和资源预算不能被吞掉；初始化失败和非法密钥不得复用上一把密钥。新原始输出与生产桥输出逐项比较。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

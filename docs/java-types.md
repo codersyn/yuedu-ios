@@ -1,0 +1,36 @@
+# Java／Android 类桥与原版对照
+
+书源可通过 `Packages`、`JavaImporter` 和 `with` 调用 Java 类型。这与普通 JS String／Array、`java` 阅读宿主不是同一接口。生产运行使用 JavaScriptCore 和系统密码／编码模块，不嵌入 JVM，不向书源开放进程、反射或任意文件路径。
+
+原作用域依据固定 Legado 提交 `46a70d6d3aff72df13a0310ae6184a7f0839ab4a` 的 [RhinoScriptEngine.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/modules/rhino/src/main/java/com/script/rhino/RhinoScriptEngine.kt)；核验 blob 为 `628c3e26b9bc7b9bcffa8ffceaae86680fa8ec44`。实际规则的 ScriptBindings 使用 `initStandardObjects`，全局没有 importClass／importPackage；JavaImporter 对象有这两个方法。库仍可自行定义全局函数。引擎不再添加原作用域不存在的这两个占位函数。
+
+参考执行器固定原依赖 Rhino 1.8.1，使用现有 JDK 17 执行自产脚本，并编译固定 [Android 15 Base64.java](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-15.0.0_r1/core/java/android/util/Base64.java) 的原实现；只有两个测试注解使用本地空注解。参考源、JAR 的 SHA-256 和 Base64 Git blob 在 `Tests/ReaderTests/JavaTypesReference.lock.json`，保留下载源码的 Apache 许可证。源码／JAR 仅在 `.tmp/`，不进入应用，不执行实际下载书源中的脚本。
+
+## 当前桥接
+
+|类／接口|行为|
+|---|---|
+|JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
+|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
+|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的输入范围重载、getIV／getAlgorithm／getBlockSize／getOutputSize；GCM 128 位 tag 和 updateAAD；输出缓冲区、Provider、AlgorithmParameters、wrap／unwrap 与其他算法仍明确报缺口|
+|SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
+|DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／getKeySpec／translateKey|
+|android.util.Base64|默认／无填充／无换行／CRLF／URL_SAFE／NO_CLOSE、字节输入／范围、decode／encode／encodeToString|
+|java.util.Base64|基本／URL／MIME 编码与解码、withoutPadding；MIME 无末尾换行；基本／URL 拒绝杂字符，MIME 的双填充必须连续；自定义 MIME 换行和流包装仍未实现|
+|java.util.Arrays|有界 byte[] copyOf／copyOfRange、equals、fill 和 toString；不是任意 Java 数组类型|
+|java.security.MessageDigest／javax.crypto.Mac|六种 MD5／SHA 系摘要及 HMAC，二进制／单字节／范围更新、reset、digest／doFinal、输出缓冲区、长度／算法、独立 clone；Provider、ByteBuffer 等仍未实现|
+
+Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。宿主缺口和原生预算被 catch 也不能恢复成功。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
+
+每个 VM 共享密码对象的 32 个对象／128 次调用／16 MiB 参数预算；类型编码另有 128 次／16 MiB 预算，单次字节与累计 Cipher／摘要消息／GCM AAD 各限 1 MiB。未知类在访问时明确报告具体 Packages 路径；这些约束不提供空成功结果。
+
+## 验证入口
+
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 181 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。完整阅读回归复用同一组脚本，并增加实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／对象超限另行验证，不能被 JS catch 吞掉。
+
+```bash
+bash scripts/check-java-types-host.sh
+python3 scripts/check-java-types-reference.py --download --java-home /absolute/path/to/jdk
+```
+
+第一个入口直接编译生产类桥、密码模块及实际 JSC，当前旧工具链可运行；其 ReaderRequest 脚手架仅实现夹具的 UTF-8／ASCII，不代替完整 ScriptRuntime 或生产字符集。第二个入口重跑原版输出，只下载固定开发测试依赖。完整阅读与 iPhone 编译使用现代工具链，状态见 ROADMAP.md；本机桥／JDK 参考通过不等于 Android 全应用、全部网站或 iOS 27 真机验收。

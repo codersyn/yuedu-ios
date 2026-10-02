@@ -1,0 +1,25 @@
+import Foundation
+
+enum JavaTypesChecks {
+    static func run(_ evaluate: (String) throws -> Any?) throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("JavaTypesReferenceCases.json")
+        let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [[String: Any]]
+        for item in cases {
+            let value = try evaluate(item["code"] as! String)
+            let actual = try JSONSerialization.data(withJSONObject: value ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
+            let expected = try JSONSerialization.data(withJSONObject: item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
+            guard actual == expected else {
+                throw NSError(domain: "JavaTypesChecks: " + (item["id"] as! String) + "\nactual: " + String(decoding: actual, as: UTF8.self) + "\nexpected: " + String(decoding: expected, as: UTF8.self), code: 1)
+            }
+        }
+        for code in [
+            "for(var i=0;i<33;i++)Packages.java.security.MessageDigest.getInstance('SHA-256');",
+            "var d=Packages.java.security.MessageDigest.getInstance('SHA-256');for(var i=0;i<128;i++)d.reset();",
+            "for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);",
+            "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}'cannot swallow a native budget';"
+        ] {
+            do { _ = try evaluate(code); throw NSError(domain:"JavaTypesChecks: host budget accepted",code:1) }
+            catch ReaderError.unsupported { }
+        }
+    }
+}

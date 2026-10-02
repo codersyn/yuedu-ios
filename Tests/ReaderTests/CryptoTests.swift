@@ -93,6 +93,19 @@ extension ReaderTests {
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let passed = await SourceValidator.check(source, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
         try check(passed.outcome == .samplePassed, "actual object decrypts two distinct chapters in production validation")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var imports=new JavaImporter();imports.importPackage(Packages.java.lang,Packages.javax.crypto,Packages.javax.crypto.spec,Packages.android.util);
+        with(imports){var c=Cipher.getInstance('AES/CBC/PKCS5Padding');
+          c.init(Cipher.DECRYPT_MODE,SecretKeySpec(String('0123456789abcdef').getBytes(),'AES'),IvParameterSpec(String('abcdef0123456789').getBytes()));
+          ''+String(c.doFinal(Base64.decode(result,Base64.NO_WRAP)));
+        }
+        """]
+        let javaSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let javaPassed = await SourceValidator.check(javaSource, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
+        try check(javaPassed.outcome == .samplePassed, "original JavaImporter/Cipher/Base64/String pattern decrypts both chapters through production rules")
+        fields["ruleContent"] = ["content":"@js:Packages.java.io.File"]
+        let javaUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
+        try check(javaUnavailable.outcome == .compatibility && javaUnavailable.stage.contains("正文") && javaUnavailable.detail.contains("File"), "unknown Java class stays an explicit engine failure at its actual stage")
         fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').decryptStr('broken')"]
         let malformed = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let failure = await SourceValidator.check(malformed, keyword:"加密书",fetch:fetch)
@@ -111,6 +124,7 @@ extension ReaderTests {
 
     static func signatures() throws {
         _ = try SignatureChecks.run { script, bindings in try ScriptRuntime.evaluate(script, bindings: bindings) }
+        try JavaTypesChecks.run { try ScriptRuntime.evaluate($0) }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
         print("PASS 54 original ECDSA cases, 6 generated-key signatures, metadata, immutable snapshots and failure/budget paths through production JS")
     }

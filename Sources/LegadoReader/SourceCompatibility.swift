@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.14.0-core-3"
+    public static let engineRevision = "0.14.0-core-4"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -53,7 +53,7 @@ public enum SourceCompatibility {
                 }
             }
             if text.contains("Packages.") || text.contains("JavaImporter") || text.contains("importClass(") || text.contains("importPackage(") {
-                add(field, .review, "含 Java／Rhino 互操作，尚未实现完整兼容")
+                add(field, .review, "含 Java／Rhino 互操作；常用字符串、密码、字节类已有桥接，任意类型与完整作用域仍须实测")
             }
         }
         if let type = source.fields["bookSourceType"] as? Int, type != 0 { add("bookSourceType", .unsupported, "当前只实现文本阅读") }

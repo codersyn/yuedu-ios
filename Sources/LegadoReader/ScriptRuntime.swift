@@ -246,6 +246,25 @@ enum ScriptRuntime {
             catch { fail(error); return "null" }
         }
         context.setObject(crypto, forKeyedSubscript: "__crypto" as NSString)
+        // Java cryptographic exceptions may be handled by the source's try/catch.
+        // Unsupported hosts and execution budgets still stop the rule.
+        let javaCrypto: @convention(block) (String, String) -> String = { method, payload in
+            do { return try cryptoSession.call(method, payload) }
+            catch let error as ScriptCryptoError {
+                return String(decoding: (try? JSONSerialization.data(withJSONObject: ["__javaException": error.localizedDescription])) ?? Data("null".utf8), as: UTF8.self)
+            }
+            catch { fail(error); return "null" }
+        }
+        context.setObject(javaCrypto, forKeyedSubscript: "__javaCrypto" as NSString)
+        let javaTypesSession = ScriptJavaTypesSession()
+        let javaType: @convention(block) (String, String) -> String = { method, payload in
+            do { return try javaTypesSession.call(method, payload) }
+            catch let error as ScriptCodecs.DecodingError {
+                return String(decoding: (try? JSONSerialization.data(withJSONObject: ["__javaException": error.localizedDescription])) ?? Data("null".utf8), as: UTF8.self)
+            }
+            catch { fail(error); return "null" }
+        }
+        context.setObject(javaType, forKeyedSubscript: "__javaType" as NSString)
         var reloads = 0
         let reloadResponse: @convention(block) (String) -> String = { payload in
             do {
@@ -314,12 +333,6 @@ enum ScriptRuntime {
         context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
         context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
         context.evaluateScript("""
-        ['Packages','android','javax'].forEach(function(name){
-          Object.defineProperty(globalThis,name,{configurable:true,get:function(){__unsupported('Rhino／Java 类型宿主 '+name);}});
-        });
-        ['JavaImporter','importClass','importPackage'].forEach(function(name){
-          globalThis[name]=function(){__unsupported('Rhino／Java 类型宿主 '+name);};
-        });
         var __parseContent=src, __parseBase=baseUrl;
         function __parseInput(content) {
           if(content===undefined || content===null)content=__parseContent;
@@ -501,6 +514,8 @@ enum ScriptRuntime {
         if bindings["__loginForm"] as? Bool == true { context.evaluateScript("result=__map(result);") }
         context.evaluateScript(ScriptCryptoSession.javascript)
         if context.exception != nil { throw ScriptError.failed("加密宿主初始化失败") }
+        context.evaluateScript(ScriptJavaTypes.javascript)
+        if context.exception != nil { throw ScriptError.failed("Java 类型宿主初始化失败") }
         context.evaluateScript(ScriptResponse.javascript + """
         java.getStrResponse=function(js,regex){return __wrapResponse(JSON.parse(__reloadResponse(JSON.stringify([js===undefined?null:js,regex===undefined?null:regex]))));};
         """)

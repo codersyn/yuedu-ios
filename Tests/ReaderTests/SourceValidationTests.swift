@@ -85,7 +85,10 @@ extension ReaderTests {
             do { _ = try ScriptRuntime.evaluate(code, bindings:["source":["bookSourceUrl":"https://fixture.invalid"], "book": [:]]); throw NSError(domain:"missing host API silently accepted",code:1) }
             catch ScriptRuntime.ScriptError.unsupported { }
         }
-        for code in ["Packages.java.lang.String", "new JavaImporter()", "importPackage('java.util')", "android.os.Build"] {
+        try check(ScriptRuntime.evaluate("String(new Packages.java.lang.String('中文'))") as? String == "中文", "Java String adapter")
+        try check(ScriptRuntime.evaluate("typeof new JavaImporter()") as? String == "object", "original importer constructor")
+        try check(ScriptRuntime.evaluate("typeof importPackage") as? String == "undefined", "ScriptBindings standard scope has no global importPackage")
+        for code in ["Packages.java.io.File", "android.os.Build"] {
             do { _ = try ScriptRuntime.evaluate(code); throw NSError(domain:"Java interop reported as website/script failure",code:1) }
             catch ScriptRuntime.ScriptError.unsupported { }
         }

@@ -1,0 +1,157 @@
+import Foundation
+
+/// Explicit Java class adapters. They expose no Java VM, file access, processes or reflection.
+enum ScriptJavaTypes {
+    static let javascript = #"""
+    (function(){
+      var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),params=new WeakMap();
+      function unsupported(name){__unsupported('Java 类／对象 '+name);}
+      function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
+      function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
+      function bytes(value){if(!Array.isArray(value))throw new Error('Java byte[] 参数无效');if(value.length>1048576)unsupported('byte[] 超过 1 MiB');return value;}
+      function slice(value,offset,length){value=bytes(value);offset=integer(offset);length=integer(length);if(offset<0||length<0||offset>value.length-length)throw new Error('Java 字节范围无效');return __bytes(value.slice(offset,offset+length));}
+      function utf8(value){return __bytes(JSON.parse(__utility('strToBytes',NativeString(value),'utf-8')));}
+      function charset(value){return value&&value.__charset?value.__charset:NativeString(value);}
+      function text(value,encoding){return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes(value)),encoding===undefined?'utf-8':charset(encoding)));}
+      function JavaString(value,a,b,c){
+        var result='';
+        if(value===null)throw new Error('Java String(null) 构造函数不明确');
+        if(arguments.length===0)result='';
+        else if(Array.isArray(value)){
+          if(!value.__byteArray)throw new Error('Java String 的 byte[]／char[] 重载不明确');
+          if(arguments.length===1||arguments.length===2)result=text(value,a);
+          else if(arguments.length===3||arguments.length===4)result=text(slice(value,a,b),c);
+          else unsupported('String 构造函数重载');
+        }else{
+          if(arguments.length!==1)unsupported('String 构造函数重载');
+          result=strings.has(value)?strings.get(value):NativeString(value);
+        }
+        var object={toString:function(){return result;},valueOf:function(){return result;},toJSON:function(){return result;},
+          length:function(){return result.length;},isEmpty:function(){return result.length===0;},
+          getBytes:function(encoding){return __bytes(JSON.parse(__utility('strToBytes',result,encoding===undefined?'utf-8':charset(encoding))));},
+          equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
+          equalsIgnoreCase:function(other){return other!==null&&result.toLowerCase()===NativeString(other).toLowerCase();},
+          contains:function(other){return result.indexOf(NativeString(other))>=0;},
+          startsWith:function(other,offset){return result.startsWith(NativeString(other),offset===undefined?0:integer(offset));},endsWith:function(other){return result.endsWith(NativeString(other));},
+          substring:function(start,end){start=integer(start);end=end===undefined?result.length:integer(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return JavaString(result.substring(start,end));},
+          concat:function(other){if(other===null)throw new Error('String.concat(null)');return JavaString(result+NativeString(other));},
+          getClass:function(){unsupported('String.getClass／反射');}};
+        strings.set(object,result);return object;
+      }
+      JavaString.valueOf=function(value){return JavaString(NativeString(value));};
+      function SecretKeySpec(value,a,b,c){
+        var data,algorithm;
+        if(arguments.length===2){data=bytes(value).slice();algorithm=a;}
+        else if(arguments.length===4){data=slice(value,a,b);algorithm=c;}
+        else unsupported('SecretKeySpec 构造函数重载');
+        if(data.length===0||algorithm===null)throw new Error('SecretKeySpec 参数无效');
+        algorithm=NativeString(algorithm);
+        var key={getEncoded:function(){return __bytes(data.slice());},getAlgorithm:function(){return algorithm;},getFormat:function(){return 'RAW';}};
+        keys.set(key,{data:data,algorithm:algorithm});return key;
+      }
+      function IvParameterSpec(value,offset,length){
+        var data=arguments.length===1?bytes(value).slice():slice(value,offset,length);
+        var object={getIV:function(){return __bytes(data.slice());}};params.set(object,{iv:data,tag:null});return object;
+      }
+      function desSpec(algorithm,size){
+        var constructor=function(value,offset){if(arguments.length>2)unsupported(algorithm+'KeySpec 重载');value=bytes(value);offset=offset===undefined?0:integer(offset);var data=slice(value,offset,size).slice(),object={getKey:function(){return __bytes(data.slice());}};keySpecs.set(object,{data:data,algorithm:algorithm});return object;};
+        constructor[algorithm==='DES'?'DES_KEY_LEN':'DES_EDE_KEY_LEN']=size;
+        constructor.isParityAdjusted=function(value,offset){value=slice(value,integer(offset),size);return value.every(function(b){b&=255;var n=0;for(var i=0;i<8;i++)n+=b>>i&1;return n%2===1;});};
+        if(algorithm==='DES')constructor.isWeak=function(value,offset){var hex=slice(value,integer(offset),8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join('');return ['0101010101010101','fefefefefefefefe','e0e0e0e0f1f1f1f1','1f1f1f1f0e0e0e0e','011f011f010e010e','1f011f010e010e01','01e001e001f101f1','e001e001f101f101','01fe01fe01fe01fe','fe01fe01fe01fe01','1fe01fe00ef10ef1','e01fe01ff10ef10e','1ffe1ffe0efe0efe','fe1ffe1ffe0efe0e','e0fee0fef1fef1fe','fee0fee0fef1fef1'].indexOf(hex)>=0;};return constructor;
+      }
+      var DESKeySpec=desSpec('DES',8),DESedeKeySpec=desSpec('DESede',24);
+      var SecretKeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('SecretKeyFactory Provider 重载');algorithm=NativeString(algorithm);if(!/^DES(?:ede)?$/i.test(algorithm))unsupported('SecretKeyFactory '+algorithm);
+        function generate(spec){var value=keySpecs.get(spec);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory KeySpec 不匹配');return SecretKeySpec(__bytes(call('secretKey',[value.data,algorithm],true)),algorithm);}
+        return {getAlgorithm:function(){return algorithm;},generateSecret:generate,getProvider:function(){unsupported('SecretKeyFactory.getProvider');},
+          getKeySpec:function(key,type){var value=keys.get(key);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory Key 不匹配');if(type!==(algorithm.toUpperCase()==='DES'?DESKeySpec:DESedeKeySpec))unsupported('SecretKeyFactory.getKeySpec 类型');return type(__bytes(value.data));},
+          translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory Key 不匹配');return generate((algorithm.toUpperCase()==='DES'?DESKeySpec:DESedeKeySpec)(__bytes(value.data)));}};
+      }};
+      function digestObject(algorithm,keyed,id){
+        function incoming(args){if(args.length===1){if(typeof args[0]==='number'){var n=integer(args[0]);if(n<-128||n>127)throw new Error('Java byte 参数越界');return __bytes([n]);}return bytes(args[0]);}if(args.length===3)return slice(args[0],args[1],args[2]);unsupported('MessageDigest／Mac.update ByteBuffer 重载');}
+        function output(target,offset,length){target=bytes(target);offset=integer(offset);length=integer(length);var size=call('digest.getLength',[id]);if(offset<0||length<size||offset>target.length-length)throw new Error('摘要／Mac 输出缓冲区不足');var v=call('digest.doFinal',[id,__bytes([])]);for(var i=0;i<v.length;i++)target[offset+i]=v[i];return v.length;}
+        var object={getAlgorithm:function(){return algorithm;},update:function(){call('digest.update',[id,incoming(arguments)]);},reset:function(){call('digest.reset',[id]);},getProvider:function(){unsupported('MessageDigest／Mac.getProvider');},
+          clone:function(){return digestObject(algorithm,keyed,call('digest.clone',[id]));}};
+        if(keyed){object.getMacLength=function(){return call('digest.getLength',[id]);};object.init=function(key,parameter){if(arguments.length>2||parameter!=null)unsupported('Mac.init AlgorithmParameterSpec');var material=keys.get(key);call('digest.init',[id,material?material.data:__bytes([])]);};
+          object.doFinal=function(value,offset){if(arguments.length===2){output(value,offset,value.length-offset);return;}if(arguments.length>1)unsupported('Mac.doFinal 重载');return __bytes(call('digest.doFinal',[id,arguments.length?bytes(value):__bytes([])]));};
+        }else{object.getDigestLength=function(){return call('digest.getLength',[id]);};object.digest=function(value,offset,length){if(arguments.length===3)return output(value,offset,length);if(arguments.length>1)unsupported('MessageDigest.digest 重载');return __bytes(call('digest.doFinal',[id,arguments.length?bytes(value):__bytes([])]));};}
+        return object;
+      }
+      var MessageDigest={getInstance:function(algorithm){if(arguments.length!==1)unsupported('MessageDigest.getInstance Provider 重载');algorithm=NativeString(algorithm);return digestObject(algorithm,false,call('createDigest',[algorithm,false]));},
+        isEqual:function(a,b){if(a===b)return true;if(a===null||b===null)return false;a=bytes(a);b=bytes(b);var different=a.length^b.length;for(var i=0;i<a.length;i++)different|=(a[i]&255)^((b[i%b.length]||0)&255);return different===0;}};
+      var Mac={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Mac.getInstance Provider 重载');algorithm=NativeString(algorithm);return digestObject(algorithm,true,call('createDigest',[algorithm,true]));}};
+      function GCMParameterSpec(bits,value,offset,length){
+        bits=integer(bits);if(bits<0)throw new Error('GCM tag 长度无效');
+        var data=arguments.length===2?bytes(value).slice():slice(value,offset,length);
+        var object={getIV:function(){return __bytes(data.slice());},getTLen:function(){return bits;}};params.set(object,{iv:data,tag:bits});return object;
+      }
+      var Cipher={ENCRYPT_MODE:1,DECRYPT_MODE:2,WRAP_MODE:3,UNWRAP_MODE:4,getInstance:function(transformation){
+        if(arguments.length!==1)unsupported('Cipher.getInstance Provider 重载');
+        transformation=NativeString(transformation);var id=call('createCipher',[transformation]);
+        function input(args,optional){if(args.length===0&&optional)return __bytes([]);if(args.length===1)return bytes(args[0]);if(args.length===3)return slice(args[0],args[1],args[2]);unsupported('Cipher 输入／输出缓冲区重载');}
+        return {init:function(mode,key,parameter){
+          if(arguments.length<2||arguments.length>3)unsupported('Cipher.init SecureRandom 重载');
+          var material=keys.get(key),configuration=parameter==null?null:params.get(parameter);
+          if(!material)throw new Error('Cipher 需要受支持的 Key 对象');
+          if(parameter!=null&&!configuration)unsupported('Cipher AlgorithmParameters／SecureRandom 对象');
+          call('cipher.init',[id,integer(mode),material.data,material.algorithm,configuration?configuration.iv:null,configuration?configuration.tag:null]);
+        },getAlgorithm:function(){return transformation;},getBlockSize:function(){return call('cipher.getBlockSize',[id]);},
+          getIV:function(){var v=call('cipher.getIV',[id]);return v===null?null:__bytes(v);},
+          update:function(){var v=call('cipher.update',[id,input(arguments,false)]);return v===null?null:__bytes(v);},
+          updateAAD:function(){call('cipher.updateAAD',[id,input(arguments,false)]);},
+          doFinal:function(){return __bytes(call('cipher.doFinal',[id,input(arguments,true)]));},
+          getParameters:function(){unsupported('Cipher.getParameters／AlgorithmParameters');},getProvider:function(){unsupported('Cipher.getProvider');},
+          getOutputSize:function(length){return call('cipher.getOutputSize',[id,integer(length)]);},wrap:function(){unsupported('Cipher.wrap');},unwrap:function(){unsupported('Cipher.unwrap');}};
+      }};
+      function base64Data(value){return typeof value==='string'||strings.has(value)?utf8(value):bytes(value);}
+      var AndroidBase64={DEFAULT:0,NO_PADDING:1,NO_WRAP:2,CRLF:4,URL_SAFE:8,NO_CLOSE:16,
+        decode:function(value,a,b,c){var data=arguments.length===2?base64Data(value):slice(value,a,b),flags=arguments.length===2?a:c;
+          return __bytes(call('base64.decode',[data,integer(flags)],true));},
+        encode:function(value,a,b,c){var data=arguments.length===2?bytes(value):slice(value,a,b),flags=arguments.length===2?a:c;
+          return __bytes(call('base64.encode',[data,integer(flags)],true));},
+        encodeToString:function(){return text(AndroidBase64.encode.apply(null,arguments),'us-ascii');}};
+      function javaBase64(encoding,url,mime){
+        var result={};
+        if(encoding){result.encode=function(value){return __bytes(call('java64.encode',[bytes(value),url,mime,false],true));};
+          result.encodeToString=function(value){return text(result.encode(value),'us-ascii');};
+          result.withoutPadding=function(){var next=javaBase64(true,url,mime);next.encode=function(value){return __bytes(call('java64.encode',[bytes(value),url,mime,true],true));};return next;};
+        }else result.decode=function(value){return __bytes(call('java64.decode',[base64Data(value),url,mime],true));};
+        result.wrap=function(){unsupported('Base64 InputStream／OutputStream');};return result;
+      }
+      var JavaBase64={getEncoder:function(){return javaBase64(true,false,false);},getUrlEncoder:function(){return javaBase64(true,true,false);},
+        getMimeEncoder:function(){if(arguments.length)unsupported('Base64 MIME 自定义换行');return javaBase64(true,false,true);},
+        getDecoder:function(){return javaBase64(false,false,false);},getUrlDecoder:function(){return javaBase64(false,true,false);},getMimeDecoder:function(){return javaBase64(false,false,true);}};
+      var Arrays={copyOf:function(value,length){value=bytes(value);length=integer(length);if(length<0)throw new Error('数组长度无效');if(length>1048576)unsupported('Arrays 超过 1 MiB');var out=value.slice(0,length);while(out.length<length)out.push(0);return __bytes(out);},
+        copyOfRange:function(value,start,end){value=bytes(value);start=integer(start);end=integer(end);if(start<0||start>value.length||end<start)throw new Error('数组范围无效');return Arrays.copyOf(__bytes(value.slice(start,end)),end-start);},
+        equals:function(a,b){return a===b||(a!==null&&b!==null&&a.length===b.length&&a.every(function(v,i){return (v&255)===(b[i]&255);}));},
+        fill:function(value,a,b,c){value=bytes(value);var n=integer(arguments.length===2?a:c);if(n<-128||n>127)throw new Error('Java byte 参数越界');if(arguments.length===2){for(var i=0;i<value.length;i++)value[i]=n;}else if(arguments.length===4){a=integer(a);b=integer(b);if(a<0||b<a||b>value.length)throw new Error('数组范围无效');for(var i=a;i<b;i++)value[i]=n;}else unsupported('Arrays.fill 重载');},
+        toString:function(value){if(value===null)throw new Error('Arrays.toString(null) 重载不明确');return '['+bytes(value).map(function(v){return (v<<24)>>24;}).join(', ')+']';}};
+      function add(name,value){classes[name]=value;Object.defineProperty(value,'__javaClass',{value:name});}
+      add('java.lang.String',JavaString);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
+      add('javax.crypto.spec.IvParameterSpec',IvParameterSpec);add('javax.crypto.spec.GCMParameterSpec',GCMParameterSpec);
+      add('javax.crypto.spec.DESKeySpec',DESKeySpec);add('javax.crypto.spec.DESedeKeySpec',DESedeKeySpec);add('javax.crypto.SecretKeyFactory',SecretKeyFactory);
+      add('java.security.MessageDigest',MessageDigest);add('javax.crypto.Mac',Mac);
+      add('android.util.Base64',AndroidBase64);add('java.util.Base64',JavaBase64);add('java.util.Arrays',Arrays);
+      function namespace(name){if(packages[name])return packages[name];var target=Object.create(null);
+        Object.defineProperty(target,'__javaPackage',{value:name});
+        var prefix=name?name+'.':'';
+        Object.keys(classes).forEach(function(full){if(full.indexOf(prefix)===0){var suffix=full.slice(prefix.length);if(suffix.indexOf('.')<0)target[suffix]=classes[full];}});
+        return packages[name]=new Proxy(target,{get:function(object,key){
+          if(typeof key!=='string'||key==='then'||key==='toJSON')return undefined;
+          if(key in object)return object[key];
+          var full=prefix+key;if(Object.keys(classes).some(function(c){return c.indexOf(full+'.')===0;}))return namespace(full);
+          if(full==='java.io'||full==='java.security'||full==='java.security.spec'||full==='java.util.zip')return namespace(full);
+          unsupported('Packages.'+full);
+        }});
+      }
+      function JavaImporter(){if(!(this instanceof JavaImporter))return new (Function.prototype.bind.apply(JavaImporter,[null].concat(Array.prototype.slice.call(arguments))))();
+        var target=this,imports=[];
+        function lookup(name,strict){if(name in target)return target[name];var value;for(var i=0;i<imports.length;i++){var candidate=classes[imports[i]+'.'+name];if(candidate){if(strict&&value&&value!==candidate)throw new Error('Java 类导入歧义：'+name);value=candidate;}}if(value&&!strict)target[name]=value;return value;}
+        this.importPackage=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||typeof value.__javaPackage!=='string')throw new Error('JavaImporter.importPackage 需要包');if(imports.indexOf(value.__javaPackage)<0)imports.push(value.__javaPackage);}};
+        this.importClass=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||!value.__javaClass)throw new Error('JavaImporter.importClass 需要类');var name=value.__javaClass.split('.').pop(),current=lookup(name,true);if(current&&current!==value)throw new Error('Java 类导入歧义：'+name);target[name]=value;}};
+        for(var i=0;i<arguments.length;i++){var value=arguments[i];if(value&&value.__javaPackage)this.importPackage(value);else this.importClass(value);}
+        return new Proxy(target,{has:function(object,key){return typeof key==='string'&&lookup(key)!==undefined;},get:function(object,key){return typeof key==='string'?lookup(key):undefined;}});
+      }
+      globalThis.Packages=namespace('');globalThis.android=namespace('android');globalThis.javax=namespace('javax');globalThis.JavaImporter=JavaImporter;
+    })();
+    """#
+}

@@ -1,23 +1,29 @@
-#if CRYPTO_HOST_CHECK
+#if CRYPTO_HOST_CHECK || JAVA_TYPES_HOST_CHECK
 import Foundation
 import JavaScriptCore
 
 // The host check isolates production crypto code from SwiftSoup and the complete reader runtime.
-// Its request scaffold supports only the UTF-8 inputs used by these signing fixtures.
+// Its request scaffold supports only the UTF-8 / ASCII inputs used by host fixtures.
 enum ReaderError: Error { case unsupported(String), configuration(String), encoding }
 enum ReaderRequest {
     static func encoding(_ name: String) throws -> String.Encoding {
-        guard ["utf-8", "utf8"].contains(name.lowercased()) else { throw ReaderError.unsupported("Host fixture charset") }
-        return .utf8
+        switch name.lowercased() {
+        case "utf-8", "utf8": return .utf8
+        case "us-ascii", "ascii": return .ascii
+        default: throw ReaderError.unsupported("Host fixture charset")
+        }
     }
     static func encoded(_ text: String, charset: String) throws -> Data {
-        _ = try encoding(charset); return Data(text.utf8)
+        if try encoding(charset) == .ascii { return Data(text.utf16.map { $0 <= 127 ? UInt8($0) : 63 }) }
+        return Data(text.utf8)
     }
     static func decoded(_ data: Data, charset: String) throws -> String? {
-        String(data: data, encoding: try encoding(charset))
+        if try encoding(charset) == .ascii { return String(decoding: data.map { $0 <= 127 ? $0 : 63 }, as: UTF8.self) }
+        return String(data: data, encoding: .utf8)
     }
 }
 
+#if CRYPTO_HOST_CHECK
 @main struct CryptoHostChecks {
     static func main() throws {
         let output = try SignatureChecks.run { script, bindings in
@@ -51,4 +57,5 @@ enum ReaderRequest {
         print("PASS native/JSC crypto bridge: 54 original ECDSA cases, 6 generated-key cases, key metadata and failure/budget paths")
     }
 }
+#endif
 #endif
