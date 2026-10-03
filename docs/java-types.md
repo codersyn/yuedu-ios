@@ -14,6 +14,7 @@
 |java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
 |javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的输入范围重载、getIV／getAlgorithm／getBlockSize／getOutputSize；GCM 128 位 tag 和 updateAAD；输出缓冲区、Provider、AlgorithmParameters、wrap／unwrap 与其他算法仍明确报缺口|
+|cn.hutool.crypto.CipherMode|四个稳定枚举对象、name／ordinal／getValue、values／valueOf；传给 SymmetricCrypto.setMode，密码 wrap／unwrap 仍报告边界|
 |SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
 |DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／getKeySpec／translateKey|
 |android.util.Base64|默认／无填充／无换行／CRLF／URL_SAFE／NO_CLOSE、字节输入／范围、decode／encode／encodeToString|
@@ -24,6 +25,8 @@
 |java.security.Signature|RSA／ECDSA 的五种 SHA 与 NONE，未初始化错误、initSign／initVerify、单字节／范围 update、sign／verify 及输出缓冲区；参数／Provider／ByteBuffer／clone 等仍未实现|
 
 Hutool Sign 的 getSignature／setSignature 与上述 Signature 类共用实例；Hutool 的密钥快照可直接用于 Java 签名初始化和 KeyFactory，也可传给另一工厂的 Key setter。对象共享、替换和状态依据见 [签名对象对照](crypto-hosts.md)，不是仅暴露算法名的元数据占位。
+
+SymmetricCrypto.getCipher 也使用同一个稳定 Cipher 桥；外层 setMode／update 与底层 update／doFinal 共享真实消息，外层加解密会重新初始化，参数更新只在下一次初始化生效。getSecretKey 的稳定对象及编码快照接入现有 Key 注册，常用 SecretKey 可传给 Cipher。34 项原版对照与生产两章测试的范围和提供器差异见加密宿主文档。
 
 Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。Java 类及 Hutool 密码 RPC 的宿主缺口和原生预算保留首个边界错误，在库、主脚本及返回值转换后检查，catch／返回 null／toJSON 捕获不能恢复成功；此修复不改变人工网页取消的既有可捕获行为。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
 

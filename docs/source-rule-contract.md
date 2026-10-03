@@ -105,3 +105,5 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 固定 SymmetricCryptoAndroid／AsymmetricCrypto／Sign 的 SHA-1 与对象／旧接口实际行为见 [加密宿主](crypto-hosts.md)。原 BackstageWebView 的 `sourceRegex` 在 `onLoadResource` 对整串 URL 匹配，不是网页 JS 返回值；webViewGetSource 是四参数重载，正文只在 AnalyzeUrl 启用 webView 时传入该字段。原登录对照 SourceLoginDialog `5b89b7144348aabf8f8b898bcdb965c16f19b67e` 与 WebBook：输入以 RowUi.name 映射，按钮 result 为当下表单，默认动作先保存再 source.login；loginCheckJs 在每次正式响应后执行并返回 StrResponse。原生 WK 回环验证、JVM 密码运算参考、生产规则／检测及真机验收分别记录，不能互相替代。
 
 固定 Sign.kt 的 DER 字节／字符串 setter 是应用子类新增重载，继承的 PrivateKey／PublicKey setter 仍可使用；不能只看 Hutool BaseAsymmetric 的方法清单。Hutool Sign.getSignature 返回实际成员实例，setSignature 直接替换，外层 sign／verify 每次重新初始化该实例并清除当前消息。已保存 19 项原 Rhino／Hutool／JDK 对象输出到 SignatureObjectCases.json；测试主机只适配固定子类的 DER setter，应用级 Android 差分另行记录。
+
+原 Hutool SymmetricCrypto.getCipher 返回成员 CipherWrapper 中的同一个 Cipher；encrypt／decrypt 与 setMode 重新初始化，update 直接使用当前对象。setParams／setIv 修改 wrapper 参数，不立即初始化；ZeroPadding 切换底层为 NoPadding，外层逐次 update／encrypt 补零且 decrypt 去零。34 项自产对象输出保存到 SymmetricObjectCases.json，由固定 Rhino／Hutool／JDK 参考复核；原 Android 提供器、随机源和流／init 重载仍须独立验收。

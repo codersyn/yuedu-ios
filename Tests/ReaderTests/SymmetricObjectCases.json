@@ -1,0 +1,859 @@
+[
+  {
+    "id": "identity-and-uninitialized",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var error=false;try{raw.doFinal(b);}catch(e){error=true;}return [raw===c.getCipher(),c.getSecretKey()===c.getSecretKey(),error,raw.getIV(),raw.getBlockSize(),''+raw.getAlgorithm(),''+c.getSecretKey().getAlgorithm(),''+c.getSecretKey().getFormat()];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      null,
+      16,
+      "AES",
+      "AES",
+      "RAW"
+    ]
+  },
+  {
+    "id": "key-snapshot-and-java-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var k=c.getSecretKey(),v=k.getEncoded();v[0]=0;raw.init(1,k);var encrypted=raw.doFinal(b);return [vals(k.getEncoded()),vals(encrypted),vals(c.decrypt(encrypted))];})()",
+    "expected": [
+      [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73,
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "outer-encrypt-leaves-live-state",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var a=c.encrypt(b),out=raw.doFinal(b);return [vals(a),vals(out),raw.getOutputSize(1)];})()",
+    "expected": [
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73,
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ],
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73,
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ],
+      16
+    ]
+  },
+  {
+    "id": "outer-decrypt-leaves-live-state",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var a=c.encrypt(b);var d=c.decrypt(a);return [vals(d),vals(raw.doFinal(a))];})()",
+    "expected": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "outer-resets-manual-message",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');raw.init(1,c.getSecretKey());raw.update(b);return [vals(c.encrypt(b)),vals(raw.doFinal(b))];})()",
+    "expected": [
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73,
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ],
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73,
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ]
+    ]
+  },
+  {
+    "id": "outer-update-shares-raw-state",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var first=c.update(b),last=raw.doFinal();return [vals(first),vals(last)];})()",
+    "expected": [
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73
+      ],
+      [
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ]
+    ]
+  },
+  {
+    "id": "updatehex-and-empty",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var hex=c.updateHex(b),error=false;try{c.updateHex(new Packages.java.lang.String('').getBytes());}catch(e){error=true;}return [hex,error,vals(raw.doFinal())];})()",
+    "expected": [
+      "a07999f0e2bfbe16f99593e984a449b7",
+      true,
+      [
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ]
+    ]
+  },
+  {
+    "id": "update-uninitialized",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var error=false;try{c.update(b);}catch(e){error=true;}return error;})()",
+    "expected": true
+  },
+  {
+    "id": "enum-values",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var m=Packages.cn.hutool.crypto.CipherMode,a=m.values(),out=[];for(var i=0;i<a.length;i++)out.push([''+a[i].name(),a[i].ordinal(),a[i].getValue(),''+a[i],m.valueOf(''+a[i].name())===a[i]]);return out;})()",
+    "expected": [
+      [
+        "encrypt",
+        0,
+        1,
+        "encrypt",
+        true
+      ],
+      [
+        "decrypt",
+        1,
+        2,
+        "decrypt",
+        true
+      ],
+      [
+        "wrap",
+        2,
+        3,
+        "wrap",
+        true
+      ],
+      [
+        "unwrap",
+        3,
+        4,
+        "unwrap",
+        true
+      ]
+    ]
+  },
+  {
+    "id": "mode-overload-invalid",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var error=false;try{c.setMode(1);}catch(e){error=true;}return error;})()",
+    "expected": true
+  },
+  {
+    "id": "params-do-not-change-current",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef','abcdef0123456789'),r=c.getCipher(),a=c.encrypt('hello');var before=vals(r.getIV());c.setIv(Packages.javax.crypto.spec.IvParameterSpec(java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f')));var middle=vals(r.getIV()),b=c.encrypt('hello');return [before,middle,vals(r.getIV()),vals(a),vals(b),r===c.getCipher()];})()",
+    "expected": [
+      [
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      [
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      [
+        -1,
+        -53,
+        -128,
+        -66,
+        -62,
+        67,
+        127,
+        -62,
+        -29,
+        11,
+        14,
+        -16,
+        -88,
+        -20,
+        91,
+        100
+      ],
+      [
+        126,
+        -110,
+        23,
+        62,
+        32,
+        118,
+        -100,
+        -43,
+        108,
+        59,
+        -86,
+        -110,
+        -98,
+        92,
+        104,
+        28
+      ],
+      true
+    ]
+  },
+  {
+    "id": "params-null-then-decrypt-error",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef','abcdef0123456789'),a=c.encrypt('hello');c.setParams(null);var error=false;try{c.decrypt(a);}catch(e){error=true;}return error;})()",
+    "expected": true
+  },
+  {
+    "id": "iv-bytes-and-params",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef'),iv=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f'),p=Packages.javax.crypto.spec.IvParameterSpec(iv);var same=c.setParams(p)===c&&c.setIv(iv)===c;var a=c.encrypt('hello');return [same,vals(a),vals(c.getCipher().getIV())];})()",
+    "expected": [
+      true,
+      [
+        126,
+        -110,
+        23,
+        62,
+        32,
+        118,
+        -100,
+        -43,
+        108,
+        59,
+        -86,
+        -110,
+        -98,
+        92,
+        104,
+        28
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "random-null",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');return c.setRandom(null)===c;})()",
+    "expected": true
+  },
+  {
+    "id": "zero-AES",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/ECB/ZeroPadding','0123456789abcdef'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');var a=c.encrypt(b);r.init(1,Packages.javax.crypto.spec.SecretKeySpec(java.hexDecodeToByteArray('30313233343536373839616263646566'),'AES'));var err=false;try{r.doFinal(b);}catch(e){err=true;}return [''+r.getAlgorithm(),vals(a),vals(c.decrypt(a)),err];})()",
+    "expected": [
+      "AES/ECB/NoPadding",
+      [
+        54,
+        24,
+        45,
+        -44,
+        32,
+        121,
+        -33,
+        81,
+        107,
+        87,
+        -79,
+        -68,
+        41,
+        -124,
+        65,
+        -113
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      true
+    ]
+  },
+  {
+    "id": "zero-update-AES",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/ECB/ZeroPadding','0123456789abcdef'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var a=c.update(java.hexDecodeToByteArray('010203'));return [vals(a),vals(r.doFinal())];})()",
+    "expected": [
+      [
+        -119,
+        88,
+        -67,
+        -74,
+        -125,
+        109,
+        101,
+        -123,
+        20,
+        92,
+        113,
+        100,
+        49,
+        65,
+        3,
+        53
+      ],
+      []
+    ]
+  },
+  {
+    "id": "zero-DES",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('DES/ECB/ZeroPadding','01234567'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');var a=c.encrypt(b);r.init(1,Packages.javax.crypto.spec.SecretKeySpec(java.hexDecodeToByteArray('3031323334353637'),'DES'));var err=false;try{r.doFinal(b);}catch(e){err=true;}return [''+r.getAlgorithm(),vals(a),vals(c.decrypt(a)),err];})()",
+    "expected": [
+      "DES/ECB/NoPadding",
+      [
+        -25,
+        -126,
+        124,
+        -17,
+        -73,
+        100,
+        -84,
+        68
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      true
+    ]
+  },
+  {
+    "id": "zero-update-DES",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('DES/ECB/ZeroPadding','01234567'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var a=c.update(java.hexDecodeToByteArray('010203'));return [vals(a),vals(r.doFinal())];})()",
+    "expected": [
+      [
+        8,
+        55,
+        -74,
+        122,
+        14,
+        17,
+        -17,
+        0
+      ],
+      []
+    ]
+  },
+  {
+    "id": "zero-DESede",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('DESede/ECB/ZeroPadding','0123456789abcdef01234567'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');var a=c.encrypt(b);r.init(1,Packages.javax.crypto.spec.SecretKeySpec(java.hexDecodeToByteArray('303132333435363738396162636465663031323334353637'),'DESede'));var err=false;try{r.doFinal(b);}catch(e){err=true;}return [''+r.getAlgorithm(),vals(a),vals(c.decrypt(a)),err];})()",
+    "expected": [
+      "DESede/ECB/NoPadding",
+      [
+        92,
+        9,
+        -93,
+        -45,
+        1,
+        13,
+        51,
+        -46
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      true
+    ]
+  },
+  {
+    "id": "zero-update-DESede",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('DESede/ECB/ZeroPadding','0123456789abcdef01234567'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var a=c.update(java.hexDecodeToByteArray('010203'));return [vals(a),vals(r.doFinal())];})()",
+    "expected": [
+      [
+        109,
+        -76,
+        -55,
+        -115,
+        -93,
+        -34,
+        43,
+        116
+      ],
+      []
+    ]
+  },
+  {
+    "id": "zero-Blowfish",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('Blowfish/ECB/ZeroPadding','0123456789abcdef'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');var a=c.encrypt(b);r.init(1,Packages.javax.crypto.spec.SecretKeySpec(java.hexDecodeToByteArray('30313233343536373839616263646566'),'Blowfish'));var err=false;try{r.doFinal(b);}catch(e){err=true;}return [''+r.getAlgorithm(),vals(a),vals(c.decrypt(a)),err];})()",
+    "expected": [
+      "Blowfish/ECB/NoPadding",
+      [
+        -64,
+        -83,
+        -75,
+        44,
+        -125,
+        115,
+        50,
+        101
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      true
+    ]
+  },
+  {
+    "id": "zero-update-Blowfish",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('Blowfish/ECB/ZeroPadding','0123456789abcdef'),r=c.getCipher(),b=java.hexDecodeToByteArray('0001020304');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var a=c.update(java.hexDecodeToByteArray('010203'));return [vals(a),vals(r.doFinal())];})()",
+    "expected": [
+      [
+        -123,
+        -118,
+        40,
+        -119,
+        -74,
+        38,
+        117,
+        -17
+      ],
+      []
+    ]
+  },
+  {
+    "id": "charset-US_ASCII",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),ch=Packages.java.nio.charset.StandardCharsets.US_ASCII,s='中文😀';return [''+c.encryptHex(s,ch),''+c.decryptStr(c.encrypt(s,ch),ch),''+c.encryptBase64(s,ch)];})()",
+    "expected": [
+      "52b478fa7d348574424b8fdaab38377f",
+      "???",
+      "UrR4+n00hXRCS4/aqzg3fw=="
+    ]
+  },
+  {
+    "id": "charset-ISO_8859_1",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),ch=Packages.java.nio.charset.StandardCharsets.ISO_8859_1,s='中文😀';return [''+c.encryptHex(s,ch),''+c.decryptStr(c.encrypt(s,ch),ch),''+c.encryptBase64(s,ch)];})()",
+    "expected": [
+      "52b478fa7d348574424b8fdaab38377f",
+      "???",
+      "UrR4+n00hXRCS4/aqzg3fw=="
+    ]
+  },
+  {
+    "id": "charset-UTF_8",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),ch=Packages.java.nio.charset.StandardCharsets.UTF_8,s='中文😀';return [''+c.encryptHex(s,ch),''+c.decryptStr(c.encrypt(s,ch),ch),''+c.encryptBase64(s,ch)];})()",
+    "expected": [
+      "14e6906402b417542431e1ca17ee5c69",
+      "中文😀",
+      "FOaQZAK0F1QkMeHKF+5caQ=="
+    ]
+  },
+  {
+    "id": "charset-UTF_16",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),ch=Packages.java.nio.charset.StandardCharsets.UTF_16,s='中文😀';return [''+c.encryptHex(s,ch),''+c.decryptStr(c.encrypt(s,ch),ch),''+c.encryptBase64(s,ch)];})()",
+    "expected": [
+      "bfae1edd72d4984a0a7b3b478ec742ee",
+      "中文😀",
+      "v64e3XLUmEoKeztHjsdC7g=="
+    ]
+  },
+  {
+    "id": "charset-UTF_16BE",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),ch=Packages.java.nio.charset.StandardCharsets.UTF_16BE,s='中文😀';return [''+c.encryptHex(s,ch),''+c.decryptStr(c.encrypt(s,ch),ch),''+c.encryptBase64(s,ch)];})()",
+    "expected": [
+      "b92b9046bb505f56bcc34801a9d50607",
+      "中文😀",
+      "uSuQRrtQX1a8w0gBqdUGBw=="
+    ]
+  },
+  {
+    "id": "charset-UTF_16LE",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),ch=Packages.java.nio.charset.StandardCharsets.UTF_16LE,s='中文😀';return [''+c.encryptHex(s,ch),''+c.decryptStr(c.encrypt(s,ch),ch),''+c.encryptBase64(s,ch)];})()",
+    "expected": [
+      "0bd51a36db56044c56cd02f094bbdb6d",
+      "中文😀",
+      "C9UaNttWBExWzQLwlLvbbQ=="
+    ]
+  },
+  {
+    "id": "bad-params-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES','0123456789abcdef'),raw=c.getCipher(),b=java.hexDecodeToByteArray('000102030405060708090a0b0c0d0e0f');var error=false;try{c.setParams('wrong');}catch(e){error=true;}return error;})()",
+    "expected": true
+  },
+  {
+    "id": "bad-iv-size-failed-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef','abcdef0123456789'),r=c.getCipher();c.encrypt('hello');c.setParams(Packages.javax.crypto.spec.IvParameterSpec(java.hexDecodeToByteArray('01')));var first=false,second=false;try{c.encrypt('hello');}catch(e){first=true;}try{r.doFinal();}catch(e){second=true;}return [first,second];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "gcm-params-shared-aad",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var c=java.createSymmetricCrypto('AES/GCM/NoPadding','0123456789abcdef'),p=Packages.javax.crypto.spec.GCMParameterSpec(128,java.hexDecodeToByteArray('000102030405060708090a0b')),r=c.getCipher();c.setParams(p);c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);r.updateAAD(java.hexDecodeToByteArray('0102'));var a=r.doFinal(java.hexDecodeToByteArray('00010203'));c.setMode(Packages.cn.hutool.crypto.CipherMode.decrypt);r.updateAAD(java.hexDecodeToByteArray('0102'));return [vals(a),vals(r.doFinal(a)),vals(r.getIV())];})()",
+    "expected": [
+      [
+        -3,
+        62,
+        -58,
+        30,
+        -52,
+        78,
+        104,
+        45,
+        84,
+        32,
+        17,
+        82,
+        -115,
+        71,
+        -63,
+        -106,
+        104,
+        20,
+        54,
+        28
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    ]
+  },
+  {
+    "id": "gcm-reinit-after-final",
+    "code": "(function(){var c=java.createSymmetricCrypto('AES/GCM/NoPadding','0123456789abcdef'),p=Packages.javax.crypto.spec.GCMParameterSpec(128,java.hexDecodeToByteArray('000102030405060708090a0b'));c.setParams(p);c.encrypt(java.hexDecodeToByteArray('0102'));var error=false;try{c.encrypt(java.hexDecodeToByteArray('0304'));}catch(e){error=true;}return error;})()",
+    "expected": true
+  },
+  {
+    "id": "gcm-reinit-before-final",
+    "code": "(function(){var c=java.createSymmetricCrypto('AES/GCM/NoPadding','0123456789abcdef'),p=Packages.javax.crypto.spec.GCMParameterSpec(128,java.hexDecodeToByteArray('000102030405060708090a0b'));c.setParams(p);c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);var error=false;try{c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);}catch(e){error=true;}return error;})()",
+    "expected": true
+  },
+  {
+    "id": "gcm-changed-nonce",
+    "code": "(function(){var c=java.createSymmetricCrypto('AES/GCM/NoPadding','0123456789abcdef'),p=Packages.javax.crypto.spec.GCMParameterSpec(128,java.hexDecodeToByteArray('000102030405060708090a0b'));c.setParams(p);var a=c.encrypt(java.hexDecodeToByteArray('0102'));c.setParams(Packages.javax.crypto.spec.GCMParameterSpec(128,java.hexDecodeToByteArray('000102030405060708090a0c')));var error=false;try{c.encrypt(java.hexDecodeToByteArray('0304'));}catch(e){error=true;}return error;})()",
+    "expected": false
+  }
+]

@@ -71,6 +71,7 @@ enum SignatureChecks {
             let expected = try JSONSerialization.data(withJSONObject: item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
             try require(actual == expected, "original Hutool/Java Signature object: " + (item["id"] as! String))
         }
+        try SymmetricObjectChecks.run { try evaluate($0, [:]) }
         for setter in ["setPrivateKey", "setPublicKey"] {
             for value in ["[0,1,2]", "'not DER or implicit Base64'", "java.hexDecodeToByteArray(rsaKey)"] {
                 do {

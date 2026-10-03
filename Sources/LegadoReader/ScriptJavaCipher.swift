@@ -14,6 +14,7 @@ final class ScriptJavaCipher {
     private var vector: Data?
     private var produced = 0
     private let gcm: Bool
+    private var lastEncryption: (key: Data, iv: Data)?
     init(_ transformation: String) throws {
         self.transformation = transformation
         descriptor = try ScriptSymmetricCrypto(transformation, key: nil, iv: nil)
@@ -64,6 +65,9 @@ final class ScriptJavaCipher {
             else { guard encrypt else { throw ScriptCryptoError.invalid }; vector = try ScriptSymmetricCrypto.random(12) }
             guard !vector!.isEmpty else { throw ScriptCryptoError.invalid }
             guard (12...32).contains(vector!.count) else { throw ReaderError.unsupported("GCM Cipher 的此 IV 长度尚未对照") }
+            if encrypt, let previous = lastEncryption, previous.key == key, previous.iv == vector {
+                throw ScriptCryptoError.invalid
+            }
         } else if candidate.mode == CCMode(kCCModeECB) {
             guard iv == nil else { throw ScriptCryptoError.invalid }
         } else {
@@ -73,6 +77,7 @@ final class ScriptJavaCipher {
         }
         if let vector { candidate.setIV(vector) }
         try start(candidate); cipher = candidate
+        if gcm, encrypt, let vector { lastEncryption = (key, vector) }
     }
     private func start(_ cipher: ScriptSymmetricCrypto) throws {
         if gcm { return }

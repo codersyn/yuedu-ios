@@ -6,6 +6,7 @@ enum ScriptJavaTypes {
     (function(){
       var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
       var signatureObjects=new Map(),signatureIDs=new WeakMap();
+      var cipherObjects=new Map(),cipherModes=new WeakMap();
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
@@ -131,11 +132,10 @@ enum ScriptJavaTypes {
         var data=arguments.length===2?bytes(value).slice():slice(value,offset,length);
         var object={getIV:function(){return __bytes(data.slice());},getTLen:function(){return bits;}};params.set(object,{iv:data,tag:bits});return object;
       }
-      var Cipher={ENCRYPT_MODE:1,DECRYPT_MODE:2,WRAP_MODE:3,UNWRAP_MODE:4,getInstance:function(transformation){
-        if(arguments.length!==1)unsupported('Cipher.getInstance Provider 重载');
-        transformation=NativeString(transformation);var id=call('createCipher',[transformation]);
+      function cipherObject(transformation,id){
+        if(cipherObjects.has(id))return cipherObjects.get(id);
         function input(args,optional){if(args.length===0&&optional)return __bytes([]);if(args.length===1)return bytes(args[0]);if(args.length===3)return slice(args[0],args[1],args[2]);unsupported('Cipher 输入／输出缓冲区重载');}
-        return {init:function(mode,key,parameter){
+        var object={init:function(mode,key,parameter){
           if(arguments.length<2||arguments.length>3)unsupported('Cipher.init SecureRandom 重载');
           var material=keys.get(key),configuration=parameter==null?null:params.get(parameter);
           if(!material)throw new Error('Cipher 需要受支持的 Key 对象');
@@ -148,7 +148,28 @@ enum ScriptJavaTypes {
           doFinal:function(){return __bytes(call('cipher.doFinal',[id,input(arguments,true)]));},
           getParameters:function(){unsupported('Cipher.getParameters／AlgorithmParameters');},getProvider:function(){unsupported('Cipher.getProvider');},
           getOutputSize:function(length){return call('cipher.getOutputSize',[id,integer(length)]);},wrap:function(){unsupported('Cipher.wrap');},unwrap:function(){unsupported('Cipher.unwrap');}};
+        cipherObjects.set(id,object);return object;
+      }
+      var Cipher={ENCRYPT_MODE:1,DECRYPT_MODE:2,WRAP_MODE:3,UNWRAP_MODE:4,getInstance:function(transformation){
+        if(arguments.length!==1)unsupported('Cipher.getInstance Provider 重载');
+        transformation=NativeString(transformation);return cipherObject(transformation,call('createCipher',[transformation]));
       }};
+      var CipherMode={},modeValues=[];
+      ['encrypt','decrypt','wrap','unwrap'].forEach(function(name,index){
+        var value={name:function(){return name;},ordinal:function(){return index;},getValue:function(){return index+1;},toString:function(){return name;}};
+        cipherModes.set(value,index+1);CipherMode[name]=value;modeValues.push(value);
+      });
+      CipherMode.values=function(){return modeValues.slice();};
+      CipherMode.valueOf=function(name){name=NativeString(name);if(!modeValues.some(function(v){return v.name()===name;}))throw new Error('CipherMode 名称无效');return CipherMode[name];};
+      globalThis.__javaCipherObject=cipherObject;
+      globalThis.__javaCipherMode=function(value){var mode=cipherModes.get(value);if(mode===undefined)throw new Error('setMode 需要 CipherMode');return mode;};
+      globalThis.__javaSecretKeyObject=function(data,algorithm){return SecretKeySpec(__bytes(data),algorithm);};
+      globalThis.__javaParameterSpec=function(value){
+        if(value===null)return null;
+        var parameter=params.get(value);
+        if(!parameter){if(typeof value!=='object')throw new Error('AlgorithmParameterSpec 类型无效');unsupported('AlgorithmParameterSpec 类型');}
+        return {iv:parameter.iv.slice(),tag:parameter.tag};
+      };
       function base64Data(value){return typeof value==='string'||strings.has(value)?utf8(value):bytes(value);}
       var AndroidBase64={DEFAULT:0,NO_PADDING:1,NO_WRAP:2,CRLF:4,URL_SAFE:8,NO_CLOSE:16,
         decode:function(value,a,b,c){var data=arguments.length===2?base64Data(value):slice(value,a,b),flags=arguments.length===2?a:c;
@@ -174,6 +195,7 @@ enum ScriptJavaTypes {
         toString:function(value){if(value===null)throw new Error('Arrays.toString(null) 重载不明确');return '['+bytes(value).map(function(v){return (v<<24)>>24;}).join(', ')+']';}};
       function add(name,value){if(typeof value!=='function'){var methods=value;value=function(){throw new Error('Java 类没有可调用的公开构造函数：'+name);};Object.assign(value,methods);}classes[name]=value;Object.defineProperty(value,'__javaClass',{value:name});}
       add('java.lang.String',JavaString);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
+      add('cn.hutool.crypto.CipherMode',CipherMode);
       add('java.nio.charset.Charset',Charset);add('java.nio.charset.StandardCharsets',StandardCharsets);
       add('javax.crypto.spec.IvParameterSpec',IvParameterSpec);add('javax.crypto.spec.GCMParameterSpec',GCMParameterSpec);
       add('javax.crypto.spec.DESKeySpec',DESKeySpec);add('javax.crypto.spec.DESedeKeySpec',DESedeKeySpec);add('javax.crypto.SecretKeyFactory',SecretKeyFactory);

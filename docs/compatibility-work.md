@@ -35,6 +35,8 @@
 
 后续提取批次继续核对 AnalyzeRule.replaceRegex：第四段应在完整文本找到首匹配，再对提取子串重新执行 replaceFirst；上下文 lookaround 不能沿用原文捕获直接替换。模板按 Java 的数值／命名捕获和反斜线语义执行；原模板异常或确认为 Java 无效的模式使用原字面回退，未知 Java／ICU 语法差异明确报告兼容边界，不擅自当作无效模式。原 Java Pattern／Matcher 输出先固定，覆盖非法模板、空匹配、上下文、字面回退及输出／时间限制；再接入生产两章替换和 iPhone 验证。
 
+后续加密对象批次核对 Hutool SymmetricCrypto：getCipher 返回稳定的实际 Java Cipher，与外层每次 encrypt／decrypt 的重新初始化、setMode／update 共享消息状态；setParams／IvParameterSpec／GCMParameterSpec 只更新下一次初始化参数，不能假装改变当前 Cipher。接入 CipherMode 枚举、SecretKey 读取身份／快照与 Charset 重载，ZeroPadding 在外层处理而底层 Cipher 使用 NoPadding。先执行固定原 Rhino／Hutool／JDK 的自产状态夹具，再验证生产两章和错误／预算分类；SunJCE 对完整 transformation 密钥名的已知差异单列，init 更换算法／密钥、随机源和流重载继续单独实施，不以元数据外壳声称完成。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

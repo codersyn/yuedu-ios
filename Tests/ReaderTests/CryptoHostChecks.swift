@@ -73,7 +73,7 @@ enum ReaderRequest {
             return result?.toObject()
         }
         try JSONSerialization.data(withJSONObject: output).write(to: URL(fileURLWithPath: CommandLine.arguments[1]), options: .atomic)
-        print("PASS native/JSC crypto bridge: 54 original ECDSA cases, 6 generated-key cases, 56 original signature/Charset object cases and failure/budget paths")
+        print("PASS native/JSC crypto bridge: 54 original ECDSA cases, 6 generated-key cases, 56 original signature/Charset and 34 Cipher object cases and failure/budget paths")
     }
 }
 #endif

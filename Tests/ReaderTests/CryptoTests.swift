@@ -120,6 +120,23 @@ extension ReaderTests {
         let javaSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let javaPassed = await SourceValidator.check(javaSource, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
         try check(javaPassed.outcome == .samplePassed, "original JavaImporter/Cipher/Base64/String pattern decrypts both chapters through production rules")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var c=java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef'),raw=c.getCipher();
+        c.setParams(Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
+        c.setMode(Packages.cn.hutool.crypto.CipherMode.decrypt);
+        var data=Packages.android.util.Base64.decode(result,2),arrays=Packages.java.util.Arrays;
+        var first=c.update(arrays.copyOfRange(data,0,16)),last=raw.doFinal(data,16,data.length-16);
+        var n=first?first.length:0,all=arrays.copyOf(first||last,n+last.length);for(var i=0;i<last.length;i++)all[n+i]=last[i];
+        ''+new Packages.java.lang.String(all,Packages.java.nio.charset.StandardCharsets.UTF_8);
+        """]
+        let sharedCipherSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let sharedCipherPassed = await SourceValidator.check(sharedCipherSource, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
+        try check(sharedCipherPassed.outcome == .samplePassed && sharedCipherPassed.observations.count == 5,
+                  "Hutool update and exposed live Cipher decrypt two chapters with original params/mode/Charset")
+        fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getParameters()"]
+        let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
+        try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getParameters"),
+                  "remaining Cipher parameter object gap is precise rather than a website diagnosis")
         fields["ruleContent"] = ["content":"@js:Packages.java.io.File"]
         let javaUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(javaUnavailable.outcome == .compatibility && javaUnavailable.stage.contains("正文") && javaUnavailable.detail.contains("File"), "unknown Java class stays an explicit engine failure at its actual stage")
@@ -147,6 +164,6 @@ extension ReaderTests {
             throw NSError(domain: "Java library swallowed native budget", code: 1)
         } catch ReaderError.unsupported { }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset object cases, metadata, immutable snapshots and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset and 34 Cipher object cases, metadata and failure/budget paths through production JS")
     }
 }

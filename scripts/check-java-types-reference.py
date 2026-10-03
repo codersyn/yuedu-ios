@@ -13,14 +13,17 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--java-home', required=True, type=Path)
 parser.add_argument('--download', action='store_true')
 parser.add_argument('--signature-objects', action='store_true', help='Check Hutool/Java Signature object interoperability fixtures')
+parser.add_argument('--symmetric-objects', action='store_true', help='Check Hutool/Java Cipher shared-state fixtures')
 args = parser.parse_args()
+if args.signature_objects and args.symmetric_objects:
+    parser.error('Select one object fixture family')
 root = Path(__file__).resolve().parents[1]
 output = root / '.tmp/java-types-reference'
 output.mkdir(parents=True, exist_ok=True)
 lock = json.loads((root / 'Tests/ReaderTests/JavaTypesReference.lock.json').read_text())
 artifacts = [(item, output / item['file']) for item in lock.values()]
 hutool = []
-if args.signature_objects:
+if args.signature_objects or args.symmetric_objects:
     for item in json.loads((root / 'Tests/ReaderTests/CryptoReference.lock.json').read_text())['artifacts']:
         if item['file'].startswith('hutool-'):
             target = root / '.tmp/crypto-reference' / item['file']
@@ -48,12 +51,13 @@ jar = output / lock['rhino']['file']
 subprocess.run([str(args.java_home / 'bin/javac'), '--release', '17', '-encoding', 'UTF-8',
                 '-cp', str(jar), '-d', str(classes), *stubs, str(output / 'Base64.java'),
                 str(root / 'Tests/ReaderTests/JavaTypesReference.java')], check=True, timeout=60)
-fixture = root / 'Tests/ReaderTests' / ('SignatureObjectCases.json' if args.signature_objects else 'JavaTypesReferenceCases.json')
-actual = output / ('signature-objects-actual.json' if args.signature_objects else 'actual.json')
+family = 'Signature' if args.signature_objects else 'Symmetric' if args.symmetric_objects else None
+fixture = root / 'Tests/ReaderTests' / (family + 'ObjectCases.json' if family else 'JavaTypesReferenceCases.json')
+actual = output / (family.lower() + '-objects-actual.json' if family else 'actual.json')
 subprocess.run([str(args.java_home / 'bin/java'), '-cp', ':'.join([str(classes), str(jar), *hutool]),
-                'JavaTypesReference', str(fixture), str(actual), *([str(root / 'Tests/ReaderTests/SignatureObjectReference.js')] if args.signature_objects else [])], check=True, timeout=60)
+                'JavaTypesReference', str(fixture), str(actual), *([str(root / 'Tests/ReaderTests' / (family + 'ObjectReference.js'))] if family else [])], check=True, timeout=60)
 expected = [item['expected'] for item in json.loads(fixture.read_text())]
 values = json.loads(actual.read_text())
 if values != expected:
     raise SystemExit('Original Java type output differs; inspect ' + str(actual.relative_to(root)))
-print('PASS original Rhino 1.8.1 / JDK 17 / ' + ('Hutool 5.8.22 Sign objects' if args.signature_objects else 'Android 15 Base64') + ': ' + str(len(values)) + ' synthetic cases')
+print('PASS original Rhino 1.8.1 / JDK 17 / ' + ('Hutool 5.8.22 ' + family + ' objects' if family else 'Android 15 Base64') + ': ' + str(len(values)) + ' synthetic cases')
