@@ -76,6 +76,8 @@
 
 ## 最近验证
 
+- 2026-10-04 05:47：私有 CI [37155744860](https://github.com/codersyn/yuedu-ios/actions/runs/37155744860) 核对 64cae30，9 组导入／9 组保存回环和生产编译通过，运行在既有 automatic timeout hidden 失败，未进入设备构建。旧等待器本机确定重现迟到成功；生产等待门改为固定单调截止时间后，人工／自动的同步迟到、Cookie 隔离和及时结果通过，同一输入未弱化，完整复验待运行。
+
 - 2026-10-04 05:30：core-19 原 Kotlin StringJsonDeserializer／Gson 2.13.2 的 34 项自产字段重跑一致；本机 9 组导入、9 组保存／回环、328 项原限流动作与取消／预算通过，Swift 语法、Python 编译及 diff 检查通过。严格坏数字／整文档失败、7 种编码和保存重启保留原写法；完整生产脚本／两章与 iPhone 待私有 CI，不发送 IPA。
 
 - 2026-10-04 05:26：私有 CI [37151222600](https://github.com/codersyn/yuedu-ios/actions/runs/37151222600) 核对 00c737a，全步骤通过：8 组导入、8 组回环、68 组完整阅读、实际 macOS WebKit及 328 项原 Kotlin 限流动作；637 项类、99 项参数及既有密码／JSONPath 对照保持通过。阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告。未下载或发送 IPA，Android／真机未验证。
@@ -113,7 +115,3 @@
 - 2026-10-03 21:59：私有 CI [37127138728](https://github.com/codersyn/yuedu-ios/actions/runs/37127138728) 核对 89f55db，生产编译成功，执行在 Cipher.getParameters 负向检查抛 ScriptError.unsupported 后失败，未进入设备构建。根因为共用检查只接受 ReaderError.unsupported；生产测试适配按同一已知引擎类别转换，产品执行器和 SourceValidator 的正文失败／兼容检查保持不变，待完整复验。新增 13 项 init 原输出与此前 34 项一致，本机 47 项对象／预算、旧签名和 337 项类检查通过；原期望未弱化，未发送安装包。
 
 - 2026-10-03 21:39：私有 CI [37125247332](https://github.com/codersyn/yuedu-ios/actions/runs/37125247332) 核对 a0e57c5，全步骤通过：8 项导入、8 组回环、65 组完整生产阅读及实际 macOS WebKit；104 项替换对照与两章回退／上下文／未知语法分类通过，既有原版密码／签名／Java／JSONPath 保持通过。真实阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告。未下载或发送 IPA，Android／真机未验证。
-
-- 2026-10-03 21:39：34 项原 Rhino／Hutool／JDK Cipher 输出固定后重跑一致，原生 JSC 共享生产检查通过，包含 Cipher 身份／状态、参数时机、四算法 ZeroPadding、六 Charset、GCM 重初始化和预算保留。旧 337 项 Java 类、56 项签名对象、54 项签名／6 项生成密钥及原 180 项密码向量通过，Swift 语法／diff 检查通过。SunJCE 参考仍显式使用算法名 SecretKey，不能替代 Android 提供器；本批完整生产／iPhone 待验证。
-
-- 2026-10-03 21:03：私有 CI [37117065261](https://github.com/codersyn/yuedu-ios/actions/runs/37117065261) 核对 2101913，全步骤通过：8 项导入、8 组回环、64 组完整生产阅读及实际 macOS WebKit，含 337 项类／编码、56 项签名对象、54 项 ECDSA、180 项密码和 178 项 JSONPath。阅友精确样本搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告。IPA 未下载或发送，Android／真机未验证。

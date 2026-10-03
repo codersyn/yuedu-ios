@@ -58,15 +58,21 @@ public struct ReaderInteraction {
 fileprivate final class BrowserWait {
     private let lock = NSLock()
     private let semaphore = DispatchSemaphore(value: 0)
+    private let deadline: DispatchTime
     private var result: Result<ReaderBrowserResult, Error>?
-    var isPending: Bool { lock.lock(); defer { lock.unlock() }; return result == nil }
+    init(timeout: TimeInterval) { deadline = .now() + timeout }
+    var isPending: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return result == nil && DispatchTime.now().uptimeNanoseconds < deadline.uptimeNanoseconds
+    }
     @discardableResult func finish(_ value: Result<ReaderBrowserResult, Error>) -> Bool {
         lock.lock()
         guard result == nil else { lock.unlock(); return false }
-        result = value; lock.unlock(); semaphore.signal(); return true
+        result = DispatchTime.now().uptimeNanoseconds < deadline.uptimeNanoseconds ? value : .failure(ReaderInteractionError.timedOut)
+        lock.unlock(); semaphore.signal(); return true
     }
-    func wait(_ timeout: TimeInterval) throws -> ReaderBrowserResult {
-        if semaphore.wait(timeout: .now() + timeout) == .timedOut {
+    func wait() throws -> ReaderBrowserResult {
+        if semaphore.wait(timeout: deadline) == .timedOut {
             finish(.failure(ReaderInteractionError.timedOut))
         }
         lock.lock(); let value = result!; lock.unlock()
@@ -118,12 +124,12 @@ final class ScriptInteraction {
             for (key, value) in try SourceHeaders.decode(headers) { urlRequest.setValue(value, forHTTPHeaderField: key) }
         }
         let snapshot = try Self.checkedCookies(storage.cookies ?? [])
-        let gate = BrowserWait()
         lock.lock()
         if cancelled { lock.unlock(); throw ReaderInteractionError.cancelled }
         if active != nil { lock.unlock(); throw ReaderInteractionError.busy }
         let remaining = timeout - waiting
         guard count < 3, remaining > 0 else { lock.unlock(); throw ReaderInteractionError.timedOut }
+        let gate = BrowserWait(timeout: remaining)
         count += 1
         let request = ReaderBrowserRequest(request: urlRequest, title: title, cookies: snapshot, timeout: remaining, gate: gate)
         active = (request, gate); lock.unlock()
@@ -133,7 +139,7 @@ final class ScriptInteraction {
             host.dismiss(request.id)
         }
         host.present(request) { gate.finish($0) }
-        let result = try gate.wait(remaining)
+        let result = try gate.wait()
         guard result.page.html.utf8.count <= 8 * 1024 * 1024,
               ["http", "https"].contains(result.page.url.scheme?.lowercased() ?? ""),
               (try? SourceLink.resolve(result.page.url.absoluteString)) != nil else { throw ReaderInteractionError.invalid }
@@ -153,12 +159,12 @@ final class ScriptInteraction {
               (html?.utf8.count ?? 0) <= 8 * 1024 * 1024 else { throw ReaderInteractionError.invalid }
         _ = try SourceHeaders.decode(request.allHTTPHeaderFields)
         let snapshot = try Self.checkedCookies(storage.cookies ?? [])
-        let gate = BrowserWait()
         lock.lock()
         if cancelled { lock.unlock(); throw ReaderInteractionError.cancelled }
         if active != nil { lock.unlock(); throw ReaderInteractionError.busy }
         let remaining = min(60 - automaticWaiting, timeout, maximumWait)
         guard automaticCount < 8, remaining > 0 else { lock.unlock(); throw ReaderInteractionError.timedOut }
+        let gate = BrowserWait(timeout: remaining)
         automaticCount += 1
         let pending = ReaderBrowserRequest(request: request, title: "自动网页读取", cookies: snapshot,
             timeout: remaining, gate: gate, web: options, html: html)
@@ -170,7 +176,7 @@ final class ScriptInteraction {
         }
         automatic(pending) { gate.finish($0) }
         let result: ReaderBrowserResult
-        do { result = try gate.wait(remaining) }
+        do { result = try gate.wait() }
         catch ReaderInteractionError.timedOut where options.sourceURLRegex != nil {
             throw NSError(domain: "网页资源捕获", code: 1, userInfo: [NSLocalizedDescriptionKey:
                 "未在限定时间捕获匹配资源；可能未加载资源，或资源位于 WebKit 未观察的上下文，原因待确认。"])

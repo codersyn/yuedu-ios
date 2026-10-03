@@ -43,6 +43,14 @@ extension ReaderTests {
             catch ReaderInteractionError.timedOut { }
             try await Task.sleep(nanoseconds: 100_000_000)
             try check(ScriptCookies.call("getKey", url: base.absoluteString, value: "late", storage: jar).isEmpty, "late automatic callback cannot mutate cookies")
+            let blockedHost = ReaderInteraction(present: { _, _ in }, dismiss: { _ in }, notify: { _ in }, automatic: { request, done in
+                Thread.sleep(forTimeInterval: 0.08)
+                done(.success(ReaderBrowserResult(page: ReaderPage(html: "late-sync", url: request.request.url!), cookies: [lateCookie])))
+            })
+            let blocked = ScriptInteraction(host: blockedHost, base: base, timeout: 0.02)
+            do { _ = try blocked.webView(plan.request, options: options, storage: jar); throw NSError(domain: "synchronous host extended the fixed deadline", code: 1) }
+            catch ReaderInteractionError.timedOut { }
+            try check(ScriptCookies.call("getKey", url: base.absoluteString, value: "late", storage: jar).isEmpty, "synchronous late completion cannot mutate source cookies")
             let cancelled = ScriptInteraction(host: host, base: base); cancelled.cancel()
             do { _ = try cancelled.webView(plan.request, options: options, storage: jar); throw NSError(domain: "automatic cancellation ignored", code: 1) }
             catch ReaderInteractionError.cancelled { }
