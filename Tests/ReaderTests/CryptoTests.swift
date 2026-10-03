@@ -159,6 +159,17 @@ extension ReaderTests {
         let parametersPassed = await SourceValidator.check(parametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(parametersPassed.outcome == .samplePassed && parametersPassed.observations.count == 5,
                   "Cipher parameter snapshots and ASN.1 parameter reuse decrypt two distinct production chapters")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
+        var data=Packages.android.util.Base64.decode(result,2),out=A.copyOf(data,c.getOutputSize(data.length)+6);A.fill(out,77);
+        var n=c.update(data,0,16,out,3);n+=c.doFinal(data,16,data.length-16,out,3+n);
+        ''+new Packages.java.lang.String(A.copyOfRange(out,3,3+n),Packages.java.nio.charset.StandardCharsets.UTF_8);
+        """]
+        let bufferSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let bufferPassed = await SourceValidator.check(bufferSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(bufferPassed.outcome == .samplePassed && bufferPassed.observations.count == 5,
+                  "Cipher writes update/final into one offset output buffer while decrypting two production chapters")
         fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getProvider()"]
         let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getProvider"),
@@ -191,7 +202,10 @@ extension ReaderTests {
             do { return try ScriptRuntime.evaluate(script, bindings: bindings) }
             catch ScriptRuntime.ScriptError.unsupported(let detail) { throw ReaderError.unsupported(detail) }
         }
-        try JavaTypesChecks.run { try ScriptRuntime.evaluate($0) }
+        try JavaTypesChecks.run {
+            do { return try ScriptRuntime.evaluate($0) }
+            catch ScriptRuntime.ScriptError.unsupported(let detail) { throw ReaderError.unsupported(detail) }
+        }
         do {
             _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")
             throw NSError(domain: "Java library swallowed native budget", code: 1)

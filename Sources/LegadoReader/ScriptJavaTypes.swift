@@ -156,6 +156,14 @@ enum ScriptJavaTypes {
       function cipherObject(transformation,id){
         if(cipherObjects.has(id))return cipherObjects.get(id);
         function input(args,optional){if(args.length===0&&optional)return __bytes([]);if(args.length===1)return bytes(args[0]);if(args.length===3)return slice(args[0],args[1],args[2]);unsupported('Cipher 输入／输出缓冲区重载');}
+        function output(args,final){
+          var data,target,offset;
+          if(final&&args.length===2){data=__bytes([]);target=bytes(args[0]);offset=integer(args[1]);}
+          else {data=slice(args[0],args[1],args[2]);target=bytes(args[3]);offset=args.length===4?0:integer(args[4]);}
+          if(offset<0||offset>target.length)throw new Error('Cipher 输出范围无效');
+          var result=call(final?'cipher.outputFinal':'cipher.outputUpdate',[id,data,target.length-offset]);
+          for(var i=0;i<result.length;i++)target[offset+i]=result[i];return result.length;
+        }
         var object={init:function(mode,key,parameter){
           if(arguments.length<2||arguments.length>3)unsupported('Cipher.init SecureRandom 重载');
           var material=keys.get(key),configuration=parameter==null?null:params.get(parameter);
@@ -164,9 +172,9 @@ enum ScriptJavaTypes {
           call('cipher.init',[id,integer(mode),material.data,material.algorithm,configuration?configuration.iv:null,configuration?configuration.tag:null]);
         },getAlgorithm:function(){return transformation;},getBlockSize:function(){return call('cipher.getBlockSize',[id]);},
           getIV:function(){var v=call('cipher.getIV',[id]);return v===null?null:__bytes(v);},
-          update:function(){var v=call('cipher.update',[id,input(arguments,false)]);return v===null?null:__bytes(v);},
+          update:function(){if(arguments.length===4||arguments.length===5)return output(arguments,false);var v=call('cipher.update',[id,input(arguments,false)]);return v===null?null:__bytes(v);},
           updateAAD:function(){call('cipher.updateAAD',[id,input(arguments,false)]);},
-          doFinal:function(){return __bytes(call('cipher.doFinal',[id,input(arguments,true)]));},
+          doFinal:function(){if(arguments.length===2||arguments.length===4||arguments.length===5)return output(arguments,true);return __bytes(call('cipher.doFinal',[id,input(arguments,true)]));},
           getParameters:function(){var value=call('cipher.getParameters',[id]);return value===null?null:parametersObject(value.algorithm,value.id);},getProvider:function(){unsupported('Cipher.getProvider');},
           getOutputSize:function(length){return call('cipher.getOutputSize',[id,integer(length)]);},wrap:function(){unsupported('Cipher.wrap');},unwrap:function(){unsupported('Cipher.unwrap');}};
         cipherObjects.set(id,object);return object;

@@ -277,6 +277,9 @@ final class ScriptCryptoSession {
             case "updateAAD":
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 try cipher.updateAAD(Self.data(args[1])); output = NSNull()
+            case "outputUpdate", "outputFinal":
+                guard args.count == 3, let capacity = args[2] as? Int else { throw ScriptCryptoError.invalid }
+                output = Self.signed(try cipher.write(Self.data(args[1]), capacity: capacity, final: method == "cipher.outputFinal"))
             case "update", "doFinal":
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 if method == "cipher.update" { output = try cipher.update(Self.data(args[1])).map(Self.signed) as Any? ?? NSNull() }

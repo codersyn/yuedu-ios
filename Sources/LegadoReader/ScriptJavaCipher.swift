@@ -8,6 +8,7 @@ final class ScriptJavaCipher {
     private var cipher: ScriptSymmetricCrypto?
     private var cryptor: CCCryptorRef?
     private var pending = Data()
+    private var decryptInput = Data()
     private var authenticated = Data()
     private var inputCount = 0
     private var encrypt = true
@@ -32,7 +33,7 @@ final class ScriptJavaCipher {
         let algorithm = gcm ? "GCM" : family == "DESEDE" ? "DESede" : family == "BLOWFISH" ? "Blowfish" : family
         return (algorithm, nonce, gcm ? 128 : nil)
     }
-    func invalidate() { release(); cipher = nil; pending = Data(); authenticated = Data(); inputCount = 0; produced = 0; vector = nil }
+    func invalidate() { release(); cipher = nil; pending = Data(); decryptInput = Data(); authenticated = Data(); inputCount = 0; produced = 0; vector = nil }
     func updateAAD(_ data: Data) throws {
         guard cipher != nil, gcm, inputCount == 0 else { throw ScriptCryptoError.invalid }
         guard authenticated.count + data.count <= 1024 * 1024 else { throw ReaderError.unsupported("GCM AAD 累计超过 1 MiB") }
@@ -102,6 +103,33 @@ final class ScriptJavaCipher {
         guard cipher != nil else { throw ScriptCryptoError.invalid }
         guard inputCount + data.count <= 1024 * 1024 else { throw ReaderError.unsupported("Cipher 累计输入超过 1 MiB") }
         inputCount += data.count; pending.append(data)
+        if !encrypt && !gcm { decryptInput.append(data) }
+    }
+    func write(_ data: Data, capacity: Int, final: Bool) throws -> Data {
+        guard let cipher, capacity >= 0 else { throw ScriptCryptoError.invalid }
+        let estimate = try outputSize(data.count)
+        if !final {
+            let required: Int
+            if data.isEmpty || gcm && !encrypt { required = 0 }
+            else if gcm { required = (pending.count + data.count) / blockSize * blockSize - produced }
+            else {
+                let unit = [CCMode(kCCModeCFB8), CCMode(kCCModeCTR)].contains(cipher.mode) ? 1 : blockSize
+                let held = !encrypt && cipher.padding != "NOPADDING" ? blockSize : 0
+                required = max(0, pending.count + data.count - held) / unit * unit
+            }
+            guard capacity >= required else { throw ScriptCryptoError.invalid }
+            return try update(data) ?? Data()
+        }
+        if capacity < estimate {
+            guard !encrypt, !gcm, capacity >= estimate - blockSize else { throw ScriptCryptoError.invalid }
+            // Preview using the same bounded message without advancing the live cryptor.
+            // Padded decryption may fit even when getOutputSize gives a larger upper bound.
+            let plaintext: Data
+            do { plaintext = try cipher.crypt(decryptInput + data, encrypt: false) }
+            catch { _ = try finish(data); throw error }
+            guard capacity >= plaintext.count - produced else { throw ScriptCryptoError.invalid }
+        }
+        return try finish(data)
     }
     private func process(_ data: Data) throws -> Data {
         guard let cryptor else { throw ScriptCryptoError.invalid }
@@ -136,7 +164,7 @@ final class ScriptJavaCipher {
             if gcm {
                 let result = try cipher.crypt(pending, encrypt: encrypt, authenticating: authenticated)
                 let output = Data(result.dropFirst(produced))
-                pending = Data(); authenticated = Data(); inputCount = 0; produced = 0
+                pending = Data(); decryptInput = Data(); authenticated = Data(); inputCount = 0; produced = 0
                 if encrypt { self.cipher = nil }
                 return output
             }
@@ -153,18 +181,18 @@ final class ScriptJavaCipher {
             output.append(end.prefix(written))
             if !encrypt && cipher.padding != "NOPADDING" {
                 if cipher.padding == "ZEROPADDING" { while output.last == 0 { output.removeLast() } }
-                else {
+                else if !output.isEmpty || inputCount != 0 {
                     guard let last = output.last, last > 0, last <= blockSize, output.count >= Int(last),
                           cipher.padding == "ISO10126PADDING" || output.suffix(Int(last)).allSatisfy({ $0 == last }) else { throw ScriptCryptoError.failed }
                     output.removeLast(Int(last))
                 }
             }
-            release(); pending = Data(); inputCount = 0; produced = 0; try start(cipher)
+            release(); pending = Data(); decryptInput = Data(); inputCount = 0; produced = 0; try start(cipher)
             return output
         } catch {
             // SunJCE resets the initialized cipher after a failed doFinal, too.
             // Preserve its key/IV while discarding the failed message and AAD.
-            release(); pending = Data(); authenticated = Data(); inputCount = 0; produced = 0
+            release(); pending = Data(); decryptInput = Data(); authenticated = Data(); inputCount = 0; produced = 0
             do { try start(cipher) } catch { self.cipher = nil }
             throw error
         }

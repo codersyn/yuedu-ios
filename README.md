@@ -20,6 +20,8 @@ init(String, SecretKey) 可以更换已支持算法和密钥，新 Cipher 与旧
 
 Cipher.getParameters 可读取 AES／DES／DESede／Blowfish IV 和 GCM 的独立参数快照，AlgorithmParameters 支持已测 DER 编码、重建和 Cipher.init 复用。单次初始化、编码格式及 GCM 参数差异由原版对照约束；详细接口见 [Java 类桥](docs/java-types.md)。
 
+Cipher.update／doFinal 支持 byte[] 输出数组及偏移重载，返回实际写入长度；容量不足后可换数组重试，支持输入输出共用数组。输出范围、分段状态和失败重试由原版用例约束。
+
 Charset／StandardCharsets 提供六种标准字符集及已登记别名，String 和签名对象可传入 Charset。字节编码与生产请求共用实现，ASCII 错误字节、UTF-16 BOM 和损坏代理对按固定原版输出处理；具体对象及字符集边界见 [Java 类桥](docs/java-types.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。

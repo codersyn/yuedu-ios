@@ -41,6 +41,8 @@
 
 继续接入 Cipher.getParameters 与 AlgorithmParameters 的 AES／DES／DESede／Blowfish／GCM：固定原 JDK 的算法名、单次初始化、IV／GCM 参数、ASN.1／RAW 编码、读取快照、非法编码／重载及 Cipher.init 互操作。getParameters 每次返回独立快照，后续 Cipher 初始化不能改写旧参数；对象与编码操作纳入原生预算。先生成原输出，再接入生产两章从实际 Cipher 读取／重用参数；Provider／反射及未测编码明确保留边界，JDK 的提供器行为不充当 Android 全量证明。
 
+下一批接通 Cipher.update／doFinal 的 byte[] 输出缓冲区重载，按固定 JDK 实际执行约束写入长度、默认／显式偏移、输入输出同一数组、容量不足的重试与消息状态。生产两章解密使用真实目标数组，原生先检查所需容量再执行，不允许失败后偷偷消耗输入或覆盖范围外字节；数据／范围错误保持可捕获普通异常，ByteBuffer 与未支持模式保持明确边界。新增输出缓冲区纳入已有 byte[] 与累计消息预算；原期望固定后才实现。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。
