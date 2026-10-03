@@ -2,6 +2,8 @@
 
 ## 当前兼容范围
 
+字符串 concurrentRate 已接入主阅读、脚本 HTTP、自动网页与登录响应重取，同源跨阅读器共享限流；原 Kotlin 动作对照及执行边界见 [请求频率](source-rate.md)。完整回归与设备验收状态见 ROADMAP.md，不把原生模块通过当作整套阅读已验证。
+
 0.11.0 接入自动 WebView 请求计划、网页／跳转宿主和正文默认 webJs，统一特殊变量与字节类型校验。范围与未完成资源嗅探见 [自动网页宿主](automatic-webview.md)，设备与回归状态以 ROADMAP.md 为准。
 
 Packages／JavaImporter／android／javax 的常用字符串、密码、签名、密钥、编码与字节类已有有界原生桥，具体类型／重载及原版对照见 [Java 类型桥](java-types.md)。原 ScriptBindings 标准作用域没有全局 importClass／importPackage，仅 JavaImporter 对象提供这两个方法；不再添加全局占位。未知类及确实未实现的方法明确报告兼容边界，未知 JS 名称仍是待确认异常；完整 Rhino／Java 类型和作用域不能仅凭类名存在认定等价。

@@ -65,6 +65,7 @@ extension ReaderTests {
             var visited: [String] = []; var nativePOST = 0
             let body1 = String(repeating: "第一章测试正文", count: 30), body2 = String(repeating: "第二章另一正文", count: 30)
             let fields: [String: Any] = ["bookSourceUrl": base.absoluteString, "bookSourceName": "自动网页全流程夹具",
+                "concurrentRate": "5",
                 "searchUrl": "/search,{'webView':true,'webJs':'search-script'}",
                 "ruleSearch": ["bookList":"$.items[*]", "name":"$.name", "author":"$.author", "bookUrl":"$.url"],
                 "ruleBookInfo": ["name":"$.name", "author":"$.author", "tocUrl":"$.toc"],
@@ -74,6 +75,7 @@ extension ReaderTests {
             let productionHost = ReaderInteraction(present: { _, _ in }, dismiss: { _ in }, notify: { _ in }, automatic: { request, done in
                 do {
                     let url = request.request.url!; visited.append(url.path)
+                    try check(SourceRateLimiter.shared.snapshot(key: base.absoluteString)?.frequency == 1, "Automatic browser holds exactly one source ticket")
                     let object: [String: Any]
                     switch url.path {
                     case "/search":
@@ -95,6 +97,7 @@ extension ReaderTests {
                 } catch { done(.failure(error)) }
             })
             let fetch: BookReader.Fetch = { request in
+                try check(SourceRateLimiter.shared.snapshot(key: base.absoluteString)?.frequency == 1, "Native POST and its browser render share one source ticket")
                 try check(request.url?.path == "/toc" && request.httpMethod == "POST" && request.httpBody == Data("book=b".utf8), "only browser POST uses native fetch first")
                 nativePOST += 1
                 return ReaderPage(html: "native-post-html", url: request.url!)

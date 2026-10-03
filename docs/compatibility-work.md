@@ -57,7 +57,9 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 
 继续 OAEPParameterSpec／MGF1ParameterSpec／PSource.PSpecified 与 OAEP AlgorithmParameters：原参数 getter、默认对象、标签快照、ASN.1 编码／解码和 Cipher.init 互操作先固定参考。Cipher 读取返回真实参数快照，使用已支持摘要与系统原始 RSA 接通摘要／MGF1 分别指定及标签，不能将 SunJCE 的 MGF1 SHA1 默认误当作 transformation 摘要。用原 JDK 密文、原版反向解密、坏格式／标签／方向与生产两章密钥解封验证；未实现摘要／Provider／流仍保留明确边界，全部 Android 与真机结果不混用。
 
-0.14.0-core-17 已接通参数桥与六种已有摘要的 OAEP／独立 MGF1／标签运算；72 项新增原 RSA 输出和 35 项参数输出固定后复验，本机 637 项 Java 类、99 项参数、旧 Cipher／签名对照通过，六种原生生成密文由原 JDK 反向解密。原默认／自定义 OAEP 封装密钥贯穿两章与坏标签待确认／缺失摘要兼容失败已接入生产回归，完整生产及设备验收尚待本批私有构建，不先计为完成。此批没有扩大 Hutool 的非对称 transformation 或随机源／流支持范围。
+0.14.0-core-17 已接通参数桥与六种已有摘要的 OAEP／独立 MGF1／标签运算；72 项新增原 RSA 输出和 35 项参数输出固定后复验，本机 637 项 Java 类、99 项参数、旧 Cipher／签名对照通过，六种原生生成密文由原 JDK 反向解密。原默认／自定义 OAEP 封装密钥贯穿两章与坏标签待确认／缺失摘要兼容失败、完整生产及 iPhone 构建通过私有 37144160970；此批能力已验证，全部平台与真机仍未完成。此批没有扩大 Hutool 的非对称 transformation 或随机源／流支持范围。
+
+0.14.0-core-18 补 concurrentRate：固定原 ConcurrentRateLimiter blob d36144e020a07c5c6fc87cda5dac9c45a58abace，单值是串行访问与毫秒间隔，次数／毫秒使用原固定窗口计数；不把候选项目的并发上限解释当作原阅读规则。原 Kotlin 实现仅替换七个时钟读取，47 组／328 个自产动作输出先固定并复验，生产原生状态与取消／预算通过本机检查。已接入全阅读阶段、脚本网络、自动 WebView 及 loginCheckJs 重取；令牌在实际响应结束后、登录脚本执行前释放，POST 网页不重复入场。共享源状态有明确容量、等待和取消边界，不吞掉执行超限或把等待判为网站失效。Kotlin 编译依赖仅用于开发参考，源码和全部制品校验通过，不进入 iOS 运行链。完整生产两章、并行同源／跨源隔离、失败后释放、取消和设备构建待私有 CI；非字符串频率字段的原 Gson 导入强制转换仍待独立对照，不以 Foundation 转字符串冒充原输出。
 
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 

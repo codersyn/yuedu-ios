@@ -23,7 +23,7 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 |阶段／对象|原始字段|执行与作用|
 |---|---|---|
-|源配置|`header`、`jsLib`、`enabledCookieJar`、`concurrentRate`|请求头可为对象字符串或 JS；库可为内联 JS 或名称到远程 URL 的 JSON 映射；Cookie 与并发率影响请求行为|
+|源配置|`header`、`jsLib`、`enabledCookieJar`、`concurrentRate`|请求头可为对象字符串或 JS；库可为内联 JS 或名称到远程 URL 的 JSON 映射；Cookie 与频率影响请求行为，单值串行毫秒／固定窗口及原边界见 [请求频率](source-rate.md)|
 |登录|`loginUrl`、`loginUi`、`loginCheckJs`|登录 URL 也可能是函数脚本，不能一概当网址；登录 UI 是字段／按钮描述，检测 JS 可重新发起请求|
 |搜索|`searchUrl`、`ruleSearch`|先执行 URL 规则和请求，解析列表，再在每个节点上提取字段|
 |`ruleSearch`／`ruleExplore`|`bookList`、`name`、`author`、`bookUrl`、`intro`、`kind`、`lastChapter`、`updateTime`、`coverUrl`、`wordCount`|核心阅读用列表、身份及书籍链接；搜索另有 `checkKeyWord`，是测试词而非可用证明|

@@ -10,15 +10,18 @@ final class ScriptNetwork {
     private let base: URL
     private let headers: [String: String]
     private let headersProvider: (() throws -> [String: String])?
+    private let rateLimit: (key: String, value: String?)?
     private let clock: () -> TimeInterval
     private var started: TimeInterval?
     private var count = 0
     private var bytes = 0
     init(base: URL, headers: [String: String], clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+         rateLimit: (key: String, value: String?)? = nil,
          headersProvider: (() throws -> [String: String])? = nil,
          directFetch: Fetch? = nil, fetch: @escaping Fetch) {
         self.base = base; self.headers = headers; self.clock = clock; self.fetch = fetch
         self.headersProvider = headersProvider
+        self.rateLimit = rateLimit
         self.directFetch = directFetch ?? fetch
     }
     func excludeBrowserWait(_ duration: TimeInterval) { if let started { self.started = started + duration } }
@@ -31,7 +34,7 @@ final class ScriptNetwork {
         }
         let now = clock()
         if started == nil { started = now }
-        let remaining = 30 - (now - started!)
+        var remaining = 30 - (now - started!)
         guard count < 8, remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
         count += 1
         let requestBase = try baseURL.map(SourceLink.resolve) ?? base
@@ -52,6 +55,15 @@ final class ScriptNetwork {
             for (key, value) in try headersProvider?() ?? headers where request.value(forHTTPHeaderField: key) == nil { request.setValue(value, forHTTPHeaderField: key) }
         }
         if method != "CONNECT" { for (key, value) in explicit { request.setValue(value, forHTTPHeaderField: key) } }
+        let ticket: SourceRateLimiter.Ticket?
+        if let rateLimit {
+            remaining = 30 - (clock() - started!)
+            ticket = try SourceRateLimiter.shared.acquireBlocking(key: rateLimit.key, rate: rateLimit.value,
+                maximumWait: remaining, checkCancellation: { try context.interaction?.checkCancellation() })
+        } else { ticket = nil }
+        defer { ticket?.finish() }
+        remaining = 30 - (clock() - started!)
+        guard remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
         request.timeoutInterval = min(15, remaining)
         let response: ReaderPage
         if let web = plan.web {

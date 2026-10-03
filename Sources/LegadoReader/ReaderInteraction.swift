@@ -95,6 +95,10 @@ final class ScriptInteraction {
             gate.finish(.failure(ReaderInteractionError.cancelled)); host?.dismiss(request.id)
         }
     }
+    func checkCancellation() throws {
+        lock.lock(); let stopped = cancelled; lock.unlock()
+        if stopped { throw CancellationError() }
+    }
     func toast(_ text: String) throws {
         guard text.utf8.count <= 4096 else { throw ReaderInteractionError.invalid }
         guard let host else { throw ReaderInteractionError.unavailable }

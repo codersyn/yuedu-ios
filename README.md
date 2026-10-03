@@ -56,6 +56,8 @@ JSONPath 支持常用过滤、嵌套路径过滤，以及固定 Jayway 的 lengt
 
 URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGetOverrideUrl` 使用后台网页宿主。GET 直接加载，POST 先提交再渲染返回 HTML；正文可使用 ruleContent.webJs 默认脚本。取消、超时和迟到回调保留失败，`java.webViewGetSource` 和正文 `sourceRegex` 可捕获实际资源 URL；未捕获时保留原因待确认。具体范围、等待边界及原 Android 行为差异见 [自动网页宿主](docs/automatic-webview.md)，真实站点及设备验收见进度文档。
 
+书源字符串 `concurrentRate` 接入同源共享的串行毫秒间隔与原固定窗口；搜索至正文、脚本 HTTP、自动网页 POST 和登录后重取共用状态，失败／取消释放。原计数边界、执行预算和原 Kotlin 对照入口见 [书源请求频率](docs/source-rate.md)。非字符串频率字段仍保留明确兼容边界。
+
 ## 本地验证
 
 书源列表可进入“检测筛选结果”，单条源可进入“兼容清单／完整阅读检测”。先显示不执行脚本的静态字段／宿主检查，主动启动后顺序验证搜索、详情身份、目录和两章正文，可随时停止。留空关键词时使用 `ruleSearch.checkKeyWord`，源内也未指定则记录未检测，不发请求。报告记录时间、关键词、样本、阶段和数量；只有身份一致且两章正文达到 100 个非空白字符、内容不同才显示样本链路通过。缺身份规则为部分验证，网站错误、网络、人工验证、配置和兼容问题分别记录，不将一次失败认定为整源失效。报告保存在本机，规则或引擎变更后显示过期。

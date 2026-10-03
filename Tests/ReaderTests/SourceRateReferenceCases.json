@@ -1,0 +1,2308 @@
+[
+  {
+    "id": "bypass-none",
+    "actions": [
+      {
+        "action": "start",
+        "rate": null,
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": null,
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": null,
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": null,
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": null,
+        "time": "1004"
+      }
+    ],
+    "expected": [
+      "admit:none",
+      "admit:none",
+      "end:none",
+      "end:none",
+      "admit:none"
+    ]
+  },
+  {
+    "id": "bypass-empty",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "",
+        "time": "1004"
+      }
+    ],
+    "expected": [
+      "admit:none",
+      "admit:none",
+      "end:none",
+      "end:none",
+      "admit:none"
+    ]
+  },
+  {
+    "id": "bypass-zero",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "0",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "0",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "0",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "0",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "0",
+        "time": "1004"
+      }
+    ],
+    "expected": [
+      "admit:none",
+      "admit:none",
+      "end:none",
+      "end:none",
+      "admit:none"
+    ]
+  },
+  {
+    "id": "serial-basic",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1999"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "2001"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "3000"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1000",
+      "end:0",
+      "wait:997",
+      "wait:1",
+      "admit:false:2000:1",
+      "end:0",
+      "admit:false:3000:1"
+    ]
+  },
+  {
+    "id": "serial-busy-beyond-time",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "9000"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "9001"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "9002"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "9003"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1000",
+      "end:0",
+      "admit:false:9002:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "window-count-0",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "1003"
+      },
+      {
+        "action": "end",
+        "rate": "0/1000",
+        "time": "1004"
+      },
+      {
+        "action": "end",
+        "rate": "0/1000",
+        "time": "1005"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "1999"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "2000"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "2001"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "2002"
+      },
+      {
+        "action": "start",
+        "rate": "0/1000",
+        "time": "2003"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "wait:999",
+      "wait:998",
+      "wait:997",
+      "end:1",
+      "end:1",
+      "wait:1",
+      "admit:true:2000:1",
+      "wait:999",
+      "wait:998",
+      "wait:997"
+    ]
+  },
+  {
+    "id": "window-count-1",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1003"
+      },
+      {
+        "action": "end",
+        "rate": "1/1000",
+        "time": "1004"
+      },
+      {
+        "action": "end",
+        "rate": "1/1000",
+        "time": "1005"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1999"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "2000"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "2001"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "2002"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "2003"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "wait:998",
+      "wait:997",
+      "end:2",
+      "end:2",
+      "wait:1",
+      "admit:true:2000:1",
+      "admit:true:2000:2",
+      "wait:998",
+      "wait:997"
+    ]
+  },
+  {
+    "id": "window-count-2",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "1003"
+      },
+      {
+        "action": "end",
+        "rate": "2/1000",
+        "time": "1004"
+      },
+      {
+        "action": "end",
+        "rate": "2/1000",
+        "time": "1005"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "1999"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "2000"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "2001"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "2002"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "2003"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "admit:true:1000:3",
+      "wait:997",
+      "end:3",
+      "end:3",
+      "wait:1",
+      "admit:true:2000:1",
+      "admit:true:2000:2",
+      "admit:true:2000:3",
+      "wait:997"
+    ]
+  },
+  {
+    "id": "window-count--1",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "1003"
+      },
+      {
+        "action": "end",
+        "rate": "-1/1000",
+        "time": "1004"
+      },
+      {
+        "action": "end",
+        "rate": "-1/1000",
+        "time": "1005"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "1999"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "2000"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "2001"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "2002"
+      },
+      {
+        "action": "start",
+        "rate": "-1/1000",
+        "time": "2003"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "wait:999",
+      "wait:998",
+      "wait:997",
+      "end:1",
+      "end:1",
+      "wait:1",
+      "admit:true:2000:1",
+      "wait:999",
+      "wait:998",
+      "wait:997"
+    ]
+  },
+  {
+    "id": "window-count-+2",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "1003"
+      },
+      {
+        "action": "end",
+        "rate": "+2/1000",
+        "time": "1004"
+      },
+      {
+        "action": "end",
+        "rate": "+2/1000",
+        "time": "1005"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "1999"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "2000"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "2001"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "2002"
+      },
+      {
+        "action": "start",
+        "rate": "+2/1000",
+        "time": "2003"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "admit:true:1000:3",
+      "wait:997",
+      "end:3",
+      "end:3",
+      "wait:1",
+      "admit:true:2000:1",
+      "admit:true:2000:2",
+      "admit:true:2000:3",
+      "wait:997"
+    ]
+  },
+  {
+    "id": "parse-10",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "-1",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "-1",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "-1",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "-1",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "-1",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "-1",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "-1",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1004:1",
+      "admit:false:1004:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-11",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "+0",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "+0",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "+0",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "+0",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "+0",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "+0",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "+0",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1004:1",
+      "admit:false:1004:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-12",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "00",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "00",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "00",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "00",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "00",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "00",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "00",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1004:1",
+      "admit:false:1004:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-13",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "-0",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "-0",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "-0",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "-0",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "-0",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "-0",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "-0",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1004:1",
+      "admit:false:1004:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-14",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1",
+      "end:0",
+      "end:0",
+      "admit:false:1004:1",
+      "wait:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-15",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "+1",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "+1",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "+1",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "+1",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "+1",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "+1",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "+1",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1",
+      "end:0",
+      "end:0",
+      "admit:false:1004:1",
+      "wait:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-16",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "001",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "001",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "001",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "001",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "001",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "001",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "001",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1",
+      "end:0",
+      "end:0",
+      "admit:false:1004:1",
+      "wait:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-17",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "2147483647",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "2147483647",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "2147483647",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "2147483647",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "2147483647",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "2147483647",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "2147483647",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:2147483647",
+      "end:0",
+      "end:0",
+      "wait:2147483643",
+      "wait:2147482647",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-18",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "-2147483648",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "-2147483648",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "-2147483648",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "-2147483648",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "-2147483648",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "-2147483648",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "-2147483648",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1004:1",
+      "admit:false:1004:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-19",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "2147483648",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "2147483648",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "2147483648",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "2147483648",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "2147483648",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "2147483648",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "2147483648",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-20",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "-2147483649",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "-2147483649",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "-2147483649",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "-2147483649",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "-2147483649",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "-2147483649",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "-2147483649",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-21",
+    "actions": [
+      {
+        "action": "start",
+        "rate": " 1",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": " 1",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": " 1",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": " 1",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": " 1",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": " 1",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": " 1",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-22",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1 ",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1 ",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1 ",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1 ",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1 ",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1 ",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1 ",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-23",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "foo",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "foo",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "foo",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "foo",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "foo",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "foo",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "foo",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-24",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "/1000",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "/1000",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "/1000",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "/1000",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "/1000",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "/1000",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-25",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/foo",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/foo",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/foo",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/foo",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/foo",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/foo",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/foo",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1",
+      "end:1",
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-26",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1",
+      "end:1",
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-27",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/1/1",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/1/1",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/1/1",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/1/1",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/1/1",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/1/1",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/1/1",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1",
+      "end:1",
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-28",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/-1",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/-1",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/-1",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/-1",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/-1",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/-1",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/-1",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1001:1",
+      "end:1",
+      "end:1",
+      "admit:true:1004:1",
+      "admit:true:2000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-29",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/0",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/0",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/0",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/0",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/0",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/0",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/0",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1001:1",
+      "end:1",
+      "end:1",
+      "admit:true:1004:1",
+      "admit:true:2000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-30",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/2147483647",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/2147483647",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/2147483647",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/2147483647",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/2147483647",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/2147483647",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/2147483647",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "end:2",
+      "end:2",
+      "wait:2147483643",
+      "wait:2147482647",
+      "end:2"
+    ]
+  },
+  {
+    "id": "parse-31",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/2147483648",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/2147483648",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/2147483648",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/2147483648",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/2147483648",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/2147483648",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/2147483648",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1",
+      "end:1",
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-32",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "١٠٠٠",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "١٠٠٠",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "١٠٠٠",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "١٠٠٠",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "١٠٠٠",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "١٠٠٠",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "١٠٠٠",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1000",
+      "end:0",
+      "end:0",
+      "wait:996",
+      "admit:false:2000:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-33",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "１０００",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "１０００",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "１０００",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "１０００",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "１０００",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "１０００",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "１０００",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "wait:1000",
+      "end:0",
+      "end:0",
+      "wait:996",
+      "admit:false:2000:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "parse-34",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "𝟙𝟘𝟘𝟘",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-35",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "²",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "²",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "²",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "²",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "²",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "²",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "²",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "admit:false:1000:-1",
+      "admit:false:1000:-1",
+      "end:-2"
+    ]
+  },
+  {
+    "id": "parse-36",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "１２/１０００",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "１２/１０００",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "１２/１０００",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "１２/１０００",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "１２/１０００",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "１２/１０００",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "１２/１０００",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "end:2",
+      "end:2",
+      "admit:true:1000:3",
+      "admit:true:2000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-37",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/١٠٠٠",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1/١٠٠٠",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1/١٠٠٠",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/١٠٠٠",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1/١٠٠٠",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1/١٠٠٠",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1/١٠٠٠",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "end:2",
+      "end:2",
+      "wait:996",
+      "admit:true:2000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "parse-38",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "１/１０００",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "１/１０００",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "１/１０００",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "１/１０００",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "１/１０００",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "１/１０００",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "１/１０００",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "end:2",
+      "end:2",
+      "wait:996",
+      "admit:true:2000:1",
+      "end:1"
+    ]
+  },
+  {
+    "id": "serial-change-window",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1000"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "1002"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "2000"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "2001"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "end:0",
+      "admit:false:1000:0",
+      "admit:false:2000:1",
+      "end:0"
+    ]
+  },
+  {
+    "id": "window-change-serial",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1001"
+      },
+      {
+        "action": "start",
+        "rate": "1/1000",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1/1000",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "3000"
+      }
+    ],
+    "expected": [
+      "admit:true:1000:1",
+      "admit:true:1000:1",
+      "admit:true:1000:2",
+      "end:2",
+      "admit:true:3000:1"
+    ]
+  },
+  {
+    "id": "serial-disable-retain",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "0",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1004"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "2000"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:none",
+      "end:0",
+      "end:0",
+      "wait:996",
+      "admit:false:2000:1"
+    ]
+  },
+  {
+    "id": "different-keys",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1000",
+        "key": "a"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1000",
+        "key": "b"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1001",
+        "key": "a"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1001",
+        "key": "b"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "1002",
+        "key": "a"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1003",
+        "key": "a"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "1004",
+        "key": "b"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "2000",
+        "key": "a"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "2000",
+        "key": "b"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "wait:1000",
+      "wait:1000",
+      "end:0",
+      "wait:997",
+      "end:0",
+      "admit:false:2000:1",
+      "admit:false:2000:1"
+    ]
+  },
+  {
+    "id": "negative-record-count",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "foo",
+        "time": "1000"
+      },
+      {
+        "action": "start",
+        "rate": "foo",
+        "time": "1001"
+      },
+      {
+        "action": "end",
+        "rate": "foo",
+        "time": "1002"
+      },
+      {
+        "action": "end",
+        "rate": "foo",
+        "time": "1003"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "1004"
+      },
+      {
+        "action": "end",
+        "rate": "foo",
+        "time": "1005"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "2000"
+      }
+    ],
+    "expected": [
+      "admit:false:1000:1",
+      "admit:false:1000:1",
+      "end:0",
+      "end:-1",
+      "wait:996",
+      "end:-1",
+      "admit:false:2000:1"
+    ]
+  },
+  {
+    "id": "long-overflow",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "9223372036854775307"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "9223372036854775308"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "9223372036854775309"
+      }
+    ],
+    "expected": [
+      "admit:false:9223372036854775307:1",
+      "end:0",
+      "admit:false:9223372036854775309:1"
+    ]
+  },
+  {
+    "id": "long-negative",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "-9223372036854775808"
+      },
+      {
+        "action": "end",
+        "rate": "1000",
+        "time": "-9223372036854775807"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "-9223372036854775806"
+      },
+      {
+        "action": "start",
+        "rate": "1000",
+        "time": "-9223372036854774808"
+      }
+    ],
+    "expected": [
+      "admit:false:-9223372036854775808:1",
+      "end:0",
+      "wait:998",
+      "admit:false:-9223372036854774808:1"
+    ]
+  },
+  {
+    "id": "window-long-overflow",
+    "actions": [
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "9223372036854775307"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "9223372036854775308"
+      },
+      {
+        "action": "start",
+        "rate": "2/1000",
+        "time": "9223372036854775309"
+      }
+    ],
+    "expected": [
+      "admit:true:9223372036854775307:1",
+      "admit:true:9223372036854775308:1",
+      "admit:true:9223372036854775309:1"
+    ]
+  }
+]

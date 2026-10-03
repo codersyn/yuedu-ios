@@ -166,6 +166,7 @@ struct ReaderTests {
         try await loginUI()
         try await xpath()
         try await scriptNetwork()
+        try await sourceRates()
         try utilities()
         try codecs()
         try await codecFlow()

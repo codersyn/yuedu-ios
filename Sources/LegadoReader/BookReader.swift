@@ -87,6 +87,7 @@ public struct BookReader {
         context.interaction?.headers = headers
         let headerContext = context
         context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
+            rateLimit: (source.sourceURL, try SourceRateLimiter.configuration(source.fields["concurrentRate"])),
             headersProvider: { try self.headers(context: headerContext) },
             directFetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar, followRedirects: false) },
             fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
@@ -237,10 +238,16 @@ public struct BookReader {
     }
     private func fetchPage(_ plan: ReaderRequestPlan, context: RuleContext, webScript: String = "", sourceRegex: String = "") async throws -> ReaderPage {
         let page: ReaderPage
-        if plan.web != nil {
-            do { page = try await fetchWebPage(plan, context: context, webScript: webScript, sourceRegex: sourceRegex) }
-            catch { throw ReaderError.rule(plan.field, error) }
-        } else { page = try await fetchNative(plan.request, context: context) }
+        do {
+            let ticket = try await SourceRateLimiter.shared.acquire(key: source.sourceURL,
+                rate: SourceRateLimiter.configuration(source.fields["concurrentRate"]),
+                checkCancellation: { try context.interaction?.checkCancellation() })
+            defer { ticket?.finish() }
+            if plan.web != nil {
+                do { page = try await fetchWebPage(plan, context: context, webScript: webScript, sourceRegex: sourceRegex) }
+                catch { throw ReaderError.rule(plan.field, error) }
+            } else { page = try await fetchNative(plan.request, context: context) }
+        }
         guard let check = source.fields["loginCheckJs"] as? String, !check.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return page }
         do {
             var bindings = context.bindings; bindings["__checkResponse"] = true
@@ -260,6 +267,10 @@ public struct BookReader {
                             currentRequest.setValue(value, forHTTPHeaderField: key)
                         }
                     }
+                    let ticket = try SourceRateLimiter.shared.acquireBlocking(key: source.sourceURL,
+                        rate: SourceRateLimiter.configuration(source.fields["concurrentRate"]),
+                        checkCancellation: { try context.interaction?.checkCancellation() })
+                    defer { ticket?.finish() }
                     if let web = plan.web {
                         let options = try ReaderWebOptions(javascript: js ?? (web.javascript.isEmpty ? webScript : web.javascript),
                             delayMilliseconds: web.delayMilliseconds, sourceURLRegex: regex ?? sourceRegex)

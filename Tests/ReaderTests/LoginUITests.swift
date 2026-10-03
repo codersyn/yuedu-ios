@@ -8,6 +8,7 @@ extension ReaderTests {
          {"name":"preview","type":"button","action":"preview()","style":{"layout_flexGrow":1}}]
         """
         var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产登录表单",
+            "concurrentRate":"5",
             "loginUi":ui,"loginUrl":"@js:function login(){var m=source.getLoginInfoMap();source.put('logged','yes');source.putLoginHeader(JSON.stringify({'X-Login':m.get('username')+':'+m.password}));} function preview(){java.put('preview',result.get('username')+':'+result.password);}",
             "header":"@js:JSON.stringify(source.get('logged')==='yes'?{}:{'X-Removed':'old'})",
             "loginCheckJs":"source.put('checked',String(Number(source.get('checked')||0)+1));if(result.code()===401){source.login();java.getStrResponse();}else{result;}",
