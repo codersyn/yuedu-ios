@@ -13,9 +13,9 @@
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
 |java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
-|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；ByteBuffer、Provider、wrap／unwrap 与其他算法仍明确报缺口|
+|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；ByteBuffer、Provider、RSA Cipher 与其他算法仍明确报缺口|
 |java.security.AlgorithmParameters|AES／DES／DESede／Blowfish IV 和 GCM 参数、单次 init、DER 编码／解码、getAlgorithm／getParameterSpec；原 JDK 编码格式及未初始化 Cipher 快照由原版输出约束；Provider、反射、toString 及其他算法仍报告边界|
-|cn.hutool.crypto.CipherMode|四个稳定枚举对象、name／ordinal／getValue、values／valueOf；传给 SymmetricCrypto.setMode，密码 wrap／unwrap 仍报告边界|
+|cn.hutool.crypto.CipherMode|四个稳定枚举对象、name／ordinal／getValue、values／valueOf；传给 SymmetricCrypto.setMode，与底层 Cipher 共享加解密或密钥封装／解封模式|
 |SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
 |DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／getKeySpec／translateKey|
 |android.util.Base64|默认／无填充／无换行／CRLF／URL_SAFE／NO_CLOSE、字节输入／范围、decode／encode／encodeToString|
@@ -27,7 +27,7 @@
 
 Hutool Sign 的 getSignature／setSignature 与上述 Signature 类共用实例；Hutool 的密钥快照可直接用于 Java 签名初始化和 KeyFactory，也可传给另一工厂的 Key setter。对象共享、替换和状态依据见 [签名对象对照](crypto-hosts.md)，不是仅暴露算法名的元数据占位。
 
-SymmetricCrypto.getCipher 也使用同一个稳定 Cipher 桥；外层 setMode／update 与底层 update／doFinal 共享真实消息，外层加解密会重新初始化，参数更新只在下一次初始化生效。getSecretKey 的稳定对象及编码快照接入现有 Key 注册，常用 SecretKey 可传给 Cipher。47 项原版对照与生产两章测试的范围和提供器差异见加密宿主文档。
+SymmetricCrypto.getCipher 也使用同一个稳定 Cipher 桥；外层 setMode／update 与底层 update／doFinal 共享真实消息，外层加解密会重新初始化，参数更新只在下一次初始化生效。getSecretKey 的稳定对象及编码快照接入现有 Key 注册，常用 SecretKey 可传给 Cipher。52 项原版对照与生产两章测试的范围和提供器差异见加密宿主文档。
 
 AlgorithmParameters 每次读取创建独立快照，编码和 IV 返回新数组；后续 Cipher.init 不能改变旧参数。普通 IV 编码初始化仅接受缺省／ASN.1，GCM 忽略格式名称；getEncoded 的格式名按已测原版忽略。GCM DER 缺省 tag 为 96 位，输出保留显式整数；参数对象可保存原版允许的 tag，但 Cipher 尚只执行 128 位。未初始化的非 ECB Cipher.getParameters 生成新的随机参数，不改变 getIV，也不使密码对象成为可用状态；ECB 返回 null。这是固定 JDK 提供器的已测行为，Android 提供器仍须单独验收。
 
@@ -41,7 +41,7 @@ Cipher 的 [byte[] 输出缓冲区重载](https://docs.oracle.com/en/java/javase
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 452 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 501 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
 
 ```bash
 bash scripts/check-java-types-host.sh

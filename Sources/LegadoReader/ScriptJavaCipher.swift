@@ -12,6 +12,7 @@ final class ScriptJavaCipher {
     private var authenticated = Data()
     private var inputCount = 0
     private var encrypt = true
+    private var operation = 0
     private var vector: Data?
     private var produced = 0
     private let gcm: Bool
@@ -33,9 +34,9 @@ final class ScriptJavaCipher {
         let algorithm = gcm ? "GCM" : family == "DESEDE" ? "DESede" : family == "BLOWFISH" ? "Blowfish" : family
         return (algorithm, nonce, gcm ? 128 : nil)
     }
-    func invalidate() { release(); cipher = nil; pending = Data(); decryptInput = Data(); authenticated = Data(); inputCount = 0; produced = 0; vector = nil }
+    func invalidate() { release(); cipher = nil; pending = Data(); decryptInput = Data(); authenticated = Data(); inputCount = 0; produced = 0; vector = nil; operation = 0 }
     func updateAAD(_ data: Data) throws {
-        guard cipher != nil, gcm, inputCount == 0 else { throw ScriptCryptoError.invalid }
+        guard operation == 1 || operation == 2, cipher != nil, gcm, inputCount == 0 else { throw ScriptCryptoError.invalid }
         guard authenticated.count + data.count <= 1024 * 1024 else { throw ReaderError.unsupported("GCM AAD 累计超过 1 MiB") }
         authenticated.append(data)
     }
@@ -53,7 +54,7 @@ final class ScriptJavaCipher {
     }
     func initialize(operation: Int, key: Data, keyAlgorithm: String, iv: Data?, tagBits: Int?) throws {
         invalidate()
-        guard operation == 1 || operation == 2 else { throw ReaderError.unsupported("Cipher WRAP／UNWRAP 模式尚未实现") }
+        guard (1...4).contains(operation) else { throw ScriptCryptoError.invalid }
         let family = transformation.split(separator: "/").first!.uppercased()
         guard family == keyAlgorithm.uppercased() else { throw ScriptCryptoError.invalid }
         let lengths: [Int]
@@ -66,7 +67,7 @@ final class ScriptJavaCipher {
         }
         guard lengths.contains(key.count) else { throw ScriptCryptoError.invalid }
         let candidate = try ScriptSymmetricCrypto(transformation, key: key, iv: iv)
-        encrypt = operation == 1
+        encrypt = operation == 1 || operation == 3
         if gcm {
             guard tagBits == nil || tagBits == 128 else { throw ReaderError.unsupported("GCM Cipher 的非 128 位 tag 尚未实现") }
             guard iv == nil || tagBits != nil else { throw ReaderError.unsupported("GCM IvParameterSpec 提供器行为尚未对照") }
@@ -85,7 +86,7 @@ final class ScriptJavaCipher {
             guard vector!.count == blockSize else { throw ScriptCryptoError.invalid }
         }
         if let vector { candidate.setIV(vector) }
-        try start(candidate); cipher = candidate
+        try start(candidate); cipher = candidate; self.operation = operation
         if gcm, encrypt, let vector { lastEncryption = (key, vector) }
     }
     private func start(_ cipher: ScriptSymmetricCrypto) throws {
@@ -106,7 +107,7 @@ final class ScriptJavaCipher {
         if !encrypt && !gcm { decryptInput.append(data) }
     }
     func write(_ data: Data, capacity: Int, final: Bool) throws -> Data {
-        guard let cipher, capacity >= 0 else { throw ScriptCryptoError.invalid }
+        guard operation == 1 || operation == 2, let cipher, capacity >= 0 else { throw ScriptCryptoError.invalid }
         let estimate = try outputSize(data.count)
         if !final {
             let required: Int
@@ -142,6 +143,7 @@ final class ScriptJavaCipher {
         output.count = written; return output
     }
     func update(_ data: Data) throws -> Data? {
+        guard operation == 1 || operation == 2 else { throw ScriptCryptoError.invalid }
         try append(data)
         if data.isEmpty { return nil }
         guard let cipher else { throw ScriptCryptoError.invalid }
@@ -157,7 +159,16 @@ final class ScriptJavaCipher {
         let output = try process(Data(pending.prefix(count)))
         pending.removeFirst(count); produced += output.count; return output
     }
-    func finish(_ data: Data) throws -> Data {
+    func wrap(_ data: Data) throws -> Data {
+        guard operation == 3 else { throw ScriptCryptoError.invalid }
+        return try finish(data, keyOperation: true)
+    }
+    func unwrap(_ data: Data) throws -> Data {
+        guard operation == 4 else { throw ScriptCryptoError.invalid }
+        return try finish(data, keyOperation: true)
+    }
+    func finish(_ data: Data, keyOperation: Bool = false) throws -> Data {
+        guard keyOperation ? operation == 3 || operation == 4 : operation == 1 || operation == 2 else { throw ScriptCryptoError.invalid }
         try append(data)
         guard let cipher else { throw ScriptCryptoError.invalid }
         do {

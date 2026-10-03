@@ -24,6 +24,8 @@ Cipher.getParameters 可读取 AES／DES／DESede／Blowfish IV 和 GCM 的独�
 
 Cipher.update／doFinal 支持 byte[] 输出数组及偏移重载，返回实际写入长度；容量不足后可换数组重试，支持输入输出共用数组。输出范围、分段状态和失败重试由原版用例约束。
 
+Cipher.wrap／unwrap 使用已支持对称密码封装真实密钥编码，解封为可传给 Cipher／Signature 的 SecretKey 或 RSA／EC 公私钥。WRAP／UNWRAP 与普通更新／终结模式分别校验，Hutool.setMode 共用同一对象；编码快照、重复操作和 GCM nonce 行为由原版输出约束。
+
 Charset／StandardCharsets 提供六种标准字符集及已登记别名，String 和签名对象可传入 Charset。字节编码与生产请求共用实现，ASCII 错误字节、UTF-16 BOM 和损坏代理对按固定原版输出处理；具体对象及字符集边界见 [Java 类桥](docs/java-types.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。

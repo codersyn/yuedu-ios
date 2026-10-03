@@ -64,6 +64,8 @@ extension ReaderTests {
         let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/CryptoReferenceCases.json"))) as! [String: Any]
         let ec = (fixtures["ec"] as! [[String: Any]])[0]
         let privateHex = ec["privateKey"] as! String, publicHex = ec["publicKey"] as! String
+        let javaFixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"Tests/ReaderTests/JavaTypesReferenceCases.json"))) as! [[String:Any]]
+        let wrappedKey = javaFixtures.first { $0["id"] as? String == "cipher-wrap-production-key" }!["expected"] as! String
         var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产加密阅读",
             "searchUrl":"/search?q={{key}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
             "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
@@ -88,7 +90,7 @@ extension ReaderTests {
             default:
                 let crypto = try ScriptSymmetricCrypto("AES/CBC/PKCS5Padding", key: Data("0123456789abcdef".utf8), iv: Data("abcdef0123456789".utf8))
                 let plain = String(repeating: "自产正文" + request.url!.lastPathComponent, count: 30)
-                value = ["cipher":try crypto.crypt(Data(plain.utf8), encrypt:true).base64EncodedString()]
+                value = ["cipher":try crypto.crypt(Data(plain.utf8), encrypt:true).base64EncodedString(),"wrappedKey":wrappedKey]
             }
             return ReaderPage(html:String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self),url:request.url!)
         }
@@ -190,6 +192,27 @@ extension ReaderTests {
         let md5Passed = await SourceValidator.check(md5Source,keyword:"加密书",expectedTitle:"加密书",fetch:md5Fetch)
         try check(md5Passed.outcome == .samplePassed && md5Passed.observations.count == 5,
                   "original MD5withRSA signature headers authenticate search/detail/toc and two buffer-decrypted chapters")
+        let unwrapScript = """
+        var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,B=Packages.java.util.Base64.getDecoder();
+        var value=JSON.parse(result),wrapper=C.getInstance('AES/CBC/PKCS5Padding');
+        wrapper.init(C.UNWRAP_MODE,S(java.strToBytes('fedcba9876543210'),'AES'),I(java.strToBytes('0000000000000000')));
+        var key=wrapper.unwrap(B.decode(value.wrappedKey),'AES',C.SECRET_KEY),body=C.getInstance('AES/CBC/PKCS5Padding');
+        body.init(C.DECRYPT_MODE,key,I(java.strToBytes('abcdef0123456789')));
+        ''+new Packages.java.lang.String(body.doFinal(B.decode(value.cipher)),Packages.java.nio.charset.StandardCharsets.UTF_8);
+        """
+        fields["ruleContent"] = ["content":"@js:" + unwrapScript]
+        let wrappedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let wrappedPassed = await SourceValidator.check(wrappedSource,keyword:"加密书",expectedTitle:"加密书",fetch:md5Fetch)
+        try check(wrappedPassed.outcome == .samplePassed && wrappedPassed.observations.count == 5,
+                  "original JDK wrapped key becomes a registered SecretKey and decrypts two signed production chapters")
+        fields["ruleContent"] = ["content":"@js:" + unwrapScript.replacingOccurrences(of:"B.decode(value.wrappedKey)",with:"B.decode('AQID')")]
+        let malformedWrappedKey = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:md5Fetch)
+        try check(malformedWrappedKey.outcome == .uncertain && malformedWrappedKey.stage.contains("正文"),
+                  "malformed wrapped key stays uncertain at the content stage")
+        fields["ruleContent"] = ["content":"@js:" + unwrapScript.replacingOccurrences(of:"'AES',C.SECRET_KEY",with:"'DSA',C.PUBLIC_KEY")]
+        let unsupportedWrappedKey = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:md5Fetch)
+        try check(unsupportedWrappedKey.outcome == .compatibility && unsupportedWrappedKey.stage.contains("正文") && unsupportedWrappedKey.detail.contains("DSA"),
+                  "unimplemented wrapped key factory stays an engine compatibility gap")
         fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getProvider()"]
         let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getProvider"),
@@ -243,6 +266,6 @@ extension ReaderTests {
             } catch ScriptRuntime.ScriptError.unsupported { }
         }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 88 original signature/Charset/MD5RSA, 47 Cipher and 64 AlgorithmParameters object cases, metadata and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 88 original signature/Charset/MD5RSA, 52 Cipher and 64 AlgorithmParameters object cases, metadata and failure/budget paths through production JS")
     }
 }

@@ -176,10 +176,22 @@ enum ScriptJavaTypes {
           updateAAD:function(){call('cipher.updateAAD',[id,input(arguments,false)]);},
           doFinal:function(){if(arguments.length===2||arguments.length===4||arguments.length===5)return output(arguments,true);return __bytes(call('cipher.doFinal',[id,input(arguments,true)]));},
           getParameters:function(){var value=call('cipher.getParameters',[id]);return value===null?null:parametersObject(value.algorithm,value.id);},getProvider:function(){unsupported('Cipher.getProvider');},
-          getOutputSize:function(length){return call('cipher.getOutputSize',[id,integer(length)]);},wrap:function(){unsupported('Cipher.wrap');},unwrap:function(){unsupported('Cipher.unwrap');}};
+          getOutputSize:function(length){return call('cipher.getOutputSize',[id,integer(length)]);},
+          wrap:function(key){
+            if(arguments.length!==1)unsupported('Cipher.wrap 重载');
+            var material=keys.get(key);if(!material)throw new Error('Cipher.wrap 需要 Key');
+            return __bytes(call('cipher.wrap',[id,material.data]));
+          },unwrap:function(value,algorithm,type){
+            if(arguments.length!==3)unsupported('Cipher.unwrap 重载');
+            type=integer(type);if(type<1||type>3||algorithm===null)throw new Error('Cipher.unwrap 密钥类型或算法无效');
+            algorithm=NativeString(algorithm);var data=__bytes(call('cipher.unwrap',[id,bytes(value)]));
+            if(type===3)return SecretKeySpec(data,algorithm);
+            var factory=KeyFactory.getInstance(algorithm);
+            return type===1?factory.generatePublic(X509EncodedKeySpec(data)):factory.generatePrivate(PKCS8EncodedKeySpec(data));
+          }};
         cipherObjects.set(id,object);return object;
       }
-      var Cipher={ENCRYPT_MODE:1,DECRYPT_MODE:2,WRAP_MODE:3,UNWRAP_MODE:4,getInstance:function(transformation){
+      var Cipher={ENCRYPT_MODE:1,DECRYPT_MODE:2,WRAP_MODE:3,UNWRAP_MODE:4,PUBLIC_KEY:1,PRIVATE_KEY:2,SECRET_KEY:3,getInstance:function(transformation){
         if(arguments.length!==1)unsupported('Cipher.getInstance Provider 重载');
         transformation=NativeString(transformation);return cipherObject(transformation,call('createCipher',[transformation]));
       }};

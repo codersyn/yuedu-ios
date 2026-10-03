@@ -18678,5 +18678,1216 @@
         9
       ]
     ]
+  },
+  {
+    "id": "cipher-wrap-AES/CBC/PKCS5Padding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        11,
+        -101,
+        21,
+        -38,
+        75,
+        68,
+        -96,
+        -11,
+        21,
+        29,
+        -49,
+        -60,
+        -64,
+        31,
+        53,
+        -43,
+        -65,
+        49,
+        -71,
+        25,
+        -29,
+        -119,
+        45,
+        -36,
+        59,
+        89,
+        33,
+        45,
+        106,
+        123,
+        17,
+        -26
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CBC/PKCS5Padding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CBC/PKCS5Padding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CBC/PKCS5Padding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CBC/PKCS5Padding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      false,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CBC/PKCS5Padding-parameter-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(3);var data=c.wrap(target),p=c.getParameters();c.init(4,key,p);return vals(c.unwrap(data,'AES',3).getEncoded());})()",
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/ECB/PKCS5Padding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/ECB/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key);}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        -96,
+        121,
+        -103,
+        -16,
+        -30,
+        -65,
+        -66,
+        22,
+        -7,
+        -107,
+        -109,
+        -23,
+        -124,
+        -92,
+        73,
+        -73,
+        55,
+        114,
+        34,
+        -32,
+        97,
+        -87,
+        36,
+        -59,
+        -111,
+        -51,
+        -100,
+        39,
+        -22,
+        22,
+        62,
+        -44
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/ECB/PKCS5Padding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/ECB/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key);}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/ECB/PKCS5Padding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/ECB/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key);}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/ECB/PKCS5Padding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/ECB/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key);}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/ECB/PKCS5Padding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/ECB/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key);}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      false,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CTR/NoPadding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CTR/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        -96,
+        120,
+        -101,
+        -13,
+        -26,
+        -70,
+        -72,
+        17,
+        -15,
+        -100,
+        -103,
+        -30,
+        -120,
+        -87,
+        71,
+        -72
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CTR/NoPadding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CTR/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CTR/NoPadding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CTR/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      false
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CTR/NoPadding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CTR/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CTR/NoPadding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CTR/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      false,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/CTR/NoPadding-parameter-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CTR/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgcICQoLDA0ODw==')));}init(3);var data=c.wrap(target),p=c.getParameters();c.init(4,key,p);return vals(c.unwrap(data,'AES',3).getEncoded());})()",
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/GCM/NoPadding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/GCM/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,G(128,B.decode('AAECAwQFBgcICQoL')));}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        -3,
+        62,
+        -58,
+        30,
+        26,
+        113,
+        61,
+        49,
+        -32,
+        47,
+        13,
+        17,
+        -52,
+        -106,
+        -66,
+        34,
+        101,
+        -40,
+        82,
+        -71,
+        -86,
+        -73,
+        29,
+        -42,
+        -107,
+        -119,
+        -55,
+        111,
+        51,
+        -67,
+        100,
+        -80
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/GCM/NoPadding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/GCM/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,G(128,B.decode('AAECAwQFBgcICQoL')));}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/GCM/NoPadding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/GCM/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,G(128,B.decode('AAECAwQFBgcICQoL')));}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/GCM/NoPadding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/GCM/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,G(128,B.decode('AAECAwQFBgcICQoL')));}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/GCM/NoPadding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/GCM/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,G(128,B.decode('AAECAwQFBgcICQoL')));}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      true,
+      false
+    ]
+  },
+  {
+    "id": "cipher-wrap-AES/GCM/NoPadding-parameter-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/GCM/NoPadding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');function init(mode){c.init(mode,key,G(128,B.decode('AAECAwQFBgcICQoL')));}init(3);var data=c.wrap(target),p=c.getParameters();c.init(4,key,p);return vals(c.unwrap(data,'AES',3).getEncoded());})()",
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "id": "cipher-wrap-DES/CBC/PKCS5Padding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DES/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2Nzg='),'DES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        61,
+        117,
+        -107,
+        -87,
+        -117,
+        -1,
+        -128,
+        -99,
+        114,
+        46,
+        37,
+        -67,
+        19,
+        -82,
+        -104,
+        0,
+        -120,
+        12,
+        126,
+        21,
+        64,
+        52,
+        83,
+        35
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-DES/CBC/PKCS5Padding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DES/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2Nzg='),'DES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-DES/CBC/PKCS5Padding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DES/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2Nzg='),'DES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-DES/CBC/PKCS5Padding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DES/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2Nzg='),'DES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-DES/CBC/PKCS5Padding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DES/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2Nzg='),'DES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      false,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-DES/CBC/PKCS5Padding-parameter-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DES/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2Nzg='),'DES');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target),p=c.getParameters();c.init(4,key,p);return vals(c.unwrap(data,'AES',3).getEncoded());})()",
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "id": "cipher-wrap-DESede/CBC/PKCS5Padding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DESede/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2NzgxMjM0NTY3ODEyMzQ1Njc4'),'DESede');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        61,
+        117,
+        -107,
+        -87,
+        -117,
+        -1,
+        -128,
+        -99,
+        114,
+        46,
+        37,
+        -67,
+        19,
+        -82,
+        -104,
+        0,
+        -120,
+        12,
+        126,
+        21,
+        64,
+        52,
+        83,
+        35
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-DESede/CBC/PKCS5Padding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DESede/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2NzgxMjM0NTY3ODEyMzQ1Njc4'),'DESede');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-DESede/CBC/PKCS5Padding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DESede/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2NzgxMjM0NTY3ODEyMzQ1Njc4'),'DESede');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-DESede/CBC/PKCS5Padding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DESede/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2NzgxMjM0NTY3ODEyMzQ1Njc4'),'DESede');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-DESede/CBC/PKCS5Padding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DESede/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2NzgxMjM0NTY3ODEyMzQ1Njc4'),'DESede');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      false,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-DESede/CBC/PKCS5Padding-parameter-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('DESede/CBC/PKCS5Padding'),key=S(B.decode('MTIzNDU2NzgxMjM0NTY3ODEyMzQ1Njc4'),'DESede');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target),p=c.getParameters();c.init(4,key,p);return vals(c.unwrap(data,'AES',3).getEncoded());})()",
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "id": "cipher-wrap-Blowfish/CBC/PKCS5Padding-roundtrip",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('Blowfish/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'Blowfish');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(C.WRAP_MODE);var data=c.wrap(target),params=c.getParameters();init(C.UNWRAP_MODE);var restored=c.unwrap(data,'AES',C.SECRET_KEY);var changed=restored.getEncoded();changed[0]=77;return [vals(data),''+restored.getAlgorithm(),''+restored.getFormat(),vals(restored.getEncoded()),restored!==target,vals(c.unwrap(data,'AES',C.SECRET_KEY).getEncoded())];})()",
+    "expected": [
+      [
+        -9,
+        19,
+        80,
+        -71,
+        -45,
+        108,
+        -67,
+        117,
+        115,
+        -48,
+        116,
+        119,
+        122,
+        -92,
+        -67,
+        53,
+        26,
+        112,
+        98,
+        -121,
+        19,
+        17,
+        -24,
+        -88
+      ],
+      "AES",
+      "RAW",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-Blowfish/CBC/PKCS5Padding-invalid-operation",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('Blowfish/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'Blowfish');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(C.WRAP_MODE);var a=err(function(){c.update(B.decode('AQID'));}),b=err(function(){c.doFinal(B.decode('AQID'));}),d=err(function(){c.unwrap(B.decode('AQID'),'AES',3);});var data=c.wrap(target);init(C.UNWRAP_MODE);var e=err(function(){c.update(B.decode('AQID'));}),f=err(function(){c.wrap(target);});return [a,b,d,e,f,vals(c.unwrap(data,'AES',3).getEncoded())];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ]
+  },
+  {
+    "id": "cipher-wrap-Blowfish/CBC/PKCS5Padding-bad-key-type",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('Blowfish/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'Blowfish');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target);init(4);var bad=err(function(){c.unwrap(data,'AES',0);});return [bad,vals(c.unwrap(data,'AES',3).getEncoded()),err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-Blowfish/CBC/PKCS5Padding-regular-mode",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('Blowfish/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'Blowfish');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(1);var a=err(function(){c.wrap(target);});init(2);return [a,err(function(){c.unwrap(B.decode('AQID'),'AES',3);})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-Blowfish/CBC/PKCS5Padding-repeat-wrap",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('Blowfish/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'Blowfish');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target),same=false;var bad=err(function(){var other=c.wrap(target);same=JSON.stringify(vals(data))===JSON.stringify(vals(other));});return [bad,same];})()",
+    "expected": [
+      false,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-Blowfish/CBC/PKCS5Padding-parameter-init",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('Blowfish/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'Blowfish');function init(mode){c.init(mode,key,I(B.decode('AAECAwQFBgc=')));}init(3);var data=c.wrap(target),p=c.getParameters();c.init(4,key,p);return vals(c.unwrap(data,'AES',3).getEncoded());})()",
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "id": "cipher-wrap-RSA-public",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES'),iv=I(B.decode('AAECAwQFBgcICQoLDA0ODw==')),F=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,U=Packages.java.security.spec.X509EncodedKeySpec;var original=F.getInstance('RSA').generatePublic(U(B.decode('MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuerCAMXopbKuZvC6iCRqncmBeF0EPfIN0WXfm+DH4dKqRdHZssV/Es7LiezbTD5K3NqBWpp9hWeGBYQFmrQMlCXIpw1vNc+hjlD47t1Lqh82l5j4JecdCECS1p/syZDmpuelQea4DaQ4YoTMmFhCQQjDK0kXC5mB3dQdpZ6okhQIDAQAB')));c.init(3,key,iv);var data=c.wrap(original);c.init(4,key,iv);var restored=c.unwrap(data,'RSA',1);return [restored!==original,''+restored.getAlgorithm(),''+restored.getFormat(),JSON.stringify(vals(original.getEncoded()))===JSON.stringify(vals(restored.getEncoded()))];})()",
+    "expected": [
+      true,
+      "RSA",
+      "X.509",
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-RSA-private",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES'),iv=I(B.decode('AAECAwQFBgcICQoLDA0ODw==')),F=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,U=Packages.java.security.spec.X509EncodedKeySpec;var original=F.getInstance('RSA').generatePrivate(P(B.decode('MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAK56sIAxeilsq5m8LqIJGqdyYF4XQQ98g3RZd+b4Mfh0qpF0dmyxX8SzsuJ7NtMPkrc2oFamn2FZ4YFhAWatAyUJcinDW81z6GOUPju3UuqHzaXmPgl5x0IQJLWn+zJkOam56VB5rgNpDhihMyYWEJBCMMrSRcLmYHd1B2lnqiSFAgMBAAECgYAIFd1qA2Dy3HtTQ3oxvhRDIDTBB3jXW+DHmoHI7UV7iwSAexIl1U5n0h//CNCwlS8qWFizy0LlgwHFOhaTiH71u66kehablpGlYjRtPlssRmPC/W5C5OKjFJhAOifx+X9QTNfpSAtzETz8tcJViSZmC4W8kJjjs3SWMR1sp+chXQJBALrR2tGGqdm67Lc15YlzhQzZikkhOqerYOi+161En5AtBd8MeXxIls9/iiAd56mBm+hmiUyeW0ugpdze9FGG+/sCQQDvFvsCxLqkRenaRFDjEaqjU7/NORpreotSx///7MNtsUhiDUxUlB0NilipdLlIkg6Sn1fU756I8GbRw1MBFPl/AkEAqQa7wzziqhM8nxrNfcoeBB1Cx52f8xnUyV/5xVPERm7l1AP2WqNWh5BuSValRjD0/ZTf/ol8MnW7+5VhWe4WRwJBAO5JhBCFS9NPjrun3MoCoIO5g26hG/DEqLjvdfh222unBhIbWNju6WnGWYlCOSvXzchaISqrSuEGYCNtvXtVkTcCQG8ozTuvqI/MaeDwtm8fKaCfAV1gUuvKlHtz4pDWyyFEvK3Ho0i5L/wlR4XLqKpnnSpJLVbwmJTlJ2AS8KPXM3M=')));c.init(3,key,iv);var data=c.wrap(original);c.init(4,key,iv);var restored=c.unwrap(data,'RSA',2);return [restored!==original,''+restored.getAlgorithm(),''+restored.getFormat(),JSON.stringify(vals(original.getEncoded()))===JSON.stringify(vals(restored.getEncoded()))];})()",
+    "expected": [
+      true,
+      "RSA",
+      "PKCS#8",
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-EC-public",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES'),iv=I(B.decode('AAECAwQFBgcICQoLDA0ODw==')),F=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,U=Packages.java.security.spec.X509EncodedKeySpec;var original=F.getInstance('EC').generatePublic(U(B.decode('MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQhJMpBUYhk2rCGA4k70mO6DJrVeWynyKfGeu86fC0EWSOjxon2bCezbPkBquslEbQ78ps2eV7Q/4Q+otxvakiQ==')));c.init(3,key,iv);var data=c.wrap(original);c.init(4,key,iv);var restored=c.unwrap(data,'EC',1);return [restored!==original,''+restored.getAlgorithm(),''+restored.getFormat(),JSON.stringify(vals(original.getEncoded()))===JSON.stringify(vals(restored.getEncoded()))];})()",
+    "expected": [
+      true,
+      "EC",
+      "X.509",
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-EC-private",
+    "code": "(function(){function vals(v){if(v===null)return null;var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}function err(f){try{f();return false;}catch(e){return true;}}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,G=Packages.javax.crypto.spec.GCMParameterSpec,B=Packages.java.util.Base64.getDecoder();var target=S(B.decode('AAECAwQFBgcICQoLDA0ODw=='),'AES');var c=C.getInstance('AES/CBC/PKCS5Padding'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES'),iv=I(B.decode('AAECAwQFBgcICQoLDA0ODw==')),F=Packages.java.security.KeyFactory,P=Packages.java.security.spec.PKCS8EncodedKeySpec,U=Packages.java.security.spec.X509EncodedKeySpec;var original=F.getInstance('EC').generatePrivate(P(B.decode('MEECAQAwEwYHKoZIzj0CAQYIKoZIzj0DAQcEJzAlAgEBBCCk+JpuoQxYaNPtwbt0PxZ2U1jKaO65V/ALMAC14ZBp2Q==')));c.init(3,key,iv);var data=c.wrap(original);c.init(4,key,iv);var restored=c.unwrap(data,'EC',2);return [restored!==original,''+restored.getAlgorithm(),''+restored.getFormat(),JSON.stringify(vals(original.getEncoded()))===JSON.stringify(vals(restored.getEncoded()))];})()",
+    "expected": [
+      true,
+      "EC",
+      "PKCS#8",
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-invalid-mode-0",
+    "code": "(function(){function err(f){try{f();return false;}catch(e){return true;}}function vals(v){var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,B=Packages.java.util.Base64.getDecoder(),c=C.getInstance('AES'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');c.init(1,key);var bad=false;try{c.init(0,key);}catch(e){bad=true;}return [bad,err(function(){c.doFinal(B.decode('AQID'));})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-invalid-mode-5",
+    "code": "(function(){function err(f){try{f();return false;}catch(e){return true;}}function vals(v){var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,B=Packages.java.util.Base64.getDecoder(),c=C.getInstance('AES'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');c.init(1,key);var bad=false;try{c.init(5,key);}catch(e){bad=true;}return [bad,err(function(){c.doFinal(B.decode('AQID'));})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-invalid-mode--1",
+    "code": "(function(){function err(f){try{f();return false;}catch(e){return true;}}function vals(v){var a=[];for(var i=0;i<v.length;i++)a.push(v[i]);return a;}var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,B=Packages.java.util.Base64.getDecoder(),c=C.getInstance('AES'),key=S(B.decode('MDEyMzQ1Njc4OWFiY2RlZg=='),'AES');c.init(1,key);var bad=false;try{c.init(-1,key);}catch(e){bad=true;}return [bad,err(function(){c.doFinal(B.decode('AQID'));})];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "cipher-wrap-production-key",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher,S=Packages.javax.crypto.spec.SecretKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,J=Packages.java.lang.String,B=Packages.java.util.Base64;var c=C.getInstance('AES/CBC/PKCS5Padding');c.init(3,S(J('fedcba9876543210').getBytes('UTF-8'),'AES'),I(J('0000000000000000').getBytes('UTF-8')));return ''+B.getEncoder().encodeToString(c.wrap(S(J('0123456789abcdef').getBytes('UTF-8'),'AES')));})()",
+    "expected": "YjqDL4OtM5PzL5x/EUZC48eTHTEQpb4GKkYwm/g0UEQ="
   }
 ]

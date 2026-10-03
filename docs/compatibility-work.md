@@ -49,6 +49,8 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 
 进一步复用 ReaderFailure 的 engine 分类统一保留已知宿主执行边界，避免 JS 类型、变量／缓存预算与密码 RPC 采取不同处理；新增 513 次变量读取的库捕获检查。配置／数据／网络等普通错误及网页取消分类不因此改成引擎失败。
 
+下一批继续 Cipher.WRAP_MODE／UNWRAP_MODE 与 wrap／unwrap：使用已支持对称密码封装真实 Key 编码，解封为已登记 SecretKey／RSA／EC 公私钥，而非返回普通元数据。分别验证模式限制、密钥类型／格式／编码快照、同对象重复操作、GCM nonce、非法数据／类型与参数互操作；更新 Hutool CipherMode.wrap／unwrap 共享状态，不能让 wrap 模式继续执行 update／doFinal。先固定原 JDK 输出，再接入生产正文解封密钥与两章解密；其他密钥工厂／RSA Cipher／提供器／随机源继续单独验收。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

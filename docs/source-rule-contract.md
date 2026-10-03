@@ -106,7 +106,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 固定 Sign.kt 的 DER 字节／字符串 setter 是应用子类新增重载，继承的 PrivateKey／PublicKey setter 仍可使用；不能只看 Hutool BaseAsymmetric 的方法清单。Hutool Sign.getSignature 返回实际成员实例，setSignature 直接替换，外层 sign／verify 每次重新初始化该实例并清除当前消息。已保存 19 项原 Rhino／Hutool／JDK 对象输出到 SignatureObjectCases.json；测试主机只适配固定子类的 DER setter，应用级 Android 差分另行记录。
 
-原 Hutool SymmetricCrypto.getCipher 返回成员 CipherWrapper 中的同一个 Cipher；encrypt／decrypt 与 setMode 重新初始化，update 直接使用当前对象。setParams／setIv 修改 wrapper 参数，不立即初始化；ZeroPadding 切换底层为 NoPadding，外层逐次 update／encrypt 补零且 decrypt 去零。47 项自产对象输出保存到 SymmetricObjectCases.json，由固定 Rhino／Hutool／JDK 参考复核；init 更换 CipherWrapper 并清空参数，旧 Cipher 保留状态，ZeroPadding 标志保持原历史行为；原 Android 提供器、随机源和流重载仍须独立验收。
+原 Hutool SymmetricCrypto.getCipher 返回成员 CipherWrapper 中的同一个 Cipher；encrypt／decrypt 与 setMode 重新初始化，update 直接使用当前对象。setParams／setIv 修改 wrapper 参数，不立即初始化；ZeroPadding 切换底层为 NoPadding，外层逐次 update／encrypt 补零且 decrypt 去零。52 项自产对象输出保存到 SymmetricObjectCases.json，由固定 Rhino／Hutool／JDK 参考复核；init 更换 CipherWrapper 并清空参数，旧 Cipher 保留状态，ZeroPadding 标志保持原历史行为；原 Android 提供器、随机源和流重载仍须独立验收。
 
 Cipher.getParameters／AlgorithmParameters 的 64 项原 JDK 对照约束 AES／DES／DESede／Blowfish／GCM：每次读取独立快照，旧参数不随 Cipher.init 改变；普通 IV 编码初始化拒绝非 ASN.1，GCM 忽略格式名称，GCM 缺省 DER tag 为 96 位。未初始化非 ECB Cipher 返回新的随机参数且 getIV 仍为 null，不能据此执行密码；ECB 参数为 null。坏编码保持普通数据异常，未知算法／Provider 与资源预算是明确兼容边界；Android 提供器及未覆盖编码仍须扩大对照。
 
@@ -115,3 +115,5 @@ Cipher.update／doFinal 的 byte[] 输出缓冲区范围以原 JDK 方法签名�
 MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再执行 RSA type-1 签名；不能只对原 MD5 字节执行 NONEwithRSA。新增 32 项原 Rhino／Hutool／JDK 输出约束确定性签名、空消息／六种 Charset、分段、共享／替换对象、跨算法验证和实际请求头；原版输出固定后才实现。
 
 明确未实现或超限宿主触发后，库、主脚本和返回值转换都保留首个错误，普通数据异常及人工浏览器取消不属于该强制边界。core-13 的生产回归发现 __unsupported 经 catch 可被吞掉，修复并保留原失败输入；正文回退文字不能把兼容失败变成链路通过。
+
+Cipher.wrap／unwrap 的模式与 Key 编码依据 [JDK 17 Cipher](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/Cipher.html) 及 49 项新增原 Rhino／JDK 输出。已支持对称算法封装 SecretKey RAW 或 RSA／EC DER，解封使用真实 SecretKeySpec／KeyFactory；错误密钥类型在消费密文前失败，非法 init 模式使对象未初始化，WRAP／UNWRAP 不能继续 update／doFinal。非 GCM 重复封装重置消息；GCM 同密钥／nonce 重复加密拒绝。五项原 Hutool 输出约束 setMode 共享、外层加解密重新初始化和失败后重试；Android 提供器、RSA Cipher 与其他密钥工厂须独立验收。

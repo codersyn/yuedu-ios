@@ -284,6 +284,10 @@ final class ScriptCryptoSession {
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 if method == "cipher.update" { output = try cipher.update(Self.data(args[1])).map(Self.signed) as Any? ?? NSNull() }
                 else { output = try Self.signed(cipher.finish(Self.data(args[1]))) }
+            case "wrap", "unwrap":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                let data = try Self.data(args[1])
+                output = Self.signed(try method == "cipher.wrap" ? cipher.wrap(data) : cipher.unwrap(data))
             default: throw ReaderError.unsupported("Cipher 对象方法尚未实现：" + method)
             }
         } else if method == "createAsymmetricCrypto" || method == "createSign" {
