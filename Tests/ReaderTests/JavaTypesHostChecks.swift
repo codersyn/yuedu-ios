@@ -39,7 +39,12 @@ import JavaScriptCore
             let value = context.evaluateScript(code)
             if let error = nativeError { throw error }
             if let error = context.exception { throw NSError(domain: "JSC Java types: " + error.toString(), code: 1) }
-            return value?.toObject()
+            guard let value, !value.isUndefined, !value.isNull else { return nil }
+            let json = context.objectForKeyedSubscript("JSON")!
+            let encoded = json.objectForKeyedSubscript("stringify")!.call(withArguments: [value])!
+            if let error = nativeError { throw error }
+            if let error = context.exception { throw NSError(domain: "JSC Java JSON conversion: " + error.toString(), code: 1) }
+            return json.objectForKeyedSubscript("parse")!.call(withArguments: [encoded])?.toObject()
         }
         print("PASS native/JSC explicit Java type bridge matches committed original reference cases")
     }

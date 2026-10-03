@@ -133,6 +133,10 @@ extension ReaderTests {
     static func signatures() throws {
         _ = try SignatureChecks.run { script, bindings in try ScriptRuntime.evaluate(script, bindings: bindings) }
         try JavaTypesChecks.run { try ScriptRuntime.evaluate($0) }
+        do {
+            _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")
+            throw NSError(domain: "Java library swallowed native budget", code: 1)
+        } catch ReaderError.unsupported { }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
         print("PASS 54 original ECDSA cases, 6 generated-key signatures, metadata, immutable snapshots and failure/budget paths through production JS")
     }
