@@ -170,10 +170,34 @@ extension ReaderTests {
         let bufferPassed = await SourceValidator.check(bufferSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(bufferPassed.outcome == .samplePassed && bufferPassed.observations.count == 5,
                   "Cipher writes update/final into one offset output buffer while decrypting two production chapters")
+        let rsaFixture = fixtures["rsa"] as! [String: String]
+        let signatureObjects = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SignatureObjectCases.json"))) as! [[String: Any]]
+        let md5Expected = signatureObjects.first { $0["id"] as? String == "md5-production-header" }!["expected"] as! String
+        fields["header"] = """
+        @js:var ec=source.createSign('SHA256withECDSA').setPrivateKey(java.hexDecodeToByteArray('\(privateHex)'));
+        var rsa=source.createSign('MD5withRSA').setPrivateKey(java.hexDecodeToByteArray('\(rsaFixture["privateKey"]!)'));
+        JSON.stringify({'X-Fixture-Signature':ec.signHex('自产请求签名'),'X-Fixture-MD5RSA':rsa.signHex('自产请求签名',Packages.java.nio.charset.StandardCharsets.UTF_8)});
+        """
+        let md5Fetch: BookReader.Fetch = { request in
+            try check(request.value(forHTTPHeaderField:"X-Fixture-MD5RSA") == md5Expected,
+                      "MD5withRSA request header matches original Hutool/JDK bytes at every stage")
+            let verifier = try ScriptRSA("MD5withRSA", signature:true, generateKeys:false)
+            try verifier.setKey(ScriptUtilities.unhex(rsaFixture["publicKey"]!), privateKey:false)
+            try check(verifier.verify(Data("自产请求签名".utf8),signature:ScriptUtilities.unhex(md5Expected)), "native MD5withRSA verifies the original header")
+            return try await fetch(request)
+        }
+        let md5Source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let md5Passed = await SourceValidator.check(md5Source,keyword:"加密书",expectedTitle:"加密书",fetch:md5Fetch)
+        try check(md5Passed.outcome == .samplePassed && md5Passed.observations.count == 5,
+                  "original MD5withRSA signature headers authenticate search/detail/toc and two buffer-decrypted chapters")
         fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getProvider()"]
         let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getProvider"),
                   "remaining Cipher provider gap is precise rather than a website diagnosis")
+        fields["ruleContent"] = ["content":"@js:try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}'自产回退正文'.repeat(100);"]
+        let hiddenProvider = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
+        try check(hiddenProvider.outcome == .compatibility && hiddenProvider.stage.contains("正文") && hiddenProvider.detail.contains("getProvider"),
+                  "catching an unavailable provider cannot turn fallback text into a passed source")
         fields["ruleContent"] = ["content":"@js:var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init([0,1,2]);p.getEncoded()"]
         let badParameters = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(badParameters.outcome == .uncertain && badParameters.stage.contains("正文"),
@@ -210,7 +234,15 @@ extension ReaderTests {
             _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")
             throw NSError(domain: "Java library swallowed native budget", code: 1)
         } catch ReaderError.unsupported { }
+        for library in ["try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}",
+                        "try{java.getVerificationCode('fixture');}catch(e){}",
+                        "try{for(var i=0;i<513;i++)java.get('budget-fixture');}catch(e){}"] {
+            do {
+                _ = try ScriptRuntime.evaluate("throw new Error('main must not run');", library:library)
+                throw NSError(domain:"explicit library boundary swallowed",code:1)
+            } catch ScriptRuntime.ScriptError.unsupported { }
+        }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset, 47 Cipher and 64 AlgorithmParameters object cases, metadata and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 88 original signature/Charset/MD5RSA, 47 Cipher and 64 AlgorithmParameters object cases, metadata and failure/budget paths through production JS")
     }
 }

@@ -14,6 +14,8 @@
 
 签名工厂支持 getSignature／setSignature，与 Java Signature 的分段更新、签名、验签共享实际状态；密钥快照可用于 Java 签名初始化、KeyFactory 和另一工厂。普通密码异常可由书源处理，明确宿主缺口及密码／编码调用预算不能通过 catch 或结果转换绕过。
 
+MD5withRSA 已接入签名工厂和 Java Signature，使用 PKCS#1 DigestInfo 编码，签名字节由原版对照约束；支持现有分段／Charset／共享对象接口。明确未实现宿主和 JS 侧类型超限在库、主脚本及结果转换后保留，不能靠返回回退正文变成检测通过。
+
 对称对象的 getCipher 返回稳定的实际 Cipher，外层加解密、setMode／update 和底层分段调用共享消息状态。setParams 与 IvParameterSpec／GCMParameterSpec 更新下一次初始化参数，getSecretKey 保留对象身份并返回编码快照。CipherMode 和六种 Charset 重载、外层 ZeroPadding／底层 NoPadding 的区别由原版对象输出约束；具体接口与检查入口见 [加密宿主](docs/crypto-hosts.md)。
 
 init(String, SecretKey) 可以更换已支持算法和密钥，新 Cipher 与旧引用独立，参数重新配置；原有密钥快照仍可读取，传入密钥对象保持身份。null／短密钥保存后的实际调用失败保留具体原因，不复用旧密钥；原版历史状态由对象对照约束。

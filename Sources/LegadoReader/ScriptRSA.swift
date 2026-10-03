@@ -59,12 +59,14 @@ final class ScriptRSA: ScriptAsymmetricObject {
     private var publicKey: SecKey?
     let algorithm: String
     let signAlgorithm: SecKeyAlgorithm?
+    private let md5Signature: Bool
     private let encryption: SecKeyAlgorithm
     private let padding: String
     var encryptBlockSize = -1
     var decryptBlockSize = -1
     init(_ algorithm: String, signature: Bool, generateKeys: Bool = true) throws {
         self.algorithm = algorithm
+        md5Signature = signature && algorithm.uppercased() == "MD5WITHRSA"
         if signature {
             switch algorithm.uppercased().replacingOccurrences(of: "-", with: "") {
             case "SHA1WITHRSA": signAlgorithm = .rsaSignatureMessagePKCS1v15SHA1
@@ -73,6 +75,7 @@ final class ScriptRSA: ScriptAsymmetricObject {
             case "SHA384WITHRSA": signAlgorithm = .rsaSignatureMessagePKCS1v15SHA384
             case "SHA512WITHRSA": signAlgorithm = .rsaSignatureMessagePKCS1v15SHA512
             case "NONEWITHRSA": signAlgorithm = .rsaSignatureDigestPKCS1v15Raw
+            case "MD5WITHRSA" where md5Signature: signAlgorithm = .rsaSignatureDigestPKCS1v15Raw
             default: throw ReaderError.unsupported("签名算法尚未实现：" + algorithm)
             }
             padding = "PKCS1PADDING"; encryption = .rsaEncryptionPKCS1
@@ -112,23 +115,30 @@ final class ScriptRSA: ScriptAsymmetricObject {
     }
     func sign(_ data: Data) throws -> Data {
         guard let signAlgorithm, let privateKey else { throw ScriptCryptoError.invalid }
+        let message = try signatureMessage(data)
         var error: Unmanaged<CFError>?
-        guard let value = SecKeyCreateSignature(privateKey, signAlgorithm, data as CFData, &error) else { throw ScriptCryptoError.failed }
+        guard let value = SecKeyCreateSignature(privateKey, signAlgorithm, message as CFData, &error) else { throw ScriptCryptoError.failed }
         return value as Data
+    }
+    private func signatureMessage(_ data: Data) throws -> Data {
+        guard md5Signature else { return data }
+        let identifier = ScriptKeyDER.tlv(6, Data([0x2a,0x86,0x48,0x86,0xf7,0x0d,2,5])) + ScriptKeyDER.tlv(5, Data())
+        return ScriptKeyDER.tlv(0x30, ScriptKeyDER.tlv(0x30, identifier) + ScriptKeyDER.tlv(4, try ScriptDigests.digest(data, algorithm: "MD5")))
     }
     func verify(_ data: Data, signature: Data) throws -> Bool {
         guard let signAlgorithm, let publicKey else { throw ScriptCryptoError.invalid }
+        let message = try signatureMessage(data)
         var error: Unmanaged<CFError>?
         if signAlgorithm == .rsaSignatureDigestPKCS1v15Raw {
             // macOS 12 Security faults on an empty raw-PKCS1 message. Recover the
             // public RSA representative and compare the complete type-1 block.
             let block = SecKeyGetBlockSize(publicKey)
-            guard data.count <= block - 11, signature.count == block else { return false }
-            let expected = Data([0, 1]) + Data(repeating: 255, count: block - data.count - 3) + Data([0]) + data
+            guard message.count <= block - 11, signature.count == block else { return false }
+            let expected = Data([0, 1]) + Data(repeating: 255, count: block - message.count - 3) + Data([0]) + message
             guard let recovered = SecKeyCreateEncryptedData(publicKey, .rsaEncryptionRaw, signature as CFData, &error) else { return false }
             return recovered as Data == expected
         }
-        return SecKeyVerifySignature(publicKey, signAlgorithm, data as CFData, signature as CFData, &error)
+        return SecKeyVerifySignature(publicKey, signAlgorithm, message as CFData, signature as CFData, &error)
     }
     func crypt(_ data: Data, encrypt: Bool, usePublicKey: Bool) throws -> Data {
         guard signAlgorithm == nil, data.count <= 1024 * 1024 else { throw ScriptCryptoError.invalid }

@@ -68,13 +68,14 @@ enum ScriptRuntime {
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
         var nativeError: Error?
-        var javaBoundaryError: Error?
+        var hostBoundaryError: Error?
         var stateCalls = 0
         func stateBudget() throws {
             guard stateCalls < 512 else { throw ScriptError.unsupported("单次脚本变量／缓存／登录／日志宿主调用超过 512 次") }
             stateCalls += 1
         }
         let fail: (Error) -> Void = { [weak context] error in
+            if ReaderFailure.classify(error) == .engine, hostBoundaryError == nil { hostBoundaryError = error }
             nativeError = error
             if let context { context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context) }
         }
@@ -243,7 +244,7 @@ enum ScriptRuntime {
         context.setObject(utility, forKeyedSubscript: "__utility" as NSString)
         let cryptoSession = ScriptCryptoSession()
         let failCryptoBoundary: (Error) -> Void = { error in
-            if javaBoundaryError == nil { javaBoundaryError = error }
+            if hostBoundaryError == nil { hostBoundaryError = error }
             fail(error)
         }
         let crypto: @convention(block) (String, String) -> String = { method, payload in
@@ -540,14 +541,14 @@ enum ScriptRuntime {
         context.evaluateScript("if(typeof source==='object' && source!==null)\(inherited).forEach(function(method){source[method]=java[method];});")
         for libraryCode in libraries {
             context.evaluateScript(libraryCode)
-            if let javaBoundaryError { throw javaBoundaryError }
+            if let hostBoundaryError { throw hostBoundaryError }
             if let exception = context.exception {
                 if let nativeError, exception.toString() == "Error: " + nativeError.localizedDescription { throw nativeError }
                 throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败")
             }
         }
         let value = context.evaluateScript(code)
-        if let javaBoundaryError { throw javaBoundaryError }
+        if let hostBoundaryError { throw hostBoundaryError }
         if let exception = context.exception {
             if let nativeError, exception.toString() == "Error: " + nativeError.localizedDescription { throw nativeError }
             throw ScriptError.failed(String((exception.toString() ?? "未知错误").prefix(300)))
@@ -557,15 +558,15 @@ enum ScriptRuntime {
         context.setObject(value, forKeyedSubscript: "__value" as NSString)
         if bindings["__checkResponse"] as? Bool == true {
             context.evaluateScript("if(__value && typeof __value.toJSON==='function')__value=__value.toJSON();")
-            if let javaBoundaryError { throw javaBoundaryError }
+            if let hostBoundaryError { throw hostBoundaryError }
             if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "登录响应转换失败") }
         }
         let normalized = context.evaluateScript("Array.isArray(__value) ? __value.map(function(x){return x && x.__html !== undefined ? x.__html : x;}) : (__value && __value.__html !== undefined ? __value.__html : __value)")
-        if let javaBoundaryError { throw javaBoundaryError }
+        if let hostBoundaryError { throw hostBoundaryError }
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "结果转换失败") }
         guard let normalized else { throw ScriptError.failed("结果转换失败") }
         let encoded = stringify.call(withArguments: [normalized])
-        if let javaBoundaryError { throw javaBoundaryError }
+        if let hostBoundaryError { throw hostBoundaryError }
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "JSON 转换失败") }
         guard let encoded, let json = encoded.toString(), json.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
         // Foundation's JSON readers strip U+FEFF at the start of strings, even when escaped.
@@ -574,7 +575,7 @@ enum ScriptRuntime {
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "JSON 解析失败") }
         guard let tree else { throw ScriptError.failed("JSON 解析失败") }
         _ = validateTree.call(withArguments: [tree])
-        if let javaBoundaryError { throw javaBoundaryError }
+        if let hostBoundaryError { throw hostBoundaryError }
         if context.exception != nil { throw ScriptError.tooLarge }
         return tree.toObject()
     }

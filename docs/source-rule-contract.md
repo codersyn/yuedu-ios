@@ -111,3 +111,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 Cipher.getParameters／AlgorithmParameters 的 64 项原 JDK 对照约束 AES／DES／DESede／Blowfish／GCM：每次读取独立快照，旧参数不随 Cipher.init 改变；普通 IV 编码初始化拒绝非 ASN.1，GCM 忽略格式名称，GCM 缺省 DER tag 为 96 位。未初始化非 ECB Cipher 返回新的随机参数且 getIV 仍为 null，不能据此执行密码；ECB 参数为 null。坏编码保持普通数据异常，未知算法／Provider 与资源预算是明确兼容边界；Android 提供器及未覆盖编码仍须扩大对照。
 
 Cipher.update／doFinal 的 byte[] 输出缓冲区范围以原 JDK 方法签名及实际 CipherCore 为依据；115 项新增输入固定写入长度、偏移、同数组复制、短缓冲区不消耗状态、分段和空输入行为。解密 getOutputSize 是上界，容量小于上界时仍按实际去填充结果判断，不直接拒绝；预览不改变当前对象。所有期望在实现前固定，Java／Android 提供器和 ByteBuffer 另行验收。
+
+MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再执行 RSA type-1 签名；不能只对原 MD5 字节执行 NONEwithRSA。新增 32 项原 Rhino／Hutool／JDK 输出约束确定性签名、空消息／六种 Charset、分段、共享／替换对象、跨算法验证和实际请求头；原版输出固定后才实现。
+
+明确未实现或超限宿主触发后，库、主脚本和返回值转换都保留首个错误，普通数据异常及人工浏览器取消不属于该强制边界。core-13 的生产回归发现 __unsupported 经 catch 可被吞掉，修复并保留原失败输入；正文回退文字不能把兼容失败变成链路通过。
