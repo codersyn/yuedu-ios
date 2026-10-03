@@ -9,7 +9,7 @@ public enum ReaderFailure: String {
     case response = "网站响应异常，原因待确认"
     case network = "网络连接失败"
     case uncertain = "解析失败，原因待确认"
-    case interaction = "网页验证未完成"
+    case interaction = "人工验证未完成"
     case configuration = "书源规则配置有问题"
 
     public static func classify(_ error: Error) -> ReaderFailure {
@@ -29,7 +29,7 @@ public enum ReaderFailure: String {
         if let error = error as? ReaderInteractionError {
             switch error {
             case .unavailable, .invalid: return .engine
-            case .cancelled, .timedOut, .busy: return .interaction
+            case .cancelled, .timedOut, .busy, .emptyCode: return .interaction
             }
         }
         if let error = error as? ReaderError {

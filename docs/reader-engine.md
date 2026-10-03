@@ -118,7 +118,7 @@ java.ajax／无显式头的 connect 使用源请求规则及同源默认头，co
 
 `ReaderInteraction` 提供可注入界面回调。startBrowserAwait 两参数默认 refetchAfterSuccess=true，确认并同步 Cookie 后用同一有界请求器重取最初 URL；第三参数 false 返回浏览器 HTML，非 Boolean 拒绝。重取失败保留原错误，空内容不冒充验证成功；真实 HTTP 状态和最终地址仍保留，不照搬原 StrResponse(url,body) 固定 200 的元数据。响应包含 body()、url 属性／urlString()、code()／statusCode()、isSuccessful()、headers()；完整 raw／同名方法类型仍有边界。`java.toast` 只向当前界面显示文本。iOS 使用独立非持久 WKWebsiteDataStore，确认后同步 Cookie；取消、超时、迟到回调及非法返回均不能改写会话。Cookie 限 256 个／64 KiB，正文限 8 MiB，每阶段等待 300 秒／最多 3 次，禁止主线程等待。
 
-任务取消、关闭页面与取消按钮会终止等待；验证错误保留专用类型，缺少界面是引擎边界，主动取消／超时是“网页验证未完成”。人工等待不消耗脚本 CPU 或脚本网络的 30 秒窗口，原有请求次数和响应大小限制仍有效。导航仅接受 HTTP／HTTPS，跨站清除初始自定义头，Cookie 交给 WebKit 域／路径规则，不绕过 TLS；拒绝相机和麦克风请求。没有文件宿主、系统共享 Cookie 或自动验证码处理。WKWebView 的网页 JS 由独立网页进程执行，不等同于规则 VM 的 CPU 限制。
+任务取消、关闭页面与取消按钮会终止等待；验证错误保留专用类型，缺少界面是引擎边界，主动取消／超时是“人工验证未完成”。人工等待不消耗脚本 CPU 或脚本网络的 30 秒窗口，原有请求次数和响应大小限制仍有效。导航仅接受 HTTP／HTTPS，跨站清除初始自定义头，Cookie 交给 WebKit 域／路径规则，不绕过 TLS；拒绝相机和麦克风请求。图片验证码使用独立的人工输入接口，范围见 [验证码宿主](verification-code.md)。WKWebView 的网页 JS 由独立网页进程执行，不等同于规则 VM 的 CPU 限制。
 
 宿主工具另含 AES/ECB 与 AES/CBC 的 PKCS5／PKCS7／NoPadding 解密，使用系统 CommonCrypto。完整回归包含 AES-128 已知向量和独立 OpenSSL 生成的 CBC 样本；0.5.1 的完整宿主回归及 iPhone 构建已通过，真实设备仍待验收。密钥／IV 长度、输入大小和非法编码明确报错，不猜测密钥编码或降级算法。
 

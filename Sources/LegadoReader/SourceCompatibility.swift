@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.14.0-core-19"
+    public static let engineRevision = "0.14.0-core-20"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -41,6 +41,9 @@ public enum SourceCompatibility {
         }
         func script(_ text: String, field: String) {
             for call in ScriptCapabilities.calls(in: text) {
+                if call == "java.getVerificationCode" || call == "source.getVerificationCode" {
+                    add(field, .review, "图片验证码需要人工输入；必须实测后才能确认本次阅读链路")
+                }
                 let parts = call.split(separator: ".").map(String.init)
                 if ScriptCapabilities.unavailable[parts[0]]?.contains(parts[1]) == true {
                     add(field, .unsupported, "引用尚未实现的宿主 " + call + "；是否进入该分支须实测")

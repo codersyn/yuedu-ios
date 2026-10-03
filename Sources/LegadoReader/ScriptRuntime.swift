@@ -133,6 +133,41 @@ enum ScriptRuntime {
             }
         }
         context.setObject(browserBlock, forKeyedSubscript: "__browser" as NSString)
+        let verificationBlock: @convention(block) (String, String) -> String = { url, base in
+            do {
+                try stateBudget()
+                guard url.utf16.count < 64 * 1024 else { throw ScriptError.unsupported("验证码图片地址超过 64 KiB") }
+                guard let interaction else { throw ReaderInteractionError.unavailable }
+                let image: ReaderVerificationImage
+                if url.hasPrefix("data:") { image = .embedded(try ReaderVerificationImage.dataURI(url)) }
+                else {
+                    if url.hasPrefix("file:") || url.hasPrefix("content:") { throw ScriptError.unsupported("验证码 Android 本地图片 URI 尚未兼容") }
+                    let address = base.isEmpty ? (bindings["source"] as? [String: Any])?["bookSourceUrl"] as? String ?? "" : base
+                    guard let origin = URL(string: address) else { throw ReaderError.invalidURL }
+                    var requestContext = RuleContext()
+                    requestContext.bindings = bindings; requestContext.library = library
+                    requestContext.libraryLoader = libraryLoader; requestContext.variables = variables
+                    requestContext.network = network; requestContext.cookies = cookies; requestContext.interaction = interaction
+                    let plan = try ReaderRequest.plan(template: url, base: origin, headers: [:], context: requestContext, field: "getVerificationCode.imageUrl")
+                    var request = plan.request
+                    // The original Glide fetcher always GETs AnalyzeUrl.getGlideUrl.
+                    request.httpMethod = "GET"; request.httpBody = nil
+                    if !plan.headerOverrides.contains("content-type") { request.setValue(nil, forHTTPHeaderField: "Content-Type") }
+                    let sourceURL = (bindings["source"] as? [String: Any])?["bookSourceUrl"] as? String ?? address
+                    if let source = try? SourceLink.resolve(sourceURL), let target = request.url,
+                       source.scheme == target.scheme, source.host == target.host, source.port == target.port {
+                        for (key, value) in try SourceHeaders.decode(interaction.headers) where !plan.headerOverrides.contains(key.lowercased()) {
+                            request.setValue(value, forHTTPHeaderField: key)
+                        }
+                    }
+                    image = .remote(request)
+                }
+                let start = ProcessInfo.processInfo.systemUptime
+                defer { network?.excludeBrowserWait(ProcessInfo.processInfo.systemUptime - start) }
+                return try interaction.verificationCode(image, storage: cookies)
+            } catch { fail(error); return "" }
+        }
+        context.setObject(verificationBlock, forKeyedSubscript: "__verificationCode" as NSString)
         let webBlock: @convention(block) (String) -> String = { payload in
             do {
                 guard payload.utf8.count <= 9 * 1024 * 1024,
@@ -426,6 +461,10 @@ enum ScriptRuntime {
             return {url:value.url,body:function(){return value.body;},urlString:function(){return value.url;},
               code:function(){return value.code;},statusCode:function(){return value.code;},
               isSuccessful:function(){return value.code>=200 && value.code<300;},headers:function(){return value.headers;}};
+          },
+          getVerificationCode:function(url){
+            if(arguments.length!==1 || typeof url!=='string')throw new Error('getVerificationCode 需要图片地址字符串');
+            return __verificationCode(url,__parseBase);
           },
           toast:function(text){if(arguments.length!==1)throw new Error('java.toast 需要提示文本');__toast(String(text));},
           longToast:function(text){if(arguments.length!==1)throw new Error('java.longToast 需要提示文本');__toast(String(text));},

@@ -115,3 +115,5 @@ bash scripts/probe-source.sh --audit /absolute/path/book-sources.json
 真实阅读验证入口复用设备上的同一个检测器，按导入去重后的规则执行，精确匹配搜索书名，核对详情书名与已有作者，并读取连续两章。名称重复时须附 `@hostname` 明确选择，例如 `阅友小说@sma.yueyouxs.com`。正文过短或重复时失败。`--audit` 只读本地源包并输出已知静态问题统计，不执行脚本或访问站点；静态结果不是网站可用率。验证结果及使用的具体书源见 `ROADMAP.md`。
 
 书源配置 `loginUi` 时，搜索页提供“书源登录”，支持文本／密码／按钮脚本；`loginCheckJs` 在阅读响应后执行，可重取登录后的响应。输入在应用私有登录存储中按书源隔离，完整行为见 [脚本状态与登录](docs/script-state.md)。
+
+`java.getVerificationCode`／source 继承接口提供图片验证码输入，支持网络和 base64 图片、重新加载、原样文本返回和取消；确认后的 Cookie 只同步到当前源。文本、请求和等待行为及原版检查入口见 [图片验证码](docs/verification-code.md)。

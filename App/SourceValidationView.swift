@@ -61,7 +61,12 @@ struct SourceValidationView: View {
                     if !Task.isCancelled { inspections = values }
                 } catch { if !Task.isCancelled { inspectionError = "静态检查未完成：" + error.localizedDescription } }
             }
-            .sheet(item: $browser.session) { BrowserVerificationView(session: $0, notice: browser.notice) }
+            .sheet(item: $browser.session) { session in
+                switch session {
+                case .browser(let value): BrowserVerificationView(session: value, notice: browser.notice)
+                case .verification(let value): VerificationCodeView(session: value)
+                }
+            }
             .onDisappear { task?.cancel() }
     }
 

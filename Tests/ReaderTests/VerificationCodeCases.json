@@ -1,0 +1,229 @@
+[
+  {
+    "id": "code-0",
+    "codepoints": [],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-1",
+    "codepoints": [
+      32
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-2",
+    "codepoints": [
+      9,
+      10,
+      13
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-3",
+    "codepoints": [
+      28
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-4",
+    "codepoints": [
+      160
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-5",
+    "codepoints": [
+      133
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        133
+      ]
+    }
+  },
+  {
+    "id": "code-6",
+    "codepoints": [
+      8203
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        8203
+      ]
+    }
+  },
+  {
+    "id": "code-7",
+    "codepoints": [
+      65279
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        65279
+      ]
+    }
+  },
+  {
+    "id": "code-8",
+    "codepoints": [
+      12288
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-9",
+    "codepoints": [
+      32,
+      65,
+      98,
+      32,
+      49,
+      50,
+      32
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        32,
+        65,
+        98,
+        32,
+        49,
+        50,
+        32
+      ]
+    }
+  },
+  {
+    "id": "code-10",
+    "codepoints": [
+      48,
+      48,
+      49,
+      50
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        48,
+        48,
+        49,
+        50
+      ]
+    }
+  },
+  {
+    "id": "code-11",
+    "codepoints": [
+      20013,
+      25991,
+      128512
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        20013,
+        25991,
+        128512
+      ]
+    }
+  },
+  {
+    "id": "code-12",
+    "codepoints": [
+      65,
+      10,
+      66
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        65,
+        10,
+        66
+      ]
+    }
+  },
+  {
+    "id": "code-13",
+    "codepoints": [
+      32,
+      48,
+      32
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        32,
+        48,
+        32
+      ]
+    }
+  },
+  {
+    "id": "code-14",
+    "codepoints": [
+      5760
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-15",
+    "codepoints": [
+      8192,
+      8202,
+      8232,
+      8233,
+      8239,
+      8287
+    ],
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "code-16",
+    "codepoints": [
+      6158
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        6158
+      ]
+    }
+  },
+  {
+    "id": "code-17",
+    "codepoints": [
+      8204
+    ],
+    "expected": {
+      "accepted": true,
+      "codepoints": [
+        8204
+      ]
+    }
+  }
+]

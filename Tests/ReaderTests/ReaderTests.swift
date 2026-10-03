@@ -181,6 +181,7 @@ struct ReaderTests {
         try await aggregation()
         try await extractions()
         try await browsers()
+        try await verificationCodes()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()

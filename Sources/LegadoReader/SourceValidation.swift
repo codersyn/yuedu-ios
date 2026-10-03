@@ -21,7 +21,7 @@ public struct SourceCheckReport: Codable, Equatable {
             case .configuration: return "书源规则配置有问题"
             case .response: return "网站／接口本次请求失败"
             case .network: return "网络请求失败"
-            case .interaction: return "需要完成网页验证"
+            case .interaction: return "需要完成人工验证"
             case .uncertain: return "规则／响应不匹配，原因待确认"
             case .noResults: return "本次关键词没有结果"
             case .cancelled: return "检测已取消"

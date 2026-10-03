@@ -7,7 +7,7 @@ import LegadoImport
 /// It describes implemented names, not complete signature or behavior equivalence.
 enum ScriptCapabilities {
     static let extensionSupported: Set<String> = Set([
-        "getCookie", "ajax", "ajaxAll", "connect", "head", "post", "startBrowserAwait", "toast", "longToast", "log",
+        "getCookie", "ajax", "ajaxAll", "connect", "head", "post", "startBrowserAwait", "getVerificationCode", "toast", "longToast", "log",
         "encodeURI", "encodeURIComponent", "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16",
         "hexEncodeToString", "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes",
         "bytesToStr", "timeFormat", "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "webView", "webViewGetOverrideUrl", "getWebViewUA",
@@ -21,7 +21,7 @@ enum ScriptCapabilities {
         "tripleDESDecodeArgsBase64Str", "tripleDESEncodeBase64Str", "tripleDESEncodeArgsBase64Str"
     ]
     static let extensionUnavailable: Set<String> = Set([
-        "startBrowser", "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
+        "startBrowser", "importScript", "cacheFile", "downloadFile", "htmlFormat",
         "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile", "un7zFile", "unrarFile",
         "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent", "get7zStringContent", "getZipByteArrayContent",
         "getRarByteArrayContent", "get7zByteArrayContent", "queryBase64TTF", "queryTTF", "replaceFont", "toNumChapter", "toURL",
@@ -29,7 +29,7 @@ enum ScriptCapabilities {
     ])
     static let javaSupported: Set<String> = Set([
         "getCookie", "get", "put", "ajax", "ajaxAll", "connect", "head", "post", "setContent", "getString", "getStringList",
-        "getElements", "getElement", "startBrowserAwait", "toast", "encodeURI", "encodeURIComponent",
+        "getElements", "getElement", "startBrowserAwait", "getVerificationCode", "toast", "encodeURI", "encodeURIComponent",
         "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16", "hexEncodeToString",
         "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes", "timeFormat",
         "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "bytesToStr", "log", "longToast", "getSource", "webView", "webViewGetOverrideUrl", "getWebViewUA",
@@ -38,7 +38,7 @@ enum ScriptCapabilities {
     static let unavailable: [String: Set<String>] = [
         "source": extensionUnavailable,
         "java": Set(["startBrowser",
-            "getVerificationCode", "importScript", "cacheFile", "downloadFile", "htmlFormat",
+            "importScript", "cacheFile", "downloadFile", "htmlFormat",
             "t2s", "s2t", "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
             "un7zFile", "unrarFile", "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent",
             "get7zStringContent", "getZipByteArrayContent", "getRarByteArrayContent", "get7zByteArrayContent",

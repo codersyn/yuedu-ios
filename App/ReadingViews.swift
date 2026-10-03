@@ -51,7 +51,12 @@ struct SourceSearchView: View {
                 Button("加载下一页") { search(next: true) }.disabled(busy)
             }
         }.navigationTitle(source.name)
-            .sheet(item: $browser.session) { BrowserVerificationView(session: $0, notice: browser.notice) }
+            .sheet(item: $browser.session) { session in
+                switch session {
+                case .browser(let value): BrowserVerificationView(session: value, notice: browser.notice)
+                case .verification(let value): VerificationCodeView(session: value)
+                }
+            }
             .onDisappear { searchTask?.cancel() }
     }
     private func search(next: Bool) {

@@ -1,9 +1,20 @@
 import SwiftUI
 import WebKit
 
+enum ReaderManualSession: Identifiable {
+    case browser(ReaderBrowserSession)
+    case verification(ReaderVerificationSession)
+    var id: UUID {
+        switch self { case .browser(let session): return session.id; case .verification(let session): return session.id }
+    }
+    @MainActor func cancel() {
+        switch self { case .browser(let session): session.cancel(); case .verification(let session): session.cancel() }
+    }
+}
+
 @MainActor
 final class ReaderBrowserController: ObservableObject {
-    @Published var session: ReaderBrowserSession?
+    @Published var session: ReaderManualSession?
     @Published var notice = ""
     private var automaticSessions: [UUID: ReaderAutomaticBrowser] = [:]
     var interaction: ReaderInteraction {
@@ -11,7 +22,7 @@ final class ReaderBrowserController: ObservableObject {
             DispatchQueue.main.async {
                 guard let self, request.isActive else { completion(.failure(ReaderInteractionError.cancelled)); return }
                 guard self.session == nil else { completion(.failure(ReaderInteractionError.busy)); return }
-                self.session = ReaderBrowserSession(request: request, completion: completion)
+                self.session = .browser(ReaderBrowserSession(request: request, completion: completion))
             }
         }, dismiss: { [weak self] id in
             DispatchQueue.main.async {
@@ -26,6 +37,12 @@ final class ReaderBrowserController: ObservableObject {
                 guard let self, request.isActive else { completion(.failure(ReaderInteractionError.cancelled)); return }
                 guard self.session == nil, self.automaticSessions.count < 2 else { completion(.failure(ReaderInteractionError.busy)); return }
                 self.automaticSessions[request.id] = ReaderAutomaticBrowser(request: request, completion: completion)
+            }
+        }, verification: { [weak self] request, completion in
+            DispatchQueue.main.async {
+                guard let self, request.isActive else { completion(.failure(ReaderInteractionError.cancelled)); return }
+                guard self.session == nil else { completion(.failure(ReaderInteractionError.busy)); return }
+                self.session = .verification(ReaderVerificationSession(request: request, completion: completion))
             }
         })
     }

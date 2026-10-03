@@ -11,6 +11,7 @@
 - `docs/`：源码评估、兼容性结论和构建方案。
 - `docs/source-rule-contract.md`：固定历史阅读源码的字段、语法、执行顺序及校验依据；实现规则前先核对该约定。
 - `docs/source-rate.md`：concurrentRate 的固定原版语义、同源共享与等待边界；独立原生检查为 `scripts/check-source-rate-host.sh`，原 Kotlin 对照为 `scripts/check-source-rate-reference.py`，参考编译器仅为开发缓存。
+- `docs/verification-code.md`：图片验证码的原输入／请求语义、源会话隔离、资源和 UI 验收边界；本机入口为 `scripts/check-verification-host.sh`，文本原对照为 `scripts/check-verification-reference.py`。
 - `.tmp/<task>/`：上游源码检查和临时验证产物，不作为正式运行依赖。
 - `Sources/LegadoImport/`：仅依赖 Foundation 的书源链接、目录和 JSON 导入模块，可供 iOS 工程复用。
 - `Sources/SourceAudit/`：本地数据检查命令，不执行书源脚本或请求书籍网站。
