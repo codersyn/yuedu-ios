@@ -27,6 +27,8 @@ core-20 首次 CI 编译与 9 组导入／9 组保存通过，旧密码／宿主
 
 core-20 第二次 CI 37160601697 对 c20daf3 在既有 startBrowserAwait 缺少界面的断言失败：测试同时硬编码“网页验证”，生产 unavailable 文案已统一为“人工验证”。保留原请求输入，改为明确核对 unavailable 枚举和 engine 分类，避免本地化文案代替错误语义；检查其他旧文案断言后完整复验，不将此失败计为网站不可用。
 
+core-20 第三次 CI 37161884755 对 73584c5 的全部生产阅读（含验证码 6 组）通过，后续独立 WebKit 编译失败：手工源清单遗漏 ReaderInteraction 新依赖 ReaderVerification。补齐该实际生产文件，不伪造测试类型；其他固定编译清单已核对，现有 iPhone glob 无遗漏，完整网页和设备构建继续复验。
+
 当前宿主分类修正：核对固定 JsEncodeUtils／JsExtensions 的实际方法名，移除 rsaEncode／rsaDecode／aesEncode／aesDecode／desEncode／desDecode 这 6 个非原接口的“已知未实现”占位。未定义调用保留待确认，书源库自行定义的同名函数正常执行；真实缺失宿主仍明确分类为兼容边界。回归覆盖静态提示、生产失败分类、同名库函数和旧报告失效，完整回归未通过前保持进行中。
 
 当前签名批次已接入 ECDSA 三种曲线与六种算法，按原 Hutool 实际执行补上 PKCS8／X509、密钥快照／格式／Base64 读取和畸形签名的失败语义。54 项原签名本机验证与 60 项本机签名原版验证通过；生产请求签名贯穿两章阅读及失败分类已加入回归。完整阅读／设备编译仍须独立完成，引擎指纹升至 0.14.0-core-3，使旧报告过期；完整 Java Signature／Cipher、ECIES／DSA／SM 和平台提供器差异没有据此标为完成。

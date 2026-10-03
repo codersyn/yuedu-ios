@@ -32,7 +32,7 @@ thread.start()
 try:
     sources = sorted((root / 'Sources/LegadoImport').glob('*.swift'))
     sources += [root / 'Sources/LegadoReader' / (name + '.swift') for name in
-                ['ReaderError', 'ReaderPage', 'ReaderWebOptions', 'ReaderResourceScript', 'ReaderInteraction', 'ScriptCookies']]
+                ['ReaderError', 'ReaderPage', 'ReaderWebOptions', 'ReaderResourceScript', 'ReaderInteraction', 'ReaderVerification', 'ScriptCookies']]
     sources += [root / 'App/AutomaticBrowser.swift', root / 'Tests/WebKitTests/WebKitChecks.swift']
     executable = output / 'webkit-checks'
     subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-module-cache-path', str(output / 'module-cache'),

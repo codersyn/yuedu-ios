@@ -76,6 +76,8 @@
 
 ## 最近验证
 
+- 2026-10-04 07:37：私有 CI [37161884755](https://github.com/codersyn/yuedu-ios/actions/runs/37161884755) 核对 73584c5，9 组导入／9 组保存及全部生产阅读通过，包含验证码的 18 项原文本、实际 JSC 原样返回／人等候、身份两章及空输入／取消／catch 分类。随后独立 WebKit 手工编译清单漏掉新增 ReaderVerification 类型，网页与 iPhone 尚未执行；补齐实际生产依赖后继续复验，不能据此标记完整完成。
+
 - 2026-10-04 07:23：私有 CI [37160601697](https://github.com/codersyn/yuedu-ios/actions/runs/37160601697) 核对 c20daf3，9 组导入／9 组保存和生产编译通过；旧 startBrowserAwait 断言硬编码“网页验证”，与统一后的“人工验证”文案不符。保留原缺少界面输入，明确断言 unavailable 枚举和 engine 分类；本轮新增 async 警告已消除，完整阅读和设备尚待复验。
 
 - 2026-10-04 06:52：私有 CI [37159206281](https://github.com/codersyn/yuedu-ios/actions/runs/37159206281) 核对 ef7b4ff，9 组导入／9 组保存和生产编译通过，旧回归只捕获 ScriptError.unsupported 而实际缺少验证码界面抛 ReaderInteractionError.unavailable，未进入设备构建。保留原库捕获／直接调用输入，对验证码专用类型仍断言引擎分类，其他缺口不变；新增 semaphore async 警告已改为同步帮助函数，语法／diff 通过，完整复验待运行。
@@ -113,5 +115,3 @@
 - 2026-10-04 00:00：32 项新增 MD5withRSA 原 Rhino／Hutool／JDK 输出固定后重跑一致，本机共享生产 JSC 的 88 项签名对象、47 项 Cipher、64 项参数、54 项 ECDSA／6 项生成密钥和 452 项 Java 类通过；确定性签名包含空输入、六 Charset 和与 NONE 原摘要签名的区别。自动审批一次超时后允许的一次重试成功，不读取用户凭据。生产请求头／检测边界及 iPhone 尚待云端验收。
 
 - 2026-10-03 23:25：私有 CI [37132522211](https://github.com/codersyn/yuedu-ios/actions/runs/37132522211) 核对 410b0b4，全步骤通过：8 项导入、8 组回环、65 组完整生产阅读、实际 macOS WebKit、64 项 AlgorithmParameters／参数复用两章及数据／兼容分类；旧密码／签名／Java／JSONPath／替换对照保持通过。真实阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告。未下载或发送 IPA，Android／真机未验证。
-
-- 2026-10-03 23:25：新增 115 项 Cipher byte[] 输出输入先固定原 Rhino／JDK 结果，452 项参考复验及本机生产 JSC 通过；覆盖七类变体、重叠数组、实际写入长度、短容量重试、分段去填充与空输入。共享 64 项参数、47 项 Cipher、56 项签名对象／Charset 及 54 项签名／6 项生成密钥保持通过；输出超限不能被 catch 吞掉，未弱化原期望。完整生产两章／iPhone 待云端验证。
