@@ -1,0 +1,834 @@
+[
+  {
+    "id": "capture-0",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$0",
+    "first": false,
+    "expected": "xx ab ab (a)(b) end"
+  },
+  {
+    "id": "capture-1",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$0",
+    "first": true,
+    "expected": "ab"
+  },
+  {
+    "id": "capture-2",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$1",
+    "first": false,
+    "expected": "xx a a (a)(b) end"
+  },
+  {
+    "id": "capture-3",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$1",
+    "first": true,
+    "expected": "a"
+  },
+  {
+    "id": "capture-4",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$2",
+    "first": false,
+    "expected": "xx b b (a)(b) end"
+  },
+  {
+    "id": "capture-5",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$2",
+    "first": true,
+    "expected": "b"
+  },
+  {
+    "id": "capture-6",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$3",
+    "first": false,
+    "expected": "xx ab ab $3 end"
+  },
+  {
+    "id": "capture-7",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$3",
+    "first": true,
+    "expected": "$3"
+  },
+  {
+    "id": "capture-8",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$10",
+    "first": false,
+    "expected": "xx a0 a0 (a)(b) end"
+  },
+  {
+    "id": "capture-9",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$10",
+    "first": true,
+    "expected": "a0"
+  },
+  {
+    "id": "capture-10",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$20",
+    "first": false,
+    "expected": "xx b0 b0 (a)(b) end"
+  },
+  {
+    "id": "capture-11",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$20",
+    "first": true,
+    "expected": "b0"
+  },
+  {
+    "id": "capture-12",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$01",
+    "first": false,
+    "expected": "xx a a (a)(b) end"
+  },
+  {
+    "id": "capture-13",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$01",
+    "first": true,
+    "expected": "a"
+  },
+  {
+    "id": "capture-14",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$00",
+    "first": false,
+    "expected": "xx ab ab (a)(b) end"
+  },
+  {
+    "id": "capture-15",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$00",
+    "first": true,
+    "expected": "ab"
+  },
+  {
+    "id": "capture-16",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$$",
+    "first": false,
+    "expected": "xx ab ab $$ end"
+  },
+  {
+    "id": "capture-17",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$$",
+    "first": true,
+    "expected": "$$"
+  },
+  {
+    "id": "capture-18",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$",
+    "first": false,
+    "expected": "xx ab ab $ end"
+  },
+  {
+    "id": "capture-19",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "$",
+    "first": true,
+    "expected": "$"
+  },
+  {
+    "id": "capture-20",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "${name}",
+    "first": false,
+    "expected": "xx ab ab ${name} end"
+  },
+  {
+    "id": "capture-21",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "${name}",
+    "first": true,
+    "expected": "${name}"
+  },
+  {
+    "id": "capture-22",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "\\$1",
+    "first": false,
+    "expected": "xx $1 $1 (a)(b) end"
+  },
+  {
+    "id": "capture-23",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "\\$1",
+    "first": true,
+    "expected": "$1"
+  },
+  {
+    "id": "capture-24",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "\\n",
+    "first": false,
+    "expected": "xx n n (a)(b) end"
+  },
+  {
+    "id": "capture-25",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "\\n",
+    "first": true,
+    "expected": "n"
+  },
+  {
+    "id": "capture-26",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "\\",
+    "first": false,
+    "expected": "xx ab ab \\ end"
+  },
+  {
+    "id": "capture-27",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "\\",
+    "first": true,
+    "expected": "\\"
+  },
+  {
+    "id": "capture-28",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "literal",
+    "first": false,
+    "expected": "xx literal literal (a)(b) end"
+  },
+  {
+    "id": "capture-29",
+    "text": "xx ab ab (a)(b) end",
+    "pattern": "(a)(b)",
+    "replacement": "literal",
+    "first": true,
+    "expected": "literal"
+  },
+  {
+    "id": "named-30",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${word}",
+    "first": false,
+    "expected": "xx a a end"
+  },
+  {
+    "id": "named-31",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${word}",
+    "first": true,
+    "expected": "a"
+  },
+  {
+    "id": "named-32",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "$2-${word}",
+    "first": false,
+    "expected": "xx b-a b-a end"
+  },
+  {
+    "id": "named-33",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "$2-${word}",
+    "first": true,
+    "expected": "b-a"
+  },
+  {
+    "id": "named-34",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${missing}",
+    "first": false,
+    "expected": "xx ab ab end"
+  },
+  {
+    "id": "named-35",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${missing}",
+    "first": true,
+    "expected": "${missing}"
+  },
+  {
+    "id": "named-36",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${word",
+    "first": false,
+    "expected": "xx ab ab end"
+  },
+  {
+    "id": "named-37",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${word",
+    "first": true,
+    "expected": "${word"
+  },
+  {
+    "id": "named-38",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${1}",
+    "first": false,
+    "expected": "xx ab ab end"
+  },
+  {
+    "id": "named-39",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${1}",
+    "first": true,
+    "expected": "${1}"
+  },
+  {
+    "id": "named-40",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${word_name}",
+    "first": false,
+    "expected": "xx ab ab end"
+  },
+  {
+    "id": "named-41",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "${word_name}",
+    "first": true,
+    "expected": "${word_name}"
+  },
+  {
+    "id": "named-42",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "$$",
+    "first": false,
+    "expected": "xx ab ab end"
+  },
+  {
+    "id": "named-43",
+    "text": "xx ab ab end",
+    "pattern": "(?<word>a)(b)",
+    "replacement": "$$",
+    "first": true,
+    "expected": "$$"
+  },
+  {
+    "id": "context-behind-44",
+    "text": "prefix id=12 suffix id=34",
+    "pattern": "(?<=prefix )id=([0-9]+)",
+    "replacement": "<$1>",
+    "first": false,
+    "expected": "prefix <12> suffix id=34"
+  },
+  {
+    "id": "context-behind-45",
+    "text": "prefix id=12 suffix id=34",
+    "pattern": "(?<=prefix )id=([0-9]+)",
+    "replacement": "<$1>",
+    "first": true,
+    "expected": "id=12"
+  },
+  {
+    "id": "context-behind-46",
+    "text": "prefix id=12 suffix id=34",
+    "pattern": "(?<=prefix )id=([0-9]+)",
+    "replacement": "$9",
+    "first": false,
+    "expected": "prefix id=12 suffix id=34"
+  },
+  {
+    "id": "context-behind-47",
+    "text": "prefix id=12 suffix id=34",
+    "pattern": "(?<=prefix )id=([0-9]+)",
+    "replacement": "$9",
+    "first": true,
+    "expected": "id=12"
+  },
+  {
+    "id": "context-ahead-48",
+    "text": "id=12 suffix id=34",
+    "pattern": "id=([0-9]+)(?= suffix)",
+    "replacement": "<$1>",
+    "first": false,
+    "expected": "<12> suffix id=34"
+  },
+  {
+    "id": "context-ahead-49",
+    "text": "id=12 suffix id=34",
+    "pattern": "id=([0-9]+)(?= suffix)",
+    "replacement": "<$1>",
+    "first": true,
+    "expected": "id=12"
+  },
+  {
+    "id": "context-ahead-50",
+    "text": "id=12 suffix id=34",
+    "pattern": "id=([0-9]+)(?= suffix)",
+    "replacement": "$9",
+    "first": false,
+    "expected": "id=12 suffix id=34"
+  },
+  {
+    "id": "context-ahead-51",
+    "text": "id=12 suffix id=34",
+    "pattern": "id=([0-9]+)(?= suffix)",
+    "replacement": "$9",
+    "first": true,
+    "expected": "id=12"
+  },
+  {
+    "id": "empty-context-52",
+    "text": "a",
+    "pattern": "(?=a)",
+    "replacement": "X",
+    "first": false,
+    "expected": "Xa"
+  },
+  {
+    "id": "empty-context-53",
+    "text": "a",
+    "pattern": "(?=a)",
+    "replacement": "X",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "empty-context-54",
+    "text": "a",
+    "pattern": "(?=a)",
+    "replacement": "$9",
+    "first": false,
+    "expected": "a"
+  },
+  {
+    "id": "empty-context-55",
+    "text": "a",
+    "pattern": "(?=a)",
+    "replacement": "$9",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "invalid-open-class-56",
+    "text": "a[b[",
+    "pattern": "[",
+    "replacement": "<$1>",
+    "first": false,
+    "expected": "a<$1>b<$1>"
+  },
+  {
+    "id": "invalid-open-class-57",
+    "text": "a[b[",
+    "pattern": "[",
+    "replacement": "<$1>",
+    "first": true,
+    "expected": "<$1>"
+  },
+  {
+    "id": "invalid-open-class-58",
+    "text": "a[b[",
+    "pattern": "[",
+    "replacement": "X",
+    "first": false,
+    "expected": "aXbX"
+  },
+  {
+    "id": "invalid-open-class-59",
+    "text": "a[b[",
+    "pattern": "[",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "invalid-open-group-60",
+    "text": "a(b(",
+    "pattern": "(",
+    "replacement": "X",
+    "first": false,
+    "expected": "aXbX"
+  },
+  {
+    "id": "invalid-open-group-61",
+    "text": "a(b(",
+    "pattern": "(",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "invalid-close-group-62",
+    "text": "a)b)",
+    "pattern": ")",
+    "replacement": "X",
+    "first": false,
+    "expected": "aXbX"
+  },
+  {
+    "id": "invalid-close-group-63",
+    "text": "a)b)",
+    "pattern": ")",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "invalid-trailing-escape-64",
+    "text": "a\\b\\",
+    "pattern": "\\",
+    "replacement": "X",
+    "first": false,
+    "expected": "aXbX"
+  },
+  {
+    "id": "invalid-trailing-escape-65",
+    "text": "a\\b\\",
+    "pattern": "\\",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "invalid-nested-class-66",
+    "text": "[[] a[[]",
+    "pattern": "[[]",
+    "replacement": "X",
+    "first": false,
+    "expected": "X aX"
+  },
+  {
+    "id": "invalid-nested-class-67",
+    "text": "[[] a[[]",
+    "pattern": "[[]",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "absent-68",
+    "text": "no match",
+    "pattern": "(ab)",
+    "replacement": "$9",
+    "first": false,
+    "expected": "no match"
+  },
+  {
+    "id": "absent-69",
+    "text": "no match",
+    "pattern": "(ab)",
+    "replacement": "$9",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "absent-70",
+    "text": "no match",
+    "pattern": "(ab)",
+    "replacement": "X",
+    "first": false,
+    "expected": "no match"
+  },
+  {
+    "id": "absent-71",
+    "text": "no match",
+    "pattern": "(ab)",
+    "replacement": "X",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "unicode-72",
+    "text": "甲🙂乙🙂",
+    "pattern": "(🙂)",
+    "replacement": "$1<$0>",
+    "first": false,
+    "expected": "甲🙂<🙂>乙🙂<🙂>"
+  },
+  {
+    "id": "unicode-73",
+    "text": "甲🙂乙🙂",
+    "pattern": "(🙂)",
+    "replacement": "$1<$0>",
+    "first": true,
+    "expected": "🙂<🙂>"
+  },
+  {
+    "id": "unicode-74",
+    "text": "甲🙂乙🙂",
+    "pattern": "(🙂)",
+    "replacement": "\\$1",
+    "first": false,
+    "expected": "甲$1乙$1"
+  },
+  {
+    "id": "unicode-75",
+    "text": "甲🙂乙🙂",
+    "pattern": "(🙂)",
+    "replacement": "\\$1",
+    "first": true,
+    "expected": "$1"
+  },
+  {
+    "id": "quoted-brackets-76",
+    "text": "a[b[",
+    "pattern": "\\Q[\\E",
+    "replacement": "X",
+    "first": false,
+    "expected": "aXbX"
+  },
+  {
+    "id": "quoted-brackets-77",
+    "text": "a[b[",
+    "pattern": "\\Q[\\E",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "empty-pattern-78",
+    "text": "text",
+    "pattern": "",
+    "replacement": "X",
+    "first": false,
+    "expected": "text"
+  },
+  {
+    "id": "empty-pattern-79",
+    "text": "text",
+    "pattern": "",
+    "replacement": "X",
+    "first": true,
+    "expected": "text"
+  },
+  {
+    "id": "bom-80",
+    "text": "﻿正文",
+    "pattern": "^",
+    "replacement": "X",
+    "first": false,
+    "expected": "X﻿正文"
+  },
+  {
+    "id": "bom-81",
+    "text": "﻿正文",
+    "pattern": "^",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "unicode-optional-82",
+    "text": "🙂 x 🙂",
+    "pattern": "(🙂)",
+    "replacement": "\\🙂",
+    "first": false,
+    "expected": "🙂 x 🙂"
+  },
+  {
+    "id": "unicode-optional-83",
+    "text": "🙂 x 🙂",
+    "pattern": "(🙂)",
+    "replacement": "\\🙂",
+    "first": true,
+    "expected": "🙂"
+  },
+  {
+    "id": "unicode-optional-84",
+    "text": "🙂 x 🙂",
+    "pattern": "(🙂)",
+    "replacement": "🙂$1",
+    "first": false,
+    "expected": "🙂🙂 x 🙂🙂"
+  },
+  {
+    "id": "unicode-optional-85",
+    "text": "🙂 x 🙂",
+    "pattern": "(🙂)",
+    "replacement": "🙂$1",
+    "first": true,
+    "expected": "🙂🙂"
+  },
+  {
+    "id": "unicode-optional-86",
+    "text": "🙂 x 🙂",
+    "pattern": "(🙂)",
+    "replacement": "$1🙂",
+    "first": false,
+    "expected": "🙂🙂 x 🙂🙂"
+  },
+  {
+    "id": "unicode-optional-87",
+    "text": "🙂 x 🙂",
+    "pattern": "(🙂)",
+    "replacement": "$1🙂",
+    "first": true,
+    "expected": "🙂🙂"
+  },
+  {
+    "id": "unicode-optional-88",
+    "text": "[é[é",
+    "pattern": "[é",
+    "replacement": "X",
+    "first": false,
+    "expected": "[éX"
+  },
+  {
+    "id": "unicode-optional-89",
+    "text": "[é[é",
+    "pattern": "[é",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "unicode-optional-90",
+    "text": "xy (?<a>x)(?<a>y)",
+    "pattern": "(?<a>x)(?<a>y)",
+    "replacement": "X",
+    "first": false,
+    "expected": "xy X"
+  },
+  {
+    "id": "unicode-optional-91",
+    "text": "xy (?<a>x)(?<a>y)",
+    "pattern": "(?<a>x)(?<a>y)",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "unicode-optional-92",
+    "text": "xy (?<a_b>x)",
+    "pattern": "(?<a_b>x)",
+    "replacement": "X",
+    "first": false,
+    "expected": "xy X"
+  },
+  {
+    "id": "unicode-optional-93",
+    "text": "xy (?<a_b>x)",
+    "pattern": "(?<a_b>x)",
+    "replacement": "X",
+    "first": true,
+    "expected": "X"
+  },
+  {
+    "id": "unicode-optional-94",
+    "text": "b ab",
+    "pattern": "(a)?b",
+    "replacement": "$1",
+    "first": false,
+    "expected": " a"
+  },
+  {
+    "id": "unicode-optional-95",
+    "text": "b ab",
+    "pattern": "(a)?b",
+    "replacement": "$1",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "unicode-optional-96",
+    "text": "b ab",
+    "pattern": "(a)?b",
+    "replacement": "$2",
+    "first": false,
+    "expected": "b ab"
+  },
+  {
+    "id": "unicode-optional-97",
+    "text": "b ab",
+    "pattern": "(a)?b",
+    "replacement": "$2",
+    "first": true,
+    "expected": "$2"
+  },
+  {
+    "id": "unicode-optional-98",
+    "text": "b ab",
+    "pattern": "(?<opt>a)?b",
+    "replacement": "${opt}",
+    "first": false,
+    "expected": " a"
+  },
+  {
+    "id": "unicode-optional-99",
+    "text": "b ab",
+    "pattern": "(?<opt>a)?b",
+    "replacement": "${opt}",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "unicode-optional-100",
+    "text": "b ab",
+    "pattern": "(?<opt>a)?b",
+    "replacement": "$1",
+    "first": false,
+    "expected": " a"
+  },
+  {
+    "id": "unicode-optional-101",
+    "text": "b ab",
+    "pattern": "(?<opt>a)?b",
+    "replacement": "$1",
+    "first": true,
+    "expected": ""
+  },
+  {
+    "id": "unicode-optional-102",
+    "text": "xab xab",
+    "pattern": "(?:x)(?<foo>a)(b)",
+    "replacement": "${foo}:$2",
+    "first": false,
+    "expected": "a:b a:b"
+  },
+  {
+    "id": "unicode-optional-103",
+    "text": "xab xab",
+    "pattern": "(?:x)(?<foo>a)(b)",
+    "replacement": "${foo}:$2",
+    "first": true,
+    "expected": "a:b"
+  }
+]

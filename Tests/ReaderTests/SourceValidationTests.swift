@@ -21,10 +21,10 @@ extension ReaderTests {
                 if mode == "challenge" { return ReaderPage(html: "<form id=challenge-form></form>", url: url) }
                 let value: [String: Any]
                 switch url.path {
-                case "/search": value = mode == "schema" ? ["other": []] : ["books": mode == "empty" ? [] : [["name":"正确书","author":"作者","url":"/book"]]]
-                case "/book": value = ["name": mode == "identity" ? "另一书" : "正确书", "author":"作者", "toc":"/toc"]
+                case "/search": value = mode == "schema" ? ["other": []] : ["books": mode == "empty" ? [] : [["name":mode == "regex" ? "前正确书" : "正确书","author":"作者","url":"/book"]]]
+                case "/book": value = ["name": mode == "identity" ? "另一书" : mode == "regex" ? "前正确书" : "正确书", "author":"作者", "toc":"/toc"]
                 case "/toc": value = ["chapters": [["name":"第一章","url":"/read/1"], ["name":"第二章","url":"/read/2"]]]
-                default: value = ["body": mode == "short" ? "请先登录" : String(repeating: "正确正文" + (mode == "duplicate" ? "同章" : url.lastPathComponent), count: 50)]
+                default: value = ["body": mode == "short" ? "请先登录" : String(repeating: (mode == "regex" ? "[" : "") + "正确正文" + (mode == "duplicate" ? "同章" : url.lastPathComponent), count: 50)]
                 }
                 return ReaderPage(html: String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self), url: url)
             }
@@ -73,6 +73,23 @@ extension ReaderTests {
         try check(stringReport.outcome == .samplePassed && serializedRecord.fields["ruleSearch"] is String, "original stage string form executes without changing imported fields")
         try check(RuleSyntax.replace("prefix id=12 suffix id=34", parts: RuleSyntax.regexParts("##id=(\\d+)##$1###")) == "12", "fourth segment extracts first match only")
         try check(RuleSyntax.replace("none", parts: RuleSyntax.regexParts("##id=(\\d+)##$1###")).isEmpty, "first-match extraction without a match is empty")
+        try RegexRuleChecks.run()
+        var regexFields = fields
+        regexFields["ruleSearch"] = ["bookList":"$.books", "name":"$.name##(?<=前)正确书##错误###", "author":"$.author", "bookUrl":"$.url"]
+        regexFields["ruleBookInfo"] = ["name":"$.name##(?<=前)正确书##错误###", "author":"$.author", "tocUrl":"$.toc"]
+        regexFields["ruleToc"] = ["chapterList":"$.chapters", "chapterName":"$.name##第(?<idx>.)章##第${idx}章", "chapterUrl":"$.url"]
+        regexFields["ruleContent"] = ["content":"$.body##[##完整正文"]
+        let regexReport = await SourceValidator.check(try source(regexFields), keyword:"正确书", expectedTitle:"正确书", fetch:fetch("regex"))
+        try check(regexReport.outcome == .samplePassed && regexReport.observations.count == 5,
+                  "extracted lookbehind context, named captures and invalid-pattern literal fallback across two chapters")
+        var fallbackFields = fields; fallbackFields["ruleContent"] = ["content":"$.body##正确正文##$$完整正文"]
+        let fallbackReport = await SourceValidator.check(try source(fallbackFields), keyword:"正确书", expectedTitle:"正确书", fetch:fetch())
+        try check(fallbackReport.outcome == .samplePassed, "original invalid replacement template uses literal fallback in production")
+        var uncertainRegexFields = fields; uncertainRegexFields["ruleContent"] = ["content":"$.body##(?U)正文##文字"]
+        let uncertainRegexReport = await SourceValidator.check(try source(uncertainRegexFields), keyword:"正确书", fetch:fetch())
+        try check(uncertainRegexReport.outcome == .compatibility && uncertainRegexReport.stage == "正文第 1 章",
+                  "Java/ICU syntax gap cannot be reported as an invalid rule or dead website")
+        print("PASS 104 original replacement cases, two-chapter extraction/literal fallback and distinct regex compatibility failures")
         try check(ScriptRuntime.evaluate("java.put('x','value')") as? String == "value", "put expression returns saved value")
         try check(ScriptRuntime.evaluate("src", result:"original") as? String == "original", "src binding")
         let html = try HTMLRules.document("<a>甲</a><a>乙</a>", base:URL(string:"https://fixture.invalid")!)

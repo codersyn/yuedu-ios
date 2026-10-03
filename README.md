@@ -48,6 +48,8 @@ URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGe
 
 详情规则支持 `init` 选择节点或执行 JS 转换，带后续提取的 `<js>…</js>` 可在 HTML 与 JSON 间转换；JSON 列表可先选择节点再交给 JS。阶段规则对象也接受原始 JSON 字符串形式；第四个正则分隔段先提取第一个匹配再替换。已登记但尚未实现的宿主调用返回明确兼容边界，普通 JS 异常仍保留待确认原因。完整格式及原始源码依据见 [规则执行约定](docs/source-rule-contract.md)。
 
+正则替换的数值／命名捕获、转义、子串重新匹配和非法模板字面回退由 104 项固定原 JDK 输出约束。当前 Mac 可运行 `bash scripts/check-regex-host.sh`，重查原输出用 `python3 scripts/check-regex-reference.py --java-home /absolute/path/to/jdk`；参考依赖沿用固定开发测试 JAR，不进入应用运行链。该检查也纳入完整阅读回归。
+
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
 ```bash

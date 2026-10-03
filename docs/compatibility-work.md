@@ -33,6 +33,8 @@
 
 下一字符集批次先补齐 Java Charset／StandardCharsets 的六种标准字符集与 forName／isSupported／默认值／元数据，接通 String 和 Sign 的 Charset 重载。先把 ReaderRequest 的纯字符编码方法无行为变化地拆出供生产和本机检查共同调用，消除旧 UTF-8／ASCII 脚手架的覆盖限制。固定 JVM 输出覆盖别名、空输入、Unicode、BOM、范围、坏字节和非法参数；只有与原输出一致的重载才能记入当前范围，其他 Java 字符集、encoder／decoder 和流保持明确边界。生产动态头使用 Charset 签名贯穿两章，必要回归和 iPhone 编译分别验收。
 
+后续提取批次继续核对 AnalyzeRule.replaceRegex：第四段应在完整文本找到首匹配，再对提取子串重新执行 replaceFirst；上下文 lookaround 不能沿用原文捕获直接替换。模板按 Java 的数值／命名捕获和反斜线语义执行；原模板异常或确认为 Java 无效的模式使用原字面回退，未知 Java／ICU 语法差异明确报告兼容边界，不擅自当作无效模式。原 Java Pattern／Matcher 输出先固定，覆盖非法模板、空匹配、上下文、字面回退及输出／时间限制；再接入生产两章替换和 iPhone 验证。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。
