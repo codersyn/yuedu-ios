@@ -1,9 +1,14 @@
 import Foundation
+import JavaScriptCore
 
 enum JavaTypesChecks {
     static func run(_ evaluate: (String) throws -> Any?) throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("JavaTypesReferenceCases.json")
-        let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [[String: Any]]
+        // Foundation strips an initial U+FEFF inside JSON strings on the current Mac.
+        // Preserve the original oracle's BOM with the same JSC parser used in production.
+        let context = JSContext()!
+        context.setObject(String(decoding: try Data(contentsOf: url), as: UTF8.self), forKeyedSubscript: "fixtureJSON" as NSString)
+        let cases = context.evaluateScript("JSON.parse(fixtureJSON)")!.toObject() as! [[String: Any]]
         for item in cases {
             let value = try evaluate(item["code"] as! String)
             let actual = try JSONSerialization.data(withJSONObject: value ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])

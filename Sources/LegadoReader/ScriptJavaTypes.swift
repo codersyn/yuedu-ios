@@ -6,6 +6,7 @@ enum ScriptJavaTypes {
     (function(){
       var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
       var signatureObjects=new Map(),signatureIDs=new WeakMap();
+      var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -14,6 +15,26 @@ enum ScriptJavaTypes {
       function utf8(value){return __bytes(JSON.parse(__utility('strToBytes',NativeString(value),'utf-8')));}
       function charset(value){return value&&value.__charset?value.__charset:NativeString(value);}
       function text(value,encoding){return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes(value)),encoding===undefined?'utf-8':charset(encoding)));}
+      function charsetObject(name){if(charsetObjects[name])return charsetObjects[name];var object={
+        name:function(){return name;},displayName:function(){if(arguments.length)unsupported('Charset.displayName Locale');return name;},toString:function(){return name;},
+        isRegistered:function(){return true;},canEncode:function(){return true;},equals:function(other){return charsets.get(other)===name;},
+        compareTo:function(other){var rhs=charsets.get(other);if(!rhs)throw new Error('Charset.compareTo 类型无效');var a=name.toLowerCase(),b=rhs.toLowerCase();for(var i=0;i<Math.min(a.length,b.length);i++)if(a.charCodeAt(i)!==b.charCodeAt(i))return a.charCodeAt(i)-b.charCodeAt(i);return a.length-b.length;},
+        hashCode:function(){var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))|0;return h;},
+        contains:function(other){var rhs=charsets.get(other);if(!rhs)throw new Error('Charset.contains 类型无效');return name===rhs||name.indexOf('UTF-')===0||rhs==='US-ASCII';},
+        aliases:function(){unsupported('Charset.aliases Set');},newEncoder:function(){unsupported('Charset.newEncoder');},newDecoder:function(){unsupported('Charset.newDecoder');}};
+        Object.defineProperty(object,'__charset',{value:name});charsets.set(object,name);charsetObjects[name]=object;return object;
+      }
+      var standardCharsetAliases={
+        'US-ASCII':['ASCII','ANSI_X3.4-1968','cp367','csASCII','iso-ir-6','iso_646.irv:1983','ANSI_X3.4-1986','ascii7','default','ISO_646.irv:1991','ISO646-US','IBM367','646','us'],
+        'ISO-8859-1':['819','ISO8859-1','l1','ISO_8859-1:1987','ISO_8859-1','8859_1','iso-ir-100','latin1','cp819','ISO8859_1','IBM819','ISO_8859_1','IBM-819','csISOLatin1'],
+        'UTF-8':['UTF8','unicode-1-1-utf-8'],
+        'UTF-16':['UTF_16','utf16','unicode','UnicodeBig'],
+        'UTF-16BE':['X-UTF-16BE','UTF_16BE','ISO-10646-UCS-2','UnicodeBigUnmarked'],
+        'UTF-16LE':['UnicodeLittleUnmarked','UTF_16LE','X-UTF-16LE']};
+      Object.keys(standardCharsetAliases).forEach(function(name){[name].concat(standardCharsetAliases[name]).forEach(function(alias){charsetNames[alias.toLowerCase()]=name;});});
+      function charsetName(value){if(value===null)throw new Error('Charset 名称不能为 null');value=NativeString(value);if(!/^[a-zA-Z0-9][a-zA-Z0-9+._:-]*$/.test(value))throw new Error('Charset 名称语法无效');var name=charsetNames[value.toLowerCase()];if(!name)unsupported('Charset '+value);return name;}
+      var Charset={forName:function(value){return charsetObject(charsetName(value));},isSupported:function(value){charsetName(value);return true;},defaultCharset:function(){return charsetObject('UTF-8');},availableCharsets:function(){unsupported('Charset.availableCharsets');}};
+      var StandardCharsets={};Object.keys(standardCharsetAliases).forEach(function(name){StandardCharsets[name.replace(/-/g,'_')]=charsetObject(name);});
       function JavaString(value,a,b,c){
         var result='';
         if(value===null)throw new Error('Java String(null) 构造函数不明确');
@@ -101,6 +122,8 @@ enum ScriptJavaTypes {
       }
       var Signature={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Signature.getInstance Provider 重载');algorithm=NativeString(algorithm);return signatureObject(algorithm,call('createJavaSignature',[algorithm]));}};
       globalThis.__javaKeyObject=keyObject;globalThis.__javaSignatureObject=signatureObject;
+      globalThis.__javaCharsetName=function(value){return charsets.get(value);};
+      globalThis.__javaIsString=function(value){return typeof value==='string'||strings.has(value);};
       globalThis.__javaKeyMaterial=function(value,privateKey){var material=keys.get(value);if(!material)return undefined;if(material.privateKey!==privateKey)throw new Error('密钥类型不匹配');return __bytes(material.data.slice());};
       globalThis.__javaSignatureHandle=function(value){var id=signatureIDs.get(value);if(id===undefined)throw new Error('setSignature 需要 Java Signature 对象');return id;};
       function GCMParameterSpec(bits,value,offset,length){
@@ -151,6 +174,7 @@ enum ScriptJavaTypes {
         toString:function(value){if(value===null)throw new Error('Arrays.toString(null) 重载不明确');return '['+bytes(value).map(function(v){return (v<<24)>>24;}).join(', ')+']';}};
       function add(name,value){if(typeof value!=='function'){var methods=value;value=function(){throw new Error('Java 类没有可调用的公开构造函数：'+name);};Object.assign(value,methods);}classes[name]=value;Object.defineProperty(value,'__javaClass',{value:name});}
       add('java.lang.String',JavaString);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
+      add('java.nio.charset.Charset',Charset);add('java.nio.charset.StandardCharsets',StandardCharsets);
       add('javax.crypto.spec.IvParameterSpec',IvParameterSpec);add('javax.crypto.spec.GCMParameterSpec',GCMParameterSpec);
       add('javax.crypto.spec.DESKeySpec',DESKeySpec);add('javax.crypto.spec.DESedeKeySpec',DESedeKeySpec);add('javax.crypto.SecretKeyFactory',SecretKeyFactory);
       add('java.security.MessageDigest',MessageDigest);add('javax.crypto.Mac',Mac);

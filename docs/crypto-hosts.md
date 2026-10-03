@@ -12,9 +12,11 @@
 
 ECDSA 签名接入 Security，CryptoKit 用于从私钥标量恢复公钥点；支持 P-256／P-384／P-521、SHA1／224／256／384／512 with ECDSA 和 NONEwithECDSA。默认生成 P-256 临时密钥，不写入 Keychain；私钥导入 PKCS8，公钥导入 X509 SPKI。私钥／公钥 setter 各自修改对应密钥，不自动改写另一端。导出为固定 SunEC 参考执行器的 DER 编码；密钥对象提供 getEncoded／getAlgorithm／getFormat，取得的对象保存读取时的快照，每次 getEncoded 返回新字节数组。工厂对象另提供 getPrivateKeyBase64／getPublicKeyBase64。
 
-NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Cipher 的常用对称／分段／AAD、密钥工厂、Signature 与 MessageDigest／Mac 已按 [明确类桥范围](java-types.md) 接入；其余 Cipher／Signature 重载、参数／随机数／流对象、Charset 对象重载、ECIES／其他曲线、DSA／SM、MD5withRSA 和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
+NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Cipher 的常用对称／分段／AAD、密钥工厂、Signature 与 MessageDigest／Mac 已按 [明确类桥范围](java-types.md) 接入；其余 Cipher／Signature 重载、参数／随机数／流对象、其余 Charset 与 encoder／decoder、ECIES／其他曲线、DSA／SM、MD5withRSA 和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
 
 签名工厂的 getSignature 返回稳定的 Java Signature 实例，最初未初始化；setSignature 可替换或置 null，旧实例仍保留自己的状态。Hutool sign／verify 每次用工厂当前密钥重新初始化选中实例，完成后保留其签名／验签状态；不同工厂可以共享一个实例。取得的密钥快照可传给 Java initSign／initVerify／KeyFactory 或另一工厂的 Key setter。未知参数／证书／流重载仍显式报告边界。测试在固定 Rhino／Hutool 实际执行 19 项对象互操作；参考主机仅适配固定 Kotlin 子类的 DER setter，其余状态和密码运算由原 Hutool／JDK 执行，不能称为完整 Android 对象差分。
+
+sign／signHex 的 `(String, Charset)` 重载已接通 StandardCharsets 的 US-ASCII、ISO-8859-1、UTF-8、UTF-16、UTF-16BE、UTF-16LE。原版 37 项新增对照验证空／ASCII／中文与补充字符、六种编码及非法普通字符串参数，RSA 签名逐字节比较，ECDSA 交叉验签。ReaderCharset 与生产请求共用编码；ASCII 高位字节替换与 UTF-16 损坏代理对消耗范围沿用实测原 JDK 输出，Android 其他字符集仍单列。
 
 单次输入最多 1 MiB，一次 JS 最多 32 个对象、128 次宿主调用、16 MiB 参数总量，DER 最多 16 KiB。密钥、密文和原文不记入公共日志；参数／密文错误保持原因待确认，不能判定书源配置错误或网站失效。未知算法和未实现方法才归为明确兼容边界。
 
@@ -22,4 +24,4 @@ NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对�
 
 现代阅读回归运行生产 JS 对象、旧别名和两章解密。重新核对 JVM 向量使用 `python3 scripts/check-crypto-reference.py --download --java-home /absolute/path/to/jdk`；JAR 只在 `.tmp/crypto-reference/`，不进入 iOS。原生验证、生产 JS 回归、iPhone 构建与 Android／真机验收分别记录在 ROADMAP.md。
 
-签名桥的独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块及 JS 桥，复用完整阅读回归的 SignatureChecks；请求脚手架仅用于夹具的 UTF-8／ASCII 输入，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、19 项原签名对象互操作、密钥往返／快照、篡改、错误 DER／曲线／跨算法、原始摘要及对象／调用预算。RSA 默认临时密钥检查需要本机 Security 服务，不读写用户凭据。重新核对对象参考使用 `python3 scripts/check-java-types-reference.py --java-home /absolute/path/to/jdk --signature-objects`。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。
+签名桥的独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块、ReaderCharset 和 JS 桥，复用完整阅读回归的 SignatureChecks；请求构造仍是脚手架，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、56 项原签名／Charset 对象互操作、密钥往返／快照、篡改、错误 DER／曲线／跨算法、原始摘要及对象／调用预算。RSA 默认临时密钥检查需要本机 Security 服务，不读写用户凭据。重新核对对象参考使用 `python3 scripts/check-java-types-reference.py --java-home /absolute/path/to/jdk --signature-objects`。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。

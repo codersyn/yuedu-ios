@@ -56,7 +56,6 @@ enum SignatureChecks {
         for code in ["java.createSign('SHA256withECDSAinP1363Format')",
                      "java.createSign('SHA256withECDSA').setCertificate(null)",
                      "java.createSign('SHA256withECDSA').setParameter(null)",
-                     "java.createSign('SHA256withECDSA').sign('data','utf-8')",
                      "for(var i=0;i<33;i++)java.createSign('SHA256withECDSA');",
                      "var s=java.createSign('SHA256withECDSA');for(var i=0;i<128;i++)s.getPrivateKey();",
                      "var s=java.createSign('SHA256withECDSA');try{for(var i=0;i<128;i++)s.getSignature();}catch(e){}'cannot hide shared crypto budget';"] {

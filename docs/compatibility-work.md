@@ -31,6 +31,8 @@
 
 后续对象批次对照固定 Hutool Sign 字节码及实际执行，补齐 getSignature／setSignature 与现有 Java Signature 的互操作：读取返回稳定的同一对象，替换后旧对象保持独立，Hutool sign／verify 重新初始化被选中的签名器并共享其最终状态；Hutool 密钥快照能传给 Java initSign／initVerify／KeyFactory。验证替换算法、两个工厂共用签名器、失败后的状态、快照及对象／调用预算，不以仅返回元数据冒充完整签名器。未知参数／证书／流仍保留具体边界，生产两章动态头进入回归。
 
+下一字符集批次先补齐 Java Charset／StandardCharsets 的六种标准字符集与 forName／isSupported／默认值／元数据，接通 String 和 Sign 的 Charset 重载。先把 ReaderRequest 的纯字符编码方法无行为变化地拆出供生产和本机检查共同调用，消除旧 UTF-8／ASCII 脚手架的覆盖限制。固定 JVM 输出覆盖别名、空输入、Unicode、BOM、范围、坏字节和非法参数；只有与原输出一致的重载才能记入当前范围，其他 Java 字符集、encoder／decoder 和流保持明确边界。生产动态头使用 Charset 签名贯穿两章，必要回归和 iPhone 编译分别验收。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

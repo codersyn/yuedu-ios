@@ -295,8 +295,10 @@ final class ScriptCryptoSession {
                 guard let crypto = crypto as? ScriptRSA else { throw ScriptCryptoError.invalid }
                 output = name == "getEncryptBlockSize" ? crypto.encryptBlockSize : crypto.decryptBlockSize
             case "sign", "signHex", "verify":
-                guard args.count == (name == "verify" ? 3 : 2) else { throw ScriptCryptoError.invalid }
-                let data = try Self.data(args[1])
+                guard name == "verify" ? args.count == 3 : args.count == 2 || args.count == 3 else { throw ScriptCryptoError.invalid }
+                let charset = name != "verify" && args.count == 3 ? args[2] as? String : nil
+                if name != "verify", args.count == 3, charset == nil { throw ScriptCryptoError.invalid }
+                let data = try Self.data(args[1], charset: charset ?? "utf-8")
                 let signing = name != "verify"
                 let signature: ScriptJavaSignature?
                 if javaSignatures[id] != nil {
@@ -382,9 +384,10 @@ final class ScriptCryptoSession {
           obj.getSignature=function(){var value=__cryptoCall('rsa.getSignature',[id]);return value===null?null:__javaSignatureObject(value.algorithm,value.id);};
           obj.setSignature=function(value){__cryptoCall('rsa.setSignature',[id,value===null?null:__javaSignatureHandle(value)]);return obj;};
           ['sign','signHex'].forEach(function(name){obj[name]=function(data){
-            if(arguments.length===2)__cryptoCall('rsa.'+name+' 的 Charset/stream 重载',[id]);
-            if(arguments.length!==1)throw new Error('签名参数签名无效；Charset／流重载需要原宿主对象');
-            var v=__cryptoCall('rsa.'+name,[id,data]);return name==='sign'?__bytes(v):v;
+            var args=[id,data];
+            if(arguments.length===2){var encoding=__javaCharsetName(arguments[1]);if(!encoding||!__javaIsString(data))throw new Error('签名的 String／Charset 参数类型无效');args=[id,String(data),encoding];}
+            else if(arguments.length!==1)throw new Error('签名参数签名无效');
+            var v=__cryptoCall('rsa.'+name,args);return name==='sign'?__bytes(v):v;
           };});
           obj.verify=function(data,signature){if(arguments.length!==2)throw new Error('verify 需要两个参数');return __cryptoCall('rsa.verify',[id,data,signature]);};
         }else{

@@ -12,6 +12,7 @@
 |---|---|
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
 |java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
+|java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
 |javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的输入范围重载、getIV／getAlgorithm／getBlockSize／getOutputSize；GCM 128 位 tag 和 updateAAD；输出缓冲区、Provider、AlgorithmParameters、wrap／unwrap 与其他算法仍明确报缺口|
 |SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
 |DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／getKeySpec／translateKey|
@@ -32,11 +33,11 @@ Java Signature 工厂不生成默认密钥，未初始化不能 update／sign／
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 257 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。完整阅读回归复用同一组脚本，并增加 Java 类签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 337 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
 
 ```bash
 bash scripts/check-java-types-host.sh
 python3 scripts/check-java-types-reference.py --download --java-home /absolute/path/to/jdk
 ```
 
-第一个入口直接编译生产类桥、密码模块及实际 JSC，当前旧工具链可运行；其 ReaderRequest 脚手架仅实现夹具的 UTF-8／ASCII，不代替完整 ScriptRuntime 或生产字符集。第二个入口重跑原版输出，只下载固定开发测试依赖。完整阅读与 iPhone 编译使用现代工具链，状态见 ROADMAP.md；本机桥／JDK 参考通过不等于 Android 全应用、全部网站或 iOS 27 真机验收。
+第一个入口直接编译生产类桥、密码模块、ReaderCharset 和实际 JSC，当前旧工具链可运行；字符编码使用生产实现，请求构造仍是脚手架，不代替完整 ScriptRuntime。第二个入口重跑原版输出，只下载固定开发测试依赖。完整阅读与 iPhone 编译使用现代工具链，状态见 ROADMAP.md；本机桥／JDK 参考通过不等于 Android 全应用、全部网站或 iOS 27 真机验收。

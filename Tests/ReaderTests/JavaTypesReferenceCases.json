@@ -10689,5 +10689,723 @@
       "function",
       "function"
     ]
+  },
+  {
+    "id": "charset-metadata-US_ASCII",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;[String(c.name()),String(c.displayName()),String(c.toString()),c.isRegistered(),c.canEncode(),c.hashCode(),c.equals(C.forName(\"ASCII\")),c.equals('US-ASCII'),c.compareTo(C.forName(\"ASCII\")),C.isSupported(\"ASCII\"),String(C.defaultCharset().name())];",
+    "expected": [
+      "US-ASCII",
+      "US-ASCII",
+      "US-ASCII",
+      true,
+      true,
+      -185735358,
+      true,
+      false,
+      0,
+      true,
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-US_ASCII-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var t=new Packages.java.lang.String(\"\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [],
+      ""
+    ]
+  },
+  {
+    "id": "charset-roundtrip-US_ASCII-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var t=new Packages.java.lang.String(\"ASCII + /\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        65,
+        83,
+        67,
+        73,
+        73,
+        32,
+        43,
+        32,
+        47
+      ],
+      "ASCII + /"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-US_ASCII-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var t=new Packages.java.lang.String(\"中文🙂\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        63,
+        63,
+        63
+      ],
+      "???"
+    ]
+  },
+  {
+    "id": "charset-bad-bytes-US_ASCII-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"gEE=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�A"
+  },
+  {
+    "id": "charset-bad-bytes-US_ASCII-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"2ABB\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000A"
+  },
+  {
+    "id": "charset-bad-bytes-US_ASCII-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"//5BAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "��A\u0000"
+  },
+  {
+    "id": "charset-bad-bytes-US_ASCII-3",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"/v8AQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "��\u0000A"
+  },
+  {
+    "id": "charset-metadata-ISO_8859_1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;[String(c.name()),String(c.displayName()),String(c.toString()),c.isRegistered(),c.canEncode(),c.hashCode(),c.equals(C.forName(\"latin1\")),c.equals('ISO-8859-1'),c.compareTo(C.forName(\"latin1\")),C.isSupported(\"latin1\"),String(C.defaultCharset().name())];",
+    "expected": [
+      "ISO-8859-1",
+      "ISO-8859-1",
+      "ISO-8859-1",
+      true,
+      true,
+      2027158704,
+      true,
+      false,
+      0,
+      true,
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-ISO_8859_1-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var t=new Packages.java.lang.String(\"\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [],
+      ""
+    ]
+  },
+  {
+    "id": "charset-roundtrip-ISO_8859_1-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var t=new Packages.java.lang.String(\"ASCII + /\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        65,
+        83,
+        67,
+        73,
+        73,
+        32,
+        43,
+        32,
+        47
+      ],
+      "ASCII + /"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-ISO_8859_1-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var t=new Packages.java.lang.String(\"中文🙂\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        63,
+        63,
+        63
+      ],
+      "???"
+    ]
+  },
+  {
+    "id": "charset-bad-bytes-ISO_8859_1-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"gEE=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "A"
+  },
+  {
+    "id": "charset-bad-bytes-ISO_8859_1-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"2ABB\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø\u0000A"
+  },
+  {
+    "id": "charset-bad-bytes-ISO_8859_1-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"//5BAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "ÿþA\u0000"
+  },
+  {
+    "id": "charset-bad-bytes-ISO_8859_1-3",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"/v8AQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "þÿ\u0000A"
+  },
+  {
+    "id": "charset-metadata-UTF_8",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;[String(c.name()),String(c.displayName()),String(c.toString()),c.isRegistered(),c.canEncode(),c.hashCode(),c.equals(C.forName(\"UTF8\")),c.equals('UTF-8'),c.compareTo(C.forName(\"UTF8\")),C.isSupported(\"UTF8\"),String(C.defaultCharset().name())];",
+    "expected": [
+      "UTF-8",
+      "UTF-8",
+      "UTF-8",
+      true,
+      true,
+      81070450,
+      true,
+      false,
+      0,
+      true,
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_8-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var t=new Packages.java.lang.String(\"\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [],
+      ""
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_8-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var t=new Packages.java.lang.String(\"ASCII + /\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        65,
+        83,
+        67,
+        73,
+        73,
+        32,
+        43,
+        32,
+        47
+      ],
+      "ASCII + /"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_8-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var t=new Packages.java.lang.String(\"中文🙂\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        -28,
+        -72,
+        -83,
+        -26,
+        -106,
+        -121,
+        -16,
+        -97,
+        -103,
+        -126
+      ],
+      "中文🙂"
+    ]
+  },
+  {
+    "id": "charset-bad-bytes-UTF_8-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"gEE=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�A"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_8-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"2ABB\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000A"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_8-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"//5BAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "��A\u0000"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_8-3",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"/v8AQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "��\u0000A"
+  },
+  {
+    "id": "charset-metadata-UTF_16",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;[String(c.name()),String(c.displayName()),String(c.toString()),c.isRegistered(),c.canEncode(),c.hashCode(),c.equals(C.forName(\"unicode\")),c.equals('UTF-16'),c.compareTo(C.forName(\"unicode\")),C.isSupported(\"unicode\"),String(C.defaultCharset().name())];",
+    "expected": [
+      "UTF-16",
+      "UTF-16",
+      "UTF-16",
+      true,
+      true,
+      -1781783509,
+      true,
+      false,
+      0,
+      true,
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var t=new Packages.java.lang.String(\"\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [],
+      ""
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var t=new Packages.java.lang.String(\"ASCII + /\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        -2,
+        -1,
+        0,
+        65,
+        0,
+        83,
+        0,
+        67,
+        0,
+        73,
+        0,
+        73,
+        0,
+        32,
+        0,
+        43,
+        0,
+        32,
+        0,
+        47
+      ],
+      "ASCII + /"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var t=new Packages.java.lang.String(\"中文🙂\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        -2,
+        -1,
+        78,
+        45,
+        101,
+        -121,
+        -40,
+        61,
+        -34,
+        66
+      ],
+      "中文🙂"
+    ]
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"gEE=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "聁"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"2ABB\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"//5BAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "A"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16-3",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"/v8AQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "A"
+  },
+  {
+    "id": "charset-metadata-UTF_16BE",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;[String(c.name()),String(c.displayName()),String(c.toString()),c.isRegistered(),c.canEncode(),c.hashCode(),c.equals(C.forName(\"UnicodeBigUnmarked\")),c.equals('UTF-16BE'),c.compareTo(C.forName(\"UnicodeBigUnmarked\")),C.isSupported(\"UnicodeBigUnmarked\"),String(C.defaultCharset().name())];",
+    "expected": [
+      "UTF-16BE",
+      "UTF-16BE",
+      "UTF-16BE",
+      true,
+      true,
+      1398001070,
+      true,
+      false,
+      0,
+      true,
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16BE-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var t=new Packages.java.lang.String(\"\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [],
+      ""
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16BE-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var t=new Packages.java.lang.String(\"ASCII + /\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        0,
+        65,
+        0,
+        83,
+        0,
+        67,
+        0,
+        73,
+        0,
+        73,
+        0,
+        32,
+        0,
+        43,
+        0,
+        32,
+        0,
+        47
+      ],
+      "ASCII + /"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16BE-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var t=new Packages.java.lang.String(\"中文🙂\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        78,
+        45,
+        101,
+        -121,
+        -40,
+        61,
+        -34,
+        66
+      ],
+      "中文🙂"
+    ]
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16BE-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"gEE=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "聁"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16BE-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"2ABB\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16BE-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"//5BAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "￾䄀"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16BE-3",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"/v8AQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "﻿A"
+  },
+  {
+    "id": "charset-metadata-UTF_16LE",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;[String(c.name()),String(c.displayName()),String(c.toString()),c.isRegistered(),c.canEncode(),c.hashCode(),c.equals(C.forName(\"UnicodeLittleUnmarked\")),c.equals('UTF-16LE'),c.compareTo(C.forName(\"UnicodeLittleUnmarked\")),C.isSupported(\"UnicodeLittleUnmarked\"),String(C.defaultCharset().name())];",
+    "expected": [
+      "UTF-16LE",
+      "UTF-16LE",
+      "UTF-16LE",
+      true,
+      true,
+      1398001380,
+      true,
+      false,
+      0,
+      true,
+      "UTF-8"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16LE-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var t=new Packages.java.lang.String(\"\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [],
+      ""
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16LE-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var t=new Packages.java.lang.String(\"ASCII + /\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        65,
+        0,
+        83,
+        0,
+        67,
+        0,
+        73,
+        0,
+        73,
+        0,
+        32,
+        0,
+        43,
+        0,
+        32,
+        0,
+        47,
+        0
+      ],
+      "ASCII + /"
+    ]
+  },
+  {
+    "id": "charset-roundtrip-UTF_16LE-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var t=new Packages.java.lang.String(\"中文🙂\");var b=t.getBytes(c);[Array.prototype.slice.call(b),String(new Packages.java.lang.String(b,c))];",
+    "expected": [
+      [
+        45,
+        78,
+        -121,
+        101,
+        61,
+        -40,
+        66,
+        -34
+      ],
+      "中文🙂"
+    ]
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16LE-0",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"gEE=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "䆀"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16LE-1",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"2ABB\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø�"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16LE-2",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"//5BAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "﻿A"
+  },
+  {
+    "id": "charset-bad-bytes-UTF_16LE-3",
+    "code": "var C=Packages.java.nio.charset.Charset,S=Packages.java.nio.charset.StandardCharsets,c=S.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"/v8AQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "￾䄀"
+  },
+  {
+    "id": "charset-containment",
+    "code": "var S=Packages.java.nio.charset.StandardCharsets,a=[S.US_ASCII,S.ISO_8859_1,S.UTF_8,S.UTF_16,S.UTF_16BE,S.UTF_16LE];a.map(function(c){return a.map(function(d){return c.contains(d);});});",
+    "expected": [
+      [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    ]
+  },
+  {
+    "id": "charset-invalid-name",
+    "code": "var C=Packages.java.nio.charset.Charset;['',' a','UTF 8','@utf8',null].map(function(n){try{C.forName(n);return false;}catch(e){return true;}});",
+    "expected": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "charset-surrogate-US_ASCII-0",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"2AA=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000"
+  },
+  {
+    "id": "charset-surrogate-US_ASCII-1",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"2AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000\u0000A"
+  },
+  {
+    "id": "charset-surrogate-US_ASCII-2",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"3AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000\u0000A"
+  },
+  {
+    "id": "charset-surrogate-US_ASCII-3",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADYANwA\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000�\u0000�\u0000"
+  },
+  {
+    "id": "charset-surrogate-US_ASCII-4",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.US_ASCII;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADcAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000�\u0000"
+  },
+  {
+    "id": "charset-surrogate-ISO_8859_1-0",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"2AA=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø\u0000"
+  },
+  {
+    "id": "charset-surrogate-ISO_8859_1-1",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"2AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø\u0000\u0000A"
+  },
+  {
+    "id": "charset-surrogate-ISO_8859_1-2",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"3AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ü\u0000\u0000A"
+  },
+  {
+    "id": "charset-surrogate-ISO_8859_1-3",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADYANwA\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø\u0000Ø\u0000Ü\u0000"
+  },
+  {
+    "id": "charset-surrogate-ISO_8859_1-4",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.ISO_8859_1;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADcAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø\u0000Ü\u0000"
+  },
+  {
+    "id": "charset-surrogate-UTF_8-0",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"2AA=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000"
+  },
+  {
+    "id": "charset-surrogate-UTF_8-1",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"2AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000\u0000A"
+  },
+  {
+    "id": "charset-surrogate-UTF_8-2",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"3AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000\u0000A"
+  },
+  {
+    "id": "charset-surrogate-UTF_8-3",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADYANwA\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000�\u0000�\u0000"
+  },
+  {
+    "id": "charset-surrogate-UTF_8-4",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_8;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADcAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�\u0000�\u0000"
+  },
+  {
+    "id": "charset-surrogate-UTF_16-0",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"2AA=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�"
+  },
+  {
+    "id": "charset-surrogate-UTF_16-1",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"2AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�"
+  },
+  {
+    "id": "charset-surrogate-UTF_16-2",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"3AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�A"
+  },
+  {
+    "id": "charset-surrogate-UTF_16-3",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADYANwA\");String(new Packages.java.lang.String(b,c));",
+    "expected": "��"
+  },
+  {
+    "id": "charset-surrogate-UTF_16-4",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADcAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "𐀀"
+  },
+  {
+    "id": "charset-surrogate-UTF_16BE-0",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"2AA=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�"
+  },
+  {
+    "id": "charset-surrogate-UTF_16BE-1",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"2AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�"
+  },
+  {
+    "id": "charset-surrogate-UTF_16BE-2",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"3AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "�A"
+  },
+  {
+    "id": "charset-surrogate-UTF_16BE-3",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADYANwA\");String(new Packages.java.lang.String(b,c));",
+    "expected": "��"
+  },
+  {
+    "id": "charset-surrogate-UTF_16BE-4",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16BE;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADcAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "𐀀"
+  },
+  {
+    "id": "charset-surrogate-UTF_16LE-0",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"2AA=\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø"
+  },
+  {
+    "id": "charset-surrogate-UTF_16LE-1",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"2AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ø䄀"
+  },
+  {
+    "id": "charset-surrogate-UTF_16LE-2",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"3AAAQQ==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "Ü䄀"
+  },
+  {
+    "id": "charset-surrogate-UTF_16LE-3",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADYANwA\");String(new Packages.java.lang.String(b,c));",
+    "expected": "ØØÜ"
+  },
+  {
+    "id": "charset-surrogate-UTF_16LE-4",
+    "code": "var c=Packages.java.nio.charset.StandardCharsets.UTF_16LE;var b=Packages.java.util.Base64.getDecoder().decode(\"2ADcAA==\");String(new Packages.java.lang.String(b,c));",
+    "expected": "ØÜ"
   }
 ]

@@ -3,23 +3,17 @@ import Foundation
 import JavaScriptCore
 
 // The host check isolates production crypto code from SwiftSoup and the complete reader runtime.
-// Its request scaffold supports only the UTF-8 / ASCII inputs used by host fixtures.
+// Request construction is scaffolded; text encoding uses the production codec.
 enum ReaderError: Error { case unsupported(String), configuration(String), encoding }
 enum ReaderRequest {
     static func encoding(_ name: String) throws -> String.Encoding {
-        switch name.lowercased() {
-        case "utf-8", "utf8": return .utf8
-        case "us-ascii", "ascii": return .ascii
-        default: throw ReaderError.unsupported("Host fixture charset")
-        }
+        try ReaderCharset.encoding(name)
     }
     static func encoded(_ text: String, charset: String) throws -> Data {
-        if try encoding(charset) == .ascii { return Data(text.utf16.map { $0 <= 127 ? UInt8($0) : 63 }) }
-        return Data(text.utf8)
+        try ReaderCharset.encoded(text, charset: charset)
     }
     static func decoded(_ data: Data, charset: String) throws -> String? {
-        if try encoding(charset) == .ascii { return String(decoding: data.map { $0 <= 127 ? $0 : 63 }, as: UTF8.self) }
-        return String(data: data, encoding: .utf8)
+        try ReaderCharset.decoded(data, charset: charset)
     }
 }
 
@@ -79,7 +73,7 @@ enum ReaderRequest {
             return result?.toObject()
         }
         try JSONSerialization.data(withJSONObject: output).write(to: URL(fileURLWithPath: CommandLine.arguments[1]), options: .atomic)
-        print("PASS native/JSC crypto bridge: 54 original ECDSA cases, 6 generated-key cases, 19 original signature-object cases and failure/budget paths")
+        print("PASS native/JSC crypto bridge: 54 original ECDSA cases, 6 generated-key cases, 56 original signature/Charset object cases and failure/budget paths")
     }
 }
 #endif

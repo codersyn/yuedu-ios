@@ -5,7 +5,7 @@ output="$PWD/.tmp/signature-host-checks"
 mkdir -p "$output/module-cache"
 xcrun swiftc -swift-version 5 -parse-as-library -D CRYPTO_HOST_CHECK \
     -module-cache-path "$output/module-cache" \
-    Sources/LegadoReader/ScriptBytes.swift Sources/LegadoReader/ScriptCodecs.swift \
+    Sources/LegadoReader/ReaderCharset.swift Sources/LegadoReader/ScriptBytes.swift Sources/LegadoReader/ScriptCodecs.swift \
     Sources/LegadoReader/ScriptUtilities.swift Sources/LegadoReader/ScriptDigests.swift \
     Sources/LegadoReader/ScriptCrypto.swift Sources/LegadoReader/ScriptJavaCipher.swift Sources/LegadoReader/ScriptJavaDigest.swift Sources/LegadoReader/ScriptJavaSignature.swift Sources/LegadoReader/ScriptRSA.swift \
     Sources/LegadoReader/ScriptECSign.swift Sources/LegadoReader/ScriptJavaTypes.swift Sources/LegadoReader/ScriptJavaTypesSession.swift Tests/ReaderTests/SignatureChecks.swift \

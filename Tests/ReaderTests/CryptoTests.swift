@@ -95,6 +95,13 @@ extension ReaderTests {
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let passed = await SourceValidator.check(source, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
         try check(passed.outcome == .samplePassed, "actual object decrypts two distinct chapters in production validation")
+        fields["header"] = """
+        @js:var signer=source.createSign('SHA256withECDSA').setPrivateKey(java.hexDecodeToByteArray('\(privateHex)'));
+        JSON.stringify({'X-Fixture-Signature':signer.signHex('自产请求签名',Packages.java.nio.charset.StandardCharsets.UTF_8)});
+        """
+        let charsetSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let charsetPassed = await SourceValidator.check(charsetSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(charsetPassed.outcome == .samplePassed, "original Charset signing overload authenticates search through two chapters")
         fields["ruleContent"] = ["content":"""
         $.cipher@js:var imports=new JavaImporter();imports.importPackage(Packages.java.lang,Packages.javax.crypto,Packages.javax.crypto.spec,Packages.android.util);
         with(imports){var c=Cipher.getInstance('AES/CBC/PKCS5Padding');
@@ -140,6 +147,6 @@ extension ReaderTests {
             throw NSError(domain: "Java library swallowed native budget", code: 1)
         } catch ReaderError.unsupported { }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 19 original signature-object cases, metadata, immutable snapshots and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset object cases, metadata, immutable snapshots and failure/budget paths through production JS")
     }
 }
