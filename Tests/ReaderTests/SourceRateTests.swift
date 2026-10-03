@@ -99,9 +99,9 @@ extension ReaderTests {
         let failureSource = try source(parallelFields)
         let failed = await SourceValidator.check(failureSource, keyword: "书", fetch: { _ in throw URLError(.cannotConnectToHost) })
         try check(failed.outcome == .network && SourceRateLimiter.shared.snapshot(key: failureSource.sourceURL)?.frequency == 0, "Network failure releases its source ticket without changing the diagnosis")
-        let retry = BookReader(source: failureSource) { request in
+        let retry = BookReader(source: failureSource, fetch: { request in
             ReaderPage(html: #"{"books":[{"name":"限流书","url":"/book"}]}"#, url: request.url!)
-        }
+        })
         let retryBooks = try await retry.search("书")
         try check(retryBooks.count == 1, "Source can be retried after a failed request")
         fields["bookSourceUrl"] = "https://rate-budget.invalid"; fields["concurrentRate"] = "60000"
@@ -116,7 +116,7 @@ extension ReaderTests {
             do {
                 _ = try ScriptRuntime.evaluate("try{java.ajax('/one');java.ajax('/two');}catch(e){}'fallback';", network: bounded)
                 throw NSError(domain: "caught rate budget was hidden", code: 1)
-            } catch ScriptRuntime.ScriptError.unsupported { }
+            } catch ReaderError.unsupported { }
             do {
                 _ = try ScriptRuntime.evaluate("java.ajax('/three');while(true){}", network: network)
                 throw NSError(domain: "rate wait weakened CPU termination", code: 1)
