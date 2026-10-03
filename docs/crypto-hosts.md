@@ -14,10 +14,12 @@ ECDSA 签名接入 Security，CryptoKit 用于从私钥标量恢复公钥点；�
 
 NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Cipher 的常用对称／分段／AAD、密钥工厂、Signature 与 MessageDigest／Mac 已按 [明确类桥范围](java-types.md) 接入；其余 Cipher／Signature 重载、参数／随机数／流对象、Charset 对象重载、ECIES／其他曲线、DSA／SM、MD5withRSA 和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
 
+签名工厂的 getSignature 返回稳定的 Java Signature 实例，最初未初始化；setSignature 可替换或置 null，旧实例仍保留自己的状态。Hutool sign／verify 每次用工厂当前密钥重新初始化选中实例，完成后保留其签名／验签状态；不同工厂可以共享一个实例。取得的密钥快照可传给 Java initSign／initVerify／KeyFactory 或另一工厂的 Key setter。未知参数／证书／流重载仍显式报告边界。测试在固定 Rhino／Hutool 实际执行 19 项对象互操作；参考主机仅适配固定 Kotlin 子类的 DER setter，其余状态和密码运算由原 Hutool／JDK 执行，不能称为完整 Android 对象差分。
+
 单次输入最多 1 MiB，一次 JS 最多 32 个对象、128 次宿主调用、16 MiB 参数总量，DER 最多 16 KiB。密钥、密文和原文不记入公共日志；参数／密文错误保持原因待确认，不能判定书源配置错误或网站失效。未知算法和未实现方法才归为明确兼容边界。
 
 参考执行器运行校验和固定的 Hutool JAR，180 项覆盖四种算法、五种模式、三种填充与空／块／Unicode 输入，包括 8 项非对齐失败；另有原 RSA 双向密文与 SHA256 签名，以及三种曲线、六种签名算法、空／ASCII／中文输入的 54 项 ECDSA 向量。ECDSA 签名包含随机数，只比较交叉验签，不要求重新生成逐字节相同的签名。SunJCE 拒绝 Hutool 将完整 transformation 放在 AES／Blowfish SecretKey 算法名中的行为，参考向量显式使用算法名密钥，保留这一差异。这是实际 Hutool 密码运算对照，不能称为 Android 密钥工厂或全对象差分。所有测试密钥为自产数据，不是用户凭据。
 
 现代阅读回归运行生产 JS 对象、旧别名和两章解密。重新核对 JVM 向量使用 `python3 scripts/check-crypto-reference.py --download --java-home /absolute/path/to/jdk`；JAR 只在 `.tmp/crypto-reference/`，不进入 iOS。原生验证、生产 JS 回归、iPhone 构建与 Android／真机验收分别记录在 ROADMAP.md。
 
-签名桥的独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块及 JS 桥，复用完整阅读回归的 SignatureChecks；请求脚手架仅用于夹具的 UTF-8 输入，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、密钥往返／快照、篡改、错误 DER／曲线／跨算法、原始摘要及对象／调用预算。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。JVM 核对工厂默认曲线、密钥导入、签名结果及失败行为；实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。
+签名桥的独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块及 JS 桥，复用完整阅读回归的 SignatureChecks；请求脚手架仅用于夹具的 UTF-8／ASCII 输入，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、19 项原签名对象互操作、密钥往返／快照、篡改、错误 DER／曲线／跨算法、原始摘要及对象／调用预算。RSA 默认临时密钥检查需要本机 Security 服务，不读写用户凭据。重新核对对象参考使用 `python3 scripts/check-java-types-reference.py --java-home /absolute/path/to/jdk --signature-objects`。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。

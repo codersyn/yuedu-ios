@@ -2,10 +2,12 @@ import Foundation
 
 /// JCA signatures begin without keys; Hutool factories keep their original defaults.
 final class ScriptJavaSignature {
+    let algorithm: String
     private let crypto: ScriptAsymmetricObject
     private var state = 0
     private var message = Data()
     init(_ algorithm: String) throws {
+        self.algorithm = algorithm
         if algorithm.uppercased().hasSuffix("WITHECDSA") { crypto = try ScriptECSign(algorithm, generateKeys: false) }
         else { crypto = try ScriptRSA(algorithm, signature: true, generateKeys: false) }
     }

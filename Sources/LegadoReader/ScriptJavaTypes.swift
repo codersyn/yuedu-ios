@@ -5,6 +5,7 @@ enum ScriptJavaTypes {
     static let javascript = #"""
     (function(){
       var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
+      var signatureObjects=new Map(),signatureIDs=new WeakMap();
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -81,20 +82,27 @@ enum ScriptJavaTypes {
       var Mac={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Mac.getInstance Provider 重载');algorithm=NativeString(algorithm);return digestObject(algorithm,true,call('createDigest',[algorithm,true]));}};
       function encodedSpec(format,privateKey){return function(value){if(arguments.length!==1)unsupported('EncodedKeySpec 构造重载');var data=bytes(value).slice(),object={getEncoded:function(){return __bytes(data.slice());},getFormat:function(){return format;}};encodedSpecs.set(object,{data:data,privateKey:privateKey});return object;};}
       var PKCS8EncodedKeySpec=encodedSpec('PKCS#8',true),X509EncodedKeySpec=encodedSpec('X.509',false);
+      function keyObject(data,name,privateKey){data=bytes(data).slice();var object={getEncoded:function(){return __bytes(data.slice());},getAlgorithm:function(){return name;},getFormat:function(){return privateKey?'PKCS#8':'X.509';}};keys.set(object,{data:data,algorithm:name,privateKey:privateKey});return object;}
       var KeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('KeyFactory.getInstance Provider 重载');algorithm=NativeString(algorithm);var name=algorithm.toUpperCase();if(name!=='RSA'&&name!=='EC')unsupported('KeyFactory '+algorithm);
-        function generate(spec,privateKey){var value=encodedSpecs.get(spec);if(!value||value.privateKey!==privateKey)throw new Error('KeyFactory KeySpec 不匹配');var data=call('javaKey',[name,value.data,privateKey]),object={getEncoded:function(){return __bytes(data.slice());},getAlgorithm:function(){return name;},getFormat:function(){return privateKey?'PKCS#8':'X.509';}};keys.set(object,{data:data,algorithm:name,privateKey:privateKey});return object;}
+        function generate(spec,privateKey){var value=encodedSpecs.get(spec);if(!value||value.privateKey!==privateKey)throw new Error('KeyFactory KeySpec 不匹配');return keyObject(call('javaKey',[name,value.data,privateKey]),name,privateKey);}
         return {getAlgorithm:function(){return algorithm;},generatePrivate:function(spec){return generate(spec,true);},generatePublic:function(spec){return generate(spec,false);},getProvider:function(){unsupported('KeyFactory.getProvider');},
           getKeySpec:function(key,type){var value=keys.get(key);if(!value||value.algorithm!==name)throw new Error('KeyFactory Key 不匹配');if(type!==(value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec))unsupported('KeyFactory.getKeySpec 类型');return type(__bytes(value.data));},
           translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm!==name||typeof value.privateKey!=='boolean')throw new Error('KeyFactory Key 不匹配');return generate((value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec)(__bytes(value.data)),value.privateKey);}};
       }};
-      var Signature={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Signature.getInstance Provider 重载');algorithm=NativeString(algorithm);var id=call('createJavaSignature',[algorithm]);
+      function signatureObject(algorithm,id){
+        if(signatureObjects.has(id))return signatureObjects.get(id);
         function init(key,signing){var material=keys.get(key);if(!material||material.privateKey!==signing)throw new Error('Signature 密钥类型不匹配');call('signature.init',[id,material.data,material.algorithm,signing]);}
-        return {getAlgorithm:function(){return algorithm;},initSign:function(key){if(arguments.length!==1)unsupported('Signature.initSign SecureRandom');init(key,true);},initVerify:function(key){if(arguments.length!==1)unsupported('Signature.initVerify Certificate');init(key,false);},
+        var object={getAlgorithm:function(){return algorithm;},initSign:function(key){if(arguments.length!==1)unsupported('Signature.initSign SecureRandom');init(key,true);},initVerify:function(key){if(arguments.length!==1)unsupported('Signature.initVerify Certificate');init(key,false);},
           update:function(value,offset,length){var data;if(arguments.length===1&&typeof value==='number'){value=integer(value);if(value<-128||value>127)throw new Error('Java byte 参数越界');data=__bytes([value]);}else if(arguments.length===1)data=bytes(value);else if(arguments.length===3)data=slice(value,offset,length);else unsupported('Signature.update ByteBuffer');call('signature.update',[id,data]);},
           sign:function(target,offset,length){if(arguments.length===0)return __bytes(call('signature.sign',[id]));if(arguments.length!==3)unsupported('Signature.sign 重载');target=bytes(target);offset=integer(offset);length=integer(length);if(offset<0||length<0||offset>target.length-length)throw new Error('Signature 输出缓冲区范围无效');var result=call('signature.sign',[id]);if(result.length>length)throw new Error('Signature 输出缓冲区不足');for(var i=0;i<result.length;i++)target[offset+i]=result[i];return result.length;},
           verify:function(value,offset,length){var data=arguments.length===1?bytes(value):arguments.length===3?slice(value,offset,length):null;if(!data)unsupported('Signature.verify 重载');return call('signature.verify',[id,data]);},
           getProvider:function(){unsupported('Signature.getProvider');},setParameter:function(){unsupported('Signature.setParameter');},getParameters:function(){unsupported('Signature.getParameters');},getParameter:function(){unsupported('Signature.getParameter');},clone:function(){unsupported('Signature.clone');}};
-      }};
+        signatureIDs.set(object,id);signatureObjects.set(id,object);return object;
+      }
+      var Signature={getInstance:function(algorithm){if(arguments.length!==1)unsupported('Signature.getInstance Provider 重载');algorithm=NativeString(algorithm);return signatureObject(algorithm,call('createJavaSignature',[algorithm]));}};
+      globalThis.__javaKeyObject=keyObject;globalThis.__javaSignatureObject=signatureObject;
+      globalThis.__javaKeyMaterial=function(value,privateKey){var material=keys.get(value);if(!material)return undefined;if(material.privateKey!==privateKey)throw new Error('密钥类型不匹配');return __bytes(material.data.slice());};
+      globalThis.__javaSignatureHandle=function(value){var id=signatureIDs.get(value);if(id===undefined)throw new Error('setSignature 需要 Java Signature 对象');return id;};
       function GCMParameterSpec(bits,value,offset,length){
         bits=integer(bits);if(bits<0)throw new Error('GCM tag 长度无效');
         var data=arguments.length===2?bytes(value).slice():slice(value,offset,length);

@@ -54,13 +54,23 @@ enum SignatureChecks {
             }
         }
         for code in ["java.createSign('SHA256withECDSAinP1363Format')",
-                     "java.createSign('SHA256withECDSA').getSignature()",
+                     "java.createSign('SHA256withECDSA').setCertificate(null)",
                      "java.createSign('SHA256withECDSA').setParameter(null)",
                      "java.createSign('SHA256withECDSA').sign('data','utf-8')",
                      "for(var i=0;i<33;i++)java.createSign('SHA256withECDSA');",
-                     "var s=java.createSign('SHA256withECDSA');for(var i=0;i<128;i++)s.getPrivateKey();"] {
+                     "var s=java.createSign('SHA256withECDSA');for(var i=0;i<128;i++)s.getPrivateKey();",
+                     "var s=java.createSign('SHA256withECDSA');try{for(var i=0;i<128;i++)s.getSignature();}catch(e){}'cannot hide shared crypto budget';"] {
             do { _ = try evaluate(code, [:]); throw NSError(domain: "unsupported algorithm / object budget accepted", code: 1) }
             catch ReaderError.unsupported { }
+        }
+        let objects = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SignatureObjectCases.json"))) as! [[String: Any]]
+        for item in objects {
+            let result: Any?
+            do { result = try evaluate(item["code"] as! String, [:]) }
+            catch { throw NSError(domain: "SignatureObjectChecks: " + (item["id"] as! String) + ": " + String(describing: error), code: 1) }
+            let actual = try JSONSerialization.data(withJSONObject: result ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
+            let expected = try JSONSerialization.data(withJSONObject: item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
+            try require(actual == expected, "original Hutool/Java Signature object: " + (item["id"] as! String))
         }
         for setter in ["setPrivateKey", "setPublicKey"] {
             for value in ["[0,1,2]", "'not DER or implicit Base64'", "java.hexDecodeToByteArray(rsaKey)"] {

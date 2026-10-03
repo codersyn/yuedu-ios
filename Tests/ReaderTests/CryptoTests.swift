@@ -71,7 +71,9 @@ extension ReaderTests {
             "ruleContent":["content":"$.cipher@js:java.createSymmetricCrypto('AES/CBC/PKCS5Padding','0123456789abcdef','abcdef0123456789').decryptStr(result)"]]
         fields["header"] = """
         @js:var signer=source.createSign('SHA256withECDSA').setPrivateKey(java.hexDecodeToByteArray('\(privateHex)'));
-        JSON.stringify({'X-Fixture-Signature':signer.signHex('自产请求签名')});
+        signer.setSignature(Packages.java.security.Signature.getInstance('SHA256withECDSA'));
+        var signature=signer.getSignature();signature.initSign(signer.getPrivateKey());signature.update(java.strToBytes('自产请求签名'));
+        JSON.stringify({'X-Fixture-Signature':signature.sign().map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join('')});
         """
         let fetch: BookReader.Fetch = { request in
             let verifier = try ScriptECSign("SHA256withECDSA")
@@ -122,10 +124,10 @@ extension ReaderTests {
         let badSignature = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let signatureFailure = await SourceValidator.check(badSignature, keyword:"加密书",fetch:fetch)
         try check(signatureFailure.outcome == .uncertain && signatureFailure.stage.contains("正文"), "malformed signature stays uncertain at the observed content stage")
-        fields["ruleContent"] = ["content":"@js:java.createSign('SHA256withECDSA').getSignature()"]
+        fields["ruleContent"] = ["content":"@js:java.createSign('SHA256withECDSA').setCertificate(null)"]
         let unavailable = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let boundary = await SourceValidator.check(unavailable, keyword:"加密书",fetch:fetch)
-        try check(boundary.outcome == .compatibility && boundary.stage.contains("正文") && boundary.detail.contains("getSignature"),
+        try check(boundary.outcome == .compatibility && boundary.stage.contains("正文") && boundary.detail.contains("setCertificate"),
                   "known unavailable Signature object is an explicit engine boundary, never a dead website")
         print("PASS signed production search/detail/toc/two-chapter requests and distinct ciphertext/signature/host failure categories")
     }
@@ -138,6 +140,6 @@ extension ReaderTests {
             throw NSError(domain: "Java library swallowed native budget", code: 1)
         } catch ReaderError.unsupported { }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, metadata, immutable snapshots and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 19 original signature-object cases, metadata, immutable snapshots and failure/budget paths through production JS")
     }
 }

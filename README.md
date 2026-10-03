@@ -12,6 +12,8 @@
 
 摘要／HMAC 提供原字符串签名的 `digestHex`、`digestBase64Str`、`HMacHex`、`HMacBase64`，支持 MD5、SHA1、SHA224、SHA256、SHA384、SHA512 及对应 Hmac 算法；输出为小写十六进制或无换行 Base64。对称加密对象、RSA／ECDSA 签名对象及 AES／DES／3DES 旧接口已接入系统实现；ECDSA 覆盖 P-256／P-384／P-521、五种 SHA 与 NONE 签名。密钥提供 DER／Base64 读取、算法／格式及读取快照；范围、历史参数差异及具体边界见 [加密宿主](docs/crypto-hosts.md)。
 
+签名工厂支持 getSignature／setSignature，与 Java Signature 的分段更新、签名、验签共享实际状态；密钥快照可用于 Java 签名初始化、KeyFactory 和另一工厂。普通密码异常可由书源处理，明确宿主缺口及密码／编码调用预算不能通过 catch 或结果转换绕过。
+
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。
 
 `Packages`／`JavaImporter` 的常用 Java 字符串、密码、密钥工厂、签名、Base64、字节数组、摘要和 Mac 类已接入有界原生桥；支持书源常见的 `with(imports)` 分段加解密与签名路径，全局 JS String 保持原样。类与重载范围、原版参考及独立检查入口见 [Java／Android 类桥](docs/java-types.md)。未知类明确报兼容边界，不能用类名存在证明完整 Java／Rhino 等价。

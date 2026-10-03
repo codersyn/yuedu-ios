@@ -160,6 +160,7 @@ final class ScriptCryptoSession {
     private var nextID = 0
     private var digests: [Int: ScriptJavaDigest] = [:]
     private var javaSignatures: [Int: ScriptJavaSignature] = [:]
+    private var signatureHandles: [Int: Int] = [:]
     private var calls = 0
     private var bytes = 0
     static func data(_ value: Any, charset: String = "utf-8", ciphertext: Bool = false) throws -> Data {
@@ -259,11 +260,27 @@ final class ScriptCryptoSession {
             if method == "createSign" && algorithm.uppercased().hasSuffix("WITHECDSA") {
                 crypto = try ScriptECSign(algorithm)
             } else { crypto = try ScriptRSA(algorithm, signature: method == "createSign") }
-            nextID += 1; asymmetric[nextID] = crypto; output = nextID
+            let signature = method == "createSign" ? try ScriptJavaSignature(algorithm) : nil
+            nextID += 1; asymmetric[nextID] = crypto
+            if let signature { javaSignatures[nextID] = signature; signatureHandles[nextID] = nextID }
+            output = nextID
         } else if method.hasPrefix("rsa.") {
             guard let id = args.first as? Int, let crypto = asymmetric[id] else { throw ScriptCryptoError.invalid }
             let name = String(method.dropFirst(4))
             switch name {
+            case "getSignature":
+                guard javaSignatures[id] != nil else { throw ScriptCryptoError.invalid }
+                if let handle = signatureHandles[id], let signature = javaSignatures[handle] {
+                    output = ["id": handle, "algorithm": signature.algorithm]
+                } else { output = NSNull() }
+            case "setSignature":
+                guard javaSignatures[id] != nil, args.count == 2 else { throw ScriptCryptoError.invalid }
+                if args[1] is NSNull { signatureHandles.removeValue(forKey: id) }
+                else {
+                    guard let handle = args[1] as? Int, javaSignatures[handle] != nil else { throw ScriptCryptoError.invalid }
+                    signatureHandles[id] = handle
+                }
+                output = NSNull()
             case "setPrivateKey", "setPublicKey":
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 try crypto.setKey(Self.data(args[1]), privateKey: name == "setPrivateKey"); output = NSNull()
@@ -280,10 +297,17 @@ final class ScriptCryptoSession {
             case "sign", "signHex", "verify":
                 guard args.count == (name == "verify" ? 3 : 2) else { throw ScriptCryptoError.invalid }
                 let data = try Self.data(args[1])
-                if name == "verify" { output = try crypto.verify(data, signature: Self.data(args[2])) }
+                let signing = name != "verify"
+                let signature: ScriptJavaSignature?
+                if javaSignatures[id] != nil {
+                    guard let handle = signatureHandles[id], let selected = javaSignatures[handle] else { throw ScriptCryptoError.invalid }
+                    try selected.initialize(crypto.encoded(privateKey: signing), algorithm: crypto.keyAlgorithm, signing: signing)
+                    try selected.update(data); signature = selected
+                } else { signature = nil }
+                if name == "verify" { output = try signature?.verify(Self.data(args[2])) ?? crypto.verify(data, signature: Self.data(args[2])) }
                 else {
-                    let signature = try crypto.sign(data)
-                    output = name == "signHex" ? ScriptUtilities.hex(signature) as Any : Self.signed(signature) as Any
+                    let signed = try signature?.sign() ?? crypto.sign(data)
+                    output = name == "signHex" ? ScriptUtilities.hex(signed) as Any : Self.signed(signed) as Any
                 }
             case "encrypt", "encryptHex", "encryptBase64", "decrypt", "decryptStr":
                 guard let crypto = crypto as? ScriptRSA, args.count == 3, args[2] is Bool || args[2] is NSNull else { throw ScriptCryptoError.invalid }
@@ -341,17 +365,22 @@ final class ScriptCryptoSession {
       java[factory]=function(algorithm){
         if(arguments.length!==1 || typeof algorithm!=='string')throw new Error('加密对象工厂参数签名无效');
         var id=__cryptoCall(factory,[algorithm]),obj={};
-        ['setPrivateKey','setPublicKey'].forEach(function(name){obj[name]=function(value){__cryptoCall('rsa.'+name,[id,value]);return obj;};});
+        ['setPrivateKey','setPublicKey'].forEach(function(name){obj[name]=function(value){
+          var encoded=__javaKeyMaterial(value,name==='setPrivateKey');
+          __cryptoCall('rsa.'+name,[id,encoded===undefined?value:encoded]);return obj;
+        };});
         ['getPrivateKey','getPublicKey'].forEach(function(name){obj[name]=function(){
           var encoded=__bytes(__cryptoCall('rsa.'+name,[id])),algorithm=__cryptoCall('rsa.getKeyAlgorithm',[id]);
-          return {getEncoded:function(){return __bytes(encoded.slice());},getAlgorithm:function(){return algorithm;},getFormat:function(){return name==='getPrivateKey'?'PKCS#8':'X.509';}};
+          return __javaKeyObject(encoded,algorithm,name==='getPrivateKey');
         };});
         ['getPrivateKeyBase64','getPublicKeyBase64'].forEach(function(name){obj[name]=function(){return __cryptoCall('rsa.'+name,[id]);};});
         // These methods exist in the pinned Hutool objects; invoking an unavailable object API
         // must expose an engine boundary instead of an undefined-method error.
-        var unavailable=factory==='createSign'?['setParameter','getSignature','setSignature','setCertificate','init','initKeys','setKey']:['getCipher','getAlgorithmParameterSpec','setAlgorithmParameterSpec','setRandom','init','initKeys','setKey'];
+        var unavailable=factory==='createSign'?['setParameter','setCertificate','init','initKeys','setKey']:['getCipher','getAlgorithmParameterSpec','setAlgorithmParameterSpec','setRandom','init','initKeys','setKey'];
         unavailable.forEach(function(name){obj[name]=function(){__cryptoCall('rsa.'+name,[id]);};});
         if(factory==='createSign'){
+          obj.getSignature=function(){var value=__cryptoCall('rsa.getSignature',[id]);return value===null?null:__javaSignatureObject(value.algorithm,value.id);};
+          obj.setSignature=function(value){__cryptoCall('rsa.setSignature',[id,value===null?null:__javaSignatureHandle(value)]);return obj;};
           ['sign','signHex'].forEach(function(name){obj[name]=function(data){
             if(arguments.length===2)__cryptoCall('rsa.'+name+' 的 Charset/stream 重载',[id]);
             if(arguments.length!==1)throw new Error('签名参数签名无效；Charset／流重载需要原宿主对象');

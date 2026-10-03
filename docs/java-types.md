@@ -22,7 +22,9 @@
 |KeyFactory／PKCS8EncodedKeySpec／X509EncodedKeySpec|RSA／EC 的 DER 导入与算法／格式／字节快照、generatePrivate／generatePublic、getKeySpec／translateKey；未知算法、其他 KeySpec／Provider 仍未实现|
 |java.security.Signature|RSA／ECDSA 的五种 SHA 与 NONE，未初始化错误、initSign／initVerify、单字节／范围 update、sign／verify 及输出缓冲区；参数／Provider／ByteBuffer／clone 等仍未实现|
 
-Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。Java RPC 的宿主缺口和原生预算保留首个边界错误，在库、主脚本及返回值转换后检查，catch／返回 null／toJSON 捕获不能恢复成功；此修复不改变人工网页取消的既有可捕获行为。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
+Hutool Sign 的 getSignature／setSignature 与上述 Signature 类共用实例；Hutool 的密钥快照可直接用于 Java 签名初始化和 KeyFactory，也可传给另一工厂的 Key setter。对象共享、替换和状态依据见 [签名对象对照](crypto-hosts.md)，不是仅暴露算法名的元数据占位。
+
+Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。Java 类及 Hutool 密码 RPC 的宿主缺口和原生预算保留首个边界错误，在库、主脚本及返回值转换后检查，catch／返回 null／toJSON 捕获不能恢复成功；此修复不改变人工网页取消的既有可捕获行为。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
 
 Java Signature 工厂不生成默认密钥，未初始化不能 update／sign／verify；原 Hutool 工厂保留其随机默认密钥。实际参考显示，密钥算法不匹配的 initSign 失败保留之前状态；错误长度的 RSA 验签清掉消息，而畸形 ECDSA DER 验签保留消息，分别按已测行为处理。macOS 12.7.6 的 Security 对空消息 NONEwithRSA 验签会触发原生浮点异常；改用系统 RSA 公钥原语恢复并核对完整 PKCS#1 type-1 填充块，原版空／ASCII／中文向量全部保留，不绕过空消息测试。类的 typeof 为 function；完整 Java 类实例、原型／强制类型转换和作用域仍不是全部等价。
 

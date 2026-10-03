@@ -17,6 +17,14 @@ public final class JavaTypesReference {
                 Scriptable fixture = (Scriptable) fixtures.get(i, fixtures);
                 String code = Context.toString(fixture.get("code", fixture));
                 Scriptable scope = cx.initStandardObjects();
+                if (args.length > 2) {
+                    Scriptable standard = scope;
+                    scope = cx.newObject(standard);
+                    scope.setPrototype(standard);
+                    scope.setParentScope(null);
+                    ScriptableObject.defineProperty(scope, "java", cx.newObject(scope), 0);
+                    cx.evaluateString(scope, Files.readString(Path.of(args[2]), StandardCharsets.UTF_8), "synthetic-hutool-host", 1, null);
+                }
                 Object result;
                 try {
                     result = cx.evaluateString(scope, code, "synthetic-fixture-" + i, 1, null);

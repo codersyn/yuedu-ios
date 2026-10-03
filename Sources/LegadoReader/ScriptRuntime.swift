@@ -242,15 +242,16 @@ enum ScriptRuntime {
         }
         context.setObject(utility, forKeyedSubscript: "__utility" as NSString)
         let cryptoSession = ScriptCryptoSession()
-        let crypto: @convention(block) (String, String) -> String = { method, payload in
-            do { return try cryptoSession.call(method, payload) }
-            catch { fail(error); return "null" }
-        }
-        context.setObject(crypto, forKeyedSubscript: "__crypto" as NSString)
-        let failJava: (Error) -> Void = { error in
+        let failCryptoBoundary: (Error) -> Void = { error in
             if javaBoundaryError == nil { javaBoundaryError = error }
             fail(error)
         }
+        let crypto: @convention(block) (String, String) -> String = { method, payload in
+            do { return try cryptoSession.call(method, payload) }
+            catch let error as ScriptCryptoError { fail(error); return "null" }
+            catch { failCryptoBoundary(error); return "null" }
+        }
+        context.setObject(crypto, forKeyedSubscript: "__crypto" as NSString)
         // Java cryptographic exceptions may be handled by the source's try/catch.
         // Unsupported hosts and execution budgets still stop the rule.
         let javaCrypto: @convention(block) (String, String) -> String = { method, payload in
@@ -258,7 +259,7 @@ enum ScriptRuntime {
             catch let error as ScriptCryptoError {
                 return String(decoding: (try? JSONSerialization.data(withJSONObject: ["__javaException": error.localizedDescription])) ?? Data("null".utf8), as: UTF8.self)
             }
-            catch { failJava(error); return "null" }
+            catch { failCryptoBoundary(error); return "null" }
         }
         context.setObject(javaCrypto, forKeyedSubscript: "__javaCrypto" as NSString)
         let javaTypesSession = ScriptJavaTypesSession()
@@ -267,7 +268,7 @@ enum ScriptRuntime {
             catch let error as ScriptCodecs.DecodingError {
                 return String(decoding: (try? JSONSerialization.data(withJSONObject: ["__javaException": error.localizedDescription])) ?? Data("null".utf8), as: UTF8.self)
             }
-            catch { failJava(error); return "null" }
+            catch { failCryptoBoundary(error); return "null" }
         }
         context.setObject(javaType, forKeyedSubscript: "__javaType" as NSString)
         var reloads = 0
