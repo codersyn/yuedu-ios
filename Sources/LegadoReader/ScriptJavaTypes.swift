@@ -164,6 +164,12 @@ enum ScriptJavaTypes {
       globalThis.__javaCipherObject=cipherObject;
       globalThis.__javaCipherMode=function(value){var mode=cipherModes.get(value);if(mode===undefined)throw new Error('setMode 需要 CipherMode');return mode;};
       globalThis.__javaSecretKeyObject=function(data,algorithm){return SecretKeySpec(__bytes(data),algorithm);};
+      globalThis.__javaSecretKeyMaterial=function(value){
+        if(value===null)return null;
+        var material=keys.get(value);
+        if(!material||material.privateKey!==undefined)throw new Error('init 需要 SecretKey');
+        return {data:material.data.slice(),algorithm:material.algorithm};
+      };
       globalThis.__javaParameterSpec=function(value){
         if(value===null)return null;
         var parameter=params.get(value);

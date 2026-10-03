@@ -37,6 +37,8 @@
 
 后续加密对象批次核对 Hutool SymmetricCrypto：getCipher 返回稳定的实际 Java Cipher，与外层每次 encrypt／decrypt 的重新初始化、setMode／update 共享消息状态；setParams／IvParameterSpec／GCMParameterSpec 只更新下一次初始化参数，不能假装改变当前 Cipher。接入 CipherMode 枚举、SecretKey 读取身份／快照与 Charset 重载，ZeroPadding 在外层处理而底层 Cipher 使用 NoPadding。先执行固定原 Rhino／Hutool／JDK 的自产状态夹具，再验证生产两章和错误／预算分类；SunJCE 对完整 transformation 密钥名的已知差异单列，init 更换算法／密钥、随机源和流重载继续单独实施，不以元数据外壳声称完成。
 
+下一对象批次继续 init(String, SecretKey)：原调用替换 CipherWrapper、清除参数，原来保存的 Cipher 保留自己的状态；getSecretKey 返回传入的同一对象，null／短密钥允许保存但实际密码初始化会失败，不能提前假装成功或复用旧密钥。原 isZeroPadding 在后续普通 init 中不会清除，按固定字节码和实际输出保留这一历史行为。验证旧对象、新参数／密钥身份、坏类型／空算法、失效后的状态、对象预算和生产两章；未支持算法仍为明确引擎边界，不靠回退旧对象恢复成功。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

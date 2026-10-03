@@ -26,7 +26,7 @@
 
 Hutool Sign 的 getSignature／setSignature 与上述 Signature 类共用实例；Hutool 的密钥快照可直接用于 Java 签名初始化和 KeyFactory，也可传给另一工厂的 Key setter。对象共享、替换和状态依据见 [签名对象对照](crypto-hosts.md)，不是仅暴露算法名的元数据占位。
 
-SymmetricCrypto.getCipher 也使用同一个稳定 Cipher 桥；外层 setMode／update 与底层 update／doFinal 共享真实消息，外层加解密会重新初始化，参数更新只在下一次初始化生效。getSecretKey 的稳定对象及编码快照接入现有 Key 注册，常用 SecretKey 可传给 Cipher。34 项原版对照与生产两章测试的范围和提供器差异见加密宿主文档。
+SymmetricCrypto.getCipher 也使用同一个稳定 Cipher 桥；外层 setMode／update 与底层 update／doFinal 共享真实消息，外层加解密会重新初始化，参数更新只在下一次初始化生效。getSecretKey 的稳定对象及编码快照接入现有 Key 注册，常用 SecretKey 可传给 Cipher。47 项原版对照与生产两章测试的范围和提供器差异见加密宿主文档。
 
 Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。Java 类及 Hutool 密码 RPC 的宿主缺口和原生预算保留首个边界错误，在库、主脚本及返回值转换后检查，catch／返回 null／toJSON 捕获不能恢复成功；此修复不改变人工网页取消的既有可捕获行为。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
 

@@ -133,6 +133,18 @@ extension ReaderTests {
         let sharedCipherPassed = await SourceValidator.check(sharedCipherSource, keyword:"加密书", expectedTitle:"加密书",fetch:fetch)
         try check(sharedCipherPassed.outcome == .samplePassed && sharedCipherPassed.observations.count == 5,
                   "Hutool update and exposed live Cipher decrypt two chapters with original params/mode/Charset")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var c=java.createSymmetricCrypto('AES','0000000000000000'),old=c.getCipher(),key=c.getSecretKey();
+        var k=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES');
+        c.init('AES/CBC/PKCS5Padding',k);
+        if(c.getCipher()===old||c.getSecretKey()!==k||key===k)throw new Error('初始化没有替换对象');
+        c.setIv(Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
+        ''+new Packages.java.lang.String(c.decrypt(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let reinitializedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let reinitialized = await SourceValidator.check(reinitializedSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(reinitialized.outcome == .samplePassed && reinitialized.observations.count == 5,
+                  "algorithm/key replacement with old snapshots and reset params decrypts two production chapters")
         fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getParameters()"]
         let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getParameters"),
@@ -157,13 +169,16 @@ extension ReaderTests {
     }
 
     static func signatures() throws {
-        _ = try SignatureChecks.run { script, bindings in try ScriptRuntime.evaluate(script, bindings: bindings) }
+        _ = try SignatureChecks.run { script, bindings in
+            do { return try ScriptRuntime.evaluate(script, bindings: bindings) }
+            catch ScriptRuntime.ScriptError.unsupported(let detail) { throw ReaderError.unsupported(detail) }
+        }
         try JavaTypesChecks.run { try ScriptRuntime.evaluate($0) }
         do {
             _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")
             throw NSError(domain: "Java library swallowed native budget", code: 1)
         } catch ReaderError.unsupported { }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset and 34 Cipher object cases, metadata and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset and 47 Cipher object cases, metadata and failure/budget paths through production JS")
     }
 }

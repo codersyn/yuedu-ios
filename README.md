@@ -16,6 +16,8 @@
 
 对称对象的 getCipher 返回稳定的实际 Cipher，外层加解密、setMode／update 和底层分段调用共享消息状态。setParams 与 IvParameterSpec／GCMParameterSpec 更新下一次初始化参数，getSecretKey 保留对象身份并返回编码快照。CipherMode 和六种 Charset 重载、外层 ZeroPadding／底层 NoPadding 的区别由原版对象输出约束；具体接口与检查入口见 [加密宿主](docs/crypto-hosts.md)。
 
+init(String, SecretKey) 可以更换已支持算法和密钥，新 Cipher 与旧引用独立，参数重新配置；原有密钥快照仍可读取，传入密钥对象保持身份。null／短密钥保存后的实际调用失败保留具体原因，不复用旧密钥；原版历史状态由对象对照约束。
+
 Charset／StandardCharsets 提供六种标准字符集及已登记别名，String 和签名对象可传入 Charset。字节编码与生产请求共用实现，ASCII 错误字节、UTF-16 BOM 和损坏代理对按固定原版输出处理；具体对象及字符集边界见 [Java 类桥](docs/java-types.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。

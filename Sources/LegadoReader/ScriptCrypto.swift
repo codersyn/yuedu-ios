@@ -157,6 +157,7 @@ final class ScriptCryptoSession {
     private var symmetric: [Int: ScriptHutoolCipher] = [:]
     private var asymmetric: [Int: ScriptAsymmetricObject] = [:]
     private var ciphers: [Int: ScriptJavaCipher] = [:]
+    private var symmetricCipherHandles: [Int: Int] = [:]
     private var nextID = 0
     private var digests: [Int: ScriptJavaDigest] = [:]
     private var javaSignatures: [Int: ScriptJavaSignature] = [:]
@@ -327,11 +328,17 @@ final class ScriptCryptoSession {
             let key = args[1] is NSNull ? nil : try Self.data(args[1])
             let iv = args[2] is NSNull ? nil : try Self.data(args[2])
             let crypto = try ScriptHutoolCipher(transformation, key: key, iv: iv)
-            nextID += 1; symmetric[nextID] = crypto; ciphers[nextID] = crypto.cipher; output = nextID
+            nextID += 1; symmetric[nextID] = crypto; ciphers[nextID] = crypto.cipher; symmetricCipherHandles[nextID] = nextID; output = nextID
         } else {
             guard let id = args.first as? Int, let object = symmetric[id] else { throw ScriptCryptoError.invalid }
             let crypto = object.descriptor
             switch method {
+            case "init":
+                guard args.count == 4, let transformation = args[1] as? String, transformation.utf8.count <= 128,
+                      args[2] is NSNull || args[3] is String else { throw ScriptCryptoError.invalid }
+                guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+                try object.reinitialize(transformation, key: args[2] is NSNull ? nil : Self.data(args[2]), algorithm: args[3] as? String)
+                nextID += 1; ciphers[nextID] = object.cipher; symmetricCipherHandles[id] = nextID; output = NSNull()
             case "setIv":
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 object.setParams(try Self.data(args[1]), tag: nil); output = NSNull()
@@ -347,15 +354,13 @@ final class ScriptCryptoSession {
                 let data = try object.update(Self.data(args[1]))
                 if method == "updateHex", data == nil { throw ScriptCryptoError.invalid }
                 output = data.map { method == "updateHex" ? ScriptUtilities.hex($0) as Any : Self.signed($0) as Any } ?? NSNull()
-            case "getCipher": output = ["id": id, "algorithm": object.cipher.transformation]
-            case "getSecretKey": output = Self.signed(crypto.key)
+            case "getCipher": output = ["id": symmetricCipherHandles[id]!, "algorithm": object.cipher.transformation]
+            case "getSecretKey": output = object.secretKey.map(Self.signed) as Any? ?? NSNull()
             case "getIV": output = object.cipher.iv.map(Self.signed) as Any? ?? NSNull()
             case "getBlockSize": output = crypto.blockSize
             case "getAlgorithm": output = crypto.transformation
             case "getKeyAlgorithm":
-                if crypto.algorithm == CCAlgorithm(kCCAlgorithmDES) { output = "DES" }
-                else if crypto.algorithm == CCAlgorithm(kCCAlgorithm3DES) { output = "DESede" }
-                else { output = crypto.transformation }
+                output = object.secretAlgorithm
             case "encrypt", "encryptHex", "encryptBase64", "decrypt", "decryptStr":
                 guard (2...3).contains(args.count), args.count != 3 || args[2] is String else { throw ScriptCryptoError.invalid }
                 let charset = args.count == 3 ? args[2] as! String : "utf-8"
@@ -436,11 +441,16 @@ final class ScriptCryptoSession {
       obj.setParams=function(value){var p=__javaParameterSpec(value);__cryptoCall('setParams',[id,p?p.iv:null,p?p.tag:null]);return obj;};
       obj.setMode=function(value){__cryptoCall('setMode',[id,__javaCipherMode(value)]);return obj;};
       ['update','updateHex'].forEach(function(name){obj[name]=function(value){if(arguments.length!==1||!Array.isArray(value))throw new Error('update 需要 byte[]');var v=__cryptoCall(name,[id,value]);return v===null?null:name==='update'?__bytes(v):v;};});
-      var secretKey;
-      obj.getSecretKey=function(){if(!secretKey)secretKey=__javaSecretKeyObject(__cryptoCall('getSecretKey',[id]),__cryptoCall('getKeyAlgorithm',[id]));return secretKey;};
+      var secretKey,secretLoaded=false;
+      obj.getSecretKey=function(){if(!secretLoaded){var data=__cryptoCall('getSecretKey',[id]);secretKey=data===null?null:__javaSecretKeyObject(data,__cryptoCall('getKeyAlgorithm',[id]));secretLoaded=true;}return secretKey;};
       obj.getCipher=function(){var v=__cryptoCall('getCipher',[id]);return __javaCipherObject(v.algorithm,v.id);};
       obj.setRandom=function(value){if(arguments.length!==1)throw new Error('setRandom 参数无效');if(value!==null)__unsupported('SymmetricCrypto.setRandom SecureRandom');return obj;};
-      obj.init=function(){__unsupported('SymmetricCrypto.init');};
+      obj.init=function(transformation,key){
+        if(arguments.length!==2||!__javaIsString(transformation))throw new Error('init 需要 String／SecretKey');
+        var material=__javaSecretKeyMaterial(key);
+        __cryptoCall('init',[id,String(transformation),material?material.data:null,material?material.algorithm:null]);
+        secretKey=key;secretLoaded=true;return obj;
+      };
       return obj;
     };
     ['aesDecodeToByteArray','aesDecodeToString','aesBase64DecodeToByteArray','aesBase64DecodeToString','aesEncodeToByteArray','aesEncodeToString','aesEncodeToBase64ByteArray','aesEncodeToBase64String','desDecodeToString','desBase64DecodeToString','desEncodeToString','desEncodeToBase64String','aesBase64Decode'].forEach(function(name){
