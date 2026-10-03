@@ -27,6 +27,7 @@ enum JavaTypesChecks {
             "try{for(var i=0;i<33;i++)Packages.java.security.Signature.getInstance('SHA256withRSA');}catch(e){}null;",
             "try{for(var i=0;i<33;i++)Packages.javax.crypto.Cipher.getInstance('RSA');}catch(e){}'cannot hide RSA object budget';",
             "try{Packages.javax.crypto.Cipher.getInstance('RSA').update(Array(1048577).fill(1));}catch(e){}'cannot hide RSA byte limit';",
+            "try{Packages.javax.crypto.Cipher.getInstance('RSA/ECB/OAEPWithSHA3-256AndMGF1Padding');}catch(e){}'cannot hide unimplemented OAEP digest';",
             "try{var C=Packages.javax.crypto.Cipher,c=C.getInstance('AES'),key=Packages.javax.crypto.spec.SecretKeySpec(Array(16).fill(1),'AES');c.init(1,key);c.update(Array(1048577).fill(1),0,1,[0]);}catch(e){}'cannot hide output buffer byte limit';",
             "try{var C=Packages.javax.crypto.Cipher,c=C.getInstance('AES'),key=Packages.javax.crypto.spec.SecretKeySpec(Array(16).fill(1),'AES');c.init(1,key);c.doFinal([1],0,1,Array(1048577).fill(1));}catch(e){}'cannot hide destination byte limit';",
             "try{var C=Packages.javax.crypto.Cipher,c=C.getInstance('AES'),key=Packages.javax.crypto.spec.SecretKeySpec(Array(16).fill(1),'AES');c.init(1,key);for(var i=0;i<129;i++)c.update([],0,0,[]);}catch(e){}'cannot hide output buffer call budget';",

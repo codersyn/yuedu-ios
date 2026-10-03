@@ -6,7 +6,7 @@
 
 getCipher 保留对象身份，提供已登记 Java Cipher 的 init／update／doFinal／updateAAD 和读取方法。外层每次加解密或 setMode 会重新初始化这一对象，清除先前消息，结束后的状态仍能通过底层使用。setParams 接受 null、IvParameterSpec 或 GCMParameterSpec，setIv 支持已测字节／IV 对象；参数修改不改变当前 Cipher 的 IV，只影响下一次外层初始化。getSecretKey 是稳定对象，读取编码返回新数组，可用于 Java Cipher；完整 transformation 密钥名的提供器差异仍单列。六种标准 Charset 可用于文本加密和 decryptStr。ZeroPadding 在外层补零／去零，底层 transformation 为 NoPadding；直接 doFinal 不替外层补零。updateHex 对底层 null 输出保持原失败，不返回空字符串冒充成功。
 
-CipherMode 的 encrypt／decrypt／wrap／unwrap 提供 name／ordinal／getValue、values／valueOf；实际 wrap／unwrap 密码能力仍显式报告边界。setRandom(null) 使用默认随机源，非 null SecureRandom 和流重载继续报告具体边界。47 项原 Rhino／Hutool／JDK 对照包含共享状态、参数时机、失败后初始化、四算法 ZeroPadding、六 Charset、GCM 重初始化和对象 init。GCM 使用相同 key／nonce 的重复加密初始化按实测 SunJCE 拒绝，修改 nonce 可重新使用，Android 提供器须另验。
+CipherMode 的 encrypt／decrypt／wrap／unwrap 提供 name／ordinal／getValue、values／valueOf，共用已实现 Cipher 的对应操作。setRandom(null) 使用默认随机源，非 null SecureRandom 和流重载继续报告具体边界。52 项原 Rhino／Hutool／JDK 对照包含共享状态、参数时机、失败后初始化、四算法 ZeroPadding、六 Charset、GCM 重初始化和对象 init。GCM 使用相同 key／nonce 的重复加密初始化按实测 SunJCE 拒绝，修改 nonce 可重新使用，Android 提供器须另验。
 
 init(String, SecretKey) 更换算法和密钥，创建新 Cipher，之前取得的 Cipher 与 Key 快照仍保持独立。返回工厂自身，getSecretKey 返回传入的同一 Key 对象；null／短密钥可先保存，实际密码初始化时失败，不能继续用旧密钥。参数随新 wrapper 清空，空算法／不匹配的 Java 参数类型在替换前失败；不支持的算法仍为引擎边界。原 Hutool 的 ZeroPadding 标志在后续普通 init 中不会清除，已按实际原输出保留。新 Cipher 计入每 VM 的 32 个对象预算，catch 不能吞掉超限。JCA 提供器选择和其他失败后 getter 行为仍须 Android 差分。
 
@@ -18,13 +18,13 @@ init(String, SecretKey) 更换算法和密钥，创建新 Cipher，之前取得�
 
 ECDSA 签名接入 Security，CryptoKit 用于从私钥标量恢复公钥点；支持 P-256／P-384／P-521、SHA1／224／256／384／512 with ECDSA 和 NONEwithECDSA。默认生成 P-256 临时密钥，不写入 Keychain；私钥导入 PKCS8，公钥导入 X509 SPKI。私钥／公钥 setter 各自修改对应密钥，不自动改写另一端。导出为固定 SunEC 参考执行器的 DER 编码；密钥对象提供 getEncoded／getAlgorithm／getFormat，取得的对象保存读取时的快照，每次 getEncoded 返回新字节数组。工厂对象另提供 getPrivateKeyBase64／getPublicKeyBase64。
 
-NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Cipher 的常用对称／分段／AAD、密钥工厂、Signature 与 MessageDigest／Mac 已按 [明确类桥范围](java-types.md) 接入；其余 Cipher／Signature 重载、其他参数／随机数／流对象、其余 Charset 与 encoder／decoder、ECIES／其他曲线、DSA／SM和 OAEP SHA256 的 MGF 参数仍未完成，不提供空成功结果。
+NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对齐已实际执行的 SunEC 提供器边界，Android 提供器仍需单独验收。畸形 DER 签名抛加密失败，合法但不匹配的签名返回 false；错误密钥、编码或密文的来源不能只凭异常确定，检测保持原因待确认。未知曲线／算法和已核实但未实现的原对象方法明确报告兼容边界。Java Cipher 的常用对称／分段／AAD、密钥工厂、Signature 与 MessageDigest／Mac 已按 [明确类桥范围](java-types.md) 接入；其余 Cipher／Signature 重载、其他参数／随机数／流对象、其余 Charset 与 encoder／decoder、ECIES／其他曲线、DSA／SM、Hutool OAEP 其余变体、SHA3／SHA512 截断摘要运算仍未完成，不提供空成功结果。
 
 MD5withRSA 按 [RFC 8017 的 PKCS#1 v1.5 编码](https://www.rfc-editor.org/info/rfc8017/) 构造含 MD5 OID／NULL 的 DigestInfo，使用系统已有 MD5 与 RSA type-1 签名原语；不对原摘要字节直接执行 NONEwithRSA。32 项新增原 Rhino／Hutool／JDK 输出覆盖确定性字节、空／Unicode／六 Charset、分段／共享／替换、输出缓冲区、修改数据／签名及请求头；Hutool 和 Java Signature 使用同一实现。原 NONEwithRSA 空输入保护保留，Android 提供器仍须独立验收。
 
 对称 Cipher 的 WRAP_MODE／UNWRAP_MODE 与 wrap／unwrap 封装真实 Key 编码；SECRET_KEY 重建 SecretKeySpec，PUBLIC_KEY／PRIVATE_KEY 通过已登记 RSA／EC KeyFactory 检查 DER 后重建公私钥。算法／格式／编码快照可交给既有 Cipher 或 Signature，未知密钥工厂明确报告边界。49 项新增原 JDK 输出包含七种变体、RSA／EC 公私钥、参数复用、错误模式／类型／数据和 GCM 重复 nonce；Hutool.setMode 的五项原共享对象输出与生产两章解封密钥测试一并检查。错误数据保持原因待确认，未知工厂为兼容失败；流、其余密钥工厂与 Android 提供器另行验收。
 
-Java Cipher 的 RSA 路径复用系统 RSA，接通 PKCS1／NoPadding／OAEP SHA1 的公私钥与单块消息状态，分别校验普通和密钥封装模式。64 项原 JDK 输出及原 OAEP 密文验证分段、空输入、容量／失败重试、模式失效及 RAW 前导零；RSA 私钥封装 AES 密钥、对应公钥解封并解密两章进入生产回归。此路径不改变 Hutool 现有整次／显式多块处理；初始化后 OAEP 参数、其他 MGF／随机源／流和 Android 提供器须继续补齐，明确报告边界。
+Java Cipher 的 RSA 路径复用系统 RSA，接通 PKCS1／NoPadding／OAEP SHA1 的公私钥与单块消息状态，分别校验普通和密钥封装模式。64 项原 JDK 输出及原 OAEP 密文验证分段、空输入、容量／失败重试、模式失效及 RAW 前导零；RSA 私钥封装 AES 密钥、对应公钥解封并解密两章进入生产回归。此路径不改变 Hutool 现有整次／显式多块处理；Java Cipher 的 OAEP 参数与独立 MGF 扩展见 [Java 类桥](java-types.md)，Hutool 的其余变体／随机源／流和 Android 提供器仍须继续补齐，明确报告边界。
 
 签名工厂的 getSignature 返回稳定的 Java Signature 实例，最初未初始化；setSignature 可替换或置 null，旧实例仍保留自己的状态。Hutool sign／verify 每次用工厂当前密钥重新初始化选中实例，完成后保留其签名／验签状态；不同工厂可以共享一个实例。取得的密钥快照可传给 Java initSign／initVerify／KeyFactory 或另一工厂的 Key setter。未知参数／证书／流重载仍显式报告边界。测试在固定 Rhino／Hutool 实际执行 19 项对象互操作；参考主机仅适配固定 Kotlin 子类的 DER setter，其余状态和密码运算由原 Hutool／JDK 执行，不能称为完整 Android 对象差分。
 
@@ -36,4 +36,4 @@ sign／signHex 的 `(String, Charset)` 重载已接通 StandardCharsets 的 US-A
 
 现代阅读回归运行生产 JS 对象、旧别名和两章解密。重新核对 JVM 向量使用 `python3 scripts/check-crypto-reference.py --download --java-home /absolute/path/to/jdk`；JAR 只在 `.tmp/crypto-reference/`，不进入 iOS。原生验证、生产 JS 回归、iPhone 构建与 Android／真机验收分别记录在 ROADMAP.md。
 
-独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块、ReaderCharset 和 JS 桥，复用完整阅读回归的 SignatureChecks／SymmetricObjectChecks／ParametersObjectChecks；请求构造仍是脚手架，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、88 项原签名／Charset／MD5RSA、52 项 Cipher 与 64 项参数对象互操作、密钥快照和失败／预算路径。RSA 默认临时密钥检查需要本机 Security 服务，不读写用户凭据。重新核对对象参考使用 `python3 scripts/check-java-types-reference.py --java-home /absolute/path/to/jdk --signature-objects` 、`--symmetric-objects` 或 `--parameters-objects`。Cipher 测试主机沿用已有明确算法名 SecretKey 的 SunJCE 适配，不证明原 Android factory 的完整 transformation 密钥名。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。
+独立验证入口为 `bash scripts/check-signature-host.sh`，直接编译生产加密模块、ReaderCharset 和 JS 桥，复用完整阅读回归的 SignatureChecks／SymmetricObjectChecks／ParametersObjectChecks；请求构造仍是脚手架，不等同于完整 ScriptRuntime。检查覆盖 54 项原签名、6 项生成密钥、88 项原签名／Charset／MD5RSA、52 项 Cipher 与 99 项参数对象互操作、密钥快照和失败／预算路径。RSA 默认临时密钥检查需要本机 Security 服务，不读写用户凭据。重新核对对象参考使用 `python3 scripts/check-java-types-reference.py --java-home /absolute/path/to/jdk --signature-objects` 、`--symmetric-objects` 或 `--parameters-objects`。Cipher 测试主机沿用已有明确算法名 SecretKey 的 SunJCE 适配，不证明原 Android factory 的完整 transformation 密钥名。输出的 60 项自产签名位于 `.tmp/signature-host-checks/native-signatures.json`，原版反向验签入口为 `python3 scripts/check-crypto-reference.py --java-home /absolute/path/to/jdk --native-signatures .tmp/signature-host-checks/native-signatures.json`。实际检查、完整阅读／设备构建和 Android／真机验收分别记录，后者未运行不能冒充完成。

@@ -7,6 +7,7 @@ enum ScriptJavaTypes {
       var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
       var signatureObjects=new Map(),signatureIDs=new WeakMap();
       var cipherObjects=new Map(),cipherModes=new WeakMap(),algorithmParameters=new WeakMap();
+      var mgfSpecs=new WeakMap(),pSources=new WeakMap(),oaepSpecs=new WeakMap(),parameterMGF=new WeakMap();
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
@@ -74,7 +75,7 @@ enum ScriptJavaTypes {
       }
       function IvParameterSpec(value,offset,length){
         var data=arguments.length===1?bytes(value).slice():slice(value,offset,length);
-        var object={getIV:function(){return __bytes(data.slice());}};params.set(object,{iv:data,tag:null});return object;
+        var object={getIV:function(){return __bytes(data.slice());}};params.set(object,{kind:'IV',iv:data,tag:null});return object;
       }
       function desSpec(algorithm,size){
         var constructor=function(value,offset){if(arguments.length>2)unsupported(algorithm+'KeySpec 重载');value=bytes(value);offset=offset===undefined?0:integer(offset);var data=slice(value,offset,size).slice(),object={getKey:function(){return __bytes(data.slice());}};keySpecs.set(object,{data:data,algorithm:algorithm});return object;};
@@ -130,23 +131,47 @@ enum ScriptJavaTypes {
       function GCMParameterSpec(bits,value,offset,length){
         bits=integer(bits);if(bits<0)throw new Error('GCM tag 长度无效');
         var data=arguments.length===2?bytes(value).slice():slice(value,offset,length);
-        var object={getIV:function(){return __bytes(data.slice());},getTLen:function(){return bits;}};params.set(object,{iv:data,tag:bits});return object;
+        var object={getIV:function(){return __bytes(data.slice());},getTLen:function(){return bits;}};params.set(object,{kind:'GCM',iv:data,tag:bits});return object;
       }
-      function parametersObject(algorithm,id){
+      function MGF1ParameterSpec(digest){
+        if(arguments.length!==1)unsupported('MGF1ParameterSpec 构造函数重载');
+        if(digest===null)throw new Error('MGF1 摘要不能为 null');digest=NativeString(digest);
+        var object={getDigestAlgorithm:function(){return digest;}};mgfSpecs.set(object,digest);return object;
+      }
+      var mgfDefaults=Object.create(null);
+      [['SHA1','SHA-1'],['SHA224','SHA-224'],['SHA256','SHA-256'],['SHA384','SHA-384'],['SHA512','SHA-512'],['SHA512_224','SHA-512/224'],['SHA512_256','SHA-512/256']].forEach(function(pair){var spec=MGF1ParameterSpec(pair[1]);MGF1ParameterSpec[pair[0]]=spec;mgfDefaults[pair[1]]=spec;});
+      function PSpecified(value){
+        if(arguments.length!==1)unsupported('PSource.PSpecified 构造函数重载');
+        var data=bytes(value).slice();if(data.length>16384)unsupported('OAEP 标签超过 16 KiB');
+        var object={getAlgorithm:function(){return 'PSpecified';},getValue:function(){return __bytes(data.slice());}};pSources.set(object,data);return object;
+      }
+      PSpecified.DEFAULT=PSpecified(__bytes([]));
+      function OAEPParameterSpec(digest,mgf,mgfSpec,source){
+        if(arguments.length!==4)unsupported('OAEPParameterSpec 构造函数重载');
+        if(digest===null||mgf===null||source===null)throw new Error('OAEP 参数不能为 null');
+        var label=pSources.get(source);if(!label)unsupported('OAEP PSource 类型');
+        if(mgfSpec!==null&&!mgfSpecs.has(mgfSpec)&&!params.has(mgfSpec))unsupported('OAEP MGF AlgorithmParameterSpec 类型');
+        digest=NativeString(digest);mgf=NativeString(mgf);
+        var object={getDigestAlgorithm:function(){return digest;},getMGFAlgorithm:function(){return mgf;},getMGFParameters:function(){return mgfSpec;},getPSource:function(){return source;}};
+        oaepSpecs.set(object,{mgf:mgfSpec,source:source});params.set(object,{kind:'OAEP',digest:digest,mgf:mgf,maskDigest:mgfSpecs.has(mgfSpec)?mgfSpecs.get(mgfSpec):null,label:label.slice()});return object;
+      }
+      OAEPParameterSpec.DEFAULT=OAEPParameterSpec('SHA-1','MGF1',MGF1ParameterSpec.SHA1,PSpecified.DEFAULT);
+      function parametersObject(algorithm,id,mgf){
         var object={getAlgorithm:function(){return algorithm;},init:function(value,format){
           var spec=params.get(value);
-          if(spec){if(arguments.length!==1)throw new Error('AlgorithmParameters.init 参数类型无效');call('parameters.init',[id,spec.iv,spec.tag]);}
+          if(spec){if(arguments.length!==1)throw new Error('AlgorithmParameters.init 参数类型无效');call('parameters.init',[id,spec]);if(spec.kind==='OAEP')parameterMGF.set(object,oaepSpecs.get(value).mgf);}
           else {if(arguments.length<1||arguments.length>2)unsupported('AlgorithmParameters.init 重载');if(format!=null&&typeof format!=='string'&&!strings.has(format))throw new Error('AlgorithmParameters 格式类型无效');call('parameters.decode',[id,bytes(value),format==null?null:NativeString(format)]);}
         },getEncoded:function(format){
           if(arguments.length>1)unsupported('AlgorithmParameters.getEncoded 重载');
           if(format!=null&&typeof format!=='string'&&!strings.has(format))throw new Error('AlgorithmParameters 格式类型无效');
-          return __bytes(call('parameters.encoded',[id]));
+          return __bytes(call('parameters.encoded',[id,format==null?null:NativeString(format)]));
         },getParameterSpec:function(type){
-          if(type!==IvParameterSpec&&type!==GCMParameterSpec){if(type&&type.__javaClass)throw new Error('AlgorithmParameterSpec 类不匹配');unsupported('AlgorithmParameters.getParameterSpec 类型');}
-          var spec=call('parameters.spec',[id,type===GCMParameterSpec]);
+          if(type!==IvParameterSpec&&type!==GCMParameterSpec&&type!==OAEPParameterSpec){if(type&&type.__javaClass)throw new Error('AlgorithmParameterSpec 类不匹配');unsupported('AlgorithmParameters.getParameterSpec 类型');}
+          var spec=call('parameters.spec',[id,type===OAEPParameterSpec?'OAEP':type===GCMParameterSpec?'GCM':'IV']);
+          if(type===OAEPParameterSpec)return OAEPParameterSpec(spec.digest,spec.mgf,parameterMGF.get(object)||mgfDefaults[spec.maskDigest]||MGF1ParameterSpec(spec.maskDigest),PSpecified(__bytes(spec.label)));
           return type===GCMParameterSpec?GCMParameterSpec(spec.tag,__bytes(spec.iv)):IvParameterSpec(__bytes(spec.iv));
         },getProvider:function(){unsupported('AlgorithmParameters.getProvider');},getClass:function(){unsupported('AlgorithmParameters.getClass');},toString:function(){unsupported('AlgorithmParameters.toString');}};
-        algorithmParameters.set(object,id);return object;
+        algorithmParameters.set(object,id);if(mgf)parameterMGF.set(object,mgf);return object;
       }
       var AlgorithmParameters={getInstance:function(algorithm){
         if(arguments.length!==1)unsupported('AlgorithmParameters.getInstance Provider 重载');
@@ -155,6 +180,7 @@ enum ScriptJavaTypes {
       }};
       function cipherObject(transformation,id){
         if(cipherObjects.has(id))return cipherObjects.get(id);
+        var cipherMGF;
         function input(args,optional){if(args.length===0&&optional)return __bytes([]);if(args.length===1)return bytes(args[0]);if(args.length===3)return slice(args[0],args[1],args[2]);unsupported('Cipher 输入／输出缓冲区重载');}
         function output(args,final){
           var data,target,offset;
@@ -169,13 +195,14 @@ enum ScriptJavaTypes {
           var material=keys.get(key),configuration=parameter==null?null:params.get(parameter);
           if(!material)throw new Error('Cipher 需要受支持的 Key 对象');
           if(parameter!=null&&!configuration){var parameterID=algorithmParameters.get(parameter);if(parameterID===undefined)unsupported('Cipher AlgorithmParameters／SecureRandom 对象');configuration=call('parameters.snapshot',[parameterID]);}
-          call('cipher.init',[id,integer(mode),material.data,material.algorithm,configuration?configuration.iv:null,configuration?configuration.tag:null,typeof material.privateKey==='boolean'?material.privateKey:null]);
+          call('cipher.init',[id,integer(mode),material.data,material.algorithm,configuration,typeof material.privateKey==='boolean'?material.privateKey:null]);
+          cipherMGF=configuration&&configuration.kind==='OAEP'?(oaepSpecs.has(parameter)?oaepSpecs.get(parameter).mgf:parameterMGF.get(parameter)||mgfDefaults[configuration.maskDigest]):undefined;
         },getAlgorithm:function(){return transformation;},getBlockSize:function(){return call('cipher.getBlockSize',[id]);},
           getIV:function(){var v=call('cipher.getIV',[id]);return v===null?null:__bytes(v);},
           update:function(){if(arguments.length===4||arguments.length===5)return output(arguments,false);var v=call('cipher.update',[id,input(arguments,false)]);return v===null?null:__bytes(v);},
           updateAAD:function(){call('cipher.updateAAD',[id,input(arguments,false)]);},
           doFinal:function(){if(arguments.length===2||arguments.length===4||arguments.length===5)return output(arguments,true);return __bytes(call('cipher.doFinal',[id,input(arguments,true)]));},
-          getParameters:function(){var value=call('cipher.getParameters',[id]);return value===null?null:parametersObject(value.algorithm,value.id);},getProvider:function(){unsupported('Cipher.getProvider');},
+          getParameters:function(){var value=call('cipher.getParameters',[id]);return value===null?null:parametersObject(value.algorithm,value.id,cipherMGF);},getProvider:function(){unsupported('Cipher.getProvider');},
           getOutputSize:function(length){return call('cipher.getOutputSize',[id,integer(length)]);},
           wrap:function(key){
             if(arguments.length!==1)unsupported('Cipher.wrap 重载');
@@ -215,6 +242,7 @@ enum ScriptJavaTypes {
         if(value===null)return null;
         var parameter=params.get(value);
         if(!parameter){if(typeof value!=='object'||algorithmParameters.has(value)||keys.has(value))throw new Error('AlgorithmParameterSpec 类型无效');unsupported('AlgorithmParameterSpec 类型');}
+        if(parameter.kind==='OAEP')unsupported('Hutool 对称对象的 OAEP 参数');
         return {iv:parameter.iv.slice(),tag:parameter.tag};
       };
       function base64Data(value){return typeof value==='string'||strings.has(value)?utf8(value):bytes(value);}
@@ -245,6 +273,8 @@ enum ScriptJavaTypes {
       add('cn.hutool.crypto.CipherMode',CipherMode);
       add('java.nio.charset.Charset',Charset);add('java.nio.charset.StandardCharsets',StandardCharsets);
       add('javax.crypto.spec.IvParameterSpec',IvParameterSpec);add('javax.crypto.spec.GCMParameterSpec',GCMParameterSpec);
+      add('java.security.spec.MGF1ParameterSpec',MGF1ParameterSpec);add('javax.crypto.spec.OAEPParameterSpec',OAEPParameterSpec);
+      add('javax.crypto.spec.PSource',{PSpecified:PSpecified});add('javax.crypto.spec.PSource.PSpecified',PSpecified);
       add('javax.crypto.spec.DESKeySpec',DESKeySpec);add('javax.crypto.spec.DESedeKeySpec',DESedeKeySpec);add('javax.crypto.SecretKeyFactory',SecretKeyFactory);
       add('java.security.MessageDigest',MessageDigest);add('javax.crypto.Mac',Mac);add('java.security.AlgorithmParameters',AlgorithmParameters);
       add('java.security.Signature',Signature);add('java.security.KeyFactory',KeyFactory);add('java.security.spec.PKCS8EncodedKeySpec',PKCS8EncodedKeySpec);add('java.security.spec.X509EncodedKeySpec',X509EncodedKeySpec);

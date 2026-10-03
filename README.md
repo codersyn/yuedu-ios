@@ -20,13 +20,13 @@ MD5withRSA 已接入签名工厂和 Java Signature，使用 PKCS#1 DigestInfo �
 
 init(String, SecretKey) 可以更换已支持算法和密钥，新 Cipher 与旧引用独立，参数重新配置；原有密钥快照仍可读取，传入密钥对象保持身份。null／短密钥保存后的实际调用失败保留具体原因，不复用旧密钥；原版历史状态由对象对照约束。
 
-Cipher.getParameters 可读取 AES／DES／DESede／Blowfish IV 和 GCM 的独立参数快照，AlgorithmParameters 支持已测 DER 编码、重建和 Cipher.init 复用。单次初始化、编码格式及 GCM 参数差异由原版对照约束；详细接口见 [Java 类桥](docs/java-types.md)。
+Cipher.getParameters 可读取 AES／DES／DESede／Blowfish IV、GCM 和 OAEP 的独立参数快照，AlgorithmParameters 支持已测 DER 编码、重建和 Cipher.init 复用。单次初始化、编码格式及参数差异由原版对照约束；详细接口见 [Java 类桥](docs/java-types.md)。
 
 Cipher.update／doFinal 支持 byte[] 输出数组及偏移重载，返回实际写入长度；容量不足后可换数组重试，支持输入输出共用数组。输出范围、分段状态和失败重试由原版用例约束。
 
 Cipher.wrap／unwrap 使用已支持对称密码封装真实密钥编码，解封为可传给 Cipher／Signature 的 SecretKey 或 RSA／EC 公私钥。WRAP／UNWRAP 与普通更新／终结模式分别校验，Hutool.setMode 共用同一对象；编码快照、重复操作和 GCM nonce 行为由原版输出约束。
 
-Java Cipher 的 RSA PKCS1／NoPadding／OAEP SHA1 可使用已登记 RSA 公私钥，支持单块分段缓冲、输出数组、短容量重试及密钥封装／解封。空输入、补零、密文错误和超长消息状态由原 JDK 输出约束；详细范围见 [Java 类桥](docs/java-types.md)。
+Java Cipher 的 RSA PKCS1／NoPadding／OAEP 可使用已登记 RSA 公私钥，支持单块分段缓冲、输出数组、短容量重试及密钥封装／解封。OAEP 接通 MD5、SHA1／224／256／384／512、分别指定的 MGF1 摘要及 PSpecified 标签；空输入、补零、密文错误和超长消息状态由原 JDK 输出约束。详细范围见 [Java 类桥](docs/java-types.md)。
 
 Charset／StandardCharsets 提供六种标准字符集及已登记别名，String 和签名对象可传入 Charset。字节编码与生产请求共用实现，ASCII 错误字节、UTF-16 BOM 和损坏代理对按固定原版输出处理；具体对象及字符集边界见 [Java 类桥](docs/java-types.md)。
 

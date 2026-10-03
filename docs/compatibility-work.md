@@ -55,6 +55,10 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 
 该批原版坏填充测试发现 macOS Security 的 PKCS1 私钥解密对无效输入返回替代字节而不报错；临时原生探针已核对结果与错误值，原 JDK 同输入抛 BadPadding。按原语义使用系统原始 RSA 恢复编码块，再严格检查 PKCS1 type-1／type-2 格式与最短填充；共同 RSA 模块的成功和多块输入保留，失败数据不得变成随机正文。追加确定坏编码块与失败后重试，保留原对照期望，不根据本机结果修改断言。
 
+继续 OAEPParameterSpec／MGF1ParameterSpec／PSource.PSpecified 与 OAEP AlgorithmParameters：原参数 getter、默认对象、标签快照、ASN.1 编码／解码和 Cipher.init 互操作先固定参考。Cipher 读取返回真实参数快照，使用已支持摘要与系统原始 RSA 接通摘要／MGF1 分别指定及标签，不能将 SunJCE 的 MGF1 SHA1 默认误当作 transformation 摘要。用原 JDK 密文、原版反向解密、坏格式／标签／方向与生产两章密钥解封验证；未实现摘要／Provider／流仍保留明确边界，全部 Android 与真机结果不混用。
+
+0.14.0-core-17 已接通参数桥与六种已有摘要的 OAEP／独立 MGF1／标签运算；72 项新增原 RSA 输出和 35 项参数输出固定后复验，本机 637 项 Java 类、99 项参数、旧 Cipher／签名对照通过，六种原生生成密文由原 JDK 反向解密。原默认／自定义 OAEP 封装密钥贯穿两章与坏标签待确认／缺失摘要兼容失败已接入生产回归，完整生产及设备验收尚待本批私有构建，不先计为完成。此批没有扩大 Hutool 的非对称 transformation 或随机源／流支持范围。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

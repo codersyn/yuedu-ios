@@ -5,8 +5,8 @@ protocol ScriptCipher: AnyObject {
     var transformation: String { get }
     var blockSize: Int { get }
     var iv: Data? { get }
-    func parameterSnapshot() throws -> (algorithm: String, iv: Data, tag: Int?)?
-    func initialize(operation: Int, key: Data, keyAlgorithm: String, iv: Data?, tagBits: Int?, privateKey: Bool?) throws
+    func parameterSnapshot() throws -> (algorithm: String, configuration: [String: Any])?
+    func initialize(operation: Int, key: Data, keyAlgorithm: String, configuration: [String: Any]?, privateKey: Bool?) throws
     func outputSize(_ length: Int) throws -> Int
     func updateAAD(_ data: Data) throws
     func update(_ data: Data) throws -> Data?
@@ -41,13 +41,13 @@ final class ScriptJavaCipher: ScriptCipher {
     private func release() { if let cryptor { CCCryptorRelease(cryptor) }; cryptor = nil }
     var blockSize: Int { descriptor.blockSize }
     var iv: Data? { vector }
-    func parameterSnapshot() throws -> (algorithm: String, iv: Data, tag: Int?)? {
+    func parameterSnapshot() throws -> (algorithm: String, configuration: [String: Any])? {
         guard gcm || descriptor.mode != CCMode(kCCModeECB) else { return nil }
         // The provider creates a fresh parameter snapshot before init without changing getIV.
         let nonce = try vector ?? ScriptSymmetricCrypto.random(gcm ? 12 : blockSize)
         let family = transformation.split(separator: "/").first!.uppercased()
         let algorithm = gcm ? "GCM" : family == "DESEDE" ? "DESede" : family == "BLOWFISH" ? "Blowfish" : family
-        return (algorithm, nonce, gcm ? 128 : nil)
+        return (algorithm, ["kind":gcm ? "GCM" : "IV", "iv":ScriptCryptoSession.signed(nonce), "tag":gcm ? 128 : NSNull()])
     }
     func invalidate() { release(); cipher = nil; pending = Data(); decryptInput = Data(); authenticated = Data(); inputCount = 0; produced = 0; vector = nil; operation = 0 }
     func updateAAD(_ data: Data) throws {
@@ -66,6 +66,13 @@ final class ScriptJavaCipher: ScriptCipher {
             return remaining + (cipher.padding == "ZEROPADDING" && extra == blockSize ? 0 : extra)
         }
         return remaining
+    }
+    func initialize(operation: Int, key: Data, keyAlgorithm: String, configuration: [String: Any]?, privateKey: Bool?) throws {
+        invalidate()
+        guard configuration?["kind"] as? String != "OAEP" else { throw ScriptCryptoError.invalid }
+        try initialize(operation: operation, key: key, keyAlgorithm: keyAlgorithm,
+            iv: try configuration.map { try ScriptCryptoSession.data($0["iv"] as Any) },
+            tagBits: configuration?["tag"] as? Int, privateKey: privateKey)
     }
     func initialize(operation: Int, key: Data, keyAlgorithm: String, iv: Data?, tagBits: Int?, privateKey: Bool? = nil) throws {
         invalidate()

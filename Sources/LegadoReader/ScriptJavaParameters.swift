@@ -1,12 +1,13 @@
 import Foundation
 
-/// Known JDK IV/GCM parameter encodings. Provider objects and other specs remain explicit gaps.
+/// Known JDK IV/GCM/OAEP parameter encodings. Provider objects remain explicit gaps.
 final class ScriptJavaParameters {
     let algorithm: String
     private let gcm: Bool
     private let ivLength: Int
     private var iv: Data?
     private var tagBytes: Int?
+    private var oaep: ScriptOAEPParameters?
     init(_ algorithm: String) throws {
         self.algorithm = algorithm
         gcm = algorithm.uppercased() == "GCM"
@@ -14,12 +15,20 @@ final class ScriptJavaParameters {
         case "AES": ivLength = 16
         case "DES", "DESEDE", "BLOWFISH": ivLength = 8
         case "GCM": ivLength = 0
+        case "OAEP": ivLength = 0
         default: throw ReaderError.unsupported("AlgorithmParameters 算法尚未实现：" + algorithm)
         }
     }
-    private func fresh() throws { guard iv == nil else { throw ScriptCryptoError.invalid } }
+    private func fresh() throws { guard iv == nil, oaep == nil else { throw ScriptCryptoError.invalid } }
+    func initialize(_ configuration: [String: Any]) throws {
+        try fresh()
+        if algorithm.uppercased() == "OAEP" { oaep = try ScriptOAEPParameters(configuration); return }
+        guard configuration["kind"] as? String != "OAEP", let data = configuration["iv"] else { throw ScriptCryptoError.invalid }
+        try initialize(ScriptCryptoSession.data(data), tagBits: configuration["tag"] is NSNull ? nil : configuration["tag"] as? Int)
+    }
     func initialize(_ data: Data, tagBits: Int?) throws {
         try fresh()
+        guard algorithm.uppercased() != "OAEP" else { throw ScriptCryptoError.invalid }
         guard data.count <= 16384 else { throw ReaderError.unsupported("AlgorithmParameters IV 超过 16 KiB") }
         if gcm {
             guard let tagBits, tagBits >= 0 else { throw ScriptCryptoError.invalid }
@@ -33,6 +42,7 @@ final class ScriptJavaParameters {
         try fresh()
         guard data.count <= 16384 else { throw ReaderError.unsupported("AlgorithmParameters 编码超过 16 KiB") }
         guard gcm || format == nil || format!.lowercased() == "asn.1" else { throw ScriptCryptoError.invalid }
+        if algorithm.uppercased() == "OAEP" { oaep = try ScriptOAEPParameters.decode(data); return }
         let outer = try ScriptKeyDER.parts(data)
         guard outer.count == 1 else { throw ScriptCryptoError.invalid }
         if !gcm {
@@ -51,7 +61,11 @@ final class ScriptJavaParameters {
             try initialize(items[0].1, tagBits: tag * 8)
         }
     }
-    func encoded() throws -> Data {
+    func encoded(format: String? = nil) throws -> Data {
+        if algorithm.uppercased() == "OAEP" {
+            guard let oaep, format == nil || format!.lowercased() == "asn.1" else { throw ScriptCryptoError.invalid }
+            return try oaep.encoded()
+        }
         guard let iv else { throw ScriptCryptoError.invalid }
         let nonce = ScriptKeyDER.tlv(4, iv)
         if !gcm { return nonce }
@@ -60,8 +74,12 @@ final class ScriptJavaParameters {
         if bytes.first! >= 128 { bytes.insert(0, at: 0) }
         return ScriptKeyDER.tlv(0x30, nonce + ScriptKeyDER.tlv(2, Data(bytes)))
     }
-    func snapshot(gcm requested: Bool? = nil) throws -> [String: Any] {
-        guard let iv, requested == nil || requested == gcm else { throw ScriptCryptoError.invalid }
-        return ["iv": ScriptCryptoSession.signed(iv), "tag": tagBytes.map { $0 * 8 } as Any? ?? NSNull()]
+    func snapshot(kind: String? = nil) throws -> [String: Any] {
+        if algorithm.uppercased() == "OAEP" {
+            guard let oaep, kind == nil || kind == "OAEP" else { throw ScriptCryptoError.invalid }
+            return oaep.configuration
+        }
+        guard let iv, kind == nil || kind == (gcm ? "GCM" : "IV") else { throw ScriptCryptoError.invalid }
+        return ["kind":gcm ? "GCM" : "IV", "iv": ScriptCryptoSession.signed(iv), "tag": tagBytes.map { $0 * 8 } as Any? ?? NSNull()]
     }
 }

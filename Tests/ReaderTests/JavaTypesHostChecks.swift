@@ -4,7 +4,7 @@ import JavaScriptCore
 
 @main struct JavaTypesHostChecks {
     static func main() throws {
-        try JavaTypesChecks.run { code in
+        func evaluate(_ code: String) throws -> Any? {
             let context = JSContext()!
             let cryptoSession = ScriptCryptoSession(), typeSession = ScriptJavaTypesSession()
             var nativeError: Error?
@@ -45,6 +45,22 @@ import JavaScriptCore
             if let error = nativeError { throw error }
             if let error = context.exception { throw NSError(domain: "JSC Java JSON conversion: " + error.toString(), code: 1) }
             return json.objectForKeyedSubscript("parse")!.call(withArguments: [encoded])?.toObject()
+        }
+        try JavaTypesChecks.run { try evaluate($0) }
+        if CommandLine.arguments.count == 2 {
+            let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"Tests/ReaderTests/JavaTypesReferenceCases.json"))) as! [[String:Any]]
+            let reciprocal = try fixtures.filter { ($0["id"] as! String).hasPrefix("rsa-oaep-") && ($0["id"] as! String).hasSuffix("-parameters-roundtrip") }.map { item -> [String:Any] in
+                let code = item["code"] as! String
+                guard let begin = code.range(of:"var a=c.doFinal(S('自产中文 OAEP 正文').getBytes('UTF-8'));"),
+                      let decrypt = code.range(of:"c.init(2,pr,params);", range:begin.upperBound..<code.endIndex) else { throw NSError(domain:"OAEP reciprocal fixture shape",code:1) }
+                let encodedScript = String(code[..<decrypt.lowerBound]) + "return ''+Packages.java.util.Base64.getEncoder().encodeToString(a);})()"
+                let ciphertext = try evaluate(encodedScript) as! String
+                let quoted = String(decoding:try JSONSerialization.data(withJSONObject:ciphertext,options:.fragmentsAllowed),as:UTF8.self)
+                let decodeScript = String(code[..<begin.lowerBound]) + "c.init(2,pr,params);return ''+S(c.doFinal(B.decode(" + quoted + ")), 'UTF-8');})()"
+                return ["id":item["id"]!, "code":decodeScript, "expected":"自产中文 OAEP 正文"]
+            }
+            guard reciprocal.count == 6 else { throw NSError(domain:"OAEP reciprocal case count",code:1) }
+            try JSONSerialization.data(withJSONObject:reciprocal,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:CommandLine.arguments[1]),options:.atomic)
         }
         print("PASS native/JSC explicit Java type bridge matches committed original reference cases")
     }

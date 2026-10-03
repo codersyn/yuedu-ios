@@ -197,16 +197,19 @@ final class ScriptCryptoSession {
         } else if method.hasPrefix("parameters.") {
             guard let id = args.first as? Int, let value = parameters[id] else { throw ScriptCryptoError.invalid }
             switch String(method.dropFirst(11)) {
-            case "init", "decode":
-                guard args.count == 3 else { throw ScriptCryptoError.invalid }
-                if method == "parameters.init" {
-                    try value.initialize(Self.data(args[1]), tagBits: args[2] is NSNull ? nil : args[2] as? Int)
-                } else { try value.decode(Self.data(args[1]), format: args[2] as? String) }
+            case "init":
+                guard args.count == 2, let configuration = args[1] as? [String: Any] else { throw ScriptCryptoError.invalid }
+                try value.initialize(configuration)
                 output = NSNull()
-            case "encoded": output = Self.signed(try value.encoded())
+            case "decode":
+                guard args.count == 3 else { throw ScriptCryptoError.invalid }
+                try value.decode(Self.data(args[1]), format: args[2] as? String); output = NSNull()
+            case "encoded":
+                guard args.count == 2 else { throw ScriptCryptoError.invalid }
+                output = Self.signed(try value.encoded(format: args[1] as? String))
             case "spec":
-                guard args.count == 2, let gcm = args[1] as? Bool else { throw ScriptCryptoError.invalid }
-                output = try value.snapshot(gcm: gcm)
+                guard args.count == 2, let kind = args[1] as? String else { throw ScriptCryptoError.invalid }
+                output = try value.snapshot(kind: kind)
             case "snapshot": output = try value.snapshot()
             default: throw ReaderError.unsupported("AlgorithmParameters 对象方法尚未实现")
             }
@@ -262,14 +265,13 @@ final class ScriptCryptoSession {
                 if let snapshot = try cipher.parameterSnapshot() {
                     guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
                     let value = try ScriptJavaParameters(snapshot.algorithm)
-                    try value.initialize(snapshot.iv, tagBits: snapshot.tag)
+                    try value.initialize(snapshot.configuration)
                     nextID += 1; parameters[nextID] = value; output = ["id": nextID, "algorithm": snapshot.algorithm]
                 } else { output = NSNull() }
             case "init":
-                guard args.count == 7, let op = args[1] as? Int, let algorithm = args[3] as? String else { throw ScriptCryptoError.invalid }
+                guard args.count == 6, let op = args[1] as? Int, let algorithm = args[3] as? String else { throw ScriptCryptoError.invalid }
                 try cipher.initialize(operation: op, key: Self.data(args[2]), keyAlgorithm: algorithm,
-                    iv: args[4] is NSNull ? nil : Self.data(args[4]), tagBits: args[5] is NSNull ? nil : args[5] as? Int,
-                    privateKey: args[6] is NSNull ? nil : args[6] as? Bool)
+                    configuration: args[4] as? [String: Any], privateKey: args[5] is NSNull ? nil : args[5] as? Bool)
                 output = NSNull()
             case "getIV": output = cipher.iv.map(Self.signed) as Any? ?? NSNull()
             case "getBlockSize": output = cipher.blockSize

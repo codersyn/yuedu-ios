@@ -15,9 +15,12 @@ parser.add_argument('--download', action='store_true')
 parser.add_argument('--signature-objects', action='store_true', help='Check Hutool/Java Signature object interoperability fixtures')
 parser.add_argument('--symmetric-objects', action='store_true', help='Check Hutool/Java Cipher shared-state fixtures')
 parser.add_argument('--parameters-objects', action='store_true', help='Check JDK AlgorithmParameters/Cipher fixtures')
+parser.add_argument('--native-oaep', type=Path, help='Reverse-check six native OAEP ciphertexts with the actual JDK')
 args = parser.parse_args()
 if sum([args.signature_objects, args.symmetric_objects, args.parameters_objects]) > 1:
     parser.error('Select one object fixture family')
+if args.native_oaep and any([args.signature_objects, args.symmetric_objects, args.parameters_objects]):
+    parser.error('Native OAEP reciprocal checking is a separate reference family')
 root = Path(__file__).resolve().parents[1]
 output = root / '.tmp/java-types-reference'
 output.mkdir(parents=True, exist_ok=True)
@@ -54,7 +57,14 @@ subprocess.run([str(args.java_home / 'bin/javac'), '--release', '17', '-encoding
                 str(root / 'Tests/ReaderTests/JavaTypesReference.java')], check=True, timeout=60)
 family = 'Signature' if args.signature_objects else 'Symmetric' if args.symmetric_objects else 'Parameters' if args.parameters_objects else None
 fixture = root / 'Tests/ReaderTests' / (family + 'ObjectCases.json' if family else 'JavaTypesReferenceCases.json')
+if args.native_oaep:
+    fixture = args.native_oaep
+    native_cases = json.loads(fixture.read_text())
+    if len(native_cases) != 6 or any(not item['id'].startswith('rsa-oaep-') or not item['id'].endswith('-parameters-roundtrip') for item in native_cases):
+        raise SystemExit('Unexpected native OAEP reciprocal fixture set')
 actual = output / (family.lower() + '-objects-actual.json' if family else 'actual.json')
+if args.native_oaep:
+    actual = output / 'native-oaep-reciprocal-actual.json'
 subprocess.run([str(args.java_home / 'bin/java'), '-cp', ':'.join([str(classes), str(jar), *hutool]),
                 'JavaTypesReference', str(fixture), str(actual), *([str(root / 'Tests/ReaderTests' / (family + 'ObjectReference.js'))] if family in ['Signature', 'Symmetric'] else [])], check=True, timeout=60)
 expected = [item['expected'] for item in json.loads(fixture.read_text())]
@@ -62,4 +72,6 @@ values = json.loads(actual.read_text())
 if values != expected:
     raise SystemExit('Original Java type output differs; inspect ' + str(actual.relative_to(root)))
 reference = 'AlgorithmParameters' if args.parameters_objects else 'Hutool 5.8.22 ' + family + ' objects' if family else 'Android 15 Base64'
+if args.native_oaep:
+    reference = 'native OAEP encryption / JDK decryption'
 print('PASS original Rhino 1.8.1 / JDK 17 / ' + reference + ': ' + str(len(values)) + ' synthetic cases')
