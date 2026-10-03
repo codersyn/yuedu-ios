@@ -26,6 +26,8 @@ Cipher.update／doFinal 支持 byte[] 输出数组及偏移重载，返回实际
 
 Cipher.wrap／unwrap 使用已支持对称密码封装真实密钥编码，解封为可传给 Cipher／Signature 的 SecretKey 或 RSA／EC 公私钥。WRAP／UNWRAP 与普通更新／终结模式分别校验，Hutool.setMode 共用同一对象；编码快照、重复操作和 GCM nonce 行为由原版输出约束。
 
+Java Cipher 的 RSA PKCS1／NoPadding／OAEP SHA1 可使用已登记 RSA 公私钥，支持单块分段缓冲、输出数组、短容量重试及密钥封装／解封。空输入、补零、密文错误和超长消息状态由原 JDK 输出约束；详细范围见 [Java 类桥](docs/java-types.md)。
+
 Charset／StandardCharsets 提供六种标准字符集及已登记别名，String 和签名对象可传入 Charset。字节编码与生产请求共用实现，ASCII 错误字节、UTF-16 BOM 和损坏代理对按固定原版输出处理；具体对象及字符集边界见 [Java 类桥](docs/java-types.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。

@@ -73,6 +73,13 @@ enum SignatureChecks {
         }
         try SymmetricObjectChecks.run { try evaluate($0, [:]) }
         try ParametersObjectChecks.run { try evaluate($0, [:]) }
+        let javaCases = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"Tests/ReaderTests/JavaTypesReferenceCases.json"))) as! [[String:Any]]
+        let malformedRSA = javaCases.filter { ($0["id"] as! String).hasPrefix("rsa-cipher-strict-") }
+        try require(malformedRSA.count == 4, "four original malformed PKCS1 block cases are retained")
+        for item in malformedRSA {
+            let script = (item["code"] as! String).replacingOccurrences(of:"c.doFinal(cipher)",with:"java.createAsymmetricCrypto('RSA').setPrivateKey(pr).decrypt(cipher,false)")
+            try require(try evaluate(script,[:]) as? Bool == true, "Hutool RSA also rejects original bad padding: " + (item["id"] as! String))
+        }
         for setter in ["setPrivateKey", "setPublicKey"] {
             for value in ["[0,1,2]", "'not DER or implicit Base64'", "java.hexDecodeToByteArray(rsaKey)"] {
                 do {

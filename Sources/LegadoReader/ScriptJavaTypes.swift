@@ -169,7 +169,7 @@ enum ScriptJavaTypes {
           var material=keys.get(key),configuration=parameter==null?null:params.get(parameter);
           if(!material)throw new Error('Cipher 需要受支持的 Key 对象');
           if(parameter!=null&&!configuration){var parameterID=algorithmParameters.get(parameter);if(parameterID===undefined)unsupported('Cipher AlgorithmParameters／SecureRandom 对象');configuration=call('parameters.snapshot',[parameterID]);}
-          call('cipher.init',[id,integer(mode),material.data,material.algorithm,configuration?configuration.iv:null,configuration?configuration.tag:null]);
+          call('cipher.init',[id,integer(mode),material.data,material.algorithm,configuration?configuration.iv:null,configuration?configuration.tag:null,typeof material.privateKey==='boolean'?material.privateKey:null]);
         },getAlgorithm:function(){return transformation;},getBlockSize:function(){return call('cipher.getBlockSize',[id]);},
           getIV:function(){var v=call('cipher.getIV',[id]);return v===null?null:__bytes(v);},
           update:function(){if(arguments.length===4||arguments.length===5)return output(arguments,false);var v=call('cipher.update',[id,input(arguments,false)]);return v===null?null:__bytes(v);},

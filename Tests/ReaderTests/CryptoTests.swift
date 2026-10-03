@@ -66,6 +66,7 @@ extension ReaderTests {
         let privateHex = ec["privateKey"] as! String, publicHex = ec["publicKey"] as! String
         let javaFixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"Tests/ReaderTests/JavaTypesReferenceCases.json"))) as! [[String:Any]]
         let wrappedKey = javaFixtures.first { $0["id"] as? String == "cipher-wrap-production-key" }!["expected"] as! String
+        let rsaWrappedKey = javaFixtures.first { $0["id"] as? String == "rsa-cipher-original-production-wrapped-key" }!["expected"] as! String
         var fields: [String:Any] = ["bookSourceUrl":"https://fixture.invalid","bookSourceName":"自产加密阅读",
             "searchUrl":"/search?q={{key}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
             "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
@@ -90,7 +91,7 @@ extension ReaderTests {
             default:
                 let crypto = try ScriptSymmetricCrypto("AES/CBC/PKCS5Padding", key: Data("0123456789abcdef".utf8), iv: Data("abcdef0123456789".utf8))
                 let plain = String(repeating: "自产正文" + request.url!.lastPathComponent, count: 30)
-                value = ["cipher":try crypto.crypt(Data(plain.utf8), encrypt:true).base64EncodedString(),"wrappedKey":wrappedKey]
+                value = ["cipher":try crypto.crypt(Data(plain.utf8), encrypt:true).base64EncodedString(),"wrappedKey":wrappedKey,"rsaWrappedKey":rsaWrappedKey]
             }
             return ReaderPage(html:String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self),url:request.url!)
         }
@@ -213,6 +214,32 @@ extension ReaderTests {
         let unsupportedWrappedKey = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:md5Fetch)
         try check(unsupportedWrappedKey.outcome == .compatibility && unsupportedWrappedKey.stage.contains("正文") && unsupportedWrappedKey.detail.contains("DSA"),
                   "unimplemented wrapped key factory stays an engine compatibility gap")
+        let rsaUnwrapScript = """
+        var C=Packages.javax.crypto.Cipher,F=Packages.java.security.KeyFactory,U=Packages.java.security.spec.X509EncodedKeySpec,I=Packages.javax.crypto.spec.IvParameterSpec,B=Packages.java.util.Base64.getDecoder();
+        var value=JSON.parse(result),wrapper=C.getInstance('RSA/ECB/PKCS1Padding');
+        var publicKey=F.getInstance('RSA').generatePublic(U(java.hexDecodeToByteArray('\(rsaFixture["publicKey"]!)')));
+        wrapper.init(C.UNWRAP_MODE,publicKey);
+        var key=wrapper.unwrap(B.decode(value.rsaWrappedKey),'AES',C.SECRET_KEY),body=C.getInstance('AES/CBC/PKCS5Padding');
+        body.init(C.DECRYPT_MODE,key,I(java.strToBytes('abcdef0123456789')));
+        ''+new Packages.java.lang.String(body.doFinal(B.decode(value.cipher)),Packages.java.nio.charset.StandardCharsets.UTF_8);
+        """
+        fields["ruleContent"] = ["content":"@js:" + rsaUnwrapScript]
+        let rsaWrappedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let rsaWrappedPassed = await SourceValidator.check(rsaWrappedSource,keyword:"加密书",expectedTitle:"加密书",fetch:md5Fetch)
+        try check(rsaWrappedPassed.outcome == .samplePassed && rsaWrappedPassed.observations.count == 5,
+                  "original JDK private RSA ciphertext unwraps with its registered public key and decrypts two AES chapters")
+        fields["ruleContent"] = ["content":"@js:" + rsaUnwrapScript.replacingOccurrences(of:"B.decode(value.rsaWrappedKey)",with:"B.decode('AQID')")]
+        let malformedRSAKey = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:md5Fetch)
+        try check(malformedRSAKey.outcome == .uncertain && malformedRSAKey.stage.contains("正文"),
+                  "malformed RSA wrapped ciphertext stays uncertain at the content stage")
+        fields["ruleContent"] = ["content":"""
+        @js:var c=Packages.javax.crypto.Cipher.getInstance('RSA/ECB/OAEPPadding');
+        c.init(1,Packages.java.security.KeyFactory.getInstance('RSA').generatePublic(Packages.java.security.spec.X509EncodedKeySpec(java.hexDecodeToByteArray('\(rsaFixture["publicKey"]!)'))));
+        try{c.getParameters();}catch(e){}'自产回退正文'.repeat(100);
+        """]
+        let rsaParametersGap = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:md5Fetch)
+        try check(rsaParametersGap.outcome == .compatibility && rsaParametersGap.stage.contains("正文") && rsaParametersGap.detail.contains("OAEP"),
+                  "remaining OAEP parameter gap cannot be hidden by a fallback body")
         fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getProvider()"]
         let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getProvider"),

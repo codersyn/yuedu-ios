@@ -156,7 +156,7 @@ final class ScriptSymmetricCrypto {
 final class ScriptCryptoSession {
     private var symmetric: [Int: ScriptHutoolCipher] = [:]
     private var asymmetric: [Int: ScriptAsymmetricObject] = [:]
-    private var ciphers: [Int: ScriptJavaCipher] = [:]
+    private var ciphers: [Int: ScriptCipher] = [:]
     private var symmetricCipherHandles: [Int: Int] = [:]
     private var parameters: [Int: ScriptJavaParameters] = [:]
     private var nextID = 0
@@ -252,7 +252,8 @@ final class ScriptCryptoSession {
         } else if method == "createCipher" {
             guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
             guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
-            let cipher = try ScriptJavaCipher(algorithm)
+            let cipher: ScriptCipher = algorithm.uppercased().split(separator:"/").first == "RSA"
+                ? try ScriptJavaRSACipher(algorithm) : try ScriptJavaCipher(algorithm)
             nextID += 1; ciphers[nextID] = cipher; output = nextID
         } else if method.hasPrefix("cipher.") {
             guard let id = args.first as? Int, let cipher = ciphers[id] else { throw ScriptCryptoError.invalid }
@@ -265,9 +266,10 @@ final class ScriptCryptoSession {
                     nextID += 1; parameters[nextID] = value; output = ["id": nextID, "algorithm": snapshot.algorithm]
                 } else { output = NSNull() }
             case "init":
-                guard args.count == 6, let op = args[1] as? Int, let algorithm = args[3] as? String else { throw ScriptCryptoError.invalid }
+                guard args.count == 7, let op = args[1] as? Int, let algorithm = args[3] as? String else { throw ScriptCryptoError.invalid }
                 try cipher.initialize(operation: op, key: Self.data(args[2]), keyAlgorithm: algorithm,
-                    iv: args[4] is NSNull ? nil : Self.data(args[4]), tagBits: args[5] is NSNull ? nil : args[5] as? Int)
+                    iv: args[4] is NSNull ? nil : Self.data(args[4]), tagBits: args[5] is NSNull ? nil : args[5] as? Int,
+                    privateKey: args[6] is NSNull ? nil : args[6] as? Bool)
                 output = NSNull()
             case "getIV": output = cipher.iv.map(Self.signed) as Any? ?? NSNull()
             case "getBlockSize": output = cipher.blockSize
@@ -283,7 +285,7 @@ final class ScriptCryptoSession {
             case "update", "doFinal":
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 if method == "cipher.update" { output = try cipher.update(Self.data(args[1])).map(Self.signed) as Any? ?? NSNull() }
-                else { output = try Self.signed(cipher.finish(Self.data(args[1]))) }
+                else { output = try Self.signed(cipher.finish(Self.data(args[1]), keyOperation:false)) }
             case "wrap", "unwrap":
                 guard args.count == 2 else { throw ScriptCryptoError.invalid }
                 let data = try Self.data(args[1])

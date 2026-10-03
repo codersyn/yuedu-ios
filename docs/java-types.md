@@ -13,7 +13,7 @@
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
 |java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
-|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；ByteBuffer、Provider、RSA Cipher 与其他算法仍明确报缺口|
+|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体和 RSA PKCS1／NoPadding／OAEP SHA1，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／对称 getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；ByteBuffer、Provider、OAEP 参数／其余 MGF 与其他算法仍明确报缺口|
 |java.security.AlgorithmParameters|AES／DES／DESede／Blowfish IV 和 GCM 参数、单次 init、DER 编码／解码、getAlgorithm／getParameterSpec；原 JDK 编码格式及未初始化 Cipher 快照由原版输出约束；Provider、反射、toString 及其他算法仍报告边界|
 |cn.hutool.crypto.CipherMode|四个稳定枚举对象、name／ordinal／getValue、values／valueOf；传给 SymmetricCrypto.setMode，与底层 Cipher 共享加解密或密钥封装／解封模式|
 |SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
@@ -39,9 +39,11 @@ Java Signature 工厂不生成默认密钥，未初始化不能 update／sign／
 
 Cipher 的 [byte[] 输出缓冲区重载](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/Cipher.html) 支持默认／显式偏移、返回写入长度及输入输出同一数组；只改写实际输出范围。容量不足不能消耗消息，允许换数组重试。带填充的解密实际结果可能短于 getOutputSize；原生保留最多 1 MiB 解密输入，只在需要确定实际长度时预览，不推进当前 cryptor。完整读取后再提交空输入的非 GCM 解密按原 JDK 返回空数组；GCM 仍验证标签。坏范围／容量为普通参数异常，byte[] 超限和原生调用预算保留兼容边界。
 
+RSA Cipher 按原 JCE 处理一个 RSA 块，update 只缓冲并返回空数组，getBlockSize 为 0，getOutputSize 为密钥块大小。输出容量不足先失败、不消费输入；超长消息保持失败状态直到重新 init，实际填充失败会清空消息并保留密钥。NoPadding 解密保留整块前导零，不能替书源裁剪 RAW 密钥；PKCS1 支持公钥加密／私钥解密与私钥加密／公钥解密，OAEP SHA1 只允许前者。64 项原输出与原 JDK OAEP 密文对照覆盖空输入、分段、短容量、状态和密钥封装；生产原 RSA 封装密钥解密两章。PKCS1／NoPadding 参数为 null，未初始化 OAEP 也为 null；初始化后 OAEP 参数对象仍明确报告边界，不假装无参数。
+
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 501 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 565 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
 
 ```bash
 bash scripts/check-java-types-host.sh

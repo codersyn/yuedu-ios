@@ -22,7 +22,9 @@ NONEwithECDSA 直接签原始摘要，不再次哈希；最多 64 字节，对�
 
 MD5withRSA 按 [RFC 8017 的 PKCS#1 v1.5 编码](https://www.rfc-editor.org/info/rfc8017/) 构造含 MD5 OID／NULL 的 DigestInfo，使用系统已有 MD5 与 RSA type-1 签名原语；不对原摘要字节直接执行 NONEwithRSA。32 项新增原 Rhino／Hutool／JDK 输出覆盖确定性字节、空／Unicode／六 Charset、分段／共享／替换、输出缓冲区、修改数据／签名及请求头；Hutool 和 Java Signature 使用同一实现。原 NONEwithRSA 空输入保护保留，Android 提供器仍须独立验收。
 
-对称 Cipher 的 WRAP_MODE／UNWRAP_MODE 与 wrap／unwrap 封装真实 Key 编码；SECRET_KEY 重建 SecretKeySpec，PUBLIC_KEY／PRIVATE_KEY 通过已登记 RSA／EC KeyFactory 检查 DER 后重建公私钥。算法／格式／编码快照可交给既有 Cipher 或 Signature，未知密钥工厂明确报告边界。49 项新增原 JDK 输出包含七种变体、RSA／EC 公私钥、参数复用、错误模式／类型／数据和 GCM 重复 nonce；Hutool.setMode 的五项原共享对象输出与生产两章解封密钥测试一并检查。错误数据保持原因待确认，未知工厂为兼容失败；流、RSA Cipher 与 Android 提供器另行验收。
+对称 Cipher 的 WRAP_MODE／UNWRAP_MODE 与 wrap／unwrap 封装真实 Key 编码；SECRET_KEY 重建 SecretKeySpec，PUBLIC_KEY／PRIVATE_KEY 通过已登记 RSA／EC KeyFactory 检查 DER 后重建公私钥。算法／格式／编码快照可交给既有 Cipher 或 Signature，未知密钥工厂明确报告边界。49 项新增原 JDK 输出包含七种变体、RSA／EC 公私钥、参数复用、错误模式／类型／数据和 GCM 重复 nonce；Hutool.setMode 的五项原共享对象输出与生产两章解封密钥测试一并检查。错误数据保持原因待确认，未知工厂为兼容失败；流、其余密钥工厂与 Android 提供器另行验收。
+
+Java Cipher 的 RSA 路径复用系统 RSA，接通 PKCS1／NoPadding／OAEP SHA1 的公私钥与单块消息状态，分别校验普通和密钥封装模式。64 项原 JDK 输出及原 OAEP 密文验证分段、空输入、容量／失败重试、模式失效及 RAW 前导零；RSA 私钥封装 AES 密钥、对应公钥解封并解密两章进入生产回归。此路径不改变 Hutool 现有整次／显式多块处理；初始化后 OAEP 参数、其他 MGF／随机源／流和 Android 提供器须继续补齐，明确报告边界。
 
 签名工厂的 getSignature 返回稳定的 Java Signature 实例，最初未初始化；setSignature 可替换或置 null，旧实例仍保留自己的状态。Hutool sign／verify 每次用工厂当前密钥重新初始化选中实例，完成后保留其签名／验签状态；不同工厂可以共享一个实例。取得的密钥快照可传给 Java initSign／initVerify／KeyFactory 或另一工厂的 Key setter。未知参数／证书／流重载仍显式报告边界。测试在固定 Rhino／Hutool 实际执行 19 项对象互操作；参考主机仅适配固定 Kotlin 子类的 DER setter，其余状态和密码运算由原 Hutool／JDK 执行，不能称为完整 Android 对象差分。
 

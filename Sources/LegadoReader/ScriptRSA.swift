@@ -140,7 +140,17 @@ final class ScriptRSA: ScriptAsymmetricObject {
         }
         return SecKeyVerifySignature(publicKey, signAlgorithm, message as CFData, signature as CFData, &error)
     }
-    func crypt(_ data: Data, encrypt: Bool, usePublicKey: Bool) throws -> Data {
+    var usesOAEP: Bool { padding.contains("OAEP") }
+    var usesNoPadding: Bool { padding == "NOPADDING" }
+    func blockSize(usePublicKey: Bool) throws -> Int {
+        guard let key = usePublicKey ? publicKey : privateKey else { throw ScriptCryptoError.invalid }
+        return SecKeyGetBlockSize(key)
+    }
+    func inputLimit(encrypt: Bool, usePublicKey: Bool) throws -> Int {
+        let size = try blockSize(usePublicKey: usePublicKey)
+        return encrypt ? size - (usesOAEP ? 42 : usesNoPadding ? 0 : 11) : size
+    }
+    func crypt(_ data: Data, encrypt: Bool, usePublicKey: Bool, processEmpty: Bool = false) throws -> Data {
         guard signAlgorithm == nil, data.count <= 1024 * 1024 else { throw ScriptCryptoError.invalid }
         // Hutool AsymmetricCrypto leaves the block size unset unless explicitly changed.
         let configured = encrypt ? encryptBlockSize : decryptBlockSize
@@ -149,12 +159,16 @@ final class ScriptRSA: ScriptAsymmetricObject {
         guard let key = usePublicKey ? publicKey : privateKey else { throw ScriptCryptoError.invalid }
         let block = SecKeyGetBlockSize(key)
         var output = Data()
-        for start in stride(from: 0, to: data.count, by: size) {
+        for start in stride(from: 0, to: max(data.count, processEmpty ? 1 : 0), by: size) {
             var input = Data(data[start..<min(start + size, data.count)])
             var error: Unmanaged<CFError>?
             let result: CFData?
             if encrypt && usePublicKey { result = SecKeyCreateEncryptedData(key, encryption, input as CFData, &error) }
-            else if !encrypt && !usePublicKey { result = SecKeyCreateDecryptedData(key, encryption, input as CFData, &error) }
+            else if !encrypt && !usePublicKey {
+                // Security's PKCS1 path can return substitute plaintext
+                // for invalid padding. JCE instead reports BadPaddingException.
+                result = SecKeyCreateDecryptedData(key, padding == "PKCS1PADDING" ? .rsaEncryptionRaw : encryption, input as CFData, &error)
+            }
             else {
                 guard padding == "PKCS1PADDING" || padding == "NOPADDING" else { throw ScriptCryptoError.invalid }
                 if encrypt {
@@ -170,11 +184,11 @@ final class ScriptRSA: ScriptAsymmetricObject {
             }
             guard let result else { throw ScriptCryptoError.failed }
             var plain = result as Data
-            if !encrypt && usePublicKey && padding == "PKCS1PADDING" {
+            if !encrypt && padding == "PKCS1PADDING" {
                 let bytes = Array(plain)
-                guard bytes.count == block, bytes[0] == 0, bytes[1] == 1,
+                guard bytes.count == block, bytes[0] == 0, bytes[1] == (usePublicKey ? 1 : 2),
                       let end = bytes.dropFirst(2).firstIndex(of: 0), end >= 10,
-                      bytes[2..<end].allSatisfy({ $0 == 255 }) else { throw ScriptCryptoError.failed }
+                      !usePublicKey || bytes[2..<end].allSatisfy({ $0 == 255 }) else { throw ScriptCryptoError.failed }
                 plain = Data(bytes.dropFirst(end + 1))
             }
             output.append(plain)

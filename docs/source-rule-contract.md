@@ -116,4 +116,6 @@ MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再�
 
 明确未实现或超限宿主触发后，库、主脚本和返回值转换都保留首个错误，普通数据异常及人工浏览器取消不属于该强制边界。core-13 的生产回归发现 __unsupported 经 catch 可被吞掉，修复并保留原失败输入；正文回退文字不能把兼容失败变成链路通过。
 
-Cipher.wrap／unwrap 的模式与 Key 编码依据 [JDK 17 Cipher](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/Cipher.html) 及 49 项新增原 Rhino／JDK 输出。已支持对称算法封装 SecretKey RAW 或 RSA／EC DER，解封使用真实 SecretKeySpec／KeyFactory；错误密钥类型在消费密文前失败，非法 init 模式使对象未初始化，WRAP／UNWRAP 不能继续 update／doFinal。非 GCM 重复封装重置消息；GCM 同密钥／nonce 重复加密拒绝。五项原 Hutool 输出约束 setMode 共享、外层加解密重新初始化和失败后重试；Android 提供器、RSA Cipher 与其他密钥工厂须独立验收。
+Cipher.wrap／unwrap 的模式与 Key 编码依据 [JDK 17 Cipher](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/Cipher.html) 及 49 项新增原 Rhino／JDK 输出。已支持对称算法封装 SecretKey RAW 或 RSA／EC DER，解封使用真实 SecretKeySpec／KeyFactory；错误密钥类型在消费密文前失败，非法 init 模式使对象未初始化，WRAP／UNWRAP 不能继续 update／doFinal。非 GCM 重复封装重置消息；GCM 同密钥／nonce 重复加密拒绝。五项原 Hutool 输出约束 setMode 共享、外层加解密重新初始化和失败后重试；Android 提供器、其余 RSA 参数与其他密钥工厂须独立验收。
+
+Java RSA Cipher 的 64 项原 Rhino／JDK 输出及固定 JDK RSACipher 源码约束 PKCS1／NoPadding／OAEP SHA1。单块 update 不输出，超长消息在 doFinal 前失败且不能自动清空；填充错误和成功终结才清空消息。输出数组先按密钥块大小检查，短容量不能消费输入；NoPadding 输出保留整块零。RSA Key 需有真实公私钥身份，普通 SecretKeySpec('RSA') 不能替代；OAEP 禁止私钥加密／公钥解密。既有 Hutool 多块行为不改，OAEP 参数／其他 MGF 和 Android 提供器仍独立验收。

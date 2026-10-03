@@ -51,6 +51,10 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 
 下一批继续 Cipher.WRAP_MODE／UNWRAP_MODE 与 wrap／unwrap：使用已支持对称密码封装真实 Key 编码，解封为已登记 SecretKey／RSA／EC 公私钥，而非返回普通元数据。分别验证模式限制、密钥类型／格式／编码快照、同对象重复操作、GCM nonce、非法数据／类型与参数互操作；更新 Hutool CipherMode.wrap／unwrap 共享状态，不能让 wrap 模式继续执行 update／doFinal。先固定原 JDK 输出，再接入生产正文解封密钥与两章解密；其他密钥工厂／RSA Cipher／提供器／随机源继续单独验收。
 
+下一类密码批次接通 Java Cipher 的 RSA PKCS1／NoPadding／OAEP SHA1：复用已有系统 RSA 模块，但按 JCE 单块、update 缓冲、getBlockSize／getOutputSize、短输出不消耗状态与 doFinal 重置语义执行，不套用 Hutool 多块规则。已登记 RSA 公私钥通过同一 Key 桥传入，明确模式／参数／方向限制，wrap／unwrap 复用已测密钥重建。先固定原 Rhino／JDK 的成功、空输入、越界、分段／短容量、坏密钥与失败后重试输出，再验证原 RSA 封装 AES 密钥贯穿两章正文；OAEP 参数／MGF 扩展及提供器仍需独立对照，不能返回空参数冒充实现。
+
+该批原版坏填充测试发现 macOS Security 的 PKCS1 私钥解密对无效输入返回替代字节而不报错；临时原生探针已核对结果与错误值，原 JDK 同输入抛 BadPadding。按原语义使用系统原始 RSA 恢复编码块，再严格检查 PKCS1 type-1／type-2 格式与最短填充；共同 RSA 模块的成功和多块输入保留，失败数据不得变成随机正文。追加确定坏编码块与失败后重试，保留原对照期望，不根据本机结果修改断言。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

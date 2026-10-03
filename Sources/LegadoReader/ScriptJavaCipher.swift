@@ -1,8 +1,23 @@
 import Foundation
 import CommonCrypto
 
+protocol ScriptCipher: AnyObject {
+    var transformation: String { get }
+    var blockSize: Int { get }
+    var iv: Data? { get }
+    func parameterSnapshot() throws -> (algorithm: String, iv: Data, tag: Int?)?
+    func initialize(operation: Int, key: Data, keyAlgorithm: String, iv: Data?, tagBits: Int?, privateKey: Bool?) throws
+    func outputSize(_ length: Int) throws -> Int
+    func updateAAD(_ data: Data) throws
+    func update(_ data: Data) throws -> Data?
+    func finish(_ data: Data, keyOperation: Bool) throws -> Data
+    func write(_ data: Data, capacity: Int, final: Bool) throws -> Data
+    func wrap(_ data: Data) throws -> Data
+    func unwrap(_ data: Data) throws -> Data
+}
+
 /// Bounded JCE-style cipher state. A failed init cannot keep using a previous key.
-final class ScriptJavaCipher {
+final class ScriptJavaCipher: ScriptCipher {
     let transformation: String
     private let descriptor: ScriptSymmetricCrypto
     private var cipher: ScriptSymmetricCrypto?
@@ -52,9 +67,9 @@ final class ScriptJavaCipher {
         }
         return remaining
     }
-    func initialize(operation: Int, key: Data, keyAlgorithm: String, iv: Data?, tagBits: Int?) throws {
+    func initialize(operation: Int, key: Data, keyAlgorithm: String, iv: Data?, tagBits: Int?, privateKey: Bool? = nil) throws {
         invalidate()
-        guard (1...4).contains(operation) else { throw ScriptCryptoError.invalid }
+        guard (1...4).contains(operation), privateKey == nil else { throw ScriptCryptoError.invalid }
         let family = transformation.split(separator: "/").first!.uppercased()
         guard family == keyAlgorithm.uppercased() else { throw ScriptCryptoError.invalid }
         let lengths: [Int]
