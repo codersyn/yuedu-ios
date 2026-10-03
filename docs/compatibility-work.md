@@ -39,6 +39,8 @@
 
 下一对象批次继续 init(String, SecretKey)：原调用替换 CipherWrapper、清除参数，原来保存的 Cipher 保留自己的状态；getSecretKey 返回传入的同一对象，null／短密钥允许保存但实际密码初始化会失败，不能提前假装成功或复用旧密钥。原 isZeroPadding 在后续普通 init 中不会清除，按固定字节码和实际输出保留这一历史行为。验证旧对象、新参数／密钥身份、坏类型／空算法、失效后的状态、对象预算和生产两章；未支持算法仍为明确引擎边界，不靠回退旧对象恢复成功。
 
+继续接入 Cipher.getParameters 与 AlgorithmParameters 的 AES／DES／DESede／Blowfish／GCM：固定原 JDK 的算法名、单次初始化、IV／GCM 参数、ASN.1／RAW 编码、读取快照、非法编码／重载及 Cipher.init 互操作。getParameters 每次返回独立快照，后续 Cipher 初始化不能改写旧参数；对象与编码操作纳入原生预算。先生成原输出，再接入生产两章从实际 Cipher 读取／重用参数；Provider／反射及未测编码明确保留边界，JDK 的提供器行为不充当 Android 全量证明。
+
 当前优先级改为此前持续缺失的宿主功能，不再以“已识别缺口”代替实现：
 
 1. 对照固定 `SymmetricCryptoAndroid`、`JsEncodeUtils` 及 Hutool 5.8.22 的对象签名和密钥／IV／填充／编码语义，接入系统加密实现与原 AES／DES／DESede 别名；密文损坏保持原因待确认，未知算法明确报告兼容边界。自产向量用原 JVM 执行器核验，测试进入实际 JS 和完整阅读链路。

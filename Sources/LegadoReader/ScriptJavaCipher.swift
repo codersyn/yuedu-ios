@@ -24,6 +24,14 @@ final class ScriptJavaCipher {
     private func release() { if let cryptor { CCCryptorRelease(cryptor) }; cryptor = nil }
     var blockSize: Int { descriptor.blockSize }
     var iv: Data? { vector }
+    func parameterSnapshot() throws -> (algorithm: String, iv: Data, tag: Int?)? {
+        guard gcm || descriptor.mode != CCMode(kCCModeECB) else { return nil }
+        // The provider creates a fresh parameter snapshot before init without changing getIV.
+        let nonce = try vector ?? ScriptSymmetricCrypto.random(gcm ? 12 : blockSize)
+        let family = transformation.split(separator: "/").first!.uppercased()
+        let algorithm = gcm ? "GCM" : family == "DESEDE" ? "DESede" : family == "BLOWFISH" ? "Blowfish" : family
+        return (algorithm, nonce, gcm ? 128 : nil)
+    }
     func invalidate() { release(); cipher = nil; pending = Data(); authenticated = Data(); inputCount = 0; produced = 0; vector = nil }
     func updateAAD(_ data: Data) throws {
         guard cipher != nil, gcm, inputCount == 0 else { throw ScriptCryptoError.invalid }

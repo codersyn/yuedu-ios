@@ -145,10 +145,28 @@ extension ReaderTests {
         let reinitialized = await SourceValidator.check(reinitializedSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(reinitialized.outcome == .samplePassed && reinitialized.observations.count == 5,
                   "algorithm/key replacement with old snapshots and reset params decrypts two production chapters")
-        fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getParameters()"]
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        c.init(2,key,I(java.strToBytes('0000000000000000')));
+        if(''+new Packages.java.lang.String(original.getParameterSpec(I).getIV())!=='abcdef0123456789')throw new Error('参数快照被改写');
+        c.init(2,key,copy);
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let parametersSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let parametersPassed = await SourceValidator.check(parametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(parametersPassed.outcome == .samplePassed && parametersPassed.observations.count == 5,
+                  "Cipher parameter snapshots and ASN.1 parameter reuse decrypt two distinct production chapters")
+        fields["ruleContent"] = ["content":"@js:java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getProvider()"]
         let cipherUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
-        try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getParameters"),
-                  "remaining Cipher parameter object gap is precise rather than a website diagnosis")
+        try check(cipherUnavailable.outcome == .compatibility && cipherUnavailable.stage.contains("正文") && cipherUnavailable.detail.contains("getProvider"),
+                  "remaining Cipher provider gap is precise rather than a website diagnosis")
+        fields["ruleContent"] = ["content":"@js:var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init([0,1,2]);p.getEncoded()"]
+        let badParameters = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
+        try check(badParameters.outcome == .uncertain && badParameters.stage.contains("正文"),
+                  "malformed parameter data remains uncertain at its actual content stage")
         fields["ruleContent"] = ["content":"@js:Packages.java.io.File"]
         let javaUnavailable = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0],keyword:"加密书",fetch:fetch)
         try check(javaUnavailable.outcome == .compatibility && javaUnavailable.stage.contains("正文") && javaUnavailable.detail.contains("File"), "unknown Java class stays an explicit engine failure at its actual stage")
@@ -179,6 +197,6 @@ extension ReaderTests {
             throw NSError(domain: "Java library swallowed native budget", code: 1)
         } catch ReaderError.unsupported { }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
-        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset and 47 Cipher object cases, metadata and failure/budget paths through production JS")
+        print("PASS 54 original ECDSA cases, 6 generated-key signatures, 56 original signature/Charset, 47 Cipher and 64 AlgorithmParameters object cases, metadata and failure/budget paths through production JS")
     }
 }

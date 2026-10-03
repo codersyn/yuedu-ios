@@ -72,6 +72,7 @@ enum SignatureChecks {
             try require(actual == expected, "original Hutool/Java Signature object: " + (item["id"] as! String))
         }
         try SymmetricObjectChecks.run { try evaluate($0, [:]) }
+        try ParametersObjectChecks.run { try evaluate($0, [:]) }
         for setter in ["setPrivateKey", "setPublicKey"] {
             for value in ["[0,1,2]", "'not DER or implicit Base64'", "java.hexDecodeToByteArray(rsaKey)"] {
                 do {

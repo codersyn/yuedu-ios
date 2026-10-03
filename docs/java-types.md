@@ -13,7 +13,8 @@
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
 |java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
-|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的输入范围重载、getIV／getAlgorithm／getBlockSize／getOutputSize；GCM 128 位 tag 和 updateAAD；输出缓冲区、Provider、AlgorithmParameters、wrap／unwrap 与其他算法仍明确报缺口|
+|javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体，init、update／doFinal 的输入范围重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；输出缓冲区、Provider、wrap／unwrap 与其他算法仍明确报缺口|
+|java.security.AlgorithmParameters|AES／DES／DESede／Blowfish IV 和 GCM 参数、单次 init、DER 编码／解码、getAlgorithm／getParameterSpec；原 JDK 编码格式及未初始化 Cipher 快照由原版输出约束；Provider、反射、toString 及其他算法仍报告边界|
 |cn.hutool.crypto.CipherMode|四个稳定枚举对象、name／ordinal／getValue、values／valueOf；传给 SymmetricCrypto.setMode，密码 wrap／unwrap 仍报告边界|
 |SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
 |DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／getKeySpec／translateKey|
@@ -27,6 +28,8 @@
 Hutool Sign 的 getSignature／setSignature 与上述 Signature 类共用实例；Hutool 的密钥快照可直接用于 Java 签名初始化和 KeyFactory，也可传给另一工厂的 Key setter。对象共享、替换和状态依据见 [签名对象对照](crypto-hosts.md)，不是仅暴露算法名的元数据占位。
 
 SymmetricCrypto.getCipher 也使用同一个稳定 Cipher 桥；外层 setMode／update 与底层 update／doFinal 共享真实消息，外层加解密会重新初始化，参数更新只在下一次初始化生效。getSecretKey 的稳定对象及编码快照接入现有 Key 注册，常用 SecretKey 可传给 Cipher。47 项原版对照与生产两章测试的范围和提供器差异见加密宿主文档。
+
+AlgorithmParameters 每次读取创建独立快照，编码和 IV 返回新数组；后续 Cipher.init 不能改变旧参数。普通 IV 编码初始化仅接受缺省／ASN.1，GCM 忽略格式名称；getEncoded 的格式名按已测原版忽略。GCM DER 缺省 tag 为 96 位，输出保留显式整数；参数对象可保存原版允许的 tag，但 Cipher 尚只执行 128 位。未初始化的非 ECB Cipher.getParameters 生成新的随机参数，不改变 getIV，也不使密码对象成为可用状态；ECB 返回 null。这是固定 JDK 提供器的已测行为，Android 提供器仍须单独验收。
 
 Java 密码与 Base64 数据异常可由规则 try/catch 处理；未捕获时仍是原因待确认，不能判定网站失效。Java 类及 Hutool 密码 RPC 的宿主缺口和原生预算保留首个边界错误，在库、主脚本及返回值转换后检查，catch／返回 null／toJSON 捕获不能恢复成功；此修复不改变人工网页取消的既有可捕获行为。实际进入 Cipher.init 后失败会清除旧状态；JS 参数重载在进入初始化前失败沿用原版已有状态。坏密文的 doFinal 失败按已测 SunJCE 重置本条消息，保留密钥与 IV，可处理下一条消息；GCM 加密完成后禁止复用同一 key／nonce。Android 密码提供器差分仍单独验收。
 
@@ -44,3 +47,5 @@ python3 scripts/check-java-types-reference.py --download --java-home /absolute/p
 ```
 
 第一个入口直接编译生产类桥、密码模块、ReaderCharset 和实际 JSC，当前旧工具链可运行；字符编码使用生产实现，请求构造仍是脚手架，不代替完整 ScriptRuntime。第二个入口重跑原版输出，只下载固定开发测试依赖。完整阅读与 iPhone 编译使用现代工具链，状态见 ROADMAP.md；本机桥／JDK 参考通过不等于 Android 全应用、全部网站或 iOS 27 真机验收。
+
+参数对象的 64 项自产输出位于 ParametersObjectCases.json，原版复验使用同一参考脚本的 `--parameters-objects`；生产及本机签名检查共享 ParametersObjectChecks。覆盖四种 IV、GCM tag／格式／默认值、坏 DER、失败后重试、单次初始化、读写快照和 Cipher 互操作，另有调用／对象／16 KiB 编码预算检查。完整阅读检查从 Cipher 读取、编码、重建和复用参数解密两个不同章节，并保留坏数据待确认／Provider 兼容失败的实际阶段。

@@ -18,6 +18,8 @@
 
 init(String, SecretKey) 可以更换已支持算法和密钥，新 Cipher 与旧引用独立，参数重新配置；原有密钥快照仍可读取，传入密钥对象保持身份。null／短密钥保存后的实际调用失败保留具体原因，不复用旧密钥；原版历史状态由对象对照约束。
 
+Cipher.getParameters 可读取 AES／DES／DESede／Blowfish IV 和 GCM 的独立参数快照，AlgorithmParameters 支持已测 DER 编码、重建和 Cipher.init 复用。单次初始化、编码格式及 GCM 参数差异由原版对照约束；详细接口见 [Java 类桥](docs/java-types.md)。
+
 Charset／StandardCharsets 提供六种标准字符集及已登记别名，String 和签名对象可传入 Charset。字节编码与生产请求共用实现，ASCII 错误字节、UTF-16 BOM 和损坏代理对按固定原版输出处理；具体对象及字符集边界见 [Java 类桥](docs/java-types.md)。
 
 编码数据损坏时保留失败阶段并显示原因待确认，避免将可能来自网站响应的数据错误直接归为书源配置错误；已确定的非法标志参数另行报告。

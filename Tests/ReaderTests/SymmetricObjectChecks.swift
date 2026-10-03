@@ -19,7 +19,7 @@ enum SymmetricObjectChecks {
         }
         for code in ["try{var c=java.createSymmetricCrypto('AES','0123456789abcdef');for(var i=0;i<129;i++)c.getCipher();}catch(e){}'cannot hide shared budget';",
                      "try{var c=java.createSymmetricCrypto('AES','0123456789abcdef'),k=c.getSecretKey();for(var i=0;i<33;i++)c.init('AES',k);}catch(e){}'cannot hide replacement object budget';",
-                     "java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getParameters();",
+                     "java.createSymmetricCrypto('AES','0123456789abcdef').getCipher().getProvider();",
                      "java.createSymmetricCrypto('AES','0123456789abcdef').setMode(Packages.cn.hutool.crypto.CipherMode.wrap);",
                      "var c=java.createSymmetricCrypto('AES','0123456789abcdef');c.setMode(Packages.cn.hutool.crypto.CipherMode.encrypt);c.update(Array(1048577).fill(1));"] {
             do { _ = try evaluate(code); throw NSError(domain: "SymmetricObjectChecks: unsupported/budget accepted", code: 1) }

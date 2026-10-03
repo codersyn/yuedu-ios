@@ -158,6 +158,7 @@ final class ScriptCryptoSession {
     private var asymmetric: [Int: ScriptAsymmetricObject] = [:]
     private var ciphers: [Int: ScriptJavaCipher] = [:]
     private var symmetricCipherHandles: [Int: Int] = [:]
+    private var parameters: [Int: ScriptJavaParameters] = [:]
     private var nextID = 0
     private var digests: [Int: ScriptJavaDigest] = [:]
     private var javaSignatures: [Int: ScriptJavaSignature] = [:]
@@ -188,6 +189,27 @@ final class ScriptCryptoSession {
         if method == "javaKey" {
             guard args.count == 3, let algorithm = args[0] as? String, let privateKey = args[2] as? Bool else { throw ScriptCryptoError.invalid }
             output = Self.signed(try ScriptJavaSignature.key(Self.data(args[1]), algorithm: algorithm, privateKey: privateKey))
+        } else if method == "createParameters" {
+            guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+            guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
+            let value = try ScriptJavaParameters(algorithm)
+            nextID += 1; parameters[nextID] = value; output = nextID
+        } else if method.hasPrefix("parameters.") {
+            guard let id = args.first as? Int, let value = parameters[id] else { throw ScriptCryptoError.invalid }
+            switch String(method.dropFirst(11)) {
+            case "init", "decode":
+                guard args.count == 3 else { throw ScriptCryptoError.invalid }
+                if method == "parameters.init" {
+                    try value.initialize(Self.data(args[1]), tagBits: args[2] is NSNull ? nil : args[2] as? Int)
+                } else { try value.decode(Self.data(args[1]), format: args[2] as? String) }
+                output = NSNull()
+            case "encoded": output = Self.signed(try value.encoded())
+            case "spec":
+                guard args.count == 2, let gcm = args[1] as? Bool else { throw ScriptCryptoError.invalid }
+                output = try value.snapshot(gcm: gcm)
+            case "snapshot": output = try value.snapshot()
+            default: throw ReaderError.unsupported("AlgorithmParameters 对象方法尚未实现")
+            }
         } else if method == "createJavaSignature" {
             guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
             guard args.count == 1, let algorithm = args[0] as? String, algorithm.utf8.count <= 128 else { throw ScriptCryptoError.invalid }
@@ -235,6 +257,13 @@ final class ScriptCryptoSession {
         } else if method.hasPrefix("cipher.") {
             guard let id = args.first as? Int, let cipher = ciphers[id] else { throw ScriptCryptoError.invalid }
             switch String(method.dropFirst(7)) {
+            case "getParameters":
+                if let snapshot = try cipher.parameterSnapshot() {
+                    guard nextID < 32 else { throw ReaderError.unsupported("加密对象数量超过限制") }
+                    let value = try ScriptJavaParameters(snapshot.algorithm)
+                    try value.initialize(snapshot.iv, tagBits: snapshot.tag)
+                    nextID += 1; parameters[nextID] = value; output = ["id": nextID, "algorithm": snapshot.algorithm]
+                } else { output = NSNull() }
             case "init":
                 guard args.count == 6, let op = args[1] as? Int, let algorithm = args[3] as? String else { throw ScriptCryptoError.invalid }
                 try cipher.initialize(operation: op, key: Self.data(args[2]), keyAlgorithm: algorithm,
