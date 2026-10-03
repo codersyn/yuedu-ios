@@ -98,7 +98,7 @@ extension ReaderTests {
         let opened = DispatchSemaphore(value:0)
         let pending = ReaderInteraction(present:{_,_ in},dismiss:{_ in},notify:{_ in},verification:{_,_ in opened.signal()})
         let task = Task.detached { await SourceValidator.check(source,keyword:"验证码测试书",interaction:pending,fetch:fetch) }
-        let didOpen = await Task.detached { opened.wait(timeout:.now()+5) == .success }.value
+        let didOpen = await Task.detached { verificationOpened(opened) }.value
         try check(didOpen, "Production source opened its image input")
         task.cancel()
         let cancelled = await task.value
@@ -106,3 +106,5 @@ extension ReaderTests {
         print("PASS production image empty/missing/cancelled input and preserved caught limits keep distinct failure evidence")
     }
 }
+
+private func verificationOpened(_ signal: DispatchSemaphore) -> Bool { signal.wait(timeout: .now() + 5) == .success }

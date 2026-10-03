@@ -313,6 +313,9 @@ extension ReaderTests {
                 _ = try ScriptRuntime.evaluate("throw new Error('main must not run');", library:library)
                 throw NSError(domain:"explicit library boundary swallowed",code:1)
             } catch ScriptRuntime.ScriptError.unsupported { }
+            catch ReaderInteractionError.unavailable where library == "try{java.getVerificationCode('fixture');}catch(e){}" {
+                try check(ReaderFailure.classify(ReaderInteractionError.unavailable) == .engine, "Caught missing verification UI remains an explicit engine boundary before the main script")
+            }
         }
         try check(ReaderFailure.classify(ScriptCryptoError.invalid) == .uncertain, "malformed signing key remains uncertain, without invalidating its source")
         print("PASS 54 original ECDSA cases, 6 generated-key signatures, 88 original signature/Charset/MD5RSA, 52 Cipher and 99 AlgorithmParameters object cases, metadata and failure/budget paths through production JS")

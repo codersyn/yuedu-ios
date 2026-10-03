@@ -76,6 +76,8 @@
 
 ## 最近验证
 
+- 2026-10-04 06:52：私有 CI [37159206281](https://github.com/codersyn/yuedu-ios/actions/runs/37159206281) 核对 ef7b4ff，9 组导入／9 组保存和生产编译通过，旧回归只捕获 ScriptError.unsupported 而实际缺少验证码界面抛 ReaderInteractionError.unavailable，未进入设备构建。保留原库捕获／直接调用输入，对验证码专用类型仍断言引擎分类，其他缺口不变；新增 semaphore async 警告已改为同步帮助函数，语法／diff 通过，完整复验待运行。
+
 - 2026-10-04 06:26：core-20 的 18 项原 Kotlin 验证码文本输出先固定、重跑一致；本机 3 组共享检查通过实际 PNG 解码、最长边／像素／响应限制、严格坏 URI、原样文本、Cookie／源隔离、空输入、缺少界面、共享次数和迟到／取消。Swift／shell／Python 语法及 diff 检查通过；完整 JSC、身份两章和 iPhone 待私有 CI，人工／Android UI 未验证。
 
 - 2026-10-04 06:26：私有 CI [37157505279](https://github.com/codersyn/yuedu-ios/actions/runs/37157505279) 核对 896213b，全步骤通过：9 组导入、9 组回环保存、69 组完整阅读、实际 macOS WebKit，含 34 项原 Gson 字段、328 项原限流及同步迟到拒绝；637 项类／99 项参数等既有对照保持通过。阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告，不发送 IPA。
@@ -113,5 +115,3 @@
 - 2026-10-03 23:25：新增 115 项 Cipher byte[] 输出输入先固定原 Rhino／JDK 结果，452 项参考复验及本机生产 JSC 通过；覆盖七类变体、重叠数组、实际写入长度、短容量重试、分段去填充与空输入。共享 64 项参数、47 项 Cipher、56 项签名对象／Charset 及 54 项签名／6 项生成密钥保持通过；输出超限不能被 catch 吞掉，未弱化原期望。完整生产两章／iPhone 待云端验证。
 
 - 2026-10-03 22:56：私有 CI [37129296231](https://github.com/codersyn/yuedu-ios/actions/runs/37129296231) 核对 d9345cc，全步骤通过：8 项导入、8 组回环、65 组完整生产阅读、实际 macOS WebKit 及共享 Cipher／重新初始化两章；既有 47 项 Cipher、56 项签名对象、337 项类／编码、54 项 ECDSA、180 项密码、178 项 JSONPath 与 104 项替换对照保持通过。真实阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告。未下载或发送 IPA，Android／真机未验证。
-
-- 2026-10-03 22:56：AlgorithmParameters 64 项实际 Rhino／JDK 输出固定后重跑一致，本机共享生产 JSC 检查通过；覆盖四算法 IV、GCM 格式／默认 tag／坏 DER、初始化前随机快照、失败后重试与读写隔离，旧签名和 Cipher 检查保持通过。337 项 Java 类保持通过；预算不能被 catch 吞掉，原期望未弱化。生产两章与 iPhone 尚待云端验收。

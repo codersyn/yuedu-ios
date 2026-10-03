@@ -101,6 +101,9 @@ extension ReaderTests {
         for code in ["java.getVerificationCode('x')", "java.queryTTF('x')", "book.getReadConfig()"] {
             do { _ = try ScriptRuntime.evaluate(code, bindings:["source":["bookSourceUrl":"https://fixture.invalid"], "book": [:]]); throw NSError(domain:"missing host API silently accepted",code:1) }
             catch ScriptRuntime.ScriptError.unsupported { }
+            catch ReaderInteractionError.unavailable where code == "java.getVerificationCode('x')" {
+                try check(ReaderFailure.classify(ReaderInteractionError.unavailable) == .engine, "Implemented verification without a UI remains a distinct host boundary")
+            }
         }
         try check(ScriptRuntime.evaluate("String(new Packages.java.lang.String('中文'))") as? String == "中文", "Java String adapter")
         try check(ScriptRuntime.evaluate("typeof new JavaImporter()") as? String == "object", "original importer constructor")
