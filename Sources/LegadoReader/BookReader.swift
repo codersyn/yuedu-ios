@@ -82,12 +82,16 @@ public struct BookReader {
 
     private func readingContext(context supplied: RuleContext) throws -> RuleContext {
         var context = supplied
+        let rate = try source.concurrentRateValue()
+        guard (rate?.utf8.count ?? 0) <= 16384 else { throw ReaderError.unsupported("concurrentRate 配置超过 16 KiB") }
+        var typedSource = source.fields; typedSource["concurrentRate"] = rate ?? (NSNull() as Any)
+        context.bindings["source"] = typedSource
         let jar = automaticCookies ? context.cookies : nil
         let headers = try headers(context: context)
         context.interaction?.headers = headers
         let headerContext = context
         context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
-            rateLimit: (source.sourceURL, try SourceRateLimiter.configuration(source.fields["concurrentRate"])),
+            rateLimit: (source.sourceURL, rate),
             headersProvider: { try self.headers(context: headerContext) },
             directFetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar, followRedirects: false) },
             fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
@@ -240,7 +244,7 @@ public struct BookReader {
         let page: ReaderPage
         do {
             let ticket = try await SourceRateLimiter.shared.acquire(key: source.sourceURL,
-                rate: SourceRateLimiter.configuration(source.fields["concurrentRate"]),
+                rate: source.concurrentRateValue(),
                 checkCancellation: { try context.interaction?.checkCancellation() })
             defer { ticket?.finish() }
             if plan.web != nil {
@@ -268,7 +272,7 @@ public struct BookReader {
                         }
                     }
                     let ticket = try SourceRateLimiter.shared.acquireBlocking(key: source.sourceURL,
-                        rate: SourceRateLimiter.configuration(source.fields["concurrentRate"]),
+                        rate: source.concurrentRateValue(),
                         checkCancellation: { try context.interaction?.checkCancellation() })
                     defer { ticket?.finish() }
                     if let web = plan.web {

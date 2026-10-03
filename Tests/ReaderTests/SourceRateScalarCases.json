@@ -1,0 +1,172 @@
+[
+  {
+    "id": "scalar-0",
+    "raw": "null",
+    "expected": null
+  },
+  {
+    "id": "scalar-1",
+    "raw": "\"\"",
+    "expected": ""
+  },
+  {
+    "id": "scalar-2",
+    "raw": "\"0\"",
+    "expected": "0"
+  },
+  {
+    "id": "scalar-3",
+    "raw": "0",
+    "expected": "0"
+  },
+  {
+    "id": "scalar-4",
+    "raw": "true",
+    "expected": "true"
+  },
+  {
+    "id": "scalar-5",
+    "raw": "false",
+    "expected": "false"
+  },
+  {
+    "id": "scalar-6",
+    "raw": "1000",
+    "expected": "1000"
+  },
+  {
+    "id": "scalar-7",
+    "raw": "1000.0",
+    "expected": "1000.0"
+  },
+  {
+    "id": "scalar-8",
+    "raw": "1e3",
+    "expected": "1e3"
+  },
+  {
+    "id": "scalar-9",
+    "raw": "1E+3",
+    "expected": "1E+3"
+  },
+  {
+    "id": "scalar-10",
+    "raw": "1e-3",
+    "expected": "1e-3"
+  },
+  {
+    "id": "scalar-11",
+    "raw": "-0",
+    "expected": "-0"
+  },
+  {
+    "id": "scalar-12",
+    "raw": "-0.0",
+    "expected": "-0.0"
+  },
+  {
+    "id": "scalar-13",
+    "raw": "2147483648",
+    "expected": "2147483648"
+  },
+  {
+    "id": "scalar-14",
+    "raw": "9223372036854775808",
+    "expected": "9223372036854775808"
+  },
+  {
+    "id": "scalar-15",
+    "raw": "0.0000000000001",
+    "expected": "0.0000000000001"
+  },
+  {
+    "id": "scalar-16",
+    "raw": "{\"a\": 1}",
+    "expected": "{\"a\":1}"
+  },
+  {
+    "id": "scalar-17",
+    "raw": "[1, 2.0, null]",
+    "expected": "[1,2.0,null]"
+  },
+  {
+    "id": "scalar-18",
+    "raw": "{\"a\":1.0,\"b\":\"/中文\\u2028\"}",
+    "expected": "{\"a\":1.0,\"b\":\"/中文\\u2028\"}"
+  },
+  {
+    "id": "scalar-19",
+    "raw": "{\"\\\\x\":\"\\b\\f\\n\\t\\r\\u0000\"}",
+    "expected": "{\"\\\\x\":\"\\b\\f\\n\\t\\r\\u0000\"}"
+  },
+  {
+    "id": "scalar-20",
+    "raw": "\"001\"",
+    "expected": "001"
+  },
+  {
+    "id": "scalar-21",
+    "raw": "\"١٠٠٠\"",
+    "expected": "١٠٠٠"
+  },
+  {
+    "id": "scalar-22",
+    "raw": "\"\\/\"",
+    "expected": "/"
+  },
+  {
+    "id": "scalar-23",
+    "raw": "[]",
+    "expected": "[]"
+  },
+  {
+    "id": "scalar-24",
+    "raw": "{}",
+    "expected": "{}"
+  },
+  {
+    "id": "scalar-25",
+    "raw": "{\"same\":1,\"same\":2.0,\"first\":-0.0}",
+    "expected": "{\"same\":2.0,\"first\":-0.0}"
+  },
+  {
+    "id": "scalar-26",
+    "raw": "{\"é\":1,\"é\":2}",
+    "expected": "{\"é\":1,\"é\":2}"
+  },
+  {
+    "id": "scalar-27",
+    "raw": "[{\"x\":1e3,\"y\":[null,true,false,\"💩\"]},\"<>&=\\\"\",\"\\u2029\"]",
+    "expected": "[{\"x\":1e3,\"y\":[null,true,false,\"💩\"]},\"<>&=\\\"\",\"\\u2029\"]"
+  },
+  {
+    "id": "scalar-28",
+    "raw": "{\"a\":\"back\\\\slash\\\"quote\"}",
+    "expected": "{\"a\":\"back\\\\slash\\\"quote\"}"
+  },
+  {
+    "id": "scalar-29",
+    "raw": "1e400",
+    "expected": "1e400"
+  },
+  {
+    "id": "scalar-30",
+    "raw": "-1e400",
+    "expected": "-1e400"
+  },
+  {
+    "id": "scalar-31",
+    "raw": "1e-400",
+    "expected": "1e-400"
+  },
+  {
+    "id": "scalar-32",
+    "raw": "[1e400,-1e400,1e-400]",
+    "expected": "[1e400,-1e400,1e-400]"
+  },
+  {
+    "id": "scalar-33",
+    "raw": "{\"large\":1e400,\"nested\":{\"small\":1e-400}}",
+    "expected": "{\"large\":1e400,\"nested\":{\"small\":1e-400}}"
+  }
+]

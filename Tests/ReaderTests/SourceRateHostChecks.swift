@@ -1,6 +1,6 @@
 #if SOURCE_RATE_HOST_CHECK
 import Foundation
-enum ReaderError: Error { case unsupported(String), configuration(String) }
+enum ReaderError: Error { case unsupported(String) }
 @main
 struct SourceRateHostChecks {
     static func main() async throws {

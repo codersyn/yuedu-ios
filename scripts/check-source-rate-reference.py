@@ -13,12 +13,15 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument('--java-home', required=True, type=Path)
 parser.add_argument('--download', action='store_true')
+parser.add_argument('--string-fields', action='store_true', help='Check the original Gson String field adapter')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 output = root / '.tmp/source-rate-reference'
 output.mkdir(parents=True, exist_ok=True)
 lock = json.loads((root / 'Tests/ReaderTests/SourceRateReference.lock.json').read_text())
 artifacts = [lock['source'], *lock['artifacts'], lock['rhino']]
+if args.string_fields:
+    artifacts += [lock['stringFields']['source'], lock['stringFields']['artifact']]
 for item in artifacts:
     target = output / item['file']
     if not target.is_file():
@@ -51,6 +54,26 @@ classes = output / 'classes'
 classes.mkdir(exist_ok=True)
 compiler = ':'.join(str(output / x['file']) for x in lock['artifacts'] if x['file'] != 'kotlinx-coroutines-core-jvm-1.10.2.jar')
 runtime = ':'.join(str(output / name) for name in ['kotlin-stdlib-2.3.0.jar', 'kotlinx-coroutines-core-jvm-1.10.2.jar', 'annotations-13.0.jar'])
+if args.string_fields:
+    original = (output / lock['stringFields']['source']['file']).read_text()
+    start = original.index('class StringJsonDeserializer')
+    end = original.index('\n/**', start)
+    original = 'package io.legado.app.utils\nimport com.google.gson.*\nimport java.lang.reflect.Type\n' + original[start:end] + '\n'
+    (sources / 'StringJsonDeserializer.kt').write_text(original)
+    runtime += ':' + str(output / lock['stringFields']['artifact']['file'])
+    subprocess.run([str(args.java_home / 'bin/java'), '-Xmx512m', '-cp', compiler, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
+                    '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-classpath', runtime, '-d', str(classes),
+                    str(sources / 'StringJsonDeserializer.kt')], check=True, timeout=60)
+    classpath = str(classes) + ':' + runtime
+    subprocess.run([str(args.java_home / 'bin/javac'), '--release', '17', '-encoding', 'UTF-8', '-cp', classpath,
+                    '-d', str(classes), str(root / 'Tests/ReaderTests/SourceRateScalarReference.java')], check=True, timeout=30)
+    fixture = root / 'Tests/ReaderTests/SourceRateScalarCases.json'
+    actual = output / 'actual-string-fields.json'
+    subprocess.run([str(args.java_home / 'bin/java'), '-cp', classpath, 'SourceRateScalarReference', str(fixture), str(actual)], check=True, timeout=30)
+    if json.loads(actual.read_text()) != [case['expected'] for case in json.loads(fixture.read_text())]:
+        raise SystemExit('Original Gson field output differs; inspect ' + str(actual.relative_to(root)))
+    print('PASS original StringJsonDeserializer / Gson 2.13.2: ' + str(len(json.loads(fixture.read_text()))) + ' synthetic fields')
+    raise SystemExit(0)
 subprocess.run([str(args.java_home / 'bin/java'), '-Xmx512m', '-cp', compiler, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
                 '-no-stdlib', '-no-reflect', '-jvm-target', '17', '-classpath', runtime, '-d', str(classes),
                 *[str(sources / name) for name in stubs], str(root / 'Tests/ReaderTests/SourceRateReference.kt')], check=True, timeout=60)

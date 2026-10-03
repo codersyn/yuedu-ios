@@ -25,12 +25,6 @@ final class SourceRateLimiter {
     private let lock = NSLock()
     private var records: [String: Record] = [:]
 
-    static func configuration(_ value: Any?) throws -> String? {
-        guard let value, !(value is NSNull) else { return nil }
-        if let text = value as? String { return text }
-        throw ReaderError.unsupported("concurrentRate 非字符串值尚未按原导入器对照；不能据此认定书源失效")
-    }
-
     private static func integer(_ units: ArraySlice<UInt16>) -> Int32? {
         var units = units, negative = false
         if units.first == 43 || units.first == 45 { negative = units.first == 45; units = units.dropFirst() }

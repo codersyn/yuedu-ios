@@ -5,9 +5,18 @@ public struct SourceRecord {
     public let name: String
     /// Keep every rule and unknown field; importing must not rewrite scripts.
     public let fields: [String: Any]
+    fileprivate var originalJSON: Data? = nil
+    fileprivate var rateJSON: Data? = nil
 
     public func encoded() throws -> Data {
-        try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])
+        if let originalJSON { return originalJSON }
+        return try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])
+    }
+    public func concurrentRateValue() throws -> String? {
+        if let text = fields["concurrentRate"] as? String { return text }
+        guard let rateJSON else { return fields["concurrentRate"] as? String }
+        guard rateJSON.count <= 16384 else { throw SourceRuleJSON.ParseError.tooLarge }
+        return try SourceJSON.stringValue(rateJSON)
     }
 }
 
@@ -26,11 +35,14 @@ public struct SourcePack {
 
     public static func decode(_ data: Data) throws -> SourcePack {
         guard data.count <= maximumBytes else { throw SourceImportError.tooLarge }
+        let document = try SourceJSON(data)
         let root: Any
         do {
-            root = try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
+            root = try JSONSerialization.jsonObject(with: Data(document.bytes), options: [.fragmentsAllowed])
         } catch {
-            throw SourceImportError.invalidJSON
+            guard let view = try document.stringNumberView(),
+                  let object = try? JSONSerialization.jsonObject(with: view, options: [.fragmentsAllowed]) else { throw SourceImportError.invalidJSON }
+            root = object
         }
         let entries: [Any]
         if let array = root as? [Any] {
@@ -48,6 +60,8 @@ public struct SourcePack {
             throw SourceImportError.invalidRoot
         }
 
+        let original = try document.sources()
+        guard original.count == entries.count else { throw SourceImportError.invalidJSON }
         var records: [SourceRecord] = []
         var positions: [String: Int] = [:]
         var rejected: [RejectedSource] = []
@@ -62,7 +76,8 @@ public struct SourcePack {
                     reason: "缺少非空字符串 bookSourceUrl 或 bookSourceName。"))
                 continue
             }
-            let record = SourceRecord(sourceURL: url, name: name, fields: fields)
+            let record = SourceRecord(sourceURL: url, name: name, fields: fields,
+                originalJSON: original[offset].data, rateJSON: original[offset].rate)
             if let existing = positions[url] {
                 records[existing] = record
                 duplicates += 1

@@ -16,7 +16,9 @@
 
 为不可信规则保留有界运行：配置最多 16 KiB、共享源记录最多 4096 项、普通阅读的单次入场等待最多 60 秒，脚本和同步重取最多 30 秒；脚本网络已有的总 8 次／30 秒限制不扩大。阻塞等待每 50 毫秒检查取消，但只在原完整等待结束后重新入场。超限归为引擎执行边界，不能据此判定网站失效。JavaScriptCore 的 0.5 秒 CPU 终止限制保持独立。
 
-原字段声明为 nullable String。本批只执行字符串和 null；非字符串基本值的 Gson 强制转换与原始数字字面量仍待独立对照，明确报告兼容边界，不把 Foundation 数字转字符串当作原输出。
+原字段声明为 nullable String，实际使用固定 GsonExtensions.kt 的 StringJsonDeserializer，Git blob 为 `1b8e3cf3c9920fc2352bd70ab256728f74323aea`。字符串保持原值，null 保持 null，数字／布尔使用原始字面量，对象／数组使用 Gson 紧凑 JSON。`1000.0` 和 `1e3` 不能通过 Foundation 变成 `1000`，否则会凭空启用一秒间隔。源宿主暴露该适配后的字符串或 null，其他原始字段不改写。
+
+导入保留每条源的原 JSON 片段，保存仅去掉字符串外空白，重启和重新编码不改变数字写法或未知字段。输入编码先转成 UTF-8 再验证整份文档。频率字段中的合法超大数字超出 Foundation 表示范围时，只为解析创建字符串视图：逐个证明数字严格匹配 JSON 文法，再重新验证整份 JSON，原保存内容保持不变。转换保持 16 KiB 和 512 层上限，不能把畸形数字或无效文档变成有效书源。
 
 ## 原版与原生验证
 
@@ -27,6 +29,9 @@
 ```bash
 bash scripts/check-source-rate-host.sh
 python3 scripts/check-source-rate-reference.py --java-home /absolute/path/to/jdk
+python3 scripts/check-source-rate-reference.py --java-home /absolute/path/to/jdk --string-fields
 ```
 
 缺少参考缓存时可加 `--download`；只下载已固定的开发依赖到项目 `.tmp/source-rate-reference/`，校验失败不执行。完整阅读回归还验证同源并行／跨源隔离、脚本和原生混合的身份及两章、自动 POST 的单令牌、登录后重取、失败释放、取消、catch 保留与 CPU 终止。完整构建及真机验证状态统一记在 `ROADMAP.md`，样本通过不等于所有源或全部平台兼容。
+
+`--string-fields` 额外运行校验后的原 Kotlin 适配器和 Gson 2.13.2。34 个自产字段覆盖指数／浮点／负零、布尔、对象／数组、重复键、不同 Unicode 规范形式及超大／超小数字；原输出先固定，再用于导入、保存回读及生产脚本请求头比较。生产回归另以 `1000.0` 贯穿原生／脚本混合两章，防止只在导入层保留写法而请求仍错误限流。该参考仅用于开发，不向 App 引入 Gson 或 Kotlin。

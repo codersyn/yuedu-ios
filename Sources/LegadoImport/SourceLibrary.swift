@@ -44,8 +44,14 @@ public final class SourceLibrary {
             if let index = indices[source.sourceURL] { next[index] = source }
             else { indices[source.sourceURL] = next.count; next.append(source) }
         }
-        let data = try JSONSerialization.data(withJSONObject: next.map(\.fields), options: [.sortedKeys])
-        guard data.count <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
+        var data = Data("[".utf8)
+        for (index, source) in next.enumerated() {
+            let record = try source.encoded()
+            guard record.count + data.count + 2 <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
+            if index > 0 { data.append(44) }
+            data.append(record)
+        }
+        data.append(93)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: file, options: .atomic)
         sources = next

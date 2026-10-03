@@ -54,6 +54,39 @@ extension ReaderTests {
         try check(times.count == 10 && zip(times, times.dropFirst()).allSatisfy { pair in pair.1 - pair.0 >= 0.006 }, "Every production stage and script request shares the same source interval")
         try check(!SourceCompatibility.inspect(record).contains { $0.field == "concurrentRate" }, "Executed rate support does not retain a false unimplemented finding")
 
+        let scalars = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SourceRateScalarCases.json"))) as! [[String: Any]]
+        var scalarFields = fields
+        scalarFields.removeValue(forKey: "concurrentRate")
+        scalarFields["header"] = "@js:JSON.stringify({'X-Rate':java.base64Encode(String(source.concurrentRate))})"
+        scalarFields["ruleSearch"] = ["bookList": "$.books", "name": "$.name", "bookUrl": "$.url"]
+        for item in scalars {
+            scalarFields["bookSourceUrl"] = "https://rate-" + (item["id"] as! String) + ".invalid"
+            let prefix = String(decoding: try JSONSerialization.data(withJSONObject: scalarFields), as: UTF8.self)
+            let json = String(prefix.dropLast()) + ",\"concurrentRate\":" + (item["raw"] as! String) + "}"
+            let record = try SourcePack.decode(Data(json.utf8)).sources[0]
+            let expected = Data((item["expected"] as? String ?? "null").utf8).base64EncodedString()
+            let scalarReader = BookReader(source: record, fetch: { request in
+                try check(request.value(forHTTPHeaderField: "X-Rate") == expected, "Original Gson field is visible to the real header script: " + (item["id"] as! String))
+                return ReaderPage(html: #"{"books":[{"name":"参数书","url":"/book"}]}"#, url: request.url!)
+            })
+            let found = try await scalarReader.search("参数书")
+            try check(found.count == 1 && !SourceCompatibility.inspect(record).contains { $0.field == "concurrentRate" }, "Valid original scalar is executed instead of being marked unsupported")
+        }
+        var scalarFlow = fields
+        scalarFlow.removeValue(forKey: "concurrentRate")
+        scalarFlow["bookSourceUrl"] = "https://rate-float-flow.invalid"
+        scalarFlow["header"] = "@js:JSON.stringify({'X-Rate':String(source.concurrentRate)})"
+        let prefix = String(decoding: try JSONSerialization.data(withJSONObject: scalarFlow), as: UTF8.self)
+        let scalarSource = try SourcePack.decode(Data((String(prefix.dropLast()) + ",\"concurrentRate\":1000.0}").utf8)).sources[0]
+        let started = ProcessInfo.processInfo.systemUptime
+        let scalarReport = await SourceValidator.check(scalarSource, keyword: "限流测试书", expectedTitle: "限流测试书", fetch: { request in
+            try check(request.value(forHTTPHeaderField: "X-Rate") == "1000.0", "Header sees original float spelling, not Foundation's integer coercion")
+            return try await native(request)
+        }, hostFetch: host)
+        try check(scalarReport.outcome == .samplePassed && ProcessInfo.processInfo.systemUptime - started < 5,
+                  "Original invalid 1000.0 interval preserves two-chapter behavior without an invented one-second delay")
+        print("PASS 34 original Gson String field values through source scripts, raw spellings and two-chapter float interval behavior")
+
         var parallelFields = fields
         parallelFields["ruleSearch"] = ["bookList": "$.books", "name": "$.name", "bookUrl": "$.url"]
         parallelFields["concurrentRate"] = "50"; parallelFields["bookSourceUrl"] = "https://rate-parallel.invalid"

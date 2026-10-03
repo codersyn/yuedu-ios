@@ -67,5 +67,20 @@
     "file": "rhino-1.8.1.jar",
     "url": "https://repo.maven.apache.org/maven2/org/mozilla/rhino/1.8.1/rhino-1.8.1.jar",
     "sha256": "98a06d42bdd69da15bf9c2a7812b4cfe648ca9e64fe8baaeb502a32b0ed2c8ac"
+  },
+  "stringFields": {
+    "source": {
+      "file": "GsonExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/GsonExtensions.kt",
+      "gitBlob": "1b8e3cf3c9920fc2352bd70ab256728f74323aea",
+      "sha256": "b4fbe868051a2d20c4159059b56d172360ec0981b34d6d75b0ba01b20bf27eba"
+    },
+    "artifact": {
+      "file": "gson-2.13.2.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar",
+      "sha256": "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0",
+      "officialSha1": "48b8230771e573b54ce6e867a9001e75977fe78e",
+      "bytes": 289901
+    }
   }
 }

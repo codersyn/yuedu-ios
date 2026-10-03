@@ -56,7 +56,7 @@ JSONPath 支持常用过滤、嵌套路径过滤，以及固定 Jayway 的 lengt
 
 URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGetOverrideUrl` 使用后台网页宿主。GET 直接加载，POST 先提交再渲染返回 HTML；正文可使用 ruleContent.webJs 默认脚本。取消、超时和迟到回调保留失败，`java.webViewGetSource` 和正文 `sourceRegex` 可捕获实际资源 URL；未捕获时保留原因待确认。具体范围、等待边界及原 Android 行为差异见 [自动网页宿主](docs/automatic-webview.md)，真实站点及设备验收见进度文档。
 
-书源字符串 `concurrentRate` 接入同源共享的串行毫秒间隔与原固定窗口；搜索至正文、脚本 HTTP、自动网页 POST 和登录后重取共用状态，失败／取消释放。原计数边界、执行预算和原 Kotlin 对照入口见 [书源请求频率](docs/source-rate.md)。非字符串频率字段仍保留明确兼容边界。
+书源 `concurrentRate` 接入同源共享的串行毫秒间隔与原固定窗口；搜索至正文、脚本 HTTP、自动网页 POST 和登录后重取共用状态，失败／取消释放。非字符串值按原 Gson 字符串适配器转换，保留浮点／指数／负零的原写法；保存和重新导入保持原 JSON。原计数边界、执行预算和原 Kotlin／Gson 对照入口见 [书源请求频率](docs/source-rate.md)。
 
 ## 本地验证
 

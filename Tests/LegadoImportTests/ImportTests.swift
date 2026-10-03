@@ -39,6 +39,7 @@ struct ImportTests {
             ("partial import", suite.testMalformedEntriesDoNotDiscardValidSources),
             ("lossless duplicate handling", suite.testLastDuplicateWinsAndUnknownFieldsSurvive),
             ("JSON root formats", suite.testSupportedRootsAndEmptyArray),
+            ("original rate scalars", suite.testOriginalRateScalars),
             ("size limit", suite.testRejectsOversizedPayload)
         ]
         for (name, check) in checks {
@@ -54,6 +55,39 @@ struct ImportTests {
         let raw = "https://legado.aoaostar.com/sources/b778fe6b.json"
         expectEqual(try SourceLink.resolve(" \(raw)\n").absoluteString, raw)
         expectEqual(try SourceLink.resolve("legado://import/bookSource?src=\(raw)").absoluteString, raw)
+    }
+    func testOriginalRateScalars() throws {
+        let data = try Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SourceRateScalarCases.json"))
+        let cases = try JSONSerialization.jsonObject(with: data) as! [[String: Any]]
+        for (index, fixture) in cases.enumerated() {
+            let raw = fixture["raw"] as! String
+            let expected = fixture["expected"] as? String
+            let key = index % 5 == 0 ? "concurrent\\u0052ate" : "concurrentRate"
+            let item = "{\"future\":{\"concurrentRate\":123},\"bookSourceUrl\":\"https://scalar.invalid\",\"bookSourceName\":\"自产参数\",\"\(key)\":\(raw)}"
+            let json = index % 3 == 0 ? item : index % 3 == 1 ? "[\(item)]" : "{\"bookSo\\u0075rces\":[\(item)]}"
+            let record = try SourcePack.decode(Data(json.utf8)).sources[0]
+            expectEqual(try record.concurrentRateValue(), expected)
+            let restored = try SourcePack.decode(record.encoded()).sources[0]
+            expectEqual(try restored.concurrentRateValue(), expected)
+            expectEqual((restored.fields["future"] as? [String: Int])?["concurrentRate"], 123)
+            if raw == "1000.0" { expectEqual(record.fields["concurrentRate"] as? Double, 1000) }
+        }
+        let duplicate = #"[{"bookSourceUrl":"one","bookSourceName":"first","concurrentRate":1000.0},null,{"bookSourceUrl":"one","bookSourceName":"last","concurrentRate":1e0}]"#
+        let pack = try SourcePack.decode(Data(duplicate.utf8))
+        expectEqual(pack.duplicateCount, 1); expectEqual(pack.rejected.map(\.position), [2])
+        expectEqual(try pack.sources[0].concurrentRateValue(), "1e0")
+        let text = #"{"bookSourceUrl":"encoded","bookSourceName":"编码","concurrentRate":-0.0}"#
+        for encoding in [String.Encoding.utf8, .utf16, .utf16BigEndian, .utf16LittleEndian, .utf32, .utf32BigEndian, .utf32LittleEndian] {
+            let source = try SourcePack.decode(text.data(using: encoding)!).sources[0]
+            expectEqual(try source.concurrentRateValue(), "-0.0")
+            expectEqual(try SourcePack.decode(source.encoded()).sources[0].concurrentRateValue(), "-0.0")
+        }
+        for invalid in ["01", "+1", ".1", "1e400junk", "[1e400,truu]", "{\"a\":1e400,\"b\":}"] {
+            let json = "{\"bookSourceUrl\":\"bad\",\"bookSourceName\":\"坏参数\",\"concurrentRate\":\(invalid)}"
+            expectError(try SourcePack.decode(Data(json.utf8)), "numeric view must not admit malformed JSON")
+        }
+        let trailing = #"{"bookSourceUrl":"bad","bookSourceName":"坏参数","concurrentRate":1e400}{}"#
+        expectError(try SourcePack.decode(Data(trailing.utf8)), "numeric view must validate the complete document")
     }
 
     func testEncodedNestedURLIsDecodedExactlyOnce() throws {

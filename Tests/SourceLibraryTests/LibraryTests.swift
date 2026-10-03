@@ -25,6 +25,20 @@ struct LibraryTests {
         try require((restored.sources[0].fields["future"] as? [String: Bool])?["keep"] == true, "unknown fields")
         print("PASS persistence, updates and restart")
 
+        let scalarFile = root.appendingPathComponent("scalar-sources.json")
+        let scalars = SourceLibrary(file: scalarFile); try scalars.load()
+        let fixture = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SourceRateScalarCases.json"))) as! [[String: Any]]
+        for (index, item) in fixture.enumerated() {
+            let json = "{\"bookSourceUrl\":\"scalar-\(index)\",\"bookSourceName\":\"自产\",\"concurrentRate\":\(item["raw"] as! String)}"
+            try scalars.merge(SourcePack.decode(Data(json.utf8)))
+        }
+        let scalarRestored = SourceLibrary(file: scalarFile); try scalarRestored.load()
+        for (index, item) in fixture.enumerated() {
+            let value = try scalarRestored.sources[index].concurrentRateValue()
+            try require(value == item["expected"] as? String, "Original rate value changes after persistence: \(index)")
+        }
+        print("PASS original Gson rate scalar spellings survive persistence and restart")
+
         let before = try Data(contentsOf: file)
         do { try library.merge(SourcePack.decode(Data("[]".utf8))); fatalError("empty import accepted") }
         catch SourceLibraryError.emptyImport { }
