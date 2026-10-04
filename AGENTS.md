@@ -14,6 +14,7 @@
 - `docs/verification-code.md`：图片验证码的原输入／请求语义、源会话隔离、资源和 UI 验收边界；本机入口为 `scripts/check-verification-host.sh`，文本原对照为 `scripts/check-verification-reference.py`。
 - `docs/font-rules.md`：固定原字体解析、真实二进制请求、查询／替换、源缓存和公开 Map 的边界；本机解析／JSC 检查为 `scripts/check-font-host.sh`，原 Kotlin／Rhino 参考为 `scripts/check-font-reference.py`。
 - `docs/chapter-number.md`：原章节数字转换、Java String 返回值及固定输出／验证入口。
+- `docs/html-format.md`：原 HTML 段落／图片格式化、null-base 地址语义及有界原生正则／原版验证入口。
 - `.tmp/<task>/`：上游源码检查和临时验证产物，不作为正式运行依赖。
 - `Sources/LegadoImport/`：仅依赖 Foundation 的书源链接、目录和 JSON 导入模块，可供 iOS 工程复用。
 - `Sources/SourceAudit/`：本地数据检查命令，不执行书源脚本或请求书籍网站。

@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "file": "HtmlFormatter.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/HtmlFormatter.kt",
+      "gitBlob": "5b67b4ad10efdb9e7799684c0365aef756916239",
+      "sha256": "14c454db936dff8e732f4bfe5287b8d48a4567e8846a6c4635017d6837daa7cb"
+    },
+    {
+      "file": "NetworkUtils.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/NetworkUtils.kt",
+      "gitBlob": "0be4bda13e7e00d030d444c9670235fb4c6e808e",
+      "sha256": "0bd30c4d3f358d6065e137e0c469d1644d4f3156eb535e2077a4d001bf19f629"
+    },
+    {
+      "file": "AnalyzeUrl.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/model/analyzeRule/AnalyzeUrl.kt",
+      "gitBlob": "a54ebe68668298ac99f2e90cd4794343ef3752b4",
+      "sha256": "a784162a2a3c3064281750cdf3ff9fd01840e0cf527f28f5b98aae6d68d6ac22"
+    },
+    {
+      "file": "JsExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/JsExtensions.kt",
+      "gitBlob": "082003c2f5a3c161fe6d6529af91436ac66ad071",
+      "sha256": "15bfb0bbf2c7cd98bf0532a63a047ef85f8cfee1cf07c093faeda2cf43edf0cc"
+    }
+  ]
+}

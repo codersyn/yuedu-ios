@@ -116,5 +116,14 @@
         true
       ]
     }
+  },
+  {
+    "id": "rhino-unpaired-output-gap",
+    "code": "java.toNumChapter(String.fromCharCode(0xd800)).charAt(0)",
+    "gap": true,
+    "expected": {
+      "accepted": true,
+      "value": 55296
+    }
   }
 ]

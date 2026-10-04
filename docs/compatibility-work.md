@@ -27,7 +27,9 @@ core-21 已接通原生字体、真实二进制网络、实际 JSC 与源会话�
 
 同时接入 toNumChapter：已核验原 AppPattern／StringUtils／JsExtensions 的 Git blob；提取并执行原 Kotlin 函数，固定首个第…章匹配、前后文字丢弃、ASCII 空白／全角转换、中文单位、非法输入、Int 溢出与 Rhino 参数转换。原输出先冻结后实现原生工具；必须验证目录标题／章节格式和完整两章检测，以及超限仍为兼容证据。Android 字符数据库差异和未配对 UTF-16 不假定已完成。
 
-core-22 已接通字体 String／Integer 返回对象、包装键和值读取及身份；新增原版 typeof／toString／charAt／valueOf 和参数输出，共 52 项字体 Rhino 与 739 项 Java 类输出（各 1 项仍明确为未实现）。原 String.toString 返回自身而非 JS 字符串、无参 valueOf 无匹配，Integer 对象 valueOf 转交真实静态重载；不暴露虚构的 JS 数值方法。包装字符集的 __charset 探测误触未知属性已稳定重现，改用已登记 Charset 的 WeakMap 查找后原用例通过。章节转换的 94 项 Kotlin／14 项 Rhino 和全部 Java char 数字表通过本机；完整生产对象／目录／两章、失败分类和 iPhone 继续私有 CI，不标记全部兼容完成。
+core-22 已接通字体 String／Integer 返回对象、包装键和值读取及身份；新增原版 typeof／toString／charAt／valueOf 和参数输出，共 52 项字体 Rhino 与 739 项 Java 类输出（各 1 项仍明确为未实现）。原 String.toString 返回自身而非 JS 字符串、无参 valueOf 无匹配，Integer 对象 valueOf 转交真实静态重载；不暴露虚构的 JS 数值方法。包装字符集的 __charset 探测误触未知属性已稳定重现，改用已登记 Charset 的 WeakMap 查找后原用例通过。章节转换的 94 项 Kotlin／14 项 Rhino 和全部 Java char 数字表通过本机；私有 CI 37169967080 对 79f8423 全步骤通过，包含完整生产对象／目录／两章、失败分类和 iPhone，不标记全部兼容完成。
+
+继续 htmlFormat：固定 HtmlFormatter、NetworkUtils 和 AnalyzeUrl.paramPattern 的原源码；该 JsExtensions 签名只调用无 redirectUrl 的 formatKeepImg，不扩张为浏览器渲染。先执行原格式／图片／选项和空白的自产夹具，保留大小写、原正则的首个匹配与 src／data-src 优先级；网络辅助函数只使用经核验的 null base 分支，非空分支不假定已测。实现必须有文本、输出、匹配和截止时间预算，跨阶段正文及 catch 分类与 iPhone 分别验证。繁简转换固定原 quick-transfer-core 0.2.16 及阅读排除词，不能用系统转换表或字面替换冒充原词典。 本轮 htmlFormat 已完成 77 项 Kotlin／11 项 Rhino 冻结及本机原生／实际 JSC 对照，保留原 null-base 图片地址；有界正则进度中止已验证，完整生产两章／分类和 iPhone 待 CI。
 
 core-19 完整回归暴露人工／自动网页等待的真实竞态：只依赖 semaphore 相对超时，回调超过期限但早于工作线程恢复调度时仍可被接纳。先将等待门固定为创建时的单调绝对截止时间，在完成和 isActive 检查时核验；保留原 20 ms／80 ms 超时输入，增加同步阻塞宿主后迟到回调，验证只完成一次且不写入 Cookie。旧等待器同一输入本机失败、修复后人工／自动等待通过；私有 CI 37157505279 对 896213b 全步骤通过，继续验证码接口。
 

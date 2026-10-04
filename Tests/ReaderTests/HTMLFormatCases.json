@@ -1,0 +1,387 @@
+[
+  {
+    "id": "html-0",
+    "input": null,
+    "expected": ""
+  },
+  {
+    "id": "html-1",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "id": "html-2",
+    "input": "plain text",
+    "expected": "plain text"
+  },
+  {
+    "id": "html-3",
+    "input": "  plain  ",
+    "expected": "　　plain"
+  },
+  {
+    "id": "html-4",
+    "input": "\n plain\n",
+    "expected": "　　　　plain\n　　"
+  },
+  {
+    "id": "html-5",
+    "input": "<div>甲</div><p>乙<br>丙</p>",
+    "expected": "　　　　甲\n　　乙\n　　丙\n　　"
+  },
+  {
+    "id": "html-6",
+    "input": "<DIV>甲</DIV><P>乙<BR>丙</P>",
+    "expected": "甲乙丙"
+  },
+  {
+    "id": "html-7",
+    "input": "<divine>甲</divine><panda>乙</panda>",
+    "expected": "　　　　甲\n　　乙\n　　"
+  },
+  {
+    "id": "html-8",
+    "input": "<h1>标题</h1><h9>正文</h9><h99>末尾</h99>",
+    "expected": "　　　　标题\n　　正文\n　　末尾\n　　"
+  },
+  {
+    "id": "html-9",
+    "input": "<dd>甲</dd><dl>乙</dl><article>丙</article>",
+    "expected": "　　　　甲\n　　乙\n　　丙\n　　"
+  },
+  {
+    "id": "html-10",
+    "input": "<script>alert(1)</script><style>x{}</style>正文",
+    "expected": "alert(1)x{}正文"
+  },
+  {
+    "id": "html-11",
+    "input": "<img src=\"/a.jpg\">",
+    "expected": "<img src=\"/a.jpg\">"
+  },
+  {
+    "id": "html-12",
+    "input": "<img data-src=\"/lazy.jpg\" src=\"/plain.jpg\">",
+    "expected": "<img src=\"/plain.jpg\">"
+  },
+  {
+    "id": "html-13",
+    "input": "<img src=\"/plain.jpg\" data-src=\"/lazy.jpg\">",
+    "expected": "<img src=\"/lazy.jpg\">"
+  },
+  {
+    "id": "html-14",
+    "input": "<img SRC=\" /upper.jpg \">",
+    "expected": "<img src=\"/upper.jpg\">"
+  },
+  {
+    "id": "html-15",
+    "input": "<IMG src=\"/removed.jpg\">",
+    "expected": ""
+  },
+  {
+    "id": "html-16",
+    "input": "<imgx src=\"/prefix.jpg\">",
+    "expected": "<img src=\"/prefix.jpg\">"
+  },
+  {
+    "id": "html-17",
+    "input": "<image src=\"/removed.jpg\">",
+    "expected": ""
+  },
+  {
+    "id": "html-18",
+    "input": "<img src=/unquoted.jpg>",
+    "expected": "<img src=/unquoted.jpg>"
+  },
+  {
+    "id": "html-19",
+    "input": "<img src=\"\">",
+    "expected": "<img src=\"\">"
+  },
+  {
+    "id": "html-20",
+    "input": "<img data-url=\" /fallback.jpg \">",
+    "expected": "<img src=\"/fallback.jpg\">"
+  },
+  {
+    "id": "html-21",
+    "input": "<img data-url=\"\">",
+    "expected": "<img src=\"\">"
+  },
+  {
+    "id": "html-22",
+    "input": "<img data-x=\"first\" data-y=\"second\">",
+    "expected": "<img src=\"second\">"
+  },
+  {
+    "id": "html-23",
+    "input": "<img src=\"data:image/png;base64,AAA=\">",
+    "expected": "<img src=\"data:image/png;base64,AAA=\">"
+  },
+  {
+    "id": "html-24",
+    "input": "<img src=\"https://a.invalid/p,{\"headers\":{\"X\":1}}\">",
+    "expected": "<img src=\"https://a.invalid/p,{\"headers\":{\"X\":1}}\">"
+  },
+  {
+    "id": "html-25",
+    "input": "<img src='https://a.invalid/p,{\"headers\":{\"X\":1}}'>",
+    "expected": "<img src=\"https://a.invalid/p,{\"headers\":{\"X\":1}}\">"
+  },
+  {
+    "id": "html-26",
+    "input": "<img src='https://a.invalid/p, {x:1}'>",
+    "expected": "<img src=\"https://a.invalid/p,{x:1}\">"
+  },
+  {
+    "id": "html-27",
+    "input": "<img src='https://a.invalid/p,{x:{y:1}}'>",
+    "expected": "<img src=\"https://a.invalid/p,{x:{y:1}}\">"
+  },
+  {
+    "id": "html-28",
+    "input": "<img src=\"a&amp;b\">",
+    "expected": "<img src=\"a&amp;b\">"
+  },
+  {
+    "id": "html-29",
+    "input": "<!-- clean comment -->正文",
+    "expected": "正文"
+  },
+  {
+    "id": "html-30",
+    "input": "<!-- has > inside -->正文",
+    "expected": "<!-- has > inside -->正文"
+  },
+  {
+    "id": "html-31",
+    "input": "<!-- <img src=\"a\"> -->正文",
+    "expected": "<!-- <img src=\"a\"> -->正文"
+  },
+  {
+    "id": "html-32",
+    "input": "<a href=\"x\">甲</a>",
+    "expected": "甲"
+  },
+  {
+    "id": "html-33",
+    "input": "<a\thref=\"x\">乙</a>",
+    "expected": "<a\thref=\"x\">乙"
+  },
+  {
+    "id": "html-34",
+    "input": "<a\nhref=\"x\">丙</a>",
+    "expected": "<a\n　　href=\"x\">丙"
+  },
+  {
+    "id": "html-35",
+    "input": "<a-b>保留</a-b>",
+    "expected": "<a-b>保留</a-b>"
+  },
+  {
+    "id": "html-36",
+    "input": "<a1>保留</a1>",
+    "expected": "<a1>保留</a1>"
+  },
+  {
+    "id": "html-37",
+    "input": "<中文>保留</中文>",
+    "expected": "<中文>保留</中文>"
+  },
+  {
+    "id": "html-38",
+    "input": "&nbsp;&nbsp;甲&ensp;乙&emsp;丙",
+    "expected": "　　甲 乙 丙"
+  },
+  {
+    "id": "html-39",
+    "input": "&thinsp;&zwnj;&zwj;甲 ‌‍",
+    "expected": "甲"
+  },
+  {
+    "id": "html-40",
+    "input": " \n甲\n ",
+    "expected": " \n　　甲\n　　 "
+  },
+  {
+    "id": "html-41",
+    "input": "　\n甲\n　",
+    "expected": "　\n　　甲\n　　　"
+  },
+  {
+    "id": "html-42",
+    "input": "​\n甲\n​",
+    "expected": "​\n　　甲\n　　​"
+  },
+  {
+    "id": "html-43",
+    "input": "﻿<p>正文😀é</p>",
+    "expected": "﻿\n　　正文😀é\n　　"
+  },
+  {
+    "id": "html-44",
+    "input": "<!--unterminated",
+    "expected": "<!--unterminated"
+  },
+  {
+    "id": "html-45",
+    "input": "<p未闭合",
+    "expected": "<p未闭合"
+  },
+  {
+    "id": "html-46",
+    "input": "<img src=\"未闭合",
+    "expected": "<img src=\"未闭合"
+  },
+  {
+    "id": "html-47",
+    "input": "<img src=\"a\"><img src=\"b\">",
+    "expected": "<img src=\"a\"><img src=\"b\">"
+  },
+  {
+    "id": "html-48",
+    "input": "<img\nsrc=\"a\">",
+    "expected": "<img\n　　src=\"a\">"
+  },
+  {
+    "id": "html-49",
+    "input": "<img src=\"a\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "html-50",
+    "input": "<img\u000bsrc=\"a\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "html-51",
+    "input": "<img sRc=\"a\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "html-52",
+    "input": "<ımg src=\"a\">",
+    "expected": "<ımg src=\"a\">"
+  },
+  {
+    "id": "html-53",
+    "input": "<img src=\"  \">",
+    "expected": "<img src=\"\">"
+  },
+  {
+    "id": "html-54",
+    "input": "<p>\n\n\n正文\n\n</p>",
+    "expected": "　　　　正文\n　　"
+  },
+  {
+    "id": "image-trim-9",
+    "input": "<img src=\"\ta\t\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-10",
+    "input": "<img src=\"\na\n\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-11",
+    "input": "<img src=\"\u000ba\u000b\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-12",
+    "input": "<img src=\"\fa\f\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-13",
+    "input": "<img src=\"\ra\r\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-28",
+    "input": "<img src=\"\u001ca\u001c\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-29",
+    "input": "<img src=\"\u001da\u001d\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-30",
+    "input": "<img src=\"\u001ea\u001e\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-31",
+    "input": "<img src=\"\u001fa\u001f\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-32",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-160",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-5760",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8192",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8199",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8202",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8203",
+    "input": "<img src=\"​a​\">",
+    "expected": "<img src=\"​a​\">"
+  },
+  {
+    "id": "image-trim-8204",
+    "input": "<img src=\"‌a‌\">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8232",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8233",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8239",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-8287",
+    "input": "<img src=\" a \">",
+    "expected": "<img src=\"a\">"
+  },
+  {
+    "id": "image-trim-12288",
+    "input": "<img src=\"　a　\">",
+    "expected": "<img src=\"a\">"
+  }
+]

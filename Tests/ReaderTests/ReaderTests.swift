@@ -184,6 +184,7 @@ struct ReaderTests {
         try await verificationCodes()
         try await fontRules()
         try await chapterNumbers()
+        try await htmlFormatting()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()

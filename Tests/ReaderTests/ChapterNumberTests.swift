@@ -38,6 +38,7 @@ extension ReaderTests {
         for code in [
             #"try{java.toNumChapter('第'.repeat(700000));}catch(e){}result;"#,
             #"try{for(var i=0;i<513;i++)java.toNumChapter('第一章');}catch(e){}result;"#,
+            #"try{java.toNumChapter(String.fromCharCode(0xd800));}catch(e){}result;"#,
             #"try{java.toNumChapter('\ud800');}catch(e){}result;"#
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]

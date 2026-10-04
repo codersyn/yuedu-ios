@@ -30,6 +30,11 @@ enum ChapterNumberChecks {
         let rows = try rows("ChapterNumberRhinoCases.json")
         for row in rows {
             let expected = row["expected"] as! [String: Any]
+            if row["gap"] as? Bool == true {
+                do { _ = try evaluate(row["code"] as! String); throw NSError(domain: "Unpaired chapter text silently accepted", code: 1) }
+                catch ReaderError.unsupported { }
+                continue
+            }
             if expected["accepted"] as! Bool {
                 let value = try evaluate(row["code"] as! String) ?? NSNull()
                 try check(NSDictionary(dictionary: ["value": value]).isEqual(to: ["value": expected["value"]!]), "Original Rhino chapter strings: " + (row["id"] as! String))

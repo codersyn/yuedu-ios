@@ -1,0 +1,91 @@
+[
+  {
+    "id": "html-rhino-0",
+    "code": "java.htmlFormat(null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "html-rhino-1",
+    "code": "java.htmlFormat(undefined)",
+    "expected": {
+      "accepted": true,
+      "value": "undefined"
+    }
+  },
+  {
+    "id": "html-rhino-2",
+    "code": "java.htmlFormat(12)",
+    "expected": {
+      "accepted": true,
+      "value": "12"
+    }
+  },
+  {
+    "id": "html-rhino-3",
+    "code": "java.htmlFormat(true)",
+    "expected": {
+      "accepted": true,
+      "value": "true"
+    }
+  },
+  {
+    "id": "html-rhino-4",
+    "code": "java.htmlFormat([])",
+    "expected": {
+      "accepted": true,
+      "value": ""
+    }
+  },
+  {
+    "id": "html-rhino-5",
+    "code": "java.htmlFormat([\"<p>甲</p>\"])",
+    "expected": {
+      "accepted": true,
+      "value": "　　　　甲\n　　"
+    }
+  },
+  {
+    "id": "html-rhino-6",
+    "code": "java.htmlFormat({})",
+    "expected": {
+      "accepted": true,
+      "value": "[object Object]"
+    }
+  },
+  {
+    "id": "html-rhino-7",
+    "code": "java.htmlFormat()",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "html-rhino-8",
+    "code": "java.htmlFormat(\"x\",1)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "html-rhino-9",
+    "code": "[typeof java.htmlFormat(\"<p>甲</p>\"),java.htmlFormat(\"<p>甲</p>\").length(),\"\"+java.htmlFormat(\"<p>甲</p>\")]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        8,
+        "　　　　甲\n　　"
+      ]
+    }
+  },
+  {
+    "id": "html-rhino-10",
+    "code": "java.htmlFormat(new Packages.java.lang.String(\"<p>甲</p>\"))",
+    "expected": {
+      "accepted": true,
+      "value": "　　　　甲\n　　"
+    }
+  }
+]
