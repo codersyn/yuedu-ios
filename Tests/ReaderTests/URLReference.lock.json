@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "file": "JsURL.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/JsURL.kt",
+      "sha256": "f2c5fffab319f190b73dc126579f20ab677b54d323dca1645ae70bfc826f75d0",
+      "gitBlob": "316c7330197a4dceef866486c170007b6bf18162"
+    },
+    {
+      "file": "JsExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/JsExtensions.kt",
+      "sha256": "15bfb0bbf2c7cd98bf0532a63a047ef85f8cfee1cf07c093faeda2cf43edf0cc",
+      "gitBlob": "082003c2f5a3c161fe6d6529af91436ac66ad071"
+    }
+  ]
+}

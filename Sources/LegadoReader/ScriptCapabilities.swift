@@ -11,7 +11,7 @@ enum ScriptCapabilities {
         "encodeURI", "encodeURIComponent", "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16",
         "hexEncodeToString", "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes",
         "bytesToStr", "timeFormat", "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "webView", "webViewGetOverrideUrl", "getWebViewUA",
-        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64", "webViewGetSource", "queryTTF", "queryBase64TTF", "replaceFont", "toNumChapter", "htmlFormat", "s2t", "t2s"
+        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64", "webViewGetSource", "queryTTF", "queryBase64TTF", "replaceFont", "toNumChapter", "htmlFormat", "s2t", "t2s", "toURL"
     ]).union(cryptoSupported)
     static let cryptoSupported: Set<String> = [
         "createSymmetricCrypto", "createAsymmetricCrypto", "createSign", "aesDecodeToByteArray", "aesDecodeToString",
@@ -24,7 +24,7 @@ enum ScriptCapabilities {
         "startBrowser", "importScript", "cacheFile", "downloadFile",
         "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile", "un7zFile", "unrarFile",
         "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent", "get7zStringContent", "getZipByteArrayContent",
-        "getRarByteArrayContent", "get7zByteArrayContent", "toURL",
+        "getRarByteArrayContent", "get7zByteArrayContent",
         "logType", "androidId", "openUrl"
     ])
     static let javaSupported: Set<String> = Set([
@@ -33,7 +33,7 @@ enum ScriptCapabilities {
         "timeFormatUTC", "base64Decode", "base64Encode", "md5Encode", "md5Encode16", "hexEncodeToString",
         "hexDecodeToString", "hexDecodeToByteArray", "base64DecodeToByteArray", "strToBytes", "timeFormat",
         "randomUUID", "aesBase64Decode", "aesBase64DecodeToString", "bytesToStr", "log", "longToast", "getSource", "webView", "webViewGetOverrideUrl", "getWebViewUA",
-        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64", "webViewGetSource", "getStrResponse", "queryTTF", "queryBase64TTF", "replaceFont", "toNumChapter", "htmlFormat", "s2t", "t2s"
+        "digestHex", "digestBase64Str", "HMacHex", "HMacBase64", "webViewGetSource", "getStrResponse", "queryTTF", "queryBase64TTF", "replaceFont", "toNumChapter", "htmlFormat", "s2t", "t2s", "toURL"
     ]).union(cryptoSupported)
     static let unavailable: [String: Set<String>] = [
         "source": extensionUnavailable,
@@ -42,7 +42,7 @@ enum ScriptCapabilities {
             "getFile", "readFile", "readTxtFile", "deleteFile", "unzipFile",
             "un7zFile", "unrarFile", "unArchiveFile", "getTxtInFolder", "getZipStringContent", "getRarStringContent",
             "get7zStringContent", "getZipByteArrayContent", "getRarByteArrayContent", "get7zByteArrayContent",
-            "toURL", "logType",
+            "logType",
             "androidId", "openUrl", "reGetBook", "refreshTocUrl", "initUrl", "getHeaderMap",
             "getResponse"]),
         "book": ["getReadConfig", "getReverseToc"]

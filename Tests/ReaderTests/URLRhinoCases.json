@@ -1,0 +1,231 @@
+[
+  {
+    "id": "url-rhino-0",
+    "code": "java.toURL(null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-1",
+    "code": "java.toURL(undefined)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-2",
+    "code": "java.toURL(12)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-3",
+    "code": "java.toURL(true)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-4",
+    "code": "java.toURL([])",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-5",
+    "code": "java.toURL({})",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-6",
+    "code": "java.toURL()",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-7",
+    "code": "var u=java.toURL(\"https://a.invalid\",null);[u.host,u.origin,u.pathname,u.searchParams]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "a.invalid",
+        "https://a.invalid",
+        "",
+        null
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-8",
+    "code": "var u=java.toURL(\"https://a.invalid\",\"\");[u.host,u.origin,u.pathname,u.searchParams]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "a.invalid",
+        "https://a.invalid",
+        "",
+        null
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-9",
+    "code": "java.toURL(\"https://a.invalid\",undefined)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-10",
+    "code": "var u=java.toURL(\"/a\",\"https://BASE.invalid/b\");[u.host,u.origin,u.pathname,u.searchParams]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "BASE.invalid",
+        "https://BASE.invalid",
+        "/a",
+        null
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-11",
+    "code": "java.toURL(\"https://a.invalid\",\"invalid-base\")",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-12",
+    "code": "java.toURL(\"https://a.invalid\",\"https://b.invalid\",1)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-13",
+    "code": "var u=java.toURL(\"https://EXAMPLE.invalid:81/a?x=1&x=2\");[typeof u.host,u.host.length(),\"\"+u.host,\"\"+u.origin,\"\"+u.pathname,typeof u.searchParams,u.searchParams.size(),\"\"+u.searchParams.get(\"x\"),u.searchParams.get(1)]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        15,
+        "EXAMPLE.invalid",
+        "https://EXAMPLE.invalid:81",
+        "/a",
+        "object",
+        1,
+        "2",
+        null
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-14",
+    "code": "var u=java.toURL(\"https://a.invalid/p\");[u.searchParams,u.pathname.toString()===u.pathname]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-15",
+    "code": "var m=java.toURL(\"https://a.invalid/?x=a+%2B\").searchParams;[typeof m.get(\"x\"),m.get(\"x\").length(),m.containsKey(\"x\"),m.containsValue(\"a +\"),m.put(\"x\",\"b\"),m.get(\"x\")]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        3,
+        true,
+        true,
+        "a +",
+        "b"
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-getters",
+    "code": "var u=java.toURL(\"https://EXAMPLE.invalid/a?x=1\");[u.getHost()===u.host,u.getOrigin()===u.origin,u.getPathname()===u.pathname,u.getSearchParams()===u.searchParams]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-map-numeric-gap",
+    "code": "var m=java.toURL(\"https://a.invalid/?x=1\").searchParams;[m.put(1,2),m.get(1),m.get(\"1\")]",
+    "gap": true,
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        2,
+        null
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-class-gap",
+    "code": "\"\"+java.toURL(\"https://a.invalid\").getClass().getName()",
+    "gap": true,
+    "expected": {
+      "accepted": true,
+      "value": "io.legado.app.utils.JsURL"
+    }
+  },
+  {
+    "id": "url-rhino-bom-input",
+    "code": "java.toURL(\"\\ufeffhttps://a.invalid\").host",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-map-null-remove-clear",
+    "code": "var m=java.toURL(\"https://a.invalid/?x=1\").searchParams;[m.put(null,null),m.get(null),m.containsKey(null),m.containsValue(null),m.size(),m.remove(null),m.containsKey(null),m.remove(0),m.clear(),m.isEmpty()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        null,
+        true,
+        true,
+        2,
+        null,
+        false,
+        null,
+        null,
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-map-boxed-identity",
+    "code": "var m=java.toURL(\"https://a.invalid/?x=1\").searchParams,k=new Packages.java.lang.String(\"x\"),v=new Packages.java.lang.String(\"b\");[m.put(k,v),m.get(\"x\")===v,m.containsKey(k),m.containsValue(v),m.remove(k)===v,m.size()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "1",
+        true,
+        true,
+        true,
+        true,
+        0
+      ]
+    }
+  }
+]

@@ -186,6 +186,7 @@ struct ReaderTests {
         try await chapterNumbers()
         try await htmlFormatting()
         try await chineseConversion()
+        try await sourceURLs()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()

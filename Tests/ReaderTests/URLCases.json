@@ -1,0 +1,799 @@
+[
+  {
+    "id": "url-absolute-0",
+    "url": "https://EXAMPLE.invalid",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "EXAMPLE.invalid",
+        "origin": "https://EXAMPLE.invalid",
+        "pathname": "",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-1",
+    "url": "HTTP://Example.invalid:80/a%2Fb?a=1&a=2&encoded%20key=%E9%BE%99+%2B#frag",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "Example.invalid",
+        "origin": "http://Example.invalid:80",
+        "pathname": "/a%2Fb",
+        "searchParams": {
+          "a": "2",
+          "encoded%20key": "龙 +"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-2",
+    "url": "https://u:p@Host.invalid:0/a?x=",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "Host.invalid",
+        "origin": "https://Host.invalid",
+        "pathname": "/a",
+        "searchParams": {
+          "x": ""
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-3",
+    "url": "http://x.invalid:65536/../a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid:65536",
+        "pathname": "/../a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-4",
+    "url": "http://x.invalid:2147483647/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid:2147483647",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-5",
+    "url": "https://[::1]:443/a?x=%F0%9F%98%80",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::1]",
+        "origin": "https://[::1]:443",
+        "pathname": "/a",
+        "searchParams": {
+          "x": "😀"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-6",
+    "url": "https://[bad]/a",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-7",
+    "url": "http://x.invalid:-2/a",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-8",
+    "url": "http://x.invalid:/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-9",
+    "url": "http://x.invalid:+80/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid:80",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-10",
+    "url": "http://x.invalid:８０/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid:80",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-11",
+    "url": "https://x.invalid/a b/龙?a=%E9%BE%99",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/a b/龙",
+        "searchParams": {
+          "a": "龙"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-12",
+    "url": "https://x.invalid/?x=%ff",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "�"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-13",
+    "url": "https://x.invalid/?x=%e2%82",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "�"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-14",
+    "url": "https://x.invalid/?x=%zz",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-15",
+    "url": "https://x.invalid/?x=%",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-16",
+    "url": "https://x.invalid/?x=%+1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "\u0001"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-17",
+    "url": "https://x.invalid/?=value",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "": "value"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-18",
+    "url": "https://x.invalid/?x=a=b",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "a=b"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-19",
+    "url": "https://x.invalid/?flag",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-20",
+    "url": "https://x.invalid/?x=1&",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-21",
+    "url": "https://x.invalid/?",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-22",
+    "url": "https://x.invalid/#f",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-23",
+    "url": "http:example.invalid/path",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "example.invalid/path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-24",
+    "url": "http:/path",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "/path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-25",
+    "url": "http:///path",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "/path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-26",
+    "url": "http:////path",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "////path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-27",
+    "url": "foo://x/a",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-28",
+    "url": "file:/tmp/a?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "file://",
+        "pathname": "/tmp/a",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-29",
+    "url": "ftp://host/a?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "host",
+        "origin": "ftp://host",
+        "pathname": "/a",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-30",
+    "url": "mailto:abc@example.invalid",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "abc@example.invalid",
+        "searchParams": null
+      }
+    },
+    "gap": true
+  },
+  {
+    "id": "url-absolute-31",
+    "url": "jar:file:/tmp/a.jar!/c",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "file:/tmp/a.jar!/c",
+        "searchParams": null
+      }
+    },
+    "gap": true
+  },
+  {
+    "id": "url-absolute-32",
+    "url": "jrt:/java.base/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jrt://",
+        "pathname": "/java.base/a",
+        "searchParams": null
+      }
+    },
+    "gap": true
+  },
+  {
+    "id": "url-absolute-33",
+    "url": " URL:HTTPS://HOST.invalid/a\t ",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-34",
+    "url": "﻿https://x.invalid/a",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-absolute-35",
+    "url": "https://h.invalid/a\n b?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "h.invalid",
+        "origin": "https://h.invalid",
+        "pathname": "/a\n b",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-36",
+    "url": "http://a@b@c/p",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-absolute-37",
+    "url": "https://域名.invalid/路径?x=%E9%BE%99",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "域名.invalid",
+        "origin": "https://域名.invalid",
+        "pathname": "/路径",
+        "searchParams": {
+          "x": "龙"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-absolute-38",
+    "url": "https://x.invalid/?x=%ED%A0%80",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "�"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-relative-0",
+    "url": "",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-relative-1",
+    "url": "a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-2",
+    "url": "../a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-3",
+    "url": "../../a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/../a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-4",
+    "url": "../../../a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/../../a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-5",
+    "url": "/a/./b/../c",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/a/./b/../c",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-6",
+    "url": "a/./b/../c",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a/c",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-7",
+    "url": "?x=2",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-relative-8",
+    "url": "#next",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-relative-9",
+    "url": "https:a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-10",
+    "url": "http:a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-11",
+    "url": "//OTHER.invalid:81/a?x=1",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "OTHER.invalid",
+        "origin": "https://OTHER.invalid:81",
+        "pathname": "/a",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-relative-12",
+    "url": "////a",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "////a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-13",
+    "url": "./",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-14",
+    "url": "..",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-15",
+    "url": "../..",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/..",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-16",
+    "url": "a/..",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-17",
+    "url": "a/../..",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-18",
+    "url": "a//b",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a//b",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-19",
+    "url": "a\\b",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a\\b",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-relative-20",
+    "url": "a?x=3",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a",
+        "searchParams": {
+          "x": "3"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-relative-21",
+    "url": "?flag",
+    "base": "https://BASE.invalid/dir/book?x=1#old",
+    "expected": {
+      "accepted": false
+    }
+  }
+]

@@ -315,6 +315,17 @@ enum ScriptRuntime {
             } catch { fail(error); return "null" }
         }
         context.setObject(chinese, forKeyedSubscript: "__chinese" as NSString)
+        let sourceURL: @convention(block) (String, String) -> String = { input, base in
+            do {
+                try stateBudget()
+                let value = try ReaderSourceURL.convert(input, base: base.isEmpty ? nil : base)
+                let result: [String: Any] = ["host": value.host, "origin": value.origin, "pathname": value.pathname, "parameters": value.parameters ?? (NSNull() as Any)]
+                return String(decoding: try JSONSerialization.data(withJSONObject: result), as: UTF8.self)
+            } catch let error as ReaderSourceURL.ParseError {
+                return String(decoding: (try? JSONSerialization.data(withJSONObject: ["__javaException": error.localizedDescription])) ?? Data("null".utf8), as: UTF8.self)
+            } catch { fail(error); return "null" }
+        }
+        context.setObject(sourceURL, forKeyedSubscript: "__sourceURL" as NSString)
         let cryptoSession = ScriptCryptoSession()
         let failCryptoBoundary: (Error) -> Void = { error in
             if hostBoundaryError == nil { hostBoundaryError = error }
@@ -606,6 +617,8 @@ enum ScriptRuntime {
         if context.exception != nil { throw ScriptError.failed("HTML 格式化宿主初始化失败") }
         context.evaluateScript(ReaderChinese.javascript)
         if context.exception != nil { throw ScriptError.failed("繁简转换宿主初始化失败") }
+        context.evaluateScript(ReaderSourceURL.javascript)
+        if context.exception != nil { throw ScriptError.failed("URL 宿主初始化失败") }
         context.evaluateScript(ScriptFontHost.javascript)
         if context.exception != nil { throw ScriptError.failed("字体宿主初始化失败") }
         context.evaluateScript(ScriptResponse.javascript + """
