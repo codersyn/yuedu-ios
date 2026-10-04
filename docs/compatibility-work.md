@@ -166,3 +166,7 @@ core-26 本机 2026-10-05 00:14 已按冻结 AOSP 输出通过 185／38 个输�
 下一批 Java String：先追加实际 Rhino／JDK 的 trim、hashCode、indexOf／lastIndexOf 字符与字符串重载、substring／subSequence、literal replace 和 null／边界／身份输出，再补已确认缺失的方法及现有 int 转换差异。不用 JS 正则替代 Java Pattern，不扩展未知 locale／反射。UTF-16 索引和 Java 返回 String 保留，新的文本／输出限制被 catch 后仍应作为引擎边界；普通参数异常仍可恢复。原期望冻结后进入实际 JSC 和生产动态头／书籍身份／两章，沿用本机受限编译证据与待完成的正式设备检查分离。
 
 core-27 本机 2026-10-05 01:17 已按桌面和固定 AOSP 的 822 项原输出通过实际 JSC／生产对象；原 Integer 包装对象查找实际选择 String，已按冻结输出修正，不再误作 int code point。19 组目标生产检查及 6 组 OAEP 反向核验通过，String 的动态头／书籍地址／目录／字面量正文、身份两章及超限／未知方法 catch 分类均已进入正式主入口。保留 2 项桌面与 Android 替换身份差异；仅原方法体参考与当前 Mac 临时等价编译副本，完整现代原依赖／WebKit／iPhone／ART／真机继续，不交付 IPA。
+
+下一批 String 字符边界：先用原 Rhino／JDK 冻结 codePointAt／Before／Count、offsetByCodePoints 和 UTF-16 compareTo 的参数转换、代理对、未配对字符、负偏移及越界输出，再实现确认缺失的方法。基于原 UTF-16 数值规则，不套用 Swift Character／Unicode 规范等价，不提前引入正则或 Locale；方法扫描复用 String 工作预算，普通原异常与超限继续分别检测。输入先固定后进入实际 JSC 与生产动态头／书籍／两章，Android ART 和正式设备保持独立验证。
+
+core-28 本机 2026-10-05 01:52 已按 878 项原输出通过实际 JSC 与生产对象；新增 56 项先固定后实现，表情前缀地址与负向正文截取贯穿真实请求及身份两章，普通越界／类型错误仍可恢复，字符扫描超限保持引擎证据。当前 Mac 的 19 组目标检查通过，原依赖与完整现代／设备检查继续独立待验证，未交付 IPA。

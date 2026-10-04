@@ -45,6 +45,7 @@ enum JavaTypesChecks {
             "try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<17;i++)s.substring(1);}catch(e){}'cannot hide cumulative String output';",
             "try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<65;i++)s.indexOf('y');}catch(e){}'cannot hide cumulative String work';",
             "try{new Packages.java.lang.String('ab').replace('b','x'.repeat(4194304));}catch(e){}'cannot hide String replacement output';",
+            "try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.codePointCount(0,s.length());}catch(e){}'cannot hide code point scan budget';",
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});"
         ].enumerated() {

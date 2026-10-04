@@ -49,6 +49,8 @@ enum ScriptJavaTypes {
         if(typeof value==='number'){var n=rhinoInt(value);return n<0||n>1114111?null:String.fromCodePoint(n);}
         return stringText(value);
       }
+      function highSurrogate(n){return n>=55296&&n<=56319;}
+      function lowSurrogate(n){return n>=56320&&n<=57343;}
       function JavaString(value,a,b,c){
         var result='';
         if(value===null)throw new Error('Java String(null) 构造函数不明确');
@@ -65,12 +67,22 @@ enum ScriptJavaTypes {
         stringUnits+=result.length;if(result.length>4194304||stringUnits>16777216||++stringObjects>4096)unsupported('String 对象或累计 UTF-16 字符超过限制');
         function range(start,end){start=rhinoInt(start);end=rhinoInt(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return start===0&&end===result.length?object:stringResult(result.substring(start,end));}
         function find(value,from,backwards){var needle=stringNeedle(value);if(needle===null)return -1;stringCost(result.length+needle.length);if(backwards&&from<0)return -1;return backwards?result.lastIndexOf(needle,from):result.indexOf(needle,from);}
+        function point(index){var a=result.charCodeAt(index),b=result.charCodeAt(index+1);return highSurrogate(a)&&lowSurrogate(b)?65536+((a-55296)<<10)+b-56320:a;}
         var object={toString:function(){if(arguments.length)throw new Error('String.toString 无参数');return object;},valueOf:function(){if(arguments.length)unsupported('String.valueOf 对象重载');throw new Error('String.valueOf 没有匹配的对象方法');},toJSON:function(){return result;},
           length:function(){if(arguments.length)throw new Error('String.length 无参数');return result.length;},isEmpty:function(){if(arguments.length)throw new Error('String.isEmpty 无参数');return result.length===0;},
           charAt:function(index){if(arguments.length!==1)throw new Error('String.charAt 需要索引');index=rhinoInt(index);if(index<0||index>=result.length)throw new Error('String 索引越界');return result.charCodeAt(index);},
+          codePointAt:function(index){if(arguments.length!==1)throw new Error('String.codePointAt 需要索引');index=rhinoInt(index);if(index<0||index>=result.length)throw new Error('String 索引越界');return point(index);},
+          codePointBefore:function(index){if(arguments.length!==1)throw new Error('String.codePointBefore 需要索引');index=rhinoInt(index);if(index<1||index>result.length)throw new Error('String 索引越界');var a=result.charCodeAt(index-1),b=result.charCodeAt(index-2);return lowSurrogate(a)&&highSurrogate(b)?65536+((b-55296)<<10)+a-56320:a;},
+          codePointCount:function(start,end){if(arguments.length!==2)throw new Error('String.codePointCount 需要两个索引');start=rhinoInt(start);end=rhinoInt(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');stringCost(end-start);var count=0;while(start<end){if(highSurrogate(result.charCodeAt(start))&&start+1<end&&lowSurrogate(result.charCodeAt(start+1)))start++;start++;count++;}return count;},
+          offsetByCodePoints:function(index,offset){
+            if(arguments.length!==2)throw new Error('String.offsetByCodePoints 需要索引和偏移');index=rhinoInt(index);offset=rhinoInt(offset);if(index<0||index>result.length)throw new Error('String 索引越界');stringCost(Math.min(result.length,Math.abs(offset)*2));
+            while(offset>0){if(index>=result.length)throw new Error('String 字符偏移越界');if(highSurrogate(result.charCodeAt(index))&&lowSurrogate(result.charCodeAt(index+1)))index++;index++;offset--;}
+            while(offset<0){if(index<=0)throw new Error('String 字符偏移越界');index--;if(lowSurrogate(result.charCodeAt(index))&&highSurrogate(result.charCodeAt(index-1)))index--;offset++;}return index;
+          },
           getBytes:function(encoding){return __bytes(JSON.parse(__utility('strToBytes',result,encoding===undefined?'utf-8':charset(encoding))));},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
           equalsIgnoreCase:function(other){return other!==null&&result.toLowerCase()===NativeString(other).toLowerCase();},
+          compareTo:function(other){if(arguments.length!==1||(typeof other!=='string'&&typeof other!=='number'&&!strings.has(other)))throw new Error('String.compareTo 没有匹配的 String 参数');other=stringText(other);stringCost(result.length+other.length);for(var i=0;i<Math.min(result.length,other.length);i++){var difference=result.charCodeAt(i)-other.charCodeAt(i);if(difference)return difference;}return result.length-other.length;},
           contains:function(other){if(arguments.length!==1||(typeof other!=='string'&&!strings.has(other)))throw new Error('String.contains 需要字符序列');other=stringText(other);stringCost(result.length+other.length);return result.indexOf(other)>=0;},
           startsWith:function(other,offset){if(arguments.length<1||arguments.length>2)throw new Error('String.startsWith 参数无效');other=stringText(other);offset=arguments.length===2?rhinoInt(offset):0;stringCost(other.length);return offset>=0&&offset<=result.length-other.length&&result.indexOf(other,offset)===offset;},
           endsWith:function(other){if(arguments.length!==1)throw new Error('String.endsWith 需要字符串');other=stringText(other);stringCost(other.length);var offset=result.length-other.length;return offset>=0&&result.indexOf(other,offset)===offset;},

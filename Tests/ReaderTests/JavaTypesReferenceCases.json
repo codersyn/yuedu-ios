@@ -27642,5 +27642,520 @@
       false,
       true
     ]
+  },
+  {
+    "id": "string-points-codePointAt-0",
+    "code": "var s=new Packages.java.lang.String(\"\"),a=[];try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointBefore-0",
+    "code": "var s=new Packages.java.lang.String(\"\"),a=[];try{a.push(s.codePointBefore(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointCount-0",
+    "code": "var s=new Packages.java.lang.String(\"\"),a=[];try{a.push(s.codePointCount(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(2,1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      "ERROR",
+      "ERROR",
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-offsetByCodePoints-0",
+    "code": "var s=new Packages.java.lang.String(\"\"),a=[];try{a.push(s.offsetByCodePoints(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(2,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointAt-1",
+    "code": "var s=new Packages.java.lang.String(\"abc\"),a=[];try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(3))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      97,
+      98,
+      99,
+      99,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointBefore-1",
+    "code": "var s=new Packages.java.lang.String(\"abc\"),a=[];try{a.push(s.codePointBefore(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(4))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      97,
+      98,
+      99,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointCount-1",
+    "code": "var s=new Packages.java.lang.String(\"abc\"),a=[];try{a.push(s.codePointCount(0,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(1,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(3,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(-1,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(2,1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      3,
+      2,
+      2,
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-offsetByCodePoints-1",
+    "code": "var s=new Packages.java.lang.String(\"abc\"),a=[];try{a.push(s.offsetByCodePoints(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,-2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(2,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointAt-2",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\"),a=[];try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(4))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      97,
+      128512,
+      56832,
+      98,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointBefore-2",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\"),a=[];try{a.push(s.codePointBefore(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(5))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      97,
+      55357,
+      98,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointCount-2",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\"),a=[];try{a.push(s.codePointCount(0,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(1,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(4,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,5))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(-1,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(2,1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      3,
+      2,
+      2,
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-offsetByCodePoints-2",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\"),a=[];try{a.push(s.offsetByCodePoints(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,-2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(2,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(5,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      1,
+      3,
+      3,
+      1,
+      3,
+      1,
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointAt-3",
+    "code": "var s=new Packages.java.lang.String(\"\\ud800X\\udc00\"),a=[];try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(3))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      55296,
+      88,
+      56320,
+      56320,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointBefore-3",
+    "code": "var s=new Packages.java.lang.String(\"\\ud800X\\udc00\"),a=[];try{a.push(s.codePointBefore(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(4))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      55296,
+      88,
+      56320,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointCount-3",
+    "code": "var s=new Packages.java.lang.String(\"\\ud800X\\udc00\"),a=[];try{a.push(s.codePointCount(0,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(1,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(3,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(-1,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(2,1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      3,
+      2,
+      2,
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-offsetByCodePoints-3",
+    "code": "var s=new Packages.java.lang.String(\"\\ud800X\\udc00\"),a=[];try{a.push(s.offsetByCodePoints(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,-2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(2,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointAt-4",
+    "code": "var s=new Packages.java.lang.String(\"\\ud83d\\ude00\\ud83d\\ude00\"),a=[];try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(4))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      128512,
+      56832,
+      128512,
+      56832,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointBefore-4",
+    "code": "var s=new Packages.java.lang.String(\"\\ud83d\\ude00\\ud83d\\ude00\"),a=[];try{a.push(s.codePointBefore(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(5))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      55357,
+      128512,
+      128512,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointCount-4",
+    "code": "var s=new Packages.java.lang.String(\"\\ud83d\\ude00\\ud83d\\ude00\"),a=[];try{a.push(s.codePointCount(0,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(1,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(4,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,5))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(-1,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(2,1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      2,
+      2,
+      2,
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-offsetByCodePoints-4",
+    "code": "var s=new Packages.java.lang.String(\"\\ud83d\\ude00\\ud83d\\ude00\"),a=[];try{a.push(s.offsetByCodePoints(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,-2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(2,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(5,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      2,
+      4,
+      2,
+      0,
+      2,
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointAt-5",
+    "code": "var s=new Packages.java.lang.String(\"e\\u0301\\u00e9\"),a=[];try{a.push(s.codePointAt(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointAt(3))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      101,
+      769,
+      233,
+      233,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointBefore-5",
+    "code": "var s=new Packages.java.lang.String(\"e\\u0301\\u00e9\"),a=[];try{a.push(s.codePointBefore(-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(0))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(1))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointBefore(4))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      101,
+      769,
+      233,
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-codePointCount-5",
+    "code": "var s=new Packages.java.lang.String(\"e\\u0301\\u00e9\"),a=[];try{a.push(s.codePointCount(0,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(1,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(3,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(0,4))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(-1,3))}catch(e){a.push(\"ERROR\")}try{a.push(s.codePointCount(2,1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      3,
+      2,
+      2,
+      0,
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-offsetByCodePoints-5",
+    "code": "var s=new Packages.java.lang.String(\"e\\u0301\\u00e9\"),a=[];try{a.push(s.offsetByCodePoints(0,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,-2))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(1,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(2,-1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(3,1))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(-1,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(4,0))}catch(e){a.push(\"ERROR\")}try{a.push(s.offsetByCodePoints(0,-1))}catch(e){a.push(\"ERROR\")}a;",
+    "expected": [
+      0,
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-points-compare-0",
+    "code": "var S=Packages.java.lang.String,a=new S(\"abc\"),b=new S(\"abd\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      -1,
+      -1,
+      1
+    ]
+  },
+  {
+    "id": "string-points-compare-1",
+    "code": "var S=Packages.java.lang.String,a=new S(\"abc\"),b=new S(\"a\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      2,
+      2,
+      -2
+    ]
+  },
+  {
+    "id": "string-points-compare-2",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u00e9\"),b=new S(\"e\\u0301\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      132,
+      132,
+      -132
+    ]
+  },
+  {
+    "id": "string-points-compare-3",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\ud83d\\ude00\"),b=new S(\"\\ud83d\\ude03\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      -3,
+      -3,
+      3
+    ]
+  },
+  {
+    "id": "string-points-compare-4",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\"),b=new S(\"a\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      -1,
+      -1,
+      1
+    ]
+  },
+  {
+    "id": "string-points-compare-5",
+    "code": "var S=Packages.java.lang.String,a=new S(\"abc\"),b=new S(\"abc\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "string-points-compare-6",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u4e2d\"),b=new S(\"\\u6587\");[a.compareTo(b),a.compareTo(String(b)),b.compareTo(a)];",
+    "expected": [
+      -5978,
+      -5978,
+      5978
+    ]
+  },
+  {
+    "id": "string-points-arguments-0",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointAt(1.8)}catch(e){\"ERROR\"};",
+    "expected": 128512
+  },
+  {
+    "id": "string-points-arguments-1",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointBefore(\"2.8\")}catch(e){\"ERROR\"};",
+    "expected": 55357
+  },
+  {
+    "id": "string-points-arguments-2",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointCount(1.8,3.9)}catch(e){\"ERROR\"};",
+    "expected": 1
+  },
+  {
+    "id": "string-points-arguments-3",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.offsetByCodePoints(\"1.8\",1.2)}catch(e){\"ERROR\"};",
+    "expected": 3
+  },
+  {
+    "id": "string-points-arguments-4",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointAt(null)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-5",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointBefore(undefined)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-6",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointCount(0,true)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-7",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.offsetByCodePoints(0,null)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-8",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointAt()}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-9",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointAt(0,1)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-10",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.codePointCount(0)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-11",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.offsetByCodePoints(0)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-12",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.compareTo(null)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-13",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.compareTo(undefined)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-14",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.compareTo(97)}catch(e){\"ERROR\"};",
+    "expected": 40
+  },
+  {
+    "id": "string-points-arguments-15",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.compareTo()}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-arguments-16",
+    "code": "var s=new Packages.java.lang.String(\"a\\ud83d\\ude00b\");try{s.compareTo(\"abc\",1)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-compare-coercion-0",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareTo(true)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-compare-coercion-1",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareTo(false)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-compare-coercion-2",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareTo(new String(\"abc\"))}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-compare-coercion-3",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareTo([])}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-compare-coercion-4",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareTo(({}))}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-compare-coercion-5",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareTo(new Packages.java.lang.Integer(97))}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-points-production-request",
+    "code": "var S=Packages.java.lang.String,u=new S('a😀b'),address=new S('😀/book/7');[[u.codePointAt(1),u.codePointBefore(3),u.codePointCount(0,u.length()),u.offsetByCodePoints(1,1),u.compareTo(new S('a😀c'))].join(':'),String(address.substring(address.offsetByCodePoints(0,1)))];",
+    "expected": [
+      "128512:128512:3:3:-1",
+      "/book/7"
+    ]
+  },
+  {
+    "id": "string-points-production-backward-body",
+    "code": "var S=Packages.java.lang.String,s=new S('前缀|字符串占位正文1😀|尾部');s.subSequence(s.indexOf('|')+1,s.offsetByCodePoints(s.length(),-3)).replace('占位','正确').replace('😀','[表情]').concat('|').concat(new S('abc').hashCode());",
+    "expected": "字符串正确正文1[表情]|96354"
   }
 ]
