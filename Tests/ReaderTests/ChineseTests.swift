@@ -26,12 +26,13 @@ extension ReaderTests {
             return ReaderPage(html: String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self), url: request.url!)
         }
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject: fields)).sources[0]
+        // Original t2s excludes 規則; keep that original mixed-script book identity.
         let reader = BookReader(source: source, fetch: fetch)
-        let books = try await reader.search("龙门规则"), chapters = try await reader.chapters(books[0])
-        try check(books[0].title == "龙门规则" && chapters.map(\.title) == ["第一章龙门·转换", "第二章龙门·转换"], "Original t2s and Java String methods work in search, detail and catalog")
+        let books = try await reader.search("龙门規則"), chapters = try await reader.chapters(books[0])
+        try check(books[0].title == "龙门規則" && chapters.map(\.title) == ["第一章龙门·转换", "第二章龙门·转换"], "Original t2s and Java String methods work in search, detail and catalog")
         let text = try await reader.content(chapters[0])
         try check(text == String(repeating: "龙门故事正文1", count: 40) + "新力槃周杰倫", "Actual body uses the original dictionary and Legado exclusions")
-        let report = await SourceValidator.check(source, keyword: "龙门规则", fetch: fetch)
+        let report = await SourceValidator.check(source, keyword: "龙门規則", fetch: fetch)
         try check(report.outcome == .samplePassed && report.observations.count == 5, "Original Chinese flow passes identity and two distinct chapters")
         try check(!SourceCompatibility.inspect(source).contains { $0.kind == .unsupported && ($0.detail.contains("s2t") || $0.detail.contains("t2s")) }, "Implemented Chinese conversion is removed from missing-host findings")
         print("PASS production s2t headers, t2s search/detail/catalog/body, Java String, exclusions and identity/two-chapter checking")
@@ -43,11 +44,11 @@ extension ReaderTests {
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
             let bad = try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0]
-            let failed = await SourceValidator.check(bad, keyword: "龙门规则", fetch: fetch)
+            let failed = await SourceValidator.check(bad, keyword: "龙门規則", fetch: fetch)
             try check(failed.outcome == .compatibility && failed.stage == "正文第 1 章", "Caught Chinese limits and object/UTF-16 gaps retain engine evidence in body checking")
         }
         var caught = fields; caught["ruleContent"] = ["content": #"$.body@js:try{java.t2s(null)}catch(e){java.t2s(result)}"#]
-        let recovered = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: caught)).sources[0], keyword: "龙门规则", fetch: fetch)
+        let recovered = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: caught)).sources[0], keyword: "龙门規則", fetch: fetch)
         try check(recovered.outcome == .samplePassed, "Ordinary Chinese argument failures remain recoverable with valid output")
         print("PASS caught Chinese text/call limits, object/UTF-16 gaps and ordinary argument recovery classification")
     }
