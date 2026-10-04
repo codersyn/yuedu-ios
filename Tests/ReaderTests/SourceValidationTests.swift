@@ -50,7 +50,7 @@ extension ReaderTests {
         try check(partial.outcome == .partial, "content without detail identity is explicitly incomplete")
         var broken = fields; broken["ruleContent"] = ["content":"@js:java.queryTTF('x')"]
         let compatibility = await SourceValidator.check(try source(broken), keyword: "书", fetch: fetch())
-        try check(compatibility.outcome == .compatibility && compatibility.stage == "正文第 1 章", "known unsupported rule reports its actual failure stage")
+        try check(compatibility.outcome == .uncertain && compatibility.stage == "正文第 1 章", "Original malformed font input retains its actual failure stage after parser implementation")
         var missing = fields; missing["ruleToc"] = ["chapterName":"$.name", "chapterUrl":"$.url"]
         let configuration = await SourceValidator.check(try source(missing), keyword: "书", fetch: fetch())
         try check(configuration.outcome == .configuration, "missing necessary rule is not a website diagnosis")
@@ -104,6 +104,10 @@ extension ReaderTests {
             catch ReaderInteractionError.unavailable where code == "java.getVerificationCode('x')" {
                 try check(ReaderFailure.classify(ReaderInteractionError.unavailable) == .engine, "Implemented verification without a UI remains a distinct host boundary")
             }
+            catch let error where code == "java.queryTTF('x')" {
+                guard error is ScriptCodecs.DecodingError || (error as NSError).domain == "字体数据" else { throw error }
+                try check(ReaderFailure.classify(error) == .uncertain, "Implemented font parser keeps malformed input as data uncertainty")
+            }
         }
         try check(ScriptRuntime.evaluate("String(new Packages.java.lang.String('中文'))") as? String == "中文", "Java String adapter")
         try check(ScriptRuntime.evaluate("typeof new JavaImporter()") as? String == "object", "original importer constructor")
@@ -118,7 +122,7 @@ extension ReaderTests {
         catch ScriptRuntime.ScriptError.unsupported { }
         var hostFields = fields; hostFields["ruleContent"] = ["content":"@js:java.queryTTF('x')"]
         let hostReport = await SourceValidator.check(try source(hostFields), keyword: "书", fetch: fetch())
-        try check(hostReport.outcome == .compatibility && hostReport.detail.contains("queryTTF"), "missing documented host method is engine evidence, not generic script or website failure")
+        try check(hostReport.outcome == .uncertain && hostReport.stage == "正文第 1 章", "The original malformed font fixture is a response-data uncertainty after host implementation")
         for owner in ["java", "source"] {
             for name in ["rsaEncode", "rsaDecode", "aesEncode", "aesDecode", "desEncode", "desDecode"] {
                 let call = owner + "." + name + "('x')"

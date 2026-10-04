@@ -58,6 +58,7 @@ public enum SourceValidator {
     public static func check(_ source: SourceRecord, keyword: String, expectedTitle: String? = nil,
                              interaction: ReaderInteraction? = nil, fetch: BookReader.Fetch? = nil,
                              hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
+                             hostBytes: ((URLRequest, TimeInterval) throws -> Data)? = nil,
                              progress: ((String) -> Void)? = nil) async -> SourceCheckReport {
         var report = SourceCheckReport(sourceFingerprint: fingerprint(source), engineRevision: SourceCompatibility.engineRevision,
             checkedAt: Date(), keyword: String(keyword.prefix(200)), bookName: "", outcome: .uncertain,
@@ -65,7 +66,7 @@ public enum SourceValidator {
         func record(_ stage: String, _ detail: String) {
             report.observations.append(SourceCheckObservation(stage: stage, detail: detail))
         }
-        let reader = BookReader(source: source, hostFetch: hostFetch, interaction: interaction, fetch: fetch)
+        let reader = BookReader(source: source, hostFetch: hostFetch, hostBytes: hostBytes, interaction: interaction, fetch: fetch)
         if keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             report.outcome = .notRun; report.stage = "检测参数"; report.detail = "请填写检测关键词，或使用源内的 checkKeyWord；尚未请求网站。"
             return report

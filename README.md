@@ -1,5 +1,7 @@
 # Yuedu iOS
 
+字体 queryTTF／queryBase64TTF 和 replaceFont 已接通有界原生轮廓解析、二进制下载及源会话内缓存，详细接口和 Map 边界见 [字体规则](docs/font-rules.md) 。
+
 为 iPhone 独立运行、兼容 Legado 书源而建立的自用阅读器项目。
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入与阅读界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。

@@ -272,6 +272,20 @@ enum ScriptRuntime {
             }
         }
         context.setObject(networkBlock, forKeyedSubscript: "__network" as NSString)
+        let fontHost = ScriptFontHost(cache: variables.fonts)
+        let fontBlock: @convention(block) (String, String, String) -> String = { method, payload, text in
+            do {
+                try stateBudget()
+                return try fontHost.call(method, payload: payload, text: text) { url in
+                    guard let network else { throw ReaderError.unsupported("当前阶段没有字体网络上下文") }
+                    var ready = RuleContext(); ready.bindings = bindings; ready.library = library
+                    ready.libraryLoader = libraryLoader; ready.variables = variables; ready.network = network
+                    ready.cookies = cookies; ready.interaction = interaction
+                    return try network.binary(url, context: ready)
+                }
+            } catch { fail(error); return "null" }
+        }
+        context.setObject(fontBlock, forKeyedSubscript: "__font" as NSString)
         let utility: @convention(block) (String, String, String) -> String = { method, input, option in
             do { return try ScriptUtilities.call(method, input: input, option: option) }
             catch { fail(error); return "" }
@@ -562,6 +576,8 @@ enum ScriptRuntime {
         if context.exception != nil { throw ScriptError.failed("加密宿主初始化失败") }
         context.evaluateScript(ScriptJavaTypes.javascript)
         if context.exception != nil { throw ScriptError.failed("Java 类型宿主初始化失败") }
+        context.evaluateScript(ScriptFontHost.javascript)
+        if context.exception != nil { throw ScriptError.failed("字体宿主初始化失败") }
         context.evaluateScript(ScriptResponse.javascript + """
         java.getStrResponse=function(js,regex){return __wrapResponse(JSON.parse(__reloadResponse(JSON.stringify([js===undefined?null:js,regex===undefined?null:regex]))));};
         """)

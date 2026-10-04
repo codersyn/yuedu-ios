@@ -7,12 +7,14 @@ final class RuleVariables {
     private let lock = NSLock()
     let store: ScriptStateStore
     let owner: String
+    let fonts: ReaderFontCache
     private var namespace: String?
     private var deleted = Set<String>()
     init(_ values: [String: String] = [:], parent: RuleVariables? = nil,
          store: ScriptStateStore? = nil, owner: String = "", namespace: String? = nil) {
         self.values = values; self.parent = parent; self.store = store ?? parent?.store ?? ScriptStateStore.shared
         self.owner = owner; self.namespace = namespace
+        fonts = parent?.fonts ?? ReaderFontCache()
     }
     func scope(_ owner: String) -> RuleVariables? { self.owner == owner ? self : parent?.scope(owner) }
     static func lookup(_ key: String, bindings: [String: Any], variables: RuleVariables) throws -> String {

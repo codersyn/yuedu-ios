@@ -1,0 +1,207 @@
+[
+  {
+    "id": "raw-map-key",
+    "code": "[font.unicodeToGlyphId.get(65),font.unicodeToGlyphId.get('65'),font.unicodeToGlyphId.containsKey(65),font.unicodeToGlyphId.size(),font.unicodeToGlyphId.isEmpty()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        null,
+        false,
+        2,
+        false
+      ]
+    }
+  },
+  {
+    "id": "glyph-string-map",
+    "code": "[font.glyphToUnicode.get('0,0|10,-20|-300,400'),font.glyphToUnicode.containsKey('0,0|10,-20|-300,400'),font.glyphToUnicode.containsValue(65),font.unicodeToGlyph.containsValue('0,0|10,-20|-300,400'),font.unicodeToGlyph.containsValue(null)]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        65,
+        true,
+        false,
+        true,
+        false
+      ]
+    }
+  },
+  {
+    "id": "int-2",
+    "code": "font.getGlyfIdByUnicode(65)",
+    "expected": {
+      "accepted": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "int-3",
+    "code": "font.getGlyfIdByUnicode(65.9)",
+    "expected": {
+      "accepted": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "int-4",
+    "code": "font.getGlyfIdByUnicode(\"65\")",
+    "expected": {
+      "accepted": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "int-5",
+    "code": "font.getGlyfIdByUnicode(null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-6",
+    "code": "font.getGlyfIdByUnicode(undefined)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-7",
+    "code": "font.getGlyfIdByUnicode(true)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-8",
+    "code": "font.getGlyfIdByUnicode(false)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-9",
+    "code": "font.getGlyfIdByUnicode(NaN)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-10",
+    "code": "font.getGlyfIdByUnicode(Infinity)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-11",
+    "code": "font.getGlyfIdByUnicode(-Infinity)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-12",
+    "code": "font.getGlyfIdByUnicode(2147483648)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-13",
+    "code": "font.getGlyfIdByUnicode(-2147483649)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-14",
+    "code": "font.getGlyfIdByUnicode({})",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-15",
+    "code": "font.getGlyfIdByUnicode([])",
+    "expected": {
+      "accepted": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "int-16",
+    "code": "font.getGlyfIdByUnicode([65])",
+    "expected": {
+      "accepted": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "int-17",
+    "code": "font.getGlyfIdByUnicode(\"abc\")",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "int-18",
+    "code": "font.getGlyfIdByUnicode(\"\")",
+    "expected": {
+      "accepted": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "blank-19",
+    "code": "font.isBlankUnicode(\"32\")",
+    "expected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "blank-20",
+    "code": "font.isBlankUnicode(32.9)",
+    "expected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "blank-21",
+    "code": "font.isBlankUnicode(null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "blank-22",
+    "code": "font.isBlankUnicode(true)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "boxed-integer-map",
+    "code": "font.unicodeToGlyphId.get(new Packages.java.lang.Integer(65))",
+    "gap": true,
+    "expected": {
+      "accepted": true,
+      "value": 1
+    }
+  },
+  {
+    "id": "raw-number-put",
+    "code": "[font.unicodeToGlyphId.put(65,3),font.unicodeToGlyphId.get(65),font.getGlyfIdByUnicode(65)]",
+    "gap": true,
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        3,
+        1
+      ]
+    }
+  }
+]

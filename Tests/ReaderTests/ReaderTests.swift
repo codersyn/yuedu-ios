@@ -182,6 +182,7 @@ struct ReaderTests {
         try await extractions()
         try await browsers()
         try await verificationCodes()
+        try await fontRules()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()

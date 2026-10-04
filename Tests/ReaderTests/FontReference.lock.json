@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "file": "QueryTTF.java",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/model/analyzeRule/QueryTTF.java",
+      "gitBlob": "c5b9695c7ee72a8b53f8501dd723f053f48e5cbd",
+      "sha256": "09be94396c2ac0ad85c8a8619cb7220f56156c8fcc0ea0f6ce3607c536961709"
+    },
+    {
+      "file": "JsExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/JsExtensions.kt",
+      "gitBlob": "082003c2f5a3c161fe6d6529af91436ac66ad071",
+      "sha256": "15bfb0bbf2c7cd98bf0532a63a047ef85f8cfee1cf07c093faeda2cf43edf0cc"
+    },
+    {
+      "file": "StringExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/StringExtensions.kt",
+      "gitBlob": "5de0b90867e8b1cadeaed50297eefc08da59727e",
+      "sha256": "4d01a03afeca424a04934cd14df26f82fad942a944d38b2fa29d656c85c3959b"
+    }
+  ],
+  "scaleDigest": "5baf793aad1b17bb6f30a53cdb1edb29a328c66d75a3a8305dd71f251e1a0df7"
+}

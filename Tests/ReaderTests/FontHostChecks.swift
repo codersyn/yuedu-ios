@@ -1,0 +1,33 @@
+#if FONT_HOST_CHECK
+import Foundation
+import JavaScriptCore
+enum ReaderRequest {
+    static func encoding(_ name: String) throws -> String.Encoding { try ReaderCharset.encoding(name) }
+    static func encoded(_ text: String, charset: String) throws -> Data { try ReaderCharset.encoded(text, charset: charset) }
+}
+@main struct FontHostChecks {
+    static func main() throws {
+        try FontChecks.run { value, message in
+            if !value { throw NSError(domain: "FontChecks", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
+        }
+        try FontBridgeChecks.run({ code, bindings in
+            let context = JSContext()!, host = ScriptFontHost(cache: ReaderFontCache())
+            var failure: Error?
+            for (key, value) in bindings { context.setObject(value, forKeyedSubscript: key as NSString) }
+            let native: @convention(block) (String, String, String) -> String = { method, payload, text in
+                do { return try host.call(method, payload: payload, text: text) { _ in throw ReaderError.unsupported("No network in font host check") } }
+                catch { failure = error; context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "null" }
+            }
+            context.setObject(native, forKeyedSubscript: "__font" as NSString)
+            context.evaluateScript("var java={};function __unsupported(s){throw new Error(s);}")
+            context.evaluateScript(ScriptFontHost.javascript)
+            let result = context.evaluateScript(code)
+            if let failure { throw failure }
+            if let error = context.exception { throw NSError(domain: "FontBridge", code: 1, userInfo: [NSLocalizedDescriptionKey: error.toString() ?? "Unknown JS exception"]) }
+            return result?.toObject()
+        }, check: { value, message in
+            if !value { throw NSError(domain: "FontBridge", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
+        })
+    }
+}
+#endif

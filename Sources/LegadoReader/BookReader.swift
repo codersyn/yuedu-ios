@@ -48,6 +48,7 @@ public struct BookReader {
     private let interaction: ReaderInteraction?
     private let scriptLibraries: ScriptLibraryLoader
     private let rulePaths = JSONPathCache()
+    private let hostBytes: ScriptNetwork.BytesFetch?
     private var automaticCookies: Bool {
         source.fields["enabledCookieJar"] == nil || source.fields["enabledCookieJar"] as? Bool == true
     }
@@ -55,9 +56,11 @@ public struct BookReader {
                 cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
                 stateStore: ScriptStateStore = .shared,
                 hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
+                hostBytes: ((URLRequest, TimeInterval) throws -> Data)? = nil,
                 interaction: ReaderInteraction? = nil,
                 fetch: Fetch? = nil) {
         self.source = source; self.fetch = fetch; self.hostFetch = hostFetch
+        self.hostBytes = hostBytes
         sourceVariables = RuleVariables(store: stateStore, owner: "source", namespace: ScriptStateStore.namespace("source", source.sourceURL))
         cookies = cookieStorage; self.interaction = interaction
         scriptLibraries = ScriptLibraryLoader(fetch: hostFetch ?? { request, timeout in
@@ -94,6 +97,10 @@ public struct BookReader {
             rateLimit: (source.sourceURL, rate),
             headersProvider: { try self.headers(context: headerContext) },
             directFetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar, followRedirects: false) },
+            bytesFetch: hostBytes ?? { request, timeout in
+                try SourceDownload.pageSynchronously(request, timeout: timeout, acceptHTTPError: true,
+                    cookieStorage: jar, maximumBytes: ReaderFont.maximumBytes).data
+            },
             fetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar) })
         return context
     }
