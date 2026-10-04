@@ -10,7 +10,7 @@ java／source.htmlFormat 提供原 HTML 段落、空白及图片标签格式化�
 
 java／source.s2t 和 t2s 使用随应用携带的原版词典、UTF-16 最长词语匹配和阅读保留词，独立在手机执行；返回已登记 Java String，详细语义及资源／检查入口见 [繁简转换](docs/chinese-conversion.md) 。
 
-java／source.toURL 支持已测常见协议的纯地址解析、原查询值解码和 Java String 字段；查询 Map 提供已测字符串读取／修改方法，详细接口、协议及对象边界见 [URL 宿主](docs/source-url.md) 。
+java／source.toURL 提供 HTTP／HTTPS／FTP／file／jar 的已测纯地址解析、原查询值解码和 Java String 字段，按固定 Android 行为处理路径、端口和 UTF-16 分隔符；查询 Map 提供已测字符串读取／修改方法，详细接口及对象边界见 [URL 宿主](docs/source-url.md) 。
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入与阅读界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 

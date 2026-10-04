@@ -7,7 +7,7 @@ extension ReaderTests {
         let base = URL(string: "https://url-utility.invalid")!
         let fields: [String: Any] = [
             "bookSourceUrl": base.absoluteString, "bookSourceName": "URL 全链路夹具",
-            "header": #"@js:JSON.stringify({'X-URL':String(source.toURL('https://EXAMPLE.invalid:81/a?x=1&x=2').searchParams.get('x').concat('!'))})"#,
+            "header": #"@js:var ip=source.toURL('https://[::ffff:192.168.001.001%eth0%]:80/p');var query=java.toURL('?x=2','https://EXAMPLE.invalid/dir/book');var jar=java.toURL('../book','jar:https://EXAMPLE.invalid/a.jar!/dir/page');JSON.stringify({'X-URL':String(source.toURL('https://EXAMPLE.invalid:81/a?x=1&x=2').searchParams.get('x').concat('!')),'X-URL-Fields':String(ip.host)+'|'+String(query.pathname)+'|'+String(jar.pathname)});"#,
             "searchUrl": "/search?q={{key}}",
             "ruleSearch": ["bookList": "$.books", "name": "$.name", "author": "$.author", "bookUrl": #"$.url@js:var u=java.toURL(result,baseUrl);u.origin.concat(u.pathname).concat('?book_id=').concat(u.searchParams.get('book_id'));"#],
             "ruleBookInfo": ["name": "$.name", "author": "$.author", "tocUrl": "$.toc"],
@@ -16,6 +16,7 @@ extension ReaderTests {
         ]
         let fetch: BookReader.Fetch = { request in
             try check(request.value(forHTTPHeaderField: "X-URL") == "2!", "Original toURL query String methods work in dynamic headers")
+            try check(request.value(forHTTPHeaderField: "X-URL-Fields") == "[::ffff:192.168.001.001%eth0%]|/dir/book|https://EXAMPLE.invalid/a.jar!/book", "Original Android IPv6, query-only and jar relative path reach actual requests")
             let value: [String: Any]
             switch request.url!.path {
             case "/search": value = ["books": [["name": "地址测试书", "author": "作者", "url": "/book?book_id=7&sig=%E9%BE%99+%2B"]]]
@@ -40,7 +41,7 @@ extension ReaderTests {
             #"try{java.toURL('https://a.invalid/'+ 'a'.repeat(65537));}catch(e){}result;"#,
             #"try{for(var i=0;i<513;i++)java.toURL('https://a.invalid');}catch(e){}result;"#,
             #"try{java.toURL('https://a.invalid/'+String.fromCharCode(0xd800));}catch(e){}result;"#,
-            #"try{java.toURL('mailto:a@example.invalid');}catch(e){}result;"#,
+            #"try{java.toURL('jar:'.repeat(34)+'file:/tmp/a.jar'+'!/a'.repeat(34));}catch(e){}result;"#,
             #"try{java.toURL('https://a.invalid/?x=1').searchParams.put(1,2);}catch(e){}result;"#,
             #"try{java.toURL('https://a.invalid').getClass();}catch(e){}result;"#
         ] {
@@ -58,6 +59,17 @@ extension ReaderTests {
         var caught = fields; caught["ruleContent"] = ["content": #"$.body@js:try{java.toURL('https://a.invalid/?flag')}catch(e){result}"#]
         let recovered = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: caught)).sources[0], keyword: "地址测试书", fetch: fetch)
         try check(recovered.outcome == .samplePassed, "Ordinary original URL parsing failure remains recoverable with valid body")
+        for address in ["https://[::10000]/p", "mailto:a@example.invalid", "jrt:/java.base", "jar:unknown:abc!/a", "url:jar:file:/tmp/a.jar!/b", "https://a.invalid:+80/p"] {
+            let literal = String(decoding: try JSONSerialization.data(withJSONObject: [address]), as: UTF8.self)
+            var failedFields = fields; failedFields["ruleContent"] = ["content": "$.body@js:java.toURL(" + literal + "[0]).pathname;"]
+            let failedSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: failedFields)).sources[0]
+            let failure = await SourceValidator.check(failedSource, keyword: "地址测试书", fetch: fetch)
+            try check(failure.outcome == .uncertain && failure.stage == "正文第 1 章", "Original protocol/address errors are uncertain, not an engine gap or dead website")
+            failedFields["ruleContent"] = ["content": "$.body@js:try{java.toURL(" + literal + "[0])}catch(e){result};"]
+            let recoveredSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: failedFields)).sources[0]
+            let recovery = await SourceValidator.check(recoveredSource, keyword: "地址测试书", fetch: fetch)
+            try check(recovery.outcome == .samplePassed, "Original malformed protocol/IPv6 errors can recover without false engine evidence")
+        }
         print("PASS URL limits and caught explicit gaps; malformed query stays uncertain and ordinary failure can recover")
     }
 }

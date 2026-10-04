@@ -10,12 +10,33 @@
         "pathname": "",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "EXAMPLE.invalid",
+        "origin": "https://EXAMPLE.invalid",
+        "pathname": "",
+        "searchParams": null
+      }
     }
   },
   {
     "id": "url-absolute-1",
     "url": "HTTP://Example.invalid:80/a%2Fb?a=1&a=2&encoded%20key=%E9%BE%99+%2B#frag",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "Example.invalid",
+        "origin": "http://Example.invalid:80",
+        "pathname": "/a%2Fb",
+        "searchParams": {
+          "a": "2",
+          "encoded%20key": "龙 +"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "Example.invalid",
@@ -41,6 +62,17 @@
           "x": ""
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "Host.invalid",
+        "origin": "https://Host.invalid",
+        "pathname": "/a",
+        "searchParams": {
+          "x": ""
+        }
+      }
     }
   },
   {
@@ -54,12 +86,30 @@
         "pathname": "/../a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid:65536",
+        "pathname": "/a",
+        "searchParams": null
+      }
     }
   },
   {
     "id": "url-absolute-4",
     "url": "http://x.invalid:2147483647/a",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid:2147483647",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -82,12 +132,26 @@
           "x": "😀"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::1]",
+        "origin": "https://[::1]:443",
+        "pathname": "/a",
+        "searchParams": {
+          "x": "😀"
+        }
+      }
     }
   },
   {
     "id": "url-absolute-6",
     "url": "https://[bad]/a",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -96,12 +160,24 @@
     "url": "http://x.invalid:-2/a",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-8",
     "url": "http://x.invalid:/a",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "http://x.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -122,6 +198,9 @@
         "pathname": "/a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
@@ -135,12 +214,26 @@
         "pathname": "/a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-11",
     "url": "https://x.invalid/a b/龙?a=%E9%BE%99",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/a b/龙",
+        "searchParams": {
+          "a": "龙"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -165,12 +258,34 @@
           "x": "�"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "�"
+        }
+      }
     }
   },
   {
     "id": "url-absolute-13",
     "url": "https://x.invalid/?x=%e2%82",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "�"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -187,6 +302,9 @@
     "url": "https://x.invalid/?x=%zz",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
@@ -194,12 +312,26 @@
     "url": "https://x.invalid/?x=%",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-16",
     "url": "https://x.invalid/?x=%+1",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "\u0001"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -224,12 +356,34 @@
           "": "value"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "": "value"
+        }
+      }
     }
   },
   {
     "id": "url-absolute-18",
     "url": "https://x.invalid/?x=a=b",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "a=b"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -246,12 +400,18 @@
     "url": "https://x.invalid/?flag",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-20",
     "url": "https://x.invalid/?x=1&",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -260,12 +420,24 @@
     "url": "https://x.invalid/?",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-22",
     "url": "https://x.invalid/#f",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -286,12 +458,30 @@
         "pathname": "example.invalid/path",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "example.invalid/path",
+        "searchParams": null
+      }
     }
   },
   {
     "id": "url-absolute-24",
     "url": "http:/path",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "/path",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "",
@@ -312,6 +502,15 @@
         "pathname": "/path",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "/path",
+        "searchParams": null
+      }
     }
   },
   {
@@ -325,6 +524,15 @@
         "pathname": "////path",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "//path",
+        "searchParams": null
+      }
     }
   },
   {
@@ -332,12 +540,26 @@
     "url": "foo://x/a",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-28",
     "url": "file:/tmp/a?x=1",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "file://",
+        "pathname": "/tmp/a",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "",
@@ -362,6 +584,17 @@
           "x": "1"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "host",
+        "origin": "ftp://host",
+        "pathname": "/a",
+        "searchParams": {
+          "x": "1"
+        }
+      }
     }
   },
   {
@@ -376,7 +609,9 @@
         "searchParams": null
       }
     },
-    "gap": true
+    "androidExpected": {
+      "accepted": false
+    }
   },
   {
     "id": "url-absolute-31",
@@ -390,7 +625,15 @@
         "searchParams": null
       }
     },
-    "gap": true
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "file:/tmp/a.jar!/c",
+        "searchParams": null
+      }
+    }
   },
   {
     "id": "url-absolute-32",
@@ -404,12 +647,23 @@
         "searchParams": null
       }
     },
-    "gap": true
+    "androidExpected": {
+      "accepted": false
+    }
   },
   {
     "id": "url-absolute-33",
     "url": " URL:HTTPS://HOST.invalid/a\t ",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "HOST.invalid",
@@ -424,12 +678,26 @@
     "url": "﻿https://x.invalid/a",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-absolute-35",
     "url": "https://h.invalid/a\n b?x=1",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "h.invalid",
+        "origin": "https://h.invalid",
+        "pathname": "/a\n b",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "h.invalid",
@@ -452,6 +720,15 @@
         "pathname": "/p",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "/p",
+        "searchParams": null
+      }
     }
   },
   {
@@ -467,12 +744,34 @@
           "x": "龙"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "域名.invalid",
+        "origin": "https://域名.invalid",
+        "pathname": "/路径",
+        "searchParams": {
+          "x": "龙"
+        }
+      }
     }
   },
   {
     "id": "url-absolute-38",
     "url": "https://x.invalid/?x=%ED%A0%80",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "x.invalid",
+        "origin": "https://x.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "�"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "x.invalid",
@@ -498,6 +797,17 @@
           "x": "1"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "x": "1"
+        }
+      }
     }
   },
   {
@@ -505,6 +815,15 @@
     "url": "a",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -526,6 +845,15 @@
         "pathname": "/a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
     }
   },
   {
@@ -538,6 +866,15 @@
         "host": "BASE.invalid",
         "origin": "https://BASE.invalid",
         "pathname": "/../a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/a",
         "searchParams": null
       }
     }
@@ -554,6 +891,15 @@
         "pathname": "/../../a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
     }
   },
   {
@@ -568,6 +914,15 @@
         "pathname": "/a/./b/../c",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/a/c",
+        "searchParams": null
+      }
     }
   },
   {
@@ -575,6 +930,15 @@
     "url": "a/./b/../c",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a/c",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -598,6 +962,17 @@
           "x": "2"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "x": "2"
+        }
+      }
     }
   },
   {
@@ -605,6 +980,17 @@
     "url": "#next",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -628,6 +1014,15 @@
         "pathname": "/dir/a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a",
+        "searchParams": null
+      }
     }
   },
   {
@@ -635,6 +1030,15 @@
     "url": "http:a",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "http://",
+        "pathname": "a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "",
@@ -658,6 +1062,17 @@
           "x": "1"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "OTHER.invalid",
+        "origin": "https://OTHER.invalid:81",
+        "pathname": "/a",
+        "searchParams": {
+          "x": "1"
+        }
+      }
     }
   },
   {
@@ -672,6 +1087,15 @@
         "pathname": "////a",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "https://",
+        "pathname": "//a",
+        "searchParams": null
+      }
     }
   },
   {
@@ -679,6 +1103,15 @@
     "url": "./",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -700,6 +1133,15 @@
         "pathname": "/",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/",
+        "searchParams": null
+      }
     }
   },
   {
@@ -707,6 +1149,15 @@
     "url": "../..",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/..",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -728,6 +1179,15 @@
         "pathname": "/dir/",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/",
+        "searchParams": null
+      }
     }
   },
   {
@@ -735,6 +1195,15 @@
     "url": "a/../..",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -756,6 +1225,15 @@
         "pathname": "/dir/a//b",
         "searchParams": null
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a//b",
+        "searchParams": null
+      }
     }
   },
   {
@@ -763,6 +1241,15 @@
     "url": "a\\b",
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a\\b",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
       "accepted": true,
       "value": {
         "host": "BASE.invalid",
@@ -786,6 +1273,17 @@
           "x": "3"
         }
       }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/a",
+        "searchParams": {
+          "x": "3"
+        }
+      }
     }
   },
   {
@@ -794,6 +1292,2338 @@
     "base": "https://BASE.invalid/dir/book?x=1#old",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-0",
+    "url": "https://[::]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::]",
+        "origin": "https://[::]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::]",
+        "origin": "https://[::]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-1",
+    "url": "https://[::1]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::1]",
+        "origin": "https://[::1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::1]",
+        "origin": "https://[::1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-2",
+    "url": "https://[0:0:0:0:0:0:0:1]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[0:0:0:0:0:0:0:1]",
+        "origin": "https://[0:0:0:0:0:0:0:1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[0:0:0:0:0:0:0:1]",
+        "origin": "https://[0:0:0:0:0:0:0:1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-3",
+    "url": "https://[2001:DB8::f]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[2001:DB8::f]",
+        "origin": "https://[2001:DB8::f]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[2001:DB8::f]",
+        "origin": "https://[2001:DB8::f]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-4",
+    "url": "https://[1:2:3:4:5:6:7:8]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[1:2:3:4:5:6:7:8]",
+        "origin": "https://[1:2:3:4:5:6:7:8]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[1:2:3:4:5:6:7:8]",
+        "origin": "https://[1:2:3:4:5:6:7:8]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-5",
+    "url": "https://[::ffff:192.168.001.001]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:192.168.001.001]",
+        "origin": "https://[::ffff:192.168.001.001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:192.168.001.001]",
+        "origin": "https://[::ffff:192.168.001.001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-6",
+    "url": "https://[::192.168.001.001]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::192.168.001.001]",
+        "origin": "https://[::192.168.001.001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::192.168.001.001]",
+        "origin": "https://[::192.168.001.001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-7",
+    "url": "https://[1:2:3:4:5:6:192.168.001.001]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[1:2:3:4:5:6:192.168.001.001]",
+        "origin": "https://[1:2:3:4:5:6:192.168.001.001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[1:2:3:4:5:6:192.168.001.001]",
+        "origin": "https://[1:2:3:4:5:6:192.168.001.001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-8",
+    "url": "https://[::ffff:000000.0.0.1]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:000000.0.0.1]",
+        "origin": "https://[::ffff:000000.0.0.1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:000000.0.0.1]",
+        "origin": "https://[::ffff:000000.0.0.1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-9",
+    "url": "https://[::ffff:0000.0.0.1]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:0000.0.0.1]",
+        "origin": "https://[::ffff:0000.0.0.1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:0000.0.0.1]",
+        "origin": "https://[::ffff:0000.0.0.1]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-10",
+    "url": "https://[::ffff:192.168.0.256]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-11",
+    "url": "https://[::ffff:192.168.1]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-12",
+    "url": "https://[::ffff:192.168..1]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-13",
+    "url": "https://[::ffff:1.2.3.4.5]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-14",
+    "url": "https://[::ffff:0xff.0.0.1]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-15",
+    "url": "https://[::ffff:01.02.03.04]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:01.02.03.04]",
+        "origin": "https://[::ffff:01.02.03.04]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:01.02.03.04]",
+        "origin": "https://[::ffff:01.02.03.04]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-16",
+    "url": "https://[::ffff:+1.2.3.4]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-17",
+    "url": "https://[::ffff:１.2.3.4]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:１.2.3.4]",
+        "origin": "https://[::ffff:１.2.3.4]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-18",
+    "url": "https://[::ffff:1.2.3.4:5]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-19",
+    "url": "https://[::ffff:1.2.3.4::]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-20",
+    "url": "https://[1:2:3:4:5:6:7::]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[1:2:3:4:5:6:7::]",
+        "origin": "https://[1:2:3:4:5:6:7::]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[1:2:3:4:5:6:7::]",
+        "origin": "https://[1:2:3:4:5:6:7::]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-21",
+    "url": "https://[1:2:3:4:5:6:7:8::]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-22",
+    "url": "https://[1:2:3:4:5:6:7]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-23",
+    "url": "https://[1:2:3:4:5:6:7:8:9]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-24",
+    "url": "https://[1:::2]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-25",
+    "url": "https://[1::2::3]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-26",
+    "url": "https://[1:2:3:4:5:6:7:]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-27",
+    "url": "https://[::00000]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::00000]",
+        "origin": "https://[::00000]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::00000]",
+        "origin": "https://[::00000]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-28",
+    "url": "https://[::10000]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-29",
+    "url": "https://[::0000000000000000000000001]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::0000000000000000000000001]",
+        "origin": "https://[::0000000000000000000000001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::0000000000000000000000001]",
+        "origin": "https://[::0000000000000000000000001]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-30",
+    "url": "https://[::Ｆ]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::Ｆ]",
+        "origin": "https://[::Ｆ]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-31",
+    "url": "https://[::%eth0]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%eth0]",
+        "origin": "https://[::%eth0]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%eth0]",
+        "origin": "https://[::%eth0]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-32",
+    "url": "https://[::%25eth0]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%25eth0]",
+        "origin": "https://[::%25eth0]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%25eth0]",
+        "origin": "https://[::%25eth0]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-33",
+    "url": "https://[::%]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-34",
+    "url": "https://[::%eth0%]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%eth0%]",
+        "origin": "https://[::%eth0%]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%eth0%]",
+        "origin": "https://[::%eth0%]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-35",
+    "url": "https://[::%a b]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%a b]",
+        "origin": "https://[::%a b]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%a b]",
+        "origin": "https://[::%a b]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-36",
+    "url": "https://[::%a:b]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%a:b]",
+        "origin": "https://[::%a:b]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::%a:b]",
+        "origin": "https://[::%a:b]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-37",
+    "url": "https://[::%a/b]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-38",
+    "url": "https://[::%a?b]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-39",
+    "url": "https://[::%a]b]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-40",
+    "url": "https://[:]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-41",
+    "url": "https://[]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-42",
+    "url": "https://[:%x]:80/path?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-ipv6-boundary-43",
+    "url": "https://[fe80::1%en0]:80/path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "[fe80::1%en0]",
+        "origin": "https://[fe80::1%en0]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[fe80::1%en0]",
+        "origin": "https://[fe80::1%en0]:80",
+        "pathname": "/path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-mailto-boundary-0",
+    "url": "mailto:a@example.invalid",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a@example.invalid",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-1",
+    "url": "mailto:",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-2",
+    "url": "mailto: ",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-3",
+    "url": "mailto: ",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-4",
+    "url": "mailto: ",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": " ",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-5",
+    "url": "mailto:a b@example.invalid",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a b@example.invalid",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-6",
+    "url": "mailto://user@example.invalid",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "//user@example.invalid",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-7",
+    "url": "mailto:a?x=1&x=2",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-8",
+    "url": "mailto:a?x=1?y=2",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a?x=1",
+        "searchParams": {
+          "y": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-9",
+    "url": "mailto:a#ref",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-10",
+    "url": "mailto:a?flag",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-11",
+    "url": "mailto:a?",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-12",
+    "url": "mailto:a?x=%E9%BE%99+%2B",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a",
+        "searchParams": {
+          "x": "龙 +"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-13",
+    "url": " MailTo:a@example.invalid ",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a@example.invalid",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-boundary-14",
+    "url": "url:mailto:a@example.invalid",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "a@example.invalid",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-boundary-0",
+    "url": "jar:https://EXAMPLE.invalid/a.jar!/dir/page",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/page",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/page",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-1",
+    "url": "jar:file:/tmp/data.jar!/a/../b",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "file:/tmp/data.jar!/a/../b",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "file:/tmp/data.jar!/a/../b",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-2",
+    "url": "jar:https://EXAMPLE.invalid/a.jar!/a?x=1?y=2",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/a?x=1",
+        "searchParams": {
+          "y": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/a?x=1",
+        "searchParams": {
+          "y": "2"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-3",
+    "url": "jar:https://example.invalid/a.jar!/a?x=1&x=2",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/a",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/a",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-4",
+    "url": "jar:https://example.invalid/a.jar!/a#ref",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-5",
+    "url": "jar:https://example.invalid/a.jar!/",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-6",
+    "url": "jar:https://example.invalid/a.jar",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-boundary-7",
+    "url": "jar:bad!/a",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-boundary-8",
+    "url": "jar:unknown:a!/b",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-boundary-9",
+    "url": "jar:jar:file:/tmp/a.jar!/a.jar!/b",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "jar:file:/tmp/a.jar!/a.jar!/b",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-10",
+    "url": "jar:https://example.invalid/a.jar!/x!/last",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/x!/last",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://example.invalid/a.jar!/x!/last",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-boundary-11",
+    "url": "jar:mailto:a@example.invalid!/book",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "mailto:a@example.invalid!/book",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-boundary-12",
+    "url": " JAR:https://example.invalid/a.jar!/b ",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-boundary-13",
+    "url": "url:jar:https://example.invalid/a.jar!/b",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-relative-0",
+    "url": "b@example.invalid",
+    "base": "mailto:a@example.invalid?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "b@example.invalid",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-relative-1",
+    "url": "?x=2",
+    "base": "mailto:a@example.invalid?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-relative-2",
+    "url": "#ref",
+    "base": "mailto:a@example.invalid?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-relative-3",
+    "url": "",
+    "base": "mailto:a@example.invalid?x=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-relative-4",
+    "url": "mailto:b",
+    "base": "mailto:a@example.invalid?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "mailto://",
+        "pathname": "b",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-mailto-relative-5",
+    "url": "https://example.invalid/p",
+    "base": "mailto:a@example.invalid?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "example.invalid",
+        "origin": "https://example.invalid",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-jar-relative-0",
+    "url": "../book",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/book",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/book",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-1",
+    "url": "/book",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/book",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/book",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-2",
+    "url": "../../../../book",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/book",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/book",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-3",
+    "url": "./x/../y",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/y",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/y",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-4",
+    "url": "?x=2",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/",
+        "searchParams": {
+          "x": "2"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-5",
+    "url": "#ref",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/page",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/page",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-6",
+    "url": "",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-7",
+    "url": "jar:https://OTHER.invalid/b.jar!/c",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://OTHER.invalid/b.jar!/c",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://OTHER.invalid/b.jar!/c",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-8",
+    "url": "a?x=1?y=2",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/a?x=1",
+        "searchParams": {
+          "y": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/a?x=1",
+        "searchParams": {
+          "y": "2"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-9",
+    "url": "a/..",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-jar-relative-10",
+    "url": "a/.",
+    "base": "jar:https://EXAMPLE.invalid/a.jar!/dir/page?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/a/",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "https://EXAMPLE.invalid/a.jar!/dir/a/",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-0",
+    "url": "https://HOST.invalid/a?́key=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a",
+        "searchParams": {
+          "́key": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a",
+        "searchParams": {
+          "́key": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-1",
+    "url": "https://́HOST.invalid/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "́HOST.invalid",
+        "origin": "https://́HOST.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "́HOST.invalid",
+        "origin": "https://́HOST.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-2",
+    "url": "https://HOST.invalid/́a/./́b/../c",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/́a/./́b/../c",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/́a/c",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-3",
+    "url": "url:́https://HOST.invalid/a",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-utf16-platform-4",
+    "url": "https:́//HOST.invalid/a",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "https://",
+        "pathname": "́//HOST.invalid/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "https://",
+        "pathname": "́//HOST.invalid/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-5",
+    "url": "https://HOST.invalid/?k=́v",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "k": "́v"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "k": "́v"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-6",
+    "url": "https://HOST.invalid/?x=1&́k=2",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "1",
+          "́k": "2"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "x": "1",
+          "́k": "2"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-7",
+    "url": "https://HOST.invalid/?é=one&é=two",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "é": "one",
+          "é": "two"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "é": "one",
+          "é": "two"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-8",
+    "url": "https://HOST.invalid/?k=﻿value",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "k": "﻿value"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/",
+        "searchParams": {
+          "k": "﻿value"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-9",
+    "url": "https://HOST.invalid/a#́reference",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-10",
+    "url": "https://HOST.invalid/́path",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/́path",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/́path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-11",
+    "url": "https://HOST.invalid/a\\́b",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a\\́b",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a\\́b",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-12",
+    "url": "https://HOST.invalid/a/../b/./c",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/a/../b/./c",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "/b/c",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-13",
+    "url": "https://HOST.invalid\\path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid\\path",
+        "origin": "https://HOST.invalid\\path",
+        "pathname": "",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "\\path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-14",
+    "url": "https://HOST.invalid\\́path?x=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid\\́path",
+        "origin": "https://HOST.invalid\\́path",
+        "pathname": "",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid",
+        "pathname": "\\́path",
+        "searchParams": {
+          "x": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-15",
+    "url": "https://HOST.invalid:0８0/p",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid:80",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "HOST.invalid",
+        "origin": "https://HOST.invalid:80",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-16",
+    "url": "https://[::Ｆ]:+80/p",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::Ｆ]",
+        "origin": "https://[::Ｆ]:80",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-17",
+    "url": "https://[::Ｆ]:８０/p",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::Ｆ]",
+        "origin": "https://[::Ｆ]:80",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-platform-18",
+    "url": "https://[::ffff:١.٢.٣.٤]/p",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "[::ffff:١.٢.٣.٤]",
+        "origin": "https://[::ffff:١.٢.٣.٤]",
+        "pathname": "/p",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-0",
+    "url": "url:́child",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/́child",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/́child",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-1",
+    "url": "https:́child",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/́child",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/́child",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-2",
+    "url": "?́k=1",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/",
+        "searchParams": {
+          "́k": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "́k": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-3",
+    "url": "#́ref",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "old": "1"
+        }
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/book",
+        "searchParams": {
+          "old": "1"
+        }
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-4",
+    "url": "/́child",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/́child",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/́child",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-5",
+    "url": "\\́child",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/\\́child",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "\\́child",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-6",
+    "url": "//́HOST.invalid/path",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "́HOST.invalid",
+        "origin": "https://́HOST.invalid",
+        "pathname": "/path",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "́HOST.invalid",
+        "origin": "https://́HOST.invalid",
+        "pathname": "/path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-7",
+    "url": "//",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "https://",
+        "pathname": "/dir/book",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "https://",
+        "pathname": "",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-8",
+    "url": "////path",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "////path",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "https://",
+        "pathname": "//path",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-9",
+    "url": "é:x",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-utf16-relative-10",
+    "url": "ｈｔｔｐ:x",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-utf16-relative-11",
+    "url": "́a:x",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/́a:x",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/́a:x",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-utf16-relative-12",
+    "url": "á:x",
+    "base": "https://BASE.invalid/dir/book?old=1",
+    "expected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/á:x",
+        "searchParams": null
+      }
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "BASE.invalid",
+        "origin": "https://BASE.invalid",
+        "pathname": "/dir/á:x",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-nested-jar-0",
+    "url": "jar:jar:jar:file:/tmp/data.jar!/a!/a!/a",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "jar:jar:file:/tmp/data.jar!/a!/a!/a",
+        "searchParams": null
+      }
+    }
+  },
+  {
+    "id": "url-nested-jar-1",
+    "url": "jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:file:/tmp/data.jar!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a",
+    "gap": true,
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": {
+        "host": "",
+        "origin": "jar://",
+        "pathname": "jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:jar:file:/tmp/data.jar!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a!/a",
+        "searchParams": null
+      }
     }
   }
 ]

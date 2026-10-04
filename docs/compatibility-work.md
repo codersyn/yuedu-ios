@@ -150,3 +150,13 @@ core-23 复验私有 CI 37184575445 对 3589a74 全步骤通过，原 HTML 和�
 core-24 首次完整 CI 37185705435 对 24a9fe4 暴露新增完整阅读夹具的手写书名预期错误：原冻结 chinese-t2s-2／82 已确认阅读排除「規則」，「龍門規則」的输出应为「龙门規則」。源响应与原规则、全部冻结输出和产品实现保留，只修正该书名预期及同一本书的检测关键词；章节／正文和缺口断言不变，继续完整设备复验。
 
 core-24 复验私有 CI 37187095033 对 610b61a 全步骤通过，原繁简全部输出、生产保留词书名／两章及 catch 分类、实际 WebKit／阅友、iPhone 资源构建保持一致，不交付 IPA。toURL 原字段 61 项／最初 16 项 Rhino 先固定后实现，追加 getter／真实 gap／Map 空值与身份／BOM 后共 22 项；BOM 原用例实际复现 JSON 参数解析删除前缀使非法 URL 被接受，改为原始 String 参数桥，原输入不变。已测四种协议与 String Map 进入生产夹具，平台协议／完整 Map 和反射继续原边界，不据此标记整体兼容完成。
+
+继续 URL 边界检查：先冻结固定原 JsURL／JDK 的 IPv6 字面量、IPv4 尾段、zone、无效组和 mailto／jar 地址及相对上下文，再运行现有原生实现重现差异。Darwin inet_pton 不是原 URL 处理器，原版接受而本机拒绝的输入必须修复，不能归为书源格式错误。只移植已取得输出的纯解析行为，不访问文件、邮箱、归档或网络；JDK 特有 jrt 及 Android 协议处理器继续单列。新增支持须覆盖 Java String／Map 返回、普通原异常、catch 保留、资源上限及生产两章；未执行的设备检查保持待验证。
+
+2026-10-04 的既有私有构建 37210374519 对 98b050d 未启动任何步骤，官方注释为账号付款／支出限制，不能当作测试失败或通过。不修改账单和 CI；继续本机检查，并尝试任务临时副本仅适配 Swift 5.7 不认识的 SwiftSoup 编译声明与标准库 API 旧名称，不改 Vendor 原文件和算法。已核对 [Swift 5.9 原标准库](https://raw.githubusercontent.com/swiftlang/swift/swift-5.9-RELEASE/stdlib/public/core/UnsafePointer.swift) 的 assign(from:count:) 是 update(from:count:) 的重命名转发；本机 5.7 接口使用相同重叠拷贝 builtin。该临时运行只提供当前 Mac 的补充证据，不能代替现代工具链原文件检查、iPhone 构建和真机；遇到行为改写需求即停止这条适配路径。
+
+新增 Android URL 参考：已下载固定 AOSP android-16.0.0_r1 的 URL、URLStreamHandler 和 IPAddressUtil 原文件，发现普通域名端口必须以 ASCII 数字开头、IPv6 使用 Character.digit、内置协议不含 mailto／jrt。先建立独立开发参考，完整保留构造／解析方法；仅移动到测试包命名空间、连接类做禁止 I/O 的绑定、元数据使用桩。分别冻结 androidExpected 与既有桌面 expected，不能覆盖原 JDK 输出或宣称运行了 Android 应用。查明内置 file／ftp／jar 处理器后再接入相同输入，生产按已确定 Android 语义修正；实际 Android Character／URLDecoder／自定义处理器仍明确记录测试绑定和未验证范围。
+
+151 个字段／33 个 Rhino 输入的独立 AOSP 构造与解析先冻结，确认 29／2 个桌面差异；当前原生在第一项路径差异稳定失败，按 Android 对齐全部路径清理、query-only、空 authority、端口／Unicode IPv6 和嵌套 jar。HTTP／HTTPS 的固定原 OkHttp 类已核验无 parseURL 覆盖，参考绑定保留原 getDefaultPort，禁止 I/O。继续冻结分隔符后组合字符、原查询键 Unicode 规范形式及非 ASCII 协议输入；URL 是 UTF-16 语法，不能用 Swift Character 索引吞掉组合字符。参考参数比较用原 JSC 提取键值数组，避免测试本身被 Swift 字典的规范等价合并。
+
+core-26 本机 2026-10-05 00:14 已按冻结 AOSP 输出通过 185／38 个输入，原桌面输出不变；42／4 项差异已按 Android 修正。已稳定复现并修正 Foundation 默认组合字符搜索造成的路径／& 分隔问题，UTF-16 键数组对照保留规范形式差异。当前 Mac 临时依赖副本仅适配编译声明、等价 API 旧名称与 switch 明确返回语法，生产 URL／繁简／章节／HTML 的 16 组检查及导入／保存通过，原 Vendor 文件与算法未修改。完整主入口受 macOS 13 的 XPath 执行要求限制，云端构建受账单门禁阻止；未弱化运行时限制，现代原依赖／WebKit／iPhone 继续待验证，不交付中间 IPA。

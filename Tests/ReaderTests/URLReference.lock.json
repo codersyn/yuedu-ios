@@ -12,5 +12,70 @@
       "sha256": "15bfb0bbf2c7cd98bf0532a63a047ef85f8cfee1cf07c093faeda2cf43edf0cc",
       "gitBlob": "082003c2f5a3c161fe6d6529af91436ac66ad071"
     }
-  ]
+  ],
+  "android": {
+    "version": "android-16.0.0_r1",
+    "sources": [
+      {
+        "file": "URL.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/net/URL.java?format=TEXT",
+        "sha256": "4c192c8945b39b89a738a6608ce764472282f2bdb49576a88dd4a50c58ae4602",
+        "gitBlob": "74dec9224684d425d72ee1cb5f5fa76139b22895"
+      },
+      {
+        "file": "URLStreamHandler.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/net/URLStreamHandler.java?format=TEXT",
+        "sha256": "eeaff8bfe6a809c67e973dd356deadc28949e554cc390f24eaa6916c6a18490e",
+        "gitBlob": "c0876e842eb79ed1672bf067519e44636dfa2827"
+      },
+      {
+        "file": "IPAddressUtil.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/sun/net/util/IPAddressUtil.java?format=TEXT",
+        "sha256": "a813eff0ae62db1fd851eacb2650cca93ba98895803ffc9cbee35e535042e4cc",
+        "gitBlob": "4a58e5f05cc74ba5584f59adad9ec005621d9349"
+      },
+      {
+        "file": "ParseUtil.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/sun/net/www/ParseUtil.java?format=TEXT",
+        "sha256": "155167299c864784e0655249b7ddf1974de0dc189db6191efc6481aecd56845d",
+        "gitBlob": "d671c077291fd0a548cd52c0a418babf4dbbf859"
+      },
+      {
+        "file": "file-Handler.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/sun/net/www/protocol/file/Handler.java?format=TEXT",
+        "sha256": "8c8e39aacd2f543b9ba0222f1de26a119700cc538fa5e2812e9ab82345ca8acb",
+        "gitBlob": "4fa76ae6df4b9ee8a0a522cf0919aaa2452ae893"
+      },
+      {
+        "file": "ftp-Handler.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/sun/net/www/protocol/ftp/Handler.java?format=TEXT",
+        "sha256": "a2a3d59c1c09d96bfdf3dc1f46fae6ee2e5c836382f29708e95ca6581d3fc6cc",
+        "gitBlob": "72143d93e67ec48f42a5a8d9384f65ed0c286dfc"
+      },
+      {
+        "file": "jar-Handler.java",
+        "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/sun/net/www/protocol/jar/Handler.java?format=TEXT",
+        "sha256": "091fc3c3417fbced393ba32fe88ca1b2a7362701f4135429b35a3ffb19c2fe1f",
+        "gitBlob": "8e9f8e3a35f2c9403295ad0aafd4fe151d41f5fb"
+      },
+      {
+        "file": "HttpHandler.java",
+        "url": "https://android.googlesource.com/platform/external/okhttp/+/refs/tags/android-16.0.0_r1/repackaged/android/src/main/java/com/android/okhttp/HttpHandler.java?format=TEXT",
+        "sha256": "263585879aabd69e7a3491c21b23bfb9f4d613c9c0307df27581f24a59ee50c4",
+        "gitBlob": "76413a2c1105ace6647c9dd61bd145954b69f72d"
+      },
+      {
+        "file": "HttpsHandler.java",
+        "url": "https://android.googlesource.com/platform/external/okhttp/+/refs/tags/android-16.0.0_r1/repackaged/android/src/main/java/com/android/okhttp/HttpsHandler.java?format=TEXT",
+        "sha256": "e504e278fb37abe795d9b0a35bdffe6353eeef27c8edcbc83e8fa8957d828b84",
+        "gitBlob": "57fe2affc08344e74cd036091196909968981467"
+      }
+    ],
+    "bindings": [
+      "URL/URLStreamHandler/IPAddressUtil/ParseUtil namespace relocation only",
+      "original file/ftp/jar parsing; connection bodies throw without I/O",
+      "HTTP/HTTPS original default-port methods; verified no parseURL override",
+      "JDK Character and UTF-8 URLDecoder remain explicit test dependencies, not full Android runtime"
+    ]
+  }
 }

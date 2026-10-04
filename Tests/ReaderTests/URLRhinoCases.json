@@ -4,12 +4,18 @@
     "code": "java.toURL(null)",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-rhino-1",
     "code": "java.toURL(undefined)",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -18,12 +24,18 @@
     "code": "java.toURL(12)",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-rhino-3",
     "code": "java.toURL(true)",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -32,12 +44,18 @@
     "code": "java.toURL([])",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-rhino-5",
     "code": "java.toURL({})",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -46,12 +64,24 @@
     "code": "java.toURL()",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-rhino-7",
     "code": "var u=java.toURL(\"https://a.invalid\",null);[u.host,u.origin,u.pathname,u.searchParams]",
     "expected": {
+      "accepted": true,
+      "value": [
+        "a.invalid",
+        "https://a.invalid",
+        "",
+        null
+      ]
+    },
+    "androidExpected": {
       "accepted": true,
       "value": [
         "a.invalid",
@@ -72,12 +102,24 @@
         "",
         null
       ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "a.invalid",
+        "https://a.invalid",
+        "",
+        null
+      ]
     }
   },
   {
     "id": "url-rhino-9",
     "code": "java.toURL(\"https://a.invalid\",undefined)",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -92,12 +134,24 @@
         "/a",
         null
       ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "BASE.invalid",
+        "https://BASE.invalid",
+        "/a",
+        null
+      ]
     }
   },
   {
     "id": "url-rhino-11",
     "code": "java.toURL(\"https://a.invalid\",\"invalid-base\")",
     "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
       "accepted": false
     }
   },
@@ -106,12 +160,29 @@
     "code": "java.toURL(\"https://a.invalid\",\"https://b.invalid\",1)",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-rhino-13",
     "code": "var u=java.toURL(\"https://EXAMPLE.invalid:81/a?x=1&x=2\");[typeof u.host,u.host.length(),\"\"+u.host,\"\"+u.origin,\"\"+u.pathname,typeof u.searchParams,u.searchParams.size(),\"\"+u.searchParams.get(\"x\"),u.searchParams.get(1)]",
     "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        15,
+        "EXAMPLE.invalid",
+        "https://EXAMPLE.invalid:81",
+        "/a",
+        "object",
+        1,
+        "2",
+        null
+      ]
+    },
+    "androidExpected": {
       "accepted": true,
       "value": [
         "object",
@@ -135,12 +206,30 @@
         null,
         true
       ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        null,
+        true
+      ]
     }
   },
   {
     "id": "url-rhino-15",
     "code": "var m=java.toURL(\"https://a.invalid/?x=a+%2B\").searchParams;[typeof m.get(\"x\"),m.get(\"x\").length(),m.containsKey(\"x\"),m.containsValue(\"a +\"),m.put(\"x\",\"b\"),m.get(\"x\")]",
     "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        3,
+        true,
+        true,
+        "a +",
+        "b"
+      ]
+    },
+    "androidExpected": {
       "accepted": true,
       "value": [
         "object",
@@ -163,6 +252,15 @@
         true,
         true
       ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        true
+      ]
     }
   },
   {
@@ -170,6 +268,14 @@
     "code": "var m=java.toURL(\"https://a.invalid/?x=1\").searchParams;[m.put(1,2),m.get(1),m.get(\"1\")]",
     "gap": true,
     "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        2,
+        null
+      ]
+    },
+    "androidExpected": {
       "accepted": true,
       "value": [
         null,
@@ -185,6 +291,10 @@
     "expected": {
       "accepted": true,
       "value": "io.legado.app.utils.JsURL"
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": "io.legado.app.utils.JsURL"
     }
   },
   {
@@ -192,12 +302,30 @@
     "code": "java.toURL(\"\\ufeffhttps://a.invalid\").host",
     "expected": {
       "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
     }
   },
   {
     "id": "url-rhino-map-null-remove-clear",
     "code": "var m=java.toURL(\"https://a.invalid/?x=1\").searchParams;[m.put(null,null),m.get(null),m.containsKey(null),m.containsValue(null),m.size(),m.remove(null),m.containsKey(null),m.remove(0),m.clear(),m.isEmpty()]",
     "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        null,
+        true,
+        true,
+        2,
+        null,
+        false,
+        null,
+        null,
+        true
+      ]
+    },
+    "androidExpected": {
       "accepted": true,
       "value": [
         null,
@@ -225,6 +353,285 @@
         true,
         true,
         0
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "1",
+        true,
+        true,
+        true,
+        true,
+        0
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-ipv6-leading-zero",
+    "code": "var u=java.toURL('https://[::ffff:192.168.001.001]:80/p?x=1');[String(u.host),String(u.origin),u.host.equals('[::ffff:192.168.001.001]'),u.searchParams.get('x').getClass().getName()];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "[::ffff:192.168.001.001]",
+        "https://[::ffff:192.168.001.001]:80",
+        true,
+        "java.lang.String"
+      ]
+    },
+    "gap": true,
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "[::ffff:192.168.001.001]",
+        "https://[::ffff:192.168.001.001]:80",
+        true,
+        "java.lang.String"
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-ipv6-long-zero",
+    "code": "var u=source.toURL('https://[::0000000000000000001%eth0%]/p');[String(u.host),String(u.origin),String(u.pathname)];",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-mailto-fields",
+    "code": "var u=java.toURL('mailto:a?x=1?y=%E9%BE%99+%2B');[String(u.host),String(u.origin),String(u.pathname),String(u.searchParams.get('y')),u.getOrigin()===u.origin];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "",
+        "mailto://",
+        "a?x=1",
+        "龙 +",
+        true
+      ]
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-jar-relative",
+    "code": "var u=source.toURL('../../book?x=1?y=2','jar:https://EXAMPLE.invalid/a.jar!/dir/page');[String(u.origin),String(u.pathname),u.searchParams.size(),String(u.searchParams.get('y'))];",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "url-rhino-jar-map",
+    "code": "var u=java.toURL('jar:file:/tmp/data.jar!/a/../b?x=1');var old=u.searchParams.put('x','2');[String(u.pathname),String(old),String(u.searchParams.get('x')),u.pathname.getClass().getName()];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "file:/tmp/data.jar!/a/../b",
+        "1",
+        "2",
+        "java.lang.String"
+      ]
+    },
+    "gap": true,
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "file:/tmp/data.jar!/a/../b",
+        "1",
+        "2",
+        "java.lang.String"
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-ipv6-catch",
+    "code": "var ok=false;try{java.toURL('https://[::10000]/p')}catch(e){ok=true}ok;",
+    "expected": {
+      "accepted": true,
+      "value": true
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-rhino-mail-empty-catch",
+    "code": "var ok=false;try{java.toURL('mailto:\\u2000')}catch(e){ok=true}ok;",
+    "expected": {
+      "accepted": true,
+      "value": true
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-rhino-jar-nested-catch",
+    "code": "var ok=false;try{java.toURL('jar:jar:file:/tmp/a.jar!/b.jar!/c')}catch(e){ok=true}ok;",
+    "expected": {
+      "accepted": true,
+      "value": true
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": false
+    }
+  },
+  {
+    "id": "url-rhino-jar-prefixed-catch",
+    "code": "var ok=false;try{java.toURL('url:jar:file:/tmp/a.jar!/b')}catch(e){ok=true}ok;",
+    "expected": {
+      "accepted": true,
+      "value": true
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-rhino-ipv6-java-string",
+    "code": "var u=java.toURL('https://[::ffff:192.168.001.001]:80/p?x=1');[String(u.host),String(u.origin),u.host.equals('[::ffff:192.168.001.001]'),u.searchParams.get('x').equals('1')];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "[::ffff:192.168.001.001]",
+        "https://[::ffff:192.168.001.001]:80",
+        true,
+        true
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "[::ffff:192.168.001.001]",
+        "https://[::ffff:192.168.001.001]:80",
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-jar-java-string",
+    "code": "var u=java.toURL('jar:file:/tmp/data.jar!/a/../b?x=1');var old=u.searchParams.put('x','2');[String(u.pathname),String(old),String(u.searchParams.get('x')),u.pathname.equals('file:/tmp/data.jar!/a/../b')];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "file:/tmp/data.jar!/a/../b",
+        "1",
+        "2",
+        true
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "file:/tmp/data.jar!/a/../b",
+        "1",
+        "2",
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-ipv6-android-unicode",
+    "code": "var u=java.toURL('https://[::Ｆ]:+80/p?x=1');[String(u.host),String(u.origin),u.searchParams.get('x').equals('1')];",
+    "expected": {
+      "accepted": false
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "[::Ｆ]",
+        "https://[::Ｆ]:80",
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-jar-java-relative",
+    "code": "var u=java.toURL('../../book?x=1?y=2','jar:https://EXAMPLE.invalid/a.jar!/dir/page');[String(u.pathname),String(u.searchParams.get('y'))];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "https://EXAMPLE.invalid/a.jar!/book?x=1",
+        "2"
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "https://EXAMPLE.invalid/a.jar!/book?x=1",
+        "2"
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-unicode-query-identities",
+    "code": "var m=java.toURL('https://a.invalid/?é=one&e\\u0301=two').searchParams;[m.size(),String(m.get('é')),String(m.get('e\\u0301')),String(m.put('é','three')),String(m.get('e\\u0301'))];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        2,
+        "one",
+        "two",
+        "one",
+        "two"
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        2,
+        "one",
+        "two",
+        "one",
+        "two"
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-utf16-delimiters",
+    "code": "var u=java.toURL('https://a.invalid/\\u0301path?k=\\u0301value#\\u0301ref');[String(u.pathname),String(u.searchParams.get('k'))];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "/́path",
+        "́value"
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "/́path",
+        "́value"
+      ]
+    }
+  },
+  {
+    "id": "url-rhino-query-only-android",
+    "code": "var u=java.toURL('?x=2','https://a.invalid/dir/book?old=1');[String(u.pathname),String(u.searchParams.get('x'))];",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "/dir/",
+        "2"
+      ]
+    },
+    "androidExpected": {
+      "accepted": true,
+      "value": [
+        "/dir/book",
+        "2"
       ]
     }
   }

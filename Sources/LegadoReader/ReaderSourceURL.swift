@@ -1,5 +1,4 @@
 import Foundation
-import Darwin
 
 /// Measured JsURL fields and hierarchical URL parsing; this utility never opens a connection.
 enum ReaderSourceURL {
@@ -27,9 +26,9 @@ enum ReaderSourceURL {
         var parameters: [[String]]?, indexes: [Data: Int] = [:]
         if let query = url.query {
             parameters = []
-            for part in query.components(separatedBy: "&") {
-                guard let equal = part.firstIndex(of: "=") else { throw ParseError.invalid("查询项缺少等号") }
-                let key = String(part[..<equal]), value = try decode(String(part[part.index(after: equal)...]))
+            for part in components(query, separator: "&") {
+                guard let equal = delimiter(part, "=") else { throw ParseError.invalid("查询项缺少等号") }
+                let key = String(part[..<equal]), value = try decode(String(part[advance(part, equal)...]))
                 let identity = Data(key.utf16.flatMap { [UInt8(truncatingIfNeeded: $0), UInt8(truncatingIfNeeded: $0 >> 8)] })
                 if let index = indexes[identity] { parameters![index][1] = value }
                 else {
@@ -42,78 +41,205 @@ enum ReaderSourceURL {
         guard ProcessInfo.processInfo.systemUptime < deadline else { throw ReaderError.unsupported("toURL 超过执行时间限制") }
         return Value(host: url.host, origin: url.scheme + "://" + url.host + (url.port > 0 ? ":" + String(url.port) : ""), pathname: url.path, parameters: parameters)
     }
-    private static func parse(_ input: String, context: Parsed?, deadline: TimeInterval) throws -> Parsed {
+    private static func parse(_ input: String, context: Parsed?, deadline: TimeInterval, depth: Int = 0) throws -> Parsed {
+        guard depth <= 32, ProcessInfo.processInfo.systemUptime < deadline else { throw ReaderError.unsupported("toURL 嵌套或时间超过处理预算") }
         let chars = Array(input.utf16)
         var first = 0, last = chars.count
         while first < last && chars[first] <= 32 { first += 1 }
         while last > first && chars[last - 1] <= 32 { last -= 1 }
         var text = String(decoding: chars[first..<last], as: UTF16.self)
-        if text.lowercased().hasPrefix("url:") { text = String(text.dropFirst(4)) }
+        if starts(text.lowercased(), "url:") { text = removingPrefixUnits(text, 4) }
         var scheme: String?, remainder = text
-        if !text.hasPrefix("#"), let colon = text.firstIndex(of: ":"), text[..<colon].firstIndex(of: "/") == nil {
+        if !starts(text, "#"), let colon = delimiter(text, ":"), delimiter(String(text[..<colon]), "/") == nil {
             let proposed = text[..<colon].lowercased()
-            if !proposed.isEmpty && proposed.utf8.allSatisfy({ (97...122).contains($0) || (48...57).contains($0) || [43,45,46].contains($0) }), let letter = proposed.utf8.first, (97...122).contains(letter) {
-                scheme = proposed; remainder = String(text[text.index(after: colon)...])
+            if let first = proposed.utf16.first, protocolLetter(first), proposed.utf16.allSatisfy({ protocolLetter($0) || ReaderChapterNumber.decimalDigit($0) >= 0 || [43,45,46].contains($0) }) {
+                scheme = proposed; remainder = String(text[advance(text, colon)...])
             }
         }
         var result = Parsed(), inherited = false
         if let context, scheme == nil || scheme == context.scheme {
-            if scheme == nil || context.path.hasPrefix("/") { result = context; result.query = nil; inherited = true }
+            if scheme == nil || starts(context.path, "/") { result = context; result.query = nil; inherited = true }
         }
         if result.scheme.isEmpty { result.scheme = scheme ?? "" }
         guard !result.scheme.isEmpty else { throw ParseError.invalid("没有协议") }
-        if ["mailto", "jar", "jrt"].contains(result.scheme) { throw ReaderError.unsupported("toURL 的 " + result.scheme + " 协议处理器尚未兼容") }
-        guard ["http", "https", "file", "ftp"].contains(result.scheme) else { throw ParseError.invalid("未知协议") }
-        if let hash = remainder.firstIndex(of: "#") { remainder = String(remainder[..<hash]) }
-        if inherited && remainder.isEmpty { result.query = context?.query }
-        let queryOnly = remainder.hasPrefix("?")
-        if let question = remainder.firstIndex(of: "?") {
-            result.query = String(remainder[remainder.index(after: question)...]); remainder = String(remainder[..<question])
+        if result.scheme == "jar" {
+            return try archive(remainder, original: input, context: inherited ? context : nil, deadline: deadline, depth: depth)
         }
-        if remainder.hasPrefix("//") && !remainder.hasPrefix("////") {
-            let authorityAndPath = String(remainder.dropFirst(2))
-            let slash = authorityAndPath.firstIndex(of: "/") ?? authorityAndPath.endIndex
+        guard ["http", "https", "file", "ftp"].contains(result.scheme) else { throw ParseError.invalid("未知协议") }
+        if let hash = delimiter(remainder, "#") { remainder = String(remainder[..<hash]) }
+        if inherited && remainder.isEmpty { result.query = context?.query }
+        if let question = delimiter(remainder, "?") {
+            result.query = String(remainder[advance(remainder, question)...]); remainder = String(remainder[..<question])
+        }
+        if starts(remainder, "//") {
+            let authorityAndPath = removingPrefixUnits(remainder, 2)
+            let slash = [delimiter(authorityAndPath, "/"), delimiter(authorityAndPath, "\\")].compactMap { $0 }.min() ?? authorityAndPath.endIndex
             let authority = String(authorityAndPath[..<slash])
             result.authority = authority
             remainder = String(authorityAndPath[slash...])
-            let user = authority.components(separatedBy: "@")
+            let user = components(authority, separator: "@")
             var host = user.count > 2 ? "" : user.last!
             result.port = -1
-            if host.hasPrefix("[") {
-                guard let bracket = host.firstIndex(of: "]"), host.distance(from: host.startIndex, to: bracket) > 2 else { throw ParseError.invalid("IPv6 地址无效") }
-                let tail = String(host[host.index(after: bracket)...])
-                let address = String(host[host.index(after: host.startIndex)..<bracket])
-                let literal = address.components(separatedBy: "%")[0]
-                var buffer = in6_addr()
-                guard !address.hasSuffix("%"), inet_pton(AF_INET6, literal, &buffer) == 1 else { throw ParseError.invalid("IPv6 地址无效") }
-                host = String(host[...bracket])
+            if starts(host, "[") {
+                guard let bracket = delimiter(host, "]"), host.utf16.distance(from: host.startIndex, to: bracket) > 2 else { throw ParseError.invalid("IPv6 地址无效") }
+                let tail = String(host[advance(host, bracket)...])
+                let address = String(host[advance(host, host.startIndex)..<bracket])
+                guard validIPv6(address) else { throw ParseError.invalid("IPv6 地址无效") }
+                host = String(host[..<advance(host, bracket)])
                 if !tail.isEmpty {
-                    guard tail.hasPrefix(":") else { throw ParseError.invalid("IPv6 端口无效") }
-                    if tail.count > 1 { result.port = try integer(String(tail.dropFirst()), radix: 10) }
+                    guard starts(tail, ":") else { throw ParseError.invalid("IPv6 端口无效") }
+                    if tail.utf16.count > 1 { result.port = try integer(removingPrefixUnits(tail, 1), radix: 10) }
                 }
-            } else if let colon = host.firstIndex(of: ":") {
-                let port = String(host[host.index(after: colon)...])
-                if !port.isEmpty { result.port = try integer(port, radix: 10) }
+            } else if let colon = delimiter(host, ":") {
+                let port = String(host[advance(host, colon)...])
+                if !port.isEmpty {
+                    guard let first = port.utf16.first, (48...57).contains(first) else { throw ParseError.invalid("普通域名端口必须以 ASCII 数字开头") }
+                    result.port = try integer(port, radix: 10)
+                }
                 host = String(host[..<colon])
             }
             guard result.port >= -1 else { throw ParseError.invalid("端口小于 -1") }
             result.host = host
-            if !authority.isEmpty { result.path = "" }
+            result.path = ""
         }
-        var relative = false
         if !remainder.isEmpty {
-            if remainder.hasPrefix("/") { result.path = remainder }
+            if starts(remainder, "/") || starts(remainder, "\\") { result.path = remainder }
             else if !result.path.isEmpty {
-                relative = true
-                if let slash = result.path.lastIndex(of: "/") { result.path = String(result.path[...slash]) + remainder }
+                if let slash = delimiter(result.path, "/", backwards: true) { result.path = String(result.path[..<advance(result.path, slash)]) + remainder }
                 else { result.path = (result.authority == nil ? "" : "/") + remainder }
             } else { result.path = (result.authority == nil ? "" : "/") + remainder }
-        } else if queryOnly {
-            if let slash = result.path.lastIndex(of: "/") { result.path = String(result.path[..<slash]) + "/" }
-            else { result.path = "/" }
         }
-        if relative { result.path = try normalize(result.path, deadline: deadline) }
+        result.path = try normalize(result.path, deadline: deadline)
         return result
+    }
+    private static func delimiter(_ text: String, _ token: String, backwards: Bool = false) -> String.Index? {
+        text.range(of: token, options: backwards ? [.literal, .backwards] : .literal)?.lowerBound
+    }
+    private static func components(_ text: String, separator: String) -> [String] {
+        let ns = text as NSString
+        var values: [String] = [], offset = 0
+        while offset <= ns.length {
+            let range = ns.range(of: separator, options: .literal, range: NSRange(location: offset, length: ns.length - offset))
+            if range.location == NSNotFound { values.append(ns.substring(from: offset)); break }
+            values.append(ns.substring(with: NSRange(location: offset, length: range.location - offset)))
+            offset = range.location + range.length
+        }
+        return values
+    }
+    private static func advance(_ text: String, _ index: String.Index, _ count: Int = 1) -> String.Index { text.utf16.index(index, offsetBy: count) }
+    private static func removingPrefixUnits(_ text: String, _ count: Int) -> String { String(decoding: text.utf16.dropFirst(count), as: UTF16.self) }
+    private static func starts(_ text: String, _ prefix: String) -> Bool { text.utf16.starts(with: prefix.utf16) }
+    private static func ends(_ text: String, _ suffix: String) -> Bool { text.utf16.suffix(suffix.utf16.count).elementsEqual(suffix.utf16) }
+    private static func protocolLetter(_ value: UInt16) -> Bool {
+        guard let scalar = UnicodeScalar(Int(value)) else { return false }
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: return true
+        default: return false
+        }
+    }
+    // Validate the measured URL grammar without normalizing the original host spelling.
+    private static func validIPv6(_ address: String) -> Bool {
+        let zone = delimiter(address, "%")
+        if let zone, advance(address, zone) == address.endIndex { return false }
+        let literal = zone.map { String(address[..<$0]) } ?? address
+        let halves = components(literal, separator: "::")
+        guard halves.count <= 2 else { return false }
+        var groups: [String] = []
+        for half in halves where !half.isEmpty {
+            let parts = components(half, separator: ":")
+            guard !parts.contains("") else { return false }
+            groups += parts
+        }
+        var width = 0
+        for (index, group) in groups.enumerated() {
+            if delimiter(group, ".") != nil {
+                guard index == groups.count - 1, ends(literal, group), group.utf16.count <= 15 else { return false }
+                let octets = components(group, separator: ".")
+                guard octets.count == 4 else { return false }
+                for octet in octets {
+                    guard !octet.isEmpty else { return false }
+                    var value = 0
+                    for digit in octet.utf16 {
+                        let number = ReaderChapterNumber.decimalDigit(digit)
+                        guard number >= 0 else { return false }
+                        value = value * 10 + number
+                        guard value <= 255 else { return false }
+                    }
+                }
+                width += 2
+            } else {
+                var value = 0
+                for digit in group.utf16 {
+                    let number: Int
+                    if ReaderChapterNumber.decimalDigit(digit) >= 0 { number = ReaderChapterNumber.decimalDigit(digit) }
+                    else if (65...70).contains(digit) { number = Int(digit - 65) + 10 }
+                    else if (97...102).contains(digit) { number = Int(digit - 97) + 10 }
+                    else if (65313...65318).contains(digit) { number = Int(digit - 65313) + 10 }
+                    else if (65345...65350).contains(digit) { number = Int(digit - 65345) + 10 }
+                    else { return false }
+                    value = value * 16 + number
+                    guard value <= 65535 else { return false }
+                }
+                width += 1
+            }
+        }
+        return halves.count == 2 ? width < 8 : width == 8
+    }
+    private static func opaque(_ scheme: String, file: String) -> Parsed {
+        var result = Parsed(); result.scheme = scheme
+        // These original handlers use the legacy last-question-mark file split.
+        if let question = delimiter(file, "?", backwards: true) {
+            result.path = String(file[..<question]); result.query = String(file[advance(file, question)...])
+        } else { result.path = file }
+        return result
+    }
+    private static func archive(_ remainder: String, original: String, context: Parsed?, deadline: TimeInterval, depth: Int) throws -> Parsed {
+        guard ProcessInfo.processInfo.systemUptime < deadline else { throw ReaderError.unsupported("toURL 超过执行时间限制") }
+        let fragmentOnly = starts(remainder, "#"), spec = delimiter(remainder, "#").map { String(remainder[..<$0]) } ?? remainder
+        let contextFile = context.map { $0.path + ($0.query.map { "?" + $0 } ?? "") } ?? ""
+        var file: String
+        if starts(original.lowercased(), "jar:") {
+            guard let separator = spec.range(of: "!/", options: [.literal, .backwards]) else { throw ParseError.invalid("jar 缺少入口分隔符") }
+            _ = try parse(String(spec[..<separator.lowerBound]), context: nil, deadline: deadline, depth: depth + 1)
+            file = spec
+        } else if fragmentOnly { file = contextFile }
+        else {
+            let prefix: String
+            if starts(spec, "/") {
+                guard let separator = contextFile.range(of: "!/", options: [.literal, .backwards]) else { throw ParseError.invalid("jar 基址缺少入口分隔符") }
+                prefix = String(contextFile[..<advance(contextFile, separator.lowerBound)])
+            } else {
+                guard let slash = delimiter(contextFile, "/", backwards: true) else { throw ParseError.invalid("jar 基址没有目录") }
+                prefix = String(contextFile[..<advance(contextFile, slash)])
+            }
+            file = prefix + spec
+            if let separator = file.range(of: "!/", options: [.literal, .backwards]) {
+                let slash = advance(file, separator.lowerBound)
+                file = String(file[..<slash]) + (try normalizeArchive(String(file[slash...]), deadline: deadline))
+            }
+        }
+        return opaque("jar", file: file)
+    }
+    private static func normalizeArchive(_ input: String, deadline: TimeInterval) throws -> String {
+        var path = input, operations = 0
+        func ensure() throws {
+            operations += 1
+            guard operations <= 4096, ProcessInfo.processInfo.systemUptime < deadline else { throw ReaderError.unsupported("toURL jar 路径超过处理预算") }
+        }
+        while let range = path.range(of: "/../", options: .literal) {
+            try ensure()
+            if let slash = path.range(of: "/", options: [.literal, .backwards], range: path.startIndex..<range.lowerBound)?.lowerBound { path = String(path[..<slash]) + String(path[advance(path, range.lowerBound, 3)...]) }
+            else { path = String(path[advance(path, range.lowerBound, 3)...]) }
+        }
+        while let range = path.range(of: "/./", options: .literal) { try ensure(); path.replaceSubrange(range, with: "/") }
+        while ends(path, "/..") {
+            try ensure()
+            let range = path.range(of: "/..", options: .literal)!
+            if let slash = path.range(of: "/", options: [.literal, .backwards], range: path.startIndex..<range.lowerBound)?.lowerBound { path = String(path[..<advance(path, slash)]) }
+            else { path = String(path[..<range.lowerBound]) }
+        }
+        if ends(path, "/.") { path = String(decoding: path.utf16.dropLast(), as: UTF16.self) }
+        return path
     }
     private static func normalize(_ input: String, deadline: TimeInterval) throws -> String {
         var path = input, operations = 0
@@ -121,29 +247,31 @@ enum ReaderSourceURL {
             operations += 1
             guard operations <= 4096, ProcessInfo.processInfo.systemUptime < deadline else { throw ReaderError.unsupported("toURL 相对路径超过处理预算") }
         }
-        while let range = path.range(of: "/./") { try ensure(); path.replaceSubrange(range, with: "/") }
+        while let range = path.range(of: "/./", options: .literal) { try ensure(); path.replaceSubrange(range, with: "/") }
         var offset = 0
         while true {
             let ns = path as NSString
-            let range = ns.range(of: "/../", options: [], range: NSRange(location: offset, length: ns.length - offset))
+            let range = ns.range(of: "/../", options: .literal, range: NSRange(location: offset, length: ns.length - offset))
             if range.location == NSNotFound { break }
             try ensure()
             let prefix = ns.substring(to: range.location) as NSString
-            let slash = prefix.range(of: "/", options: .backwards).location
-            if range.location > 0 && slash != NSNotFound && ns.range(of: "/../", options: [], range: NSRange(location: slash, length: ns.length - slash)).location != 0 {
+            let slash = prefix.range(of: "/", options: [.literal, .backwards]).location
+            if range.location == 0 { path = ns.substring(from: 3); offset = 0 }
+            else if slash != NSNotFound && ns.range(of: "/../", options: .literal, range: NSRange(location: slash, length: ns.length - slash)).location != 0 {
                 path = ns.substring(to: slash) + ns.substring(from: range.location + 3); offset = 0
             } else { offset = range.location + 3 }
         }
-        while path.hasSuffix("/..") {
+        while ends(path, "/..") {
             try ensure()
-            let ns = path as NSString, position = ns.range(of: "/..").location
+            let ns = path as NSString, position = ns.range(of: "/..", options: .literal).location
             let prefix = ns.substring(to: position) as NSString
-            let slash = prefix.range(of: "/", options: .backwards).location
+            let slash = prefix.range(of: "/", options: [.literal, .backwards]).location
             if slash == NSNotFound { break }
             path = ns.substring(to: slash + 1)
         }
-        if path.hasPrefix("./") && path.utf16.count > 2 { path = String(path.dropFirst(2)) }
-        if path.hasSuffix("/.") { path.removeLast() }
+        if starts(path, "./") && path.utf16.count > 2 { path = removingPrefixUnits(path, 2) }
+        if ends(path, "/.") { path = String(decoding: path.utf16.dropLast(), as: UTF16.self) }
+        if ends(path, "?") { path = String(decoding: path.utf16.dropLast(), as: UTF16.self) }
         return path
     }
     private static func integer(_ text: String, radix: Int) throws -> Int {
