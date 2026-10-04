@@ -31,8 +31,16 @@ enum ChapterNumberChecks {
         for row in rows {
             let expected = row["expected"] as! [String: Any]
             if row["gap"] as? Bool == true {
-                do { _ = try evaluate(row["code"] as! String); throw NSError(domain: "Unpaired chapter text silently accepted", code: 1) }
-                catch ReaderError.unsupported { }
+                var rejected = false
+                do { _ = try evaluate(row["code"] as! String) }
+                catch {
+                    #if CHAPTER_NUMBER_HOST_CHECK
+                    if case ReaderError.unsupported = error { rejected = true }
+                    #else
+                    rejected = ReaderFailure.classify(error) == .engine
+                    #endif
+                }
+                try check(rejected, "Original unpaired chapter text must retain an engine gap")
                 continue
             }
             if expected["accepted"] as! Bool {

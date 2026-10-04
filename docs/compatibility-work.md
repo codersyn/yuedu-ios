@@ -138,3 +138,5 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 验证跨阶段、跨阅读器、重启、源／书籍／章节隔离、删除返回值、合法空值、过期、数值转换、字节往返、损坏文件和写入失败。原缓存的内存过期行为、Java 对象及大值后端差异必须如实声明。调试输出保存在有界会话内，不输出脚本凭据到公共日志；log 返回原值。通过完整阅读与设备构建后才移除对应已知缺口，继续独立模块。
 
 0.14.0 已接入系统对称／RSA／签名对象、原旧接口、资源 URL 捕获与配置登录 UI／响应检查，以及登录／请求头 Map 方法；详见 crypto-hosts.md、automatic-webview.md、script-state.md。私有 CI 36915509924 对 3b428b0 通过 63 组完整阅读、180 项 Hutool 密码向量与 RSA、178 项 JSONPath 对照、实际 macOS WebKit 回环、真实阅友及 iPhone 构建，无新增编译警告。最终 IPA 已核验。任意 Java 类型／完整对象、Worker 和账号／真机依赖保留具体边界，不能勾选全部兼容完成。
+
+core-23 首次完整 CI 37183575465 的新增未配对章节字符参考用例暴露测试错误类型不一致：独立 JSC 桥抛 ReaderError.unsupported，完整 ScriptRuntime 抛 ScriptError.unsupported。保留原 code／expected，完整检查按生产 ReaderFailure.engine 严格核对，独立检查继续原类型；不弱化错误分类或预算。本机复验通过，HTML 全阅读及 iPhone 待复验。
