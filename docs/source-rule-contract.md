@@ -91,6 +91,8 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 未覆盖项必须能被观察到；只在分支实际调用时才把宿主缺口作为本次失败的明确证据。静态引用不会证明分支一定执行；本轮没有 Android 全量差分或所有站点全量阅读证据。
 
+toNumChapter 的原首匹配、数字表、全角／空白及 Int 溢出行为按固定 Kotlin／Rhino 输出执行，返回 Java String 而非普通 JS 字符串；规则与验证入口见 [章节数字](chapter-number.md)。字体的 Java String／Integer 返回对象与包装键读取见 [字体规则](font-rules.md)，未测 Map 修改／遍历和类方法仍为明确边界。
+
 宿主缺口清单仅登记固定原实现中存在的方法。已核验的 JsEncodeUtils、JsExtensions、AnalyzeRule、AnalyzeUrl 和 BaseSource 中不存在 rsaEncode／rsaDecode／aesEncode／aesDecode／desEncode／desDecode 这 6 个短名称；它们不是上述完整加密接口的原生别名。静态调用保持待确认，运行时未定义保持 JS 异常，书源库自行定义时正常使用，不注入“未实现”占位覆盖其特性检测。实际加密工厂的未知算法仍独立报告兼容边界。
 
 - 对原语义明确的差异先加回归：阶段对象字符串、`###` 提取、java.put 返回值、src/title 绑定；不批量重写用户书源。

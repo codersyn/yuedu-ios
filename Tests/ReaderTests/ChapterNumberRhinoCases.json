@@ -1,0 +1,120 @@
+[
+  {
+    "id": "rhino-0",
+    "code": "java.toNumChapter(null)",
+    "expected": {
+      "accepted": true,
+      "value": null
+    }
+  },
+  {
+    "id": "rhino-1",
+    "code": "java.toNumChapter(undefined)",
+    "expected": {
+      "accepted": true,
+      "value": "undefined"
+    }
+  },
+  {
+    "id": "rhino-2",
+    "code": "java.toNumChapter(12)",
+    "expected": {
+      "accepted": true,
+      "value": "12"
+    }
+  },
+  {
+    "id": "rhino-3",
+    "code": "java.toNumChapter(true)",
+    "expected": {
+      "accepted": true,
+      "value": "true"
+    }
+  },
+  {
+    "id": "rhino-4",
+    "code": "java.toNumChapter([])",
+    "expected": {
+      "accepted": true,
+      "value": ""
+    }
+  },
+  {
+    "id": "rhino-5",
+    "code": "java.toNumChapter([\"第一章\"])",
+    "expected": {
+      "accepted": true,
+      "value": "第1章"
+    }
+  },
+  {
+    "id": "rhino-6",
+    "code": "java.toNumChapter({})",
+    "expected": {
+      "accepted": true,
+      "value": "[object Object]"
+    }
+  },
+  {
+    "id": "rhino-7",
+    "code": "java.toNumChapter()",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "rhino-8",
+    "code": "java.toNumChapter(\"第一章\",1)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "rhino-9",
+    "code": "[typeof java.toNumChapter(\"第一章\"),\"\"+java.toNumChapter(\"第一章\"),java.toNumChapter(\"第一章\").length()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        "第1章",
+        3
+      ]
+    }
+  },
+  {
+    "id": "rhino-10",
+    "code": "java.toNumChapter(new Packages.java.lang.String(\"第二章\"))",
+    "expected": {
+      "accepted": true,
+      "value": "第2章"
+    }
+  },
+  {
+    "id": "rhino-11",
+    "code": "java.toNumChapter({toString:function(){return \"第三章\";}})",
+    "expected": {
+      "accepted": true,
+      "value": "第3章"
+    }
+  },
+  {
+    "id": "rhino-12",
+    "code": "java.toNumChapter(\"前言\").substring(0,1)",
+    "expected": {
+      "accepted": true,
+      "value": "前"
+    }
+  },
+  {
+    "id": "rhino-13",
+    "code": "[java.toNumChapter(null)===null,java.toNumChapter(\"第一章\") === \"第1章\",java.toNumChapter(\"第一章\")==\"第1章\"]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        true,
+        false,
+        true
+      ]
+    }
+  }
+]

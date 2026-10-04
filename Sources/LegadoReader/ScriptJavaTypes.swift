@@ -5,7 +5,7 @@ enum ScriptJavaTypes {
     static let javascript = #"""
     (function(){
       var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
-      var signatureObjects=new Map(),signatureIDs=new WeakMap();
+      var signatureObjects=new Map(),signatureIDs=new WeakMap(),integers=new WeakMap(),integerCache=Object.create(null),integerObjects=0;
       var cipherObjects=new Map(),cipherModes=new WeakMap(),algorithmParameters=new WeakMap();
       var mgfSpecs=new WeakMap(),pSources=new WeakMap(),oaepSpecs=new WeakMap(),parameterMGF=new WeakMap();
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
@@ -15,7 +15,7 @@ enum ScriptJavaTypes {
       function bytes(value){if(!Array.isArray(value))throw new Error('Java byte[] 参数无效');if(value.length>1048576)unsupported('byte[] 超过 1 MiB');return value;}
       function slice(value,offset,length){value=bytes(value);offset=integer(offset);length=integer(length);if(offset<0||length<0||offset>value.length-length)throw new Error('Java 字节范围无效');return __bytes(value.slice(offset,offset+length));}
       function utf8(value){return __bytes(JSON.parse(__utility('strToBytes',NativeString(value),'utf-8')));}
-      function charset(value){return value&&value.__charset?value.__charset:NativeString(value);}
+      function charset(value){return charsets.get(value)||NativeString(value);}
       function text(value,encoding){return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes(value)),encoding===undefined?'utf-8':charset(encoding)));}
       function charsetObject(name){if(charsetObjects[name])return charsetObjects[name];var object={
         name:function(){return name;},displayName:function(){if(arguments.length)unsupported('Charset.displayName Locale');return name;},toString:function(){return name;},
@@ -50,8 +50,9 @@ enum ScriptJavaTypes {
           if(arguments.length!==1)unsupported('String 构造函数重载');
           result=strings.has(value)?strings.get(value):NativeString(value);
         }
-        var object={toString:function(){return result;},valueOf:function(){return result;},toJSON:function(){return result;},
+        var object={toString:function(){if(arguments.length)throw new Error('String.toString 无参数');return object;},valueOf:function(){if(arguments.length)unsupported('String.valueOf 对象重载');throw new Error('String.valueOf 没有匹配的对象方法');},toJSON:function(){return result;},
           length:function(){return result.length;},isEmpty:function(){return result.length===0;},
+          charAt:function(index){if(arguments.length!==1)throw new Error('String.charAt 需要索引');index=rhinoInt(index);if(index<0||index>=result.length)throw new Error('String 索引越界');return result.charCodeAt(index);},
           getBytes:function(encoding){return __bytes(JSON.parse(__utility('strToBytes',result,encoding===undefined?'utf-8':charset(encoding))));},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
           equalsIgnoreCase:function(other){return other!==null&&result.toLowerCase()===NativeString(other).toLowerCase();},
@@ -60,9 +61,82 @@ enum ScriptJavaTypes {
           substring:function(start,end){start=integer(start);end=end===undefined?result.length:integer(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return JavaString(result.substring(start,end));},
           concat:function(other){if(other===null)throw new Error('String.concat(null)');return JavaString(result+NativeString(other));},
           getClass:function(){unsupported('String.getClass／反射');}};
+        Object.defineProperty(object,Symbol.toPrimitive,{value:function(){return result;}});
+        object=new Proxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));}});
         strings.set(object,result);return object;
       }
       JavaString.valueOf=function(value){return JavaString(NativeString(value));};
+      function rhinoInt(value){
+        if(value===null||value===undefined||typeof value==='boolean')throw new Error('无法转换为 Java int');
+        var number=Math.trunc(Number(value));if(!Number.isFinite(number)||number<-2147483648||number>2147483647)throw new Error('Java int 越界');return number===0?0:number;
+      }
+      var decimalStarts=[48,1632,1776,1984,2406,2534,2662,2790,2918,3046,3174,3302,3430,3558,3664,3792,3872,4160,4240,6112,6160,6470,6608,6784,6800,6992,7088,7232,7248,42528,43216,43264,43472,43504,43600,44016,65296];
+      function javaDigit(char){
+        if(char>=65&&char<=90)return char-55;if(char>=97&&char<=122)return char-87;
+        if(char>=65313&&char<=65338)return char-65303;if(char>=65345&&char<=65370)return char-65335;
+        for(var i=0;i<decimalStarts.length;i++)if(char>=decimalStarts[i]&&char<decimalStarts[i]+10)return char-decimalStarts[i];return -1;
+      }
+      function parseInteger(value,radix){
+        if(value===null)throw new Error('Integer 文字不能为 null');value=NativeString(value);radix=radix===undefined?10:rhinoInt(radix);
+        if(value.length>65536)unsupported('Integer 文字超过 65536 个 UTF-16 字符');
+        if(radix<2||radix>36||value.length===0)throw new Error('Integer 文字或进制无效');
+        var i=0,negative=value.charAt(0)==='-',signed=negative||value.charAt(0)==='+',limit=negative?2147483648:2147483647,n=0;
+        if(signed)i++;if(i===value.length)throw new Error('Integer 缺少数字');
+        for(;i<value.length;i++){var digit=javaDigit(value.charCodeAt(i));if(digit<0||digit>=radix||n>Math.floor((limit-digit)/radix))throw new Error('Integer 文字无效或溢出');n=n*radix+digit;}
+        return n===0?0:negative?-n:n;
+      }
+      function boxedInteger(value){
+        if(++integerObjects>4096)unsupported('Integer 对象超过 4096 个');
+        var object={intValue:function(){if(arguments.length)throw new Error('intValue 无参数');return value;},
+          byteValue:function(){if(arguments.length)throw new Error('byteValue 无参数');return (value<<24)>>24;},
+          shortValue:function(){if(arguments.length)throw new Error('shortValue 无参数');return (value<<16)>>16;},
+          longValue:function(){if(arguments.length)throw new Error('longValue 无参数');return value;},
+          floatValue:function(){if(arguments.length)throw new Error('floatValue 无参数');return Math.fround(value);},
+          doubleValue:function(){if(arguments.length)throw new Error('doubleValue 无参数');return value;},
+          hashCode:function(){if(arguments.length)throw new Error('hashCode 无参数');return value;},
+          equals:function(other){if(arguments.length!==1)throw new Error('equals 需要对象');return integers.has(other)&&integers.get(other)===value;},
+          compareTo:function(other){if(arguments.length!==1||(!integers.has(other)&&typeof other!=='number'))throw new Error('compareTo 需要 Integer');var rhs=integers.has(other)?integers.get(other):rhinoInt(other);return value<rhs?-1:value>rhs?1:0;},
+          toString:function(){if(arguments.length)throw new Error('Integer.toString 对象重载尚未匹配');return JavaString(NativeString(value));},
+          valueOf:function(){return JavaInteger.valueOf.apply(null,arguments);},toJSON:function(){return value;}};
+        Object.defineProperty(object,Symbol.toPrimitive,{value:function(hint){return hint==='string'?NativeString(value):value;}});
+        object=new Proxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('Integer.'+NativeString(key));}});
+        integers.set(object,value);return object;
+      }
+      function JavaInteger(value){
+        if(arguments.length!==1)throw new Error('Integer 构造函数需要一个参数');
+        return boxedInteger(typeof value==='string'||strings.has(value)||Array.isArray(value)?parseInteger(value):rhinoInt(value));
+      }
+      JavaInteger.MIN_VALUE=-2147483648;JavaInteger.MAX_VALUE=2147483647;JavaInteger.SIZE=32;JavaInteger.BYTES=4;
+      JavaInteger.valueOf=function(value,radix){
+        if(arguments.length<1||arguments.length>2)throw new Error('Integer.valueOf 参数无效');
+        var n=arguments.length===2||typeof value==='string'||strings.has(value)||Array.isArray(value)?parseInteger(value,arguments.length===2?rhinoInt(radix):undefined):rhinoInt(value);
+        if(n>=-128&&n<=127){if(!integerCache[n])integerCache[n]=boxedInteger(n);return integerCache[n];}return boxedInteger(n);
+      };
+      JavaInteger.parseInt=function(value,radix){if(arguments.length<1||arguments.length>2)unsupported('Integer.parseInt CharSequence 重载');return parseInteger(value,arguments.length===2?rhinoInt(radix):undefined);};
+      JavaInteger.toString=function(value,radix){if(arguments.length<1||arguments.length>2)throw new Error('Integer.toString 参数无效');value=rhinoInt(value);radix=arguments.length===2?rhinoInt(radix):10;return JavaString(value.toString(radix<2||radix>36?10:radix));};
+      JavaInteger.decode=function(value){
+        if(arguments.length!==1||value===null)throw new Error('Integer.decode 参数无效');value=NativeString(value);
+        var sign='',index=0,radix=10;if(value.charAt(0)==='-'||value.charAt(0)==='+'){sign=value.charAt(0);index++;}
+        if(value.slice(index,index+2).toLowerCase()==='0x'){index+=2;radix=16;}
+        else if(value.charAt(index)==='#'){index++;radix=16;}
+        else if(value.charAt(index)==='0'&&value.length>index+1){index++;radix=8;}
+        if(value.charAt(index)==='-'||value.charAt(index)==='+')throw new Error('Integer.decode 符号位置无效');
+        return JavaInteger.valueOf(parseInteger(sign+value.slice(index),radix));
+      };
+      function unary(fn){return function(n){if(arguments.length!==1)throw new Error('Integer 方法需要一个 int');return fn(rhinoInt(n));};}
+      function binary(fn){return function(a,b){if(arguments.length!==2)throw new Error('Integer 方法需要两个 int');return fn(rhinoInt(a),rhinoInt(b));};}
+      JavaInteger.compare=binary(function(a,b){return a<b?-1:a>b?1:0;});JavaInteger.sum=binary(function(a,b){return (a+b)|0;});JavaInteger.max=binary(Math.max);JavaInteger.min=binary(Math.min);
+      JavaInteger.hashCode=unary(function(n){return n;});JavaInteger.signum=unary(function(n){return n<0?-1:n>0?1:0;});
+      JavaInteger.bitCount=unary(function(n){var c=0;while(n){n&=n-1;c++;}return c;});JavaInteger.numberOfLeadingZeros=unary(Math.clz32);
+      JavaInteger.numberOfTrailingZeros=unary(function(n){return n===0?32:31-Math.clz32(n&-n);});
+      JavaInteger.highestOneBit=unary(function(n){return n===0?0:1<<(31-Math.clz32(n));});JavaInteger.lowestOneBit=unary(function(n){return n&-n;});
+      JavaInteger.reverse=unary(function(n){var r=0;for(var i=0;i<32;i++){r=(r<<1)|(n&1);n>>>=1;}return r;});
+      JavaInteger.reverseBytes=unary(function(n){return (n>>>24)|((n>>>8)&0xff00)|((n<<8)&0xff0000)|(n<<24);});
+      JavaInteger.rotateLeft=binary(function(n,b){return (n<<b)|(n>>>-b);});JavaInteger.rotateRight=binary(function(n,b){return (n>>>b)|(n<<-b);});
+      JavaInteger.toHexString=unary(function(n){return JavaString((n>>>0).toString(16));});JavaInteger.toOctalString=unary(function(n){return JavaString((n>>>0).toString(8));});JavaInteger.toBinaryString=unary(function(n){return JavaString((n>>>0).toString(2));});
+      JavaInteger=new Proxy(JavaInteger,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage')return undefined;unsupported('Integer.'+NativeString(key));},set:function(target,key,value){if(['MIN_VALUE','MAX_VALUE','SIZE','BYTES'].indexOf(key)>=0)throw new Error('Integer 静态常量不能修改');unsupported('Integer 静态字段 '+NativeString(key));}});
+      globalThis.__javaIntegerValue=function(value){return integers.get(value);};globalThis.__javaWrapInteger=function(value){return JavaInteger.valueOf(value);};
+      globalThis.__javaInt=rhinoInt;
       function SecretKeySpec(value,a,b,c){
         var data,algorithm;
         if(arguments.length===2){data=bytes(value).slice();algorithm=a;}
@@ -269,7 +343,7 @@ enum ScriptJavaTypes {
         fill:function(value,a,b,c){value=bytes(value);var n=integer(arguments.length===2?a:c);if(n<-128||n>127)throw new Error('Java byte 参数越界');if(arguments.length===2){for(var i=0;i<value.length;i++)value[i]=n;}else if(arguments.length===4){a=integer(a);b=integer(b);if(a<0||b<a||b>value.length)throw new Error('数组范围无效');for(var i=a;i<b;i++)value[i]=n;}else unsupported('Arrays.fill 重载');},
         toString:function(value){if(value===null)throw new Error('Arrays.toString(null) 重载不明确');return '['+bytes(value).map(function(v){return (v<<24)>>24;}).join(', ')+']';}};
       function add(name,value){if(typeof value!=='function'){var methods=value;value=function(){throw new Error('Java 类没有可调用的公开构造函数：'+name);};Object.assign(value,methods);}classes[name]=value;Object.defineProperty(value,'__javaClass',{value:name});}
-      add('java.lang.String',JavaString);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
+      add('java.lang.String',JavaString);add('java.lang.Integer',JavaInteger);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
       add('cn.hutool.crypto.CipherMode',CipherMode);
       add('java.nio.charset.Charset',Charset);add('java.nio.charset.StandardCharsets',StandardCharsets);
       add('javax.crypto.spec.IvParameterSpec',IvParameterSpec);add('javax.crypto.spec.GCMParameterSpec',GCMParameterSpec);

@@ -52,9 +52,10 @@ compiler = ':'.join(str(deps / item['file']) for item in rate['artifacts'] if it
 runtime = ':'.join(str(deps / name) for name in ['kotlin-stdlib-2.3.0.jar', 'annotations-13.0.jar', rate['stringFields']['artifact']['file']])
 runtime += ':' + str(root / '.tmp/java-types-reference' / rhino['file'])
 java = args.java_home / 'bin/java'
-subprocess.run([str(args.java_home / 'bin/javac'), '-cp', runtime, '-d', str(classes), str(source), str(root / 'Tests/ReaderTests/FontReference.java'), str(root / 'Tests/ReaderTests/FontRhinoReference.java')], check=True, timeout=60)
+subprocess.run([str(args.java_home / 'bin/javac'), '-cp', runtime, '-d', str(classes), str(source), str(root / 'Tests/ReaderTests/FontReference.java')], check=True, timeout=60)
 subprocess.run([str(java), '-Xmx512m', '-cp', compiler, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
                 '-classpath', str(classes) + ':' + runtime, '-d', str(classes), str(helpers), str(root / 'Tests/ReaderTests/FontReplaceReference.kt')], check=True, timeout=60)
+subprocess.run([str(args.java_home / 'bin/javac'), '-cp', str(classes) + ':' + runtime, '-d', str(classes), str(root / 'Tests/ReaderTests/FontRhinoReference.java')], check=True, timeout=60)
 font_fixture = root / 'Tests/ReaderTests/FontCases.json'
 replace_fixture = root / 'Tests/ReaderTests/FontReplaceCases.json'
 actual = output / 'actual.json'

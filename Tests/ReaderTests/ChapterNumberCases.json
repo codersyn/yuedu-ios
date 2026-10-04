@@ -1,0 +1,566 @@
+[
+  {
+    "id": "chapter-0",
+    "kind": "chapter",
+    "input": null,
+    "expected": null
+  },
+  {
+    "id": "chapter-1",
+    "kind": "chapter",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "id": "chapter-2",
+    "kind": "chapter",
+    "input": "第一章",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-3",
+    "kind": "chapter",
+    "input": "前言",
+    "expected": "前言"
+  },
+  {
+    "id": "chapter-4",
+    "kind": "chapter",
+    "input": "第一章 标题",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-5",
+    "kind": "chapter",
+    "input": "卷二 第一百零二章：标题",
+    "expected": "第102章"
+  },
+  {
+    "id": "chapter-6",
+    "kind": "chapter",
+    "input": "第一章第二章",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-7",
+    "kind": "chapter",
+    "input": "第章",
+    "expected": "第章"
+  },
+  {
+    "id": "chapter-8",
+    "kind": "chapter",
+    "input": "第第章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-9",
+    "kind": "chapter",
+    "input": "第一节",
+    "expected": "第一节"
+  },
+  {
+    "id": "chapter-10",
+    "kind": "chapter",
+    "input": "第 １ ２ 章",
+    "expected": "第12章"
+  },
+  {
+    "id": "chapter-11",
+    "kind": "chapter",
+    "input": "第十章",
+    "expected": "第10章"
+  },
+  {
+    "id": "chapter-12",
+    "kind": "chapter",
+    "input": "第十二章",
+    "expected": "第12章"
+  },
+  {
+    "id": "chapter-13",
+    "kind": "chapter",
+    "input": "第两百三章",
+    "expected": "第230章"
+  },
+  {
+    "id": "chapter-14",
+    "kind": "chapter",
+    "input": "第一千二章",
+    "expected": "第1200章"
+  },
+  {
+    "id": "chapter-15",
+    "kind": "chapter",
+    "input": "第一千零二章",
+    "expected": "第1002章"
+  },
+  {
+    "id": "chapter-16",
+    "kind": "chapter",
+    "input": "第壹佰贰拾叁章",
+    "expected": "第123章"
+  },
+  {
+    "id": "chapter-17",
+    "kind": "chapter",
+    "input": "第一零二五章",
+    "expected": "第1025章"
+  },
+  {
+    "id": "chapter-18",
+    "kind": "chapter",
+    "input": "第〇〇壹章",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-19",
+    "kind": "chapter",
+    "input": "第零章",
+    "expected": "第0章"
+  },
+  {
+    "id": "chapter-20",
+    "kind": "chapter",
+    "input": "第十万章",
+    "expected": "第100000章"
+  },
+  {
+    "id": "chapter-21",
+    "kind": "chapter",
+    "input": "第十亿章",
+    "expected": "第1000000000章"
+  },
+  {
+    "id": "chapter-22",
+    "kind": "chapter",
+    "input": "第十亿十亿章",
+    "expected": "第-1725642240章"
+  },
+  {
+    "id": "chapter-23",
+    "kind": "chapter",
+    "input": "第亿亿章",
+    "expected": "第0章"
+  },
+  {
+    "id": "chapter-24",
+    "kind": "chapter",
+    "input": "第百百章",
+    "expected": "第200章"
+  },
+  {
+    "id": "chapter-25",
+    "kind": "chapter",
+    "input": "第-12章",
+    "expected": "第-12章"
+  },
+  {
+    "id": "chapter-26",
+    "kind": "chapter",
+    "input": "第＋１２章",
+    "expected": "第12章"
+  },
+  {
+    "id": "chapter-27",
+    "kind": "chapter",
+    "input": "第１２.５章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-28",
+    "kind": "chapter",
+    "input": "第abc章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-29",
+    "kind": "chapter",
+    "input": "第0x10章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-30",
+    "kind": "chapter",
+    "input": "第2147483647章",
+    "expected": "第2147483647章"
+  },
+  {
+    "id": "chapter-31",
+    "kind": "chapter",
+    "input": "第2147483648章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-32",
+    "kind": "chapter",
+    "input": "第-2147483648章",
+    "expected": "第-2147483648章"
+  },
+  {
+    "id": "chapter-33",
+    "kind": "chapter",
+    "input": "第-2147483649章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-34",
+    "kind": "chapter",
+    "input": "第 章",
+    "expected": "第0章"
+  },
+  {
+    "id": "chapter-35",
+    "kind": "chapter",
+    "input": "第　章",
+    "expected": "第0章"
+  },
+  {
+    "id": "chapter-36",
+    "kind": "chapter",
+    "input": "第 章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-37",
+    "kind": "chapter",
+    "input": "第١٢章",
+    "expected": "第12章"
+  },
+  {
+    "id": "chapter-38",
+    "kind": "chapter",
+    "input": "第१२章",
+    "expected": "第12章"
+  },
+  {
+    "id": "chapter-39",
+    "kind": "chapter",
+    "input": "第１２３章",
+    "expected": "第123章"
+  },
+  {
+    "id": "chapter-40",
+    "kind": "chapter",
+    "input": "第𝟙𝟚章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-41",
+    "kind": "chapter",
+    "input": "第\n一章",
+    "expected": "第\n一章"
+  },
+  {
+    "id": "chapter-42",
+    "kind": "chapter",
+    "input": "第\r一章",
+    "expected": "第\r一章"
+  },
+  {
+    "id": "chapter-43",
+    "kind": "chapter",
+    "input": "第一章",
+    "expected": "第一章"
+  },
+  {
+    "id": "chapter-44",
+    "kind": "chapter",
+    "input": "第 一章",
+    "expected": "第 一章"
+  },
+  {
+    "id": "chapter-45",
+    "kind": "chapter",
+    "input": "第 一章",
+    "expected": "第 一章"
+  },
+  {
+    "id": "chapter-46",
+    "kind": "chapter",
+    "input": "第\u000b一章",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-47",
+    "kind": "chapter",
+    "input": "第\f一章",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-48",
+    "kind": "chapter",
+    "input": "第\n一章 第三章",
+    "expected": "第3章"
+  },
+  {
+    "id": "chapter-49",
+    "kind": "chapter",
+    "input": "第章第二章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-50",
+    "kind": "chapter",
+    "input": "第章章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-51",
+    "kind": "chapter",
+    "input": "第​一章",
+    "expected": "第-1章"
+  },
+  {
+    "id": "chapter-52",
+    "kind": "chapter",
+    "input": "﻿第一章尾",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-53",
+    "kind": "chapter",
+    "input": "序章：第001章 末尾",
+    "expected": "第1章"
+  },
+  {
+    "id": "chapter-54",
+    "kind": "chapter",
+    "input": "第一万二章",
+    "expected": "第12000章"
+  },
+  {
+    "id": "chapter-55",
+    "kind": "chapter",
+    "input": "第一百二章",
+    "expected": "第120章"
+  },
+  {
+    "id": "number-0",
+    "kind": "number",
+    "input": null,
+    "expected": -1
+  },
+  {
+    "id": "number-1",
+    "kind": "number",
+    "input": "",
+    "expected": 0
+  },
+  {
+    "id": "number-2",
+    "kind": "number",
+    "input": " ",
+    "expected": 0
+  },
+  {
+    "id": "number-3",
+    "kind": "number",
+    "input": "\t\n\r\u000b\f",
+    "expected": 0
+  },
+  {
+    "id": "number-4",
+    "kind": "number",
+    "input": "　１２ ３",
+    "expected": 123
+  },
+  {
+    "id": "number-5",
+    "kind": "number",
+    "input": "+12",
+    "expected": 12
+  },
+  {
+    "id": "number-6",
+    "kind": "number",
+    "input": "-12",
+    "expected": -12
+  },
+  {
+    "id": "number-7",
+    "kind": "number",
+    "input": "2147483647",
+    "expected": 2147483647
+  },
+  {
+    "id": "number-8",
+    "kind": "number",
+    "input": "2147483648",
+    "expected": -1
+  },
+  {
+    "id": "number-9",
+    "kind": "number",
+    "input": "-2147483648",
+    "expected": -2147483648
+  },
+  {
+    "id": "number-10",
+    "kind": "number",
+    "input": "-2147483649",
+    "expected": -1
+  },
+  {
+    "id": "number-11",
+    "kind": "number",
+    "input": "00000000000000000001",
+    "expected": 1
+  },
+  {
+    "id": "number-12",
+    "kind": "number",
+    "input": "一千二",
+    "expected": 1200
+  },
+  {
+    "id": "number-13",
+    "kind": "number",
+    "input": "一千零二",
+    "expected": 1002
+  },
+  {
+    "id": "number-14",
+    "kind": "number",
+    "input": "一二三",
+    "expected": 123
+  },
+  {
+    "id": "number-15",
+    "kind": "number",
+    "input": "十二万三",
+    "expected": 123000
+  },
+  {
+    "id": "number-16",
+    "kind": "number",
+    "input": "三亿二万一千二",
+    "expected": 300021200
+  },
+  {
+    "id": "number-17",
+    "kind": "number",
+    "input": "一亿一亿一亿",
+    "expected": 381083904
+  },
+  {
+    "id": "number-18",
+    "kind": "number",
+    "input": "亿亿亿",
+    "expected": 0
+  },
+  {
+    "id": "number-19",
+    "kind": "number",
+    "input": "万万万",
+    "expected": 0
+  },
+  {
+    "id": "number-20",
+    "kind": "number",
+    "input": "零",
+    "expected": 0
+  },
+  {
+    "id": "number-21",
+    "kind": "number",
+    "input": "零零",
+    "expected": 0
+  },
+  {
+    "id": "number-22",
+    "kind": "number",
+    "input": "〇〇壹",
+    "expected": 1
+  },
+  {
+    "id": "number-23",
+    "kind": "number",
+    "input": " 12",
+    "expected": -1
+  },
+  {
+    "id": "number-24",
+    "kind": "number",
+    "input": " 12",
+    "expected": -1
+  },
+  {
+    "id": "number-25",
+    "kind": "number",
+    "input": "１２３",
+    "expected": 123
+  },
+  {
+    "id": "number-26",
+    "kind": "number",
+    "input": "١٢٣",
+    "expected": 123
+  },
+  {
+    "id": "number-27",
+    "kind": "number",
+    "input": "१२३",
+    "expected": 123
+  },
+  {
+    "id": "number-28",
+    "kind": "number",
+    "input": "𝟙𝟚",
+    "expected": -1
+  },
+  {
+    "id": "number-29",
+    "kind": "number",
+    "input": "①",
+    "expected": -1
+  },
+  {
+    "id": "number-30",
+    "kind": "number",
+    "input": "²",
+    "expected": -1
+  },
+  {
+    "id": "number-31",
+    "kind": "number",
+    "input": "十.五",
+    "expected": -1
+  },
+  {
+    "id": "number-32",
+    "kind": "number",
+    "input": "abc",
+    "expected": -1
+  },
+  {
+    "id": "half-0",
+    "kind": "half",
+    "input": "　ＡＺａｚ０９！～｟",
+    "expected": " AZaz09!~｟"
+  },
+  {
+    "id": "half-1",
+    "kind": "half",
+    "input": "甲😀é",
+    "expected": "甲😀é"
+  },
+  {
+    "id": "half-2",
+    "kind": "half",
+    "input": "\t  ",
+    "expected": "\t  "
+  },
+  {
+    "id": "half-3",
+    "kind": "half",
+    "input": "＀！～｟",
+    "expected": "＀!~｟"
+  },
+  {
+    "id": "half-4",
+    "kind": "half",
+    "input": "﻿第１２章",
+    "expected": "﻿第12章"
+  }
+]

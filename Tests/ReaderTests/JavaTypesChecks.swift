@@ -10,6 +10,11 @@ enum JavaTypesChecks {
         context.setObject(String(decoding: try Data(contentsOf: url), as: UTF8.self), forKeyedSubscript: "fixtureJSON" as NSString)
         let cases = context.evaluateScript("JSON.parse(fixtureJSON)")!.toObject() as! [[String: Any]]
         for item in cases {
+            if item["gap"] as? Bool == true {
+                do { _ = try evaluate(item["code"] as! String); throw NSError(domain: "Unimplemented Java object silently accepted", code: 1) }
+                catch ReaderError.unsupported { }
+                continue
+            }
             let value = try evaluate(item["code"] as! String)
             let actual = try JSONSerialization.data(withJSONObject: value ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
             let expected = try JSONSerialization.data(withJSONObject: item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
@@ -33,6 +38,8 @@ enum JavaTypesChecks {
             "try{var C=Packages.javax.crypto.Cipher,c=C.getInstance('AES'),key=Packages.javax.crypto.spec.SecretKeySpec(Array(16).fill(1),'AES');c.init(1,key);for(var i=0;i<129;i++)c.update([],0,0,[]);}catch(e){}'cannot hide output buffer call budget';",
             "try{Packages.java.io.File;}catch(e){}'cannot hide an unknown Java class';",
             "try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}'cannot hide an unavailable provider';",
+            "try{for(var i=0;i<4097;i++)new Packages.java.lang.Integer(i);}catch(e){}'cannot hide Integer object budget';",
+            "try{Packages.java.lang.Integer.parseInt('0'.repeat(65537));}catch(e){}'cannot hide Integer text budget';",
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});"
         ].enumerated() {

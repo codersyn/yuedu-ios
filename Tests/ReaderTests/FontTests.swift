@@ -14,7 +14,7 @@ extension ReaderTests {
         let base = URL(string:"https://font-flow.invalid")!
         let errorAddress = base.absoluteString + #"/error.ttf,{"method":"POST","body":"kind=error","headers":{"X-Font":"explicit"}}"#
         let correctAddress = base.absoluteString + "/correct.ttf"
-        let bodyRule = #"$.body@js:source.replaceFont(result,source.queryTTF("# + String(decoding:try JSONSerialization.data(withJSONObject:errorAddress,options:.fragmentsAllowed),as:UTF8.self) + "),source.queryTTF('" + correctAddress + "'),false)"
+        let bodyRule = #"$.body@js:var error=source.queryTTF("# + String(decoding:try JSONSerialization.data(withJSONObject:errorAddress,options:.fragmentsAllowed),as:UTF8.self) + "),correct=source.queryTTF('" + correctAddress + #"');var outline=error.getGlyfByUnicode(0xe001),point=correct.glyphToUnicode.get(outline);if(typeof outline!=='object'||outline.length()!==19||String(outline.substring(0,3))!=='0,0'||typeof point!=='object'||point.intValue()!==65||error.unicodeToGlyphId.get(Packages.java.lang.Integer(0xe001)).intValue()!==1)throw new Error('Font Java object behavior differs');source.replaceFont(result,error,correct,false).concat('')"#
         let fields:[String:Any] = [
             "bookSourceUrl":base.absoluteString,"bookSourceName":"字体全链路夹具","header":"{'X-Source':'fixture'}","concurrentRate":"1/1",
             "searchUrl":"/search?q={{key}}",
@@ -54,6 +54,19 @@ extension ReaderTests {
         let content = try await reader.content(chapters[0])
         try check(content == String(repeating:"A 第一章解码正文。",count:30),"Exact readable content comes from original glyph equivalence")
         print("PASS production binary font POST/options, shared source cache, identity/two-chapter checking and exact decoded content")
+        let boxed = try ScriptRuntime.evaluate("java.queryTTF(Packages.java.lang.String(data)).getGlyfByUnicode(65).length()", bindings: ["data": fonts["cmap-0-loca-0"]!.base64EncodedString()])
+        try check(boxed as? Int == 19, "Boxed Java String font input reaches the actual binary parser")
+        let binary = try ScriptRuntime.evaluate("var bytes=Packages.java.util.Base64.getDecoder().decode(data);java.queryTTF(bytes).unicodeToGlyphId.get(Packages.java.lang.Integer(65)).intValue()", bindings: ["data": fonts["cmap-0-loca-0"]!.base64EncodedString()])
+        try check(binary as? Int == 1, "Actual Java decoded byte[] reaches the font parser and boxed Map result")
+        for script in [
+            #"try{java.queryTTF(data).unicodeToGlyphId.put(65,3);}catch(e){}'cannot hide Map gap';"#,
+            #"try{java.queryTTF(data).getGlyfByUnicode(65).getClass();}catch(e){}'cannot hide reflection gap';"#,
+            #"try{java.queryTTF(data).glyphToUnicode.get('0,0|10,-20|-300,400').getClass();}catch(e){}'cannot hide Integer reflection gap';"#
+        ] {
+            do { _ = try ScriptRuntime.evaluate(script, bindings: ["data": fonts["cmap-0-loca-0"]!.base64EncodedString()]); throw NSError(domain: "Font object boundary hidden", code: 1) }
+            catch let error { try check(ReaderFailure.classify(error) == .engine, "Caught font Map/reflection gaps remain engine evidence") }
+        }
+        print("PASS production boxed font inputs/results, actual decoded byte arrays and preserved caught object boundaries")
         let broken = await SourceValidator.check(source,keyword:"字体测试书",fetch:fetch,hostBytes:{_,_ in Data("<html>blocked</html>".utf8)})
         try check(broken.outcome == .uncertain && broken.stage == "正文第 1 章", "A non-font response is data uncertainty, not proven invalid source")
         var caughtFields = fields

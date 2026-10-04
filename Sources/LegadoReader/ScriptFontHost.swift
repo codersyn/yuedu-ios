@@ -86,33 +86,41 @@ final class ScriptFontHost {
     }
     static let javascript = #"""
     (function(){
-      var objects=Object.create(null);
+      var objects=Object.create(null),fontIDs=new WeakMap();
       function call(method,args,text){return JSON.parse(__font(method,JSON.stringify(args),text===undefined?'':text));}
-      function map(id,name){
-        function invoke(method,key,value){return call('map',{id:id,name:name,method:method,key:key===undefined?null:key,value:value===undefined?null:value});}
-        var methods={get:function(k){return invoke('get',k);},containsKey:function(k){return invoke('containsKey',k);},containsValue:function(v){return invoke('containsValue',v);},size:function(){return invoke('size');},isEmpty:function(){return invoke('isEmpty');}};
+      function key(value){var integer=__javaIntegerValue(value);if(integer!==undefined)return {kind:'integer',value:integer};if(__javaIsString(value))return {kind:'string',value:String(value)};return {kind:value===null?'null':typeof value==='number'?'number':typeof value==='boolean'?'boolean':'other'};}
+      function map(id,name,glyph){
+        var boxes=Object.create(null);
+        function invoke(method,value){return call('map',{id:id,name:name,method:method,key:key(value)});}
+        var methods={get:function(k){if(arguments.length!==1)throw new Error('Map.get 需要一个键');var value=invoke('get',k);if(value===null)return null;
+            var descriptor=key(k);if(name==='unicodeToGlyph')return glyph(descriptor.value,value);
+            var lookup=descriptor.kind+':'+String(descriptor.value);if(!boxes[lookup])boxes[lookup]=__javaWrapInteger(value);return boxes[lookup];},
+          containsKey:function(k){if(arguments.length!==1)throw new Error('Map.containsKey 需要一个键');return invoke('containsKey',k);},
+          containsValue:function(v){if(arguments.length!==1)throw new Error('Map.containsValue 需要一个值');return invoke('containsValue',v);},
+          size:function(){if(arguments.length)throw new Error('Map.size 无参数');return invoke('size',null);},isEmpty:function(){if(arguments.length)throw new Error('Map.isEmpty 无参数');return invoke('isEmpty',null);}};
         return new Proxy(Object.create(null),{get:function(_,key){if(Object.prototype.hasOwnProperty.call(methods,key))return methods[key];__unsupported('字体 Map 属性／方法 '+String(key));}});
       }
       function wrap(value){
         if(value===null)return null;if(objects[value.id])return objects[value.id];
-        var id=value.id,font={};Object.defineProperty(font,'__fontId',{value:id});
+        var id=value.id,font={},glyphs=Object.create(null);Object.defineProperty(font,'__fontId',{value:id});
+        fontIDs.set(font,id);
+        function glyph(point,value){if(value===null)return null;if(!glyphs[point])glyphs[point]=Packages.java.lang.String(value);return glyphs[point];}
         font.toJSON=function(){__unsupported('字体对象在通用缓存／JSON 中的传递尚未兼容');};
-        function integer(point){if(point===null||point===undefined||typeof point==='boolean')throw new Error('字体索引无法转换为 Java int');var number=Number(point);if(!Number.isFinite(number)||number<-2147483648||number>2147483647)throw new Error('字体索引超出 Java int');return Math.trunc(number);}
-        ['getGlyfById','getGlyfIdByUnicode','getGlyfByUnicode','isBlankUnicode'].forEach(function(method){font[method]=function(point){if(arguments.length!==1)throw new Error(method+' 需要一个索引');return call(method,{id:id,point:integer(point)});};});
+        ['getGlyfById','getGlyfIdByUnicode','getGlyfByUnicode','isBlankUnicode'].forEach(function(method){font[method]=function(point){if(arguments.length!==1)throw new Error(method+' 需要一个索引');point=__javaInt(point);var value=call(method,{id:id,point:point});return value===null?null:method==='getGlyfByUnicode'?glyph(point,value):method==='getGlyfById'?Packages.java.lang.String(value):value;};});
         font.getUnicodeByGlyf=function(glyph){if(arguments.length!==1)throw new Error('getUnicodeByGlyf 需要轮廓');return call('getUnicodeByGlyf',{id:id,glyphNull:glyph===null},glyph===null?'':String(glyph));};
-        ['unicodeToGlyphId','unicodeToGlyph','glyphToUnicode'].forEach(function(name){Object.defineProperty(font,name,{value:map(id,name)});});
+        ['unicodeToGlyphId','unicodeToGlyph','glyphToUnicode'].forEach(function(name){Object.defineProperty(font,name,{value:map(id,name,glyph)});});
         objects[id]=font;return font;
       }
       java.queryTTF=function(data,useCache){
-        if(arguments.length<1||arguments.length>2||(useCache!==undefined&&typeof useCache!=='boolean'))throw new Error('queryTTF 需要字体及可选 Boolean 缓存开关');
-        var kind=typeof data==='string'?'string':data&&data.__byteArray?'bytes':'other';
-        return wrap(call('query',{kind:kind,cache:useCache===undefined?true:useCache,data:kind==='bytes'?Array.from(data):null},kind==='string'?data:''));
+        if(arguments.length<1||arguments.length>2||(arguments.length===2&&typeof useCache!=='boolean'))throw new Error('queryTTF 需要字体及可选 Boolean 缓存开关');
+        var kind=__javaIsString(data)?'string':Array.isArray(data)&&data.__byteArray?'bytes':'other';
+        return wrap(call('query',{kind:kind,cache:useCache===undefined?true:useCache,data:kind==='bytes'?Array.from(data):null},kind==='string'?String(data):''));
       };
-      java.queryBase64TTF=function(data){if(arguments.length!==1||(data!==null&&typeof data!=='string'))throw new Error('queryBase64TTF 需要字符串或 null');return java.queryTTF(data);};
+      java.queryBase64TTF=function(data){if(arguments.length!==1)throw new Error('queryBase64TTF 需要字符串或 null');return java.queryTTF(data===null?null:String(data));};
       java.replaceFont=function(text,error,correct,filter){
-        if(arguments.length<3||arguments.length>4||typeof text!=='string'||(filter!==undefined&&typeof filter!=='boolean'))throw new Error('replaceFont 需要文本、两个字体及可选 Boolean filter');
-        if(error!==null&&(!error||!error.__fontId)||correct!==null&&(!correct||!correct.__fontId))throw new Error('replaceFont 需要 QueryTTF 或 null');
-        return call('replace',{error:error===null?null:error.__fontId,correct:correct===null?null:correct.__fontId,filter:filter===true},text);
+        if(arguments.length<3||arguments.length>4||text===null||(arguments.length===4&&typeof filter!=='boolean'))throw new Error('replaceFont 需要文本、两个字体及可选 Boolean filter');
+        if(error!==null&&!fontIDs.has(error)||correct!==null&&!fontIDs.has(correct))throw new Error('replaceFont 需要 QueryTTF 或 null');
+        return Packages.java.lang.String(call('replace',{error:error===null?null:fontIDs.get(error),correct:correct===null?null:fontIDs.get(correct),filter:filter===true},String(text)));
       };
     })();
     """#

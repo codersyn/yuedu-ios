@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {
+      "file": "AppPattern.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/constant/AppPattern.kt",
+      "gitBlob": "b38cc313cad6364206447097b47ee9c91f516e74",
+      "sha256": "ace06b9e100d411ddbfcaeda63082cf81780d83c0b978169e5d40bd8b4e4ed02"
+    },
+    {
+      "file": "StringUtils.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/StringUtils.kt",
+      "gitBlob": "acc118d12e221bd8e0d4b546434373d8640576fb",
+      "sha256": "cbff908efad61e25163862e2b5ee90281a381f22afd4f3eea6adfcd48b988676"
+    },
+    {
+      "file": "JsExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/JsExtensions.kt",
+      "gitBlob": "082003c2f5a3c161fe6d6529af91436ac66ad071",
+      "sha256": "15bfb0bbf2c7cd98bf0532a63a047ef85f8cfee1cf07c093faeda2cf43edf0cc"
+    }
+  ],
+  "decimalDigitDigest": "65cda071cffa3fede548b9177f6388db7a8a62e53931e778e835792ae8f18492"
+}

@@ -19,12 +19,18 @@ enum ReaderRequest {
                 catch { failure = error; context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "null" }
             }
             context.setObject(native, forKeyedSubscript: "__font" as NSString)
-            context.evaluateScript("var java={};function __unsupported(s){throw new Error(s);}")
+            context.evaluateScript("var java={};function __unsupported(s){throw new Error(s);}function __bytes(value){Object.defineProperty(value,'__byteArray',{value:true});return value;}")
+            context.evaluateScript(ScriptJavaTypes.javascript)
             context.evaluateScript(ScriptFontHost.javascript)
             let result = context.evaluateScript(code)
             if let failure { throw failure }
             if let error = context.exception { throw NSError(domain: "FontBridge", code: 1, userInfo: [NSLocalizedDescriptionKey: error.toString() ?? "Unknown JS exception"]) }
-            return result?.toObject()
+            guard let result, !result.isUndefined else { return nil }
+            let json = context.objectForKeyedSubscript("JSON")!
+            let encoded = json.objectForKeyedSubscript("stringify")!.call(withArguments: [result])!
+            if let failure { throw failure }
+            if let error = context.exception { throw NSError(domain: "FontResult", code: 1, userInfo: [NSLocalizedDescriptionKey: error.toString() ?? "Unknown JS exception"]) }
+            return json.objectForKeyedSubscript("parse")!.call(withArguments: [encoded])?.toObject()
         }, check: { value, message in
             if !value { throw NSError(domain: "FontBridge", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
         })

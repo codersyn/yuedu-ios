@@ -2,7 +2,7 @@
 
 字体宿主依据固定历史 [QueryTTF.java](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/model/analyzeRule/QueryTTF.java) 、JsExtensions 的 queryTTF／replaceFont 和 StringExtensions 的 toStringArray。三个源的完整 Git blob／SHA-256 固定在 Tests/ReaderTests/FontReference.lock.json；参考源码和固定 Kotlin／Rhino／Gson 只在开发缓存编译，不进入应用运行链。
 
-38 个自产 TTF 二进制和 21 项替换输出先由原解析器、原 Kotlin 函数生成；全部 65536 个缩放值的原 Java Float.toString 文字以摘要固定。额外 25 项实际 Rhino 字体调用固定公开 Map 的键类型和 int 参数转换。检查入口：
+38 个自产 TTF 二进制和 21 项替换输出先由原解析器、原 Kotlin 函数生成；全部 65536 个缩放值的原 Java Float.toString 文字以摘要固定。额外 52 项实际 Rhino 字体调用固定公开 Map 的键类型、int 参数转换、Java 返回对象／身份、toString／charAt 方法、文本和 Boolean 重载；1 项动态修改仍须明确报引擎边界。检查入口：
 
 ```bash
 bash scripts/check-font-host.sh
@@ -17,8 +17,8 @@ java／source 的 queryTTF 接受字符串或已有 byte[]；空／非字体输�
 
 字体对象的 getGlyfById／getGlyfIdByUnicode／getGlyfByUnicode／getUnicodeByGlyf／isBlankUnicode 接通真实字形与映射。replaceFont 使用原代码点遍历、零索引、原空白表和 filter 语义，保持 BOM、结合字符和补充平面；未配对 UTF-16 的完整往返仍为平台边界。
 
-公开字体 Map 当前仅接通已对照的 get／containsKey／containsValue／size／isEmpty 读取。原 Rhino 普通 JS 数字是 Double，不能读取 Integer 键；不能把 .get(65) 当成 getGlyfIdByUnicode(65)。Java 包装对象键、Map 修改／遍历仍在对照，调用会明确报兼容缺口，不以排序字典或强制整数转换冒充原 HashMap。它们未完成前，此模块整体保持进行中。
+公开字体 Map 接通已对照的 get／containsKey／containsValue／size／isEmpty 读取，包括 Integer／String 包装键和值。原 Rhino 普通 JS 数字是 Double，不能读取 Integer 键；不能把 .get(65) 当成 getGlyfIdByUnicode(65)。字形和 replaceFont 返回 Java String，Map 数值返回 Integer；重复读取保持原对象身份，getGlyfById 每次返回新字符串。Map 修改／遍历、完整类方法及反射仍有明确缺口，不以排序字典或强制整数转换冒充原 HashMap；模块整体保持进行中。
 
 字体字节上限为 8 MiB；解析上限为 4194304 次映射／轮廓操作和 8 MiB 轮廓文字。现有 byte[] 的 1 MiB 预算保持。replaceFont 文本与宿主输出限制为 8 MiB；超限为引擎边界，缺少表／索引／轮廓字节及非字体网站响应保留原因待确认，不能证明网站永久失效。
 
-本机通过原生解析、原 Kotlin／Rhino 对照和实际 JSC 字体桥；完整生产阅读／网络失败分类和 iPhone 构建仍须私有 CI。Android 平台、全部字体文件、账号及 iOS 27 真机验收单独保留未验证。只用自产数据，不包含用户字体或书籍内容。
+本机通过原生解析、原 Kotlin／Rhino 对照和实际 JSC 字体桥；私有 CI 37165522687 对 dc57d2a 通过完整生产两章、网络选项／缓存／失败分类、实际 WebKit、已测阅友及 iPhone 构建，仅既有 11 处测试警告。公开对象／Map 仍有缺口；Android 平台、全部字体文件、账号及 iOS 27 真机验收单独保留未验证。只用自产数据，不包含用户字体或书籍内容。

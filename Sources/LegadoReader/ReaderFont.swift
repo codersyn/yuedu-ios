@@ -205,17 +205,26 @@ final class ReaderFont {
         let count = name == "unicodeToGlyphId" ? unicodeToGlyphId.count : name == "unicodeToGlyph" ? unicodeToGlyph.count : glyphToUnicode.count
         if method == "size" { return count }
         if method == "isEmpty" { return count == 0 }
+        guard let key = key as? [String: Any], let kind = key["kind"] as? String else { throw ReaderError.unsupported("字体 Map 的键类型尚未兼容") }
+        let point: Int?
+        if kind == "integer" { point = try ScriptCodecs.integer(key["value"] ?? NSNull(), name: "字体 Map Integer") }
+        else { point = nil }
+        let text = kind == "string" ? key["value"] as? String : nil
+        if kind == "other" { throw ReaderError.unsupported("字体 Map 的 Java 对象键／值尚未兼容") }
         if method == "get" || method == "containsKey" {
-            if key is NSNull || key is NSNumber { return method == "get" ? NSNull() : false }
-            guard let text = key as? String else { throw ReaderError.unsupported("字体 Map 的 Java 对象键尚未兼容") }
-            let item = name == "glyphToUnicode" ? glyphToUnicode[text] : nil
-            return method == "get" ? item.map { $0 as Any } ?? NSNull() : item != nil
+            let item: Any?
+            if name == "glyphToUnicode", let text { item = glyphToUnicode[text] }
+            else if name == "unicodeToGlyphId", let point { item = unicodeToGlyphId[point] }
+            else if name == "unicodeToGlyph", let point {
+                if let glyph = unicodeToGlyph[point] { item = glyph ?? (NSNull() as Any) }
+                else { item = nil }
+            } else { item = nil }
+            return method == "get" ? item ?? NSNull() : item != nil
         }
         if method == "containsValue" {
-            if key is NSNull { return name == "unicodeToGlyph" && unicodeToGlyph.values.contains(where: { $0 == nil }) }
-            if key is NSNumber { return false }
-            guard let text = key as? String else { throw ReaderError.unsupported("字体 Map 的 Java 对象值尚未兼容") }
-            return name == "unicodeToGlyph" && unicodeToGlyph.values.contains(where: { $0 == text })
+            if kind == "null" { return name == "unicodeToGlyph" && unicodeToGlyph.values.contains(where: { $0 == nil }) }
+            if let point { return name == "unicodeToGlyphId" ? unicodeToGlyphId.values.contains(point) : name == "glyphToUnicode" && glyphToUnicode.values.contains(point) }
+            return name == "unicodeToGlyph" && text != nil && unicodeToGlyph.values.contains(where: { $0 == text })
         }
         throw ReaderError.unsupported("字体 Map 的动态类型、修改及遍历顺序尚未完成原版对照")
     }

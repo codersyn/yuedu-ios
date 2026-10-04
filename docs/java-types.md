@@ -11,7 +11,8 @@
 |类／接口|行为|
 |---|---|
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
-|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、字符串转换；不是完整 Java String 类型|
+|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／concat、charAt 原 Java char 数值与字符串转换；未知对象方法明确报告边界，不是完整 Java String 类型|
+|java.lang.Integer|int／String 构造、valueOf 的小整数缓存、parseInt／decode、基本进制转换、数值读取／hash／equals／compareTo、常量和已测位运算；保持对象类型及 Integer 与普通 JS Double 的区别；反射、系统属性、无符号／CharSequence 重载仍报告边界|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
 |javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体和 RSA PKCS1／NoPadding／OAEP，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；OAEP 六种已有摘要、独立 MGF1／标签；ByteBuffer、Provider、其余摘要与其他算法仍明确报缺口|
 |java.security.AlgorithmParameters|AES／DES／DESede／Blowfish IV、GCM 和 OAEP 参数、单次 init、DER 编码／解码、getAlgorithm／getParameterSpec；原 JDK 编码格式及未初始化 Cipher 快照由原版输出约束；Provider、反射、toString 及其他算法仍报告边界|
@@ -46,7 +47,9 @@ OAEP 的参数编码／默认值按固定 JDK 源码和 [OAEPParameterSpec](http
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 637 项自产脚本和真实参考输出，覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 739 项自产脚本和真实参考输出，其中 100 项新增 Integer 类型／数值／转换／进制／位运算及边界（1 项反射仍须明确报告引擎缺口），另有 Integer 导入和包装字符串字符集的互操作。既有 637 项覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
+
+Integer 对象与文本限制为每 VM 4096 个及每次 65536 个 UTF-16 字符；小整数 valueOf 重复读取不创建新对象。超限和未实现对象方法即使被 catch 仍保留引擎证据。字体 Map 读取返回 Integer／String 对象，原 key 的 Java 类型与引用身份保留；不通过统一转 JS Number 冒充 Java 类型。
 
 ```bash
 bash scripts/check-java-types-host.sh

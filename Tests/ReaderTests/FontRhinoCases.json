@@ -185,7 +185,6 @@
   {
     "id": "boxed-integer-map",
     "code": "font.unicodeToGlyphId.get(new Packages.java.lang.Integer(65))",
-    "gap": true,
     "expected": {
       "accepted": true,
       "value": 1
@@ -202,6 +201,266 @@
         3,
         1
       ]
+    }
+  },
+  {
+    "id": "return-types",
+    "code": "[typeof font.getGlyfByUnicode(65),typeof font.getGlyfById(1),typeof font.getGlyfIdByUnicode(65),typeof font.getUnicodeByGlyf(\"0,0|10,-20|-300,400\"),typeof font.glyphToUnicode.get(\"0,0|10,-20|-300,400\")]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        "object",
+        "number",
+        "number",
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "glyph-java-string",
+    "code": "[font.getGlyfByUnicode(65).length(),\"\"+font.getGlyfByUnicode(65).substring(0,3),font.getGlyfByUnicode(65).equals(\"0,0|10,-20|-300,400\"),font.getGlyfByUnicode(65)===\"0,0|10,-20|-300,400\",font.getGlyfByUnicode(65)==\"0,0|10,-20|-300,400\"]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        19,
+        "0,0",
+        true,
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "reverse-java-integer",
+    "code": "var n=font.glyphToUnicode.get(\"0,0|10,-20|-300,400\");[n.intValue(),n.byteValue(),n.shortValue(),n.longValue(),n.floatValue(),n.doubleValue(),\"\"+n,typeof n,n===65,n==65,n.equals(65),n.equals(new Packages.java.lang.Integer(65)),n.hashCode()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        65,
+        65,
+        65,
+        65,
+        65,
+        65,
+        "65",
+        "object",
+        false,
+        true,
+        false,
+        true,
+        65
+      ]
+    }
+  },
+  {
+    "id": "boxed-map-reads",
+    "code": "var I=Packages.java.lang.Integer,S=Packages.java.lang.String;[font.unicodeToGlyphId.get(I(65)),font.unicodeToGlyphId.containsKey(I(65)),font.unicodeToGlyphId.containsValue(I(1)),font.glyphToUnicode.containsValue(I(65)),font.unicodeToGlyph.get(I(65)),font.glyphToUnicode.get(S(\"0,0|10,-20|-300,400\")),font.unicodeToGlyph.containsValue(S(\"0,0|10,-20|-300,400\"))]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        1,
+        true,
+        true,
+        true,
+        "0,0|10,-20|-300,400",
+        65,
+        true
+      ]
+    }
+  },
+  {
+    "id": "int-max-fraction",
+    "code": "font.getGlyfIdByUnicode(2147483647.9)",
+    "expected": {
+      "accepted": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "int-min-fraction",
+    "code": "font.getGlyfIdByUnicode(-2147483648.9)",
+    "expected": {
+      "accepted": true,
+      "value": 0
+    }
+  },
+  {
+    "id": "glyph-string-key-null",
+    "code": "[font.getUnicodeByGlyf(null),font.getUnicodeByGlyf(undefined),font.getGlyfByUnicode(999),font.getGlyfById(0)]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        0,
+        0,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "id": "replace-text-0",
+    "code": "java.replaceFont(\"AB\",font,font)",
+    "expected": {
+      "accepted": true,
+      "value": "AB"
+    }
+  },
+  {
+    "id": "replace-text-1",
+    "code": "java.replaceFont(new Packages.java.lang.String(\"AB\"),font,font)",
+    "expected": {
+      "accepted": true,
+      "value": "AB"
+    }
+  },
+  {
+    "id": "replace-text-2",
+    "code": "java.replaceFont(12,font,font)",
+    "expected": {
+      "accepted": true,
+      "value": "12"
+    }
+  },
+  {
+    "id": "replace-text-3",
+    "code": "java.replaceFont(true,font,font)",
+    "expected": {
+      "accepted": true,
+      "value": "true"
+    }
+  },
+  {
+    "id": "replace-text-4",
+    "code": "java.replaceFont(undefined,font,font)",
+    "expected": {
+      "accepted": true,
+      "value": "undefined"
+    }
+  },
+  {
+    "id": "replace-text-5",
+    "code": "java.replaceFont(null,font,font)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-0",
+    "code": "java.replaceFont(\"ABC\",font,font,true)",
+    "expected": {
+      "accepted": true,
+      "value": "AB"
+    }
+  },
+  {
+    "id": "replace-filter-1",
+    "code": "java.replaceFont(\"ABC\",font,font,false)",
+    "expected": {
+      "accepted": true,
+      "value": "ABC"
+    }
+  },
+  {
+    "id": "replace-filter-2",
+    "code": "java.replaceFont(\"ABC\",font,font,1)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-3",
+    "code": "java.replaceFont(\"ABC\",font,font,0)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-4",
+    "code": "java.replaceFont(\"ABC\",font,font,\"false\")",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-5",
+    "code": "java.replaceFont(\"ABC\",font,font,null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-6",
+    "code": "java.replaceFont(\"ABC\",font,font,undefined)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-7",
+    "code": "java.replaceFont(\"ABC\",font,font,{})",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-filter-8",
+    "code": "java.replaceFont(\"ABC\",font,font,[])",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "replace-java-string-result",
+    "code": "[typeof java.replaceFont(\"ABC\",font,font),java.replaceFont(\"ABC\",font,font).length(),java.replaceFont(font.getGlyfByUnicode(65),null,null).length()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        3,
+        19
+      ]
+    }
+  },
+  {
+    "id": "read-object-identity",
+    "code": "var I=Packages.java.lang.Integer;[font.getGlyfByUnicode(65)===font.getGlyfByUnicode(65),font.getGlyfById(1)===font.getGlyfById(1),font.unicodeToGlyph.get(I(65))===font.getGlyfByUnicode(65),font.glyphToUnicode.get(\"0,0|10,-20|-300,400\")===font.glyphToUnicode.get(\"0,0|10,-20|-300,400\")]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        true,
+        false,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "glyph-java-char-method",
+    "code": "font.getGlyfByUnicode(65).charAt(0)",
+    "expected": {
+      "accepted": true,
+      "value": 48
+    }
+  },
+  {
+    "id": "glyph-toString-type-identity",
+    "code": "var s=font.getGlyfByUnicode(65);[typeof s.toString(),s.toString()===s,s.toString().length()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        true,
+        19
+      ]
+    }
+  },
+  {
+    "id": "glyph-valueOf-method",
+    "code": "var s=font.getGlyfByUnicode(65);try{[typeof s.valueOf(),\"\"+s.valueOf()]}catch(e){\"invalid\"}",
+    "expected": {
+      "accepted": true,
+      "value": "invalid"
     }
   }
 ]

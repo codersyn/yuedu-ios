@@ -2,6 +2,8 @@
 
 字体 queryTTF／queryBase64TTF 和 replaceFont 已接通有界原生轮廓解析、二进制下载及源会话内缓存，详细接口和 Map 边界见 [字体规则](docs/font-rules.md) 。
 
+java／source.toNumChapter 接通原章节数字转换，目录提取、formatJs、请求头和正文可共用；返回已登记 Java String，原首匹配、全角／中文数字和溢出行为由固定输出约束，见 [章节数字](docs/chapter-number.md) 。字体的字符串／整数返回对象和 Integer 包装键支持已测方法；Integer 的解析、进制和位运算范围见 [Java 类桥](docs/java-types.md) 。
+
 为 iPhone 独立运行、兼容 Legado 书源而建立的自用阅读器项目。
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入与阅读界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
