@@ -12,6 +12,8 @@ java／source.s2t 和 t2s 使用随应用携带的原版词典、UTF-16 最长�
 
 java／source.toURL 提供 HTTP／HTTPS／FTP／file／jar 的已测纯地址解析、原查询值解码和 Java String 字段，按固定 Android 行为处理路径、端口和 UTF-16 分隔符；查询 Map 提供已测字符串读取／修改方法，详细接口及对象边界见 [URL 宿主](docs/source-url.md) 。
 
+Java String 提供已测 UTF-16 查找、截取／子序列、Java trim／hashCode 和字符／字面量序列替换。保留表情的双字符索引、Rhino 参数转换、返回 String 身份及固定 Android 替换差异，详细方法和原版检查入口见 [Java 类桥](docs/java-types.md) 。
+
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入与阅读界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 
 模块支持 HTTP／HTTPS 地址解析、`legado://import/bookSource?src=…` 深链、AOAOSTAR 静态目录，以及单条／数组／`bookSources` 包装格式的 JSON。保留原始规则和未知字段，报告损坏项；同标识重复项保留最后一项。应用界面支持链接下载、目录分组、导入预览、书源保存和名称筛选。导入仅标记格式正确；列表显示域名、本次实际阅读阶段和完整检测报告。报告重启后保留，源规则或引擎修订变化后显示过期；普通阅读阶段状态只保留本次会话。点击书源可进入搜索、目录和正文。支持范围由 HTML 规则、请求参数与 JS 桥共同决定，不支持的语法会报错；字段提取支持 `{{$.book_id}}`、`{$.wapBookId}` 等模板，JSON 列表支持合并、备用与交错组合。搜索为空时会区分可识别的接口错误、网页验证、确实存在的空 JSON 列表和无法确认原因的规则未匹配。具体范围见 [引擎说明](docs/reader-engine.md)。

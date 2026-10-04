@@ -1,0 +1,7 @@
+{
+  "tag": "android-16.0.0_r1",
+  "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/String.java?format=TEXT",
+  "file": "String.java",
+  "sha256": "8b9fc5d6afa0037715d0a7bb390427c986accaa46eb9f12549ba81e6ce82af83",
+  "gitBlob": "9d2201384dc7c38f8865b575b6656f522416a6f2"
+}

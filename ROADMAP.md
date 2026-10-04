@@ -12,7 +12,7 @@
 
 ## 进行中
 
-- 2026-10-05 00:14：core-26 对齐固定 AOSP 的 toURL 纯解析：185 项字段／38 项 Rhino 双参考、原生／实际 JSC 和当前 Mac 的生产请求／身份／两章及 catch 分类通过，保留 42／4 项桌面差异证据。新增 jar、Android 路径／端口／IPv6、UTF-16 分隔与参数键；完整 Map／反射、其他 Android 及真机继续。core-25 的私有构建 37210374519 对 98b050d 被账单门禁阻止，未启动测试；现代原依赖全回归与本轮 iPhone 构建待验证，不发包。
+- 2026-10-05 01:17：core-27 补 Java String 的 UTF-16 查找／截取／子序列、trim／hashCode 和字面量替换，83 项新增原输出已固定；822 项桌面与 AOSP 替换参考、实际 JSC 和当前 Mac 生产请求／身份／两章及 catch 分类通过。保留 2 项替换身份差异，修正包装 Integer 的查找重载；其余 Java／Android、完整原依赖回归与 iPhone／真机继续。core-26 私有构建 37216526940 对 b3fec2e 同样被账单门禁阻止，未启动测试；不发包。
 
 - 2026-10-04 10:25：core-22 的字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter 通过完整生产对象／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。补充原版未配对字符的明确构造交叉检查，本机已过，新增生产输入待后续 CI；继续 HTML 格式化、繁简和 URL 原版对照。
 
@@ -35,6 +35,8 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新已核验设备包为 `build/reader-0.14.0-final/Yuedu-unsigned.ipa`，规则与检测固定样本、实际 macOS WebKit 及已测阅友链路通过云端检查；按最新交付条件仅供内部验证，全部兼容完成前不发送。签名安装和真机未验证。
 
 ## 最近完成
+
+- 2026-10-05 01:17：固定 AOSP String.replace 原方法体参考接入真实 Rhino 重载，保留桌面输出并冻结 2 项 Android 身份差异；83 项新增 String 输入覆盖 BOM／NBSP、代理对、数值与包装 Integer、null／小数／空目标／身份和生产头／正文。已测方法在本机生产请求／两章通过，原生存储与 char doReplace 为开发 JDK 绑定，ART／完整平台与现代设备仍未验收。
 
 - 2026-10-05 00:14：接入固定 AOSP URL 纯解析开发参考，9 个原文件校验并保留完整构造／解析，网络／文件连接禁止执行；185／38 个输入同时保留桌面与 Android 输出。已验证 Android 的 42／4 项实际差异，未将开发 JVM 的 Character／URLDecoder 绑定当作完整 Android 系统。
 
@@ -74,9 +76,11 @@
 
 - 2026-10-02 23:45：同步引擎说明与规则约定的 Java 互操作状态，清除“访问任意 Packages／JavaImporter 即报缺口”的过期描述，统一指向已测类与重载清单；不将整体兼容或待执行的生产／设备验证标成完成。
 
-- 2026-10-02 09:32：按用户最新要求，将“全部兼容完成并通过必要验收后才推送安装包”写入 AGENTS.md 和持续施工清单；0.14.0 保留为内部产物，撤销等待刷新微信收包上下文这一待办，不发送中间包。此项仅更新交付约束，未将任何兼容缺口标为完成。
-
 ## 最近验证
+
+- 2026-10-05 01:17：core-27 的 822 项原 Rhino／JDK 输出及 AOSP 替换逻辑参考、本机实际 JSC、6 组原生 OAEP 密文反向 JDK 解密通过。当前 Mac 临时等价依赖副本编译全部生产模块及原测试，19 组目标检查通过，含 String／URL／繁简／章节／HTML 的实际请求、身份两章和 catch 分类；只有既有 5 处测试警告，Vendor 无改动。9 组导入、9 组回环保存、全 Swift／Python／JSON 语法与 diff 通过；现代全回归／WebKit／iPhone／ART 与真机待验证，IPA 未发送。
+
+- 2026-10-05 01:17：私有 CI [37216526940](https://github.com/codersyn/yuedu-ios/actions/runs/37216526940) 核对 b3fec2e，作业 111478049862 无 runner、steps 为空，官方注释仍为账号付款／支出限制；不是产品测试失败，账单／CI 未修改，本机开发继续。
 
 - 2026-10-05 00:14：core-26 本机原生／实际 JSC 按 185／38 项 AOSP 输出通过；组合字符路径与 & 分隔在旧逻辑稳定失败，同输入修正通过。使用任务临时 SwiftSoup 编译声明／API 旧名／switch 返回语法适配副本，生产 URL、繁简、章节、HTML 的 16 组请求／两章／分类通过，仅既有 4 处测试警告；Vendor 原文件及算法未改。9 组导入、9 组回环保存、全 Swift／Python／shell／diff 通过；现代完整阅读／WebKit及 iPhone 待云端，IPA 未发送。
 
@@ -113,7 +117,3 @@
 - 2026-10-04 07:23：私有 CI [37160601697](https://github.com/codersyn/yuedu-ios/actions/runs/37160601697) 核对 c20daf3，9 组导入／9 组保存和生产编译通过；旧 startBrowserAwait 断言硬编码“网页验证”，与统一后的“人工验证”文案不符。保留原缺少界面输入，明确断言 unavailable 枚举和 engine 分类；本轮新增 async 警告已消除，完整阅读和设备尚待复验。
 
 - 2026-10-04 06:52：私有 CI [37159206281](https://github.com/codersyn/yuedu-ios/actions/runs/37159206281) 核对 ef7b4ff，9 组导入／9 组保存和生产编译通过，旧回归只捕获 ScriptError.unsupported 而实际缺少验证码界面抛 ReaderInteractionError.unavailable，未进入设备构建。保留原库捕获／直接调用输入，对验证码专用类型仍断言引擎分类，其他缺口不变；新增 semaphore async 警告已改为同步帮助函数，语法／diff 通过，完整复验待运行。
-
-- 2026-10-04 06:26：core-20 的 18 项原 Kotlin 验证码文本输出先固定、重跑一致；本机 3 组共享检查通过实际 PNG 解码、最长边／像素／响应限制、严格坏 URI、原样文本、Cookie／源隔离、空输入、缺少界面、共享次数和迟到／取消。Swift／shell／Python 语法及 diff 检查通过；完整 JSC、身份两章和 iPhone 待私有 CI，人工／Android UI 未验证。
-
-- 2026-10-04 06:26：私有 CI [37157505279](https://github.com/codersyn/yuedu-ios/actions/runs/37157505279) 核对 896213b，全步骤通过：9 组导入、9 组回环保存、69 组完整阅读、实际 macOS WebKit，含 34 项原 Gson 字段、328 项原限流及同步迟到拒绝；637 项类／99 项参数等既有对照保持通过。阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型与构建通过，仅既有 11 处测试警告，不发送 IPA。

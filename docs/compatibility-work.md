@@ -113,6 +113,8 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 
 ## 已验证批次与剩余工作
 
+本轮 String 源码核对发现固定 AOSP 与 JDK 的实际差异：Android 的 CharSequence replace 使用 StringBuilder，即使相同单字符替换也不复用原对象；不能把 812 项桌面通过当作 Android 已一致。新增固定 AOSP 原文件校验与开发参考，只替换 Rhino 中实际 String 的 replace 方法分派，执行原 CharSequence 方法体，保留真实 String 构造／原 Rhino 转换／其他方法。原存储与 char 替换绑定开发 JDK，ART 原生身份继续单列；保留桌面期望并追加 Android 对照，生产按已确定 Android 输出实现。
+
 0.9.0 完成上述核心目录／正文汇总、正则捕获、默认索引、末端属性映射、URL 连续脚本、connect/head、Cookie 开关和验证后重取。最终 45 组完整阅读、真实阅友及设备构建通过；核验包已由微信接口接受，客户端收件与真机未验证。详细证据见 ROADMAP.md，不以此勾选整个兼容任务完成。
 
 0.10.0 已接入源／书籍／章节持久变量、分类型缓存、登录请求头与私有登录信息、显式 login 函数、字节解码和私有日志，范围与差异见 [脚本状态与登录宿主](script-state.md)。50 组完整阅读、真实阅友及 iPhone 构建通过，真机仍未验证；不交付中间包，继续独立模块。
@@ -160,3 +162,7 @@ core-24 复验私有 CI 37187095033 对 610b61a 全步骤通过，原繁简全�
 151 个字段／33 个 Rhino 输入的独立 AOSP 构造与解析先冻结，确认 29／2 个桌面差异；当前原生在第一项路径差异稳定失败，按 Android 对齐全部路径清理、query-only、空 authority、端口／Unicode IPv6 和嵌套 jar。HTTP／HTTPS 的固定原 OkHttp 类已核验无 parseURL 覆盖，参考绑定保留原 getDefaultPort，禁止 I/O。继续冻结分隔符后组合字符、原查询键 Unicode 规范形式及非 ASCII 协议输入；URL 是 UTF-16 语法，不能用 Swift Character 索引吞掉组合字符。参考参数比较用原 JSC 提取键值数组，避免测试本身被 Swift 字典的规范等价合并。
 
 core-26 本机 2026-10-05 00:14 已按冻结 AOSP 输出通过 185／38 个输入，原桌面输出不变；42／4 项差异已按 Android 修正。已稳定复现并修正 Foundation 默认组合字符搜索造成的路径／& 分隔问题，UTF-16 键数组对照保留规范形式差异。当前 Mac 临时依赖副本仅适配编译声明、等价 API 旧名称与 switch 明确返回语法，生产 URL／繁简／章节／HTML 的 16 组检查及导入／保存通过，原 Vendor 文件与算法未修改。完整主入口受 macOS 13 的 XPath 执行要求限制，云端构建受账单门禁阻止；未弱化运行时限制，现代原依赖／WebKit／iPhone 继续待验证，不交付中间 IPA。
+
+下一批 Java String：先追加实际 Rhino／JDK 的 trim、hashCode、indexOf／lastIndexOf 字符与字符串重载、substring／subSequence、literal replace 和 null／边界／身份输出，再补已确认缺失的方法及现有 int 转换差异。不用 JS 正则替代 Java Pattern，不扩展未知 locale／反射。UTF-16 索引和 Java 返回 String 保留，新的文本／输出限制被 catch 后仍应作为引擎边界；普通参数异常仍可恢复。原期望冻结后进入实际 JSC 和生产动态头／书籍身份／两章，沿用本机受限编译证据与待完成的正式设备检查分离。
+
+core-27 本机 2026-10-05 01:17 已按桌面和固定 AOSP 的 822 项原输出通过实际 JSC／生产对象；原 Integer 包装对象查找实际选择 String，已按冻结输出修正，不再误作 int code point。19 组目标生产检查及 6 组 OAEP 反向核验通过，String 的动态头／书籍地址／目录／字面量正文、身份两章及超限／未知方法 catch 分类均已进入正式主入口。保留 2 项桌面与 Android 替换身份差异；仅原方法体参考与当前 Mac 临时等价编译副本，完整现代原依赖／WebKit／iPhone／ART／真机继续，不交付 IPA。

@@ -8,6 +8,8 @@ public final class JavaTypesReference {
         String input = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
         Context cx = Context.enter();
         cx.setLanguageVersion(Context.VERSION_ES6);
+        boolean androidString = args.length > 2 && args[2].equals("--android-string");
+        if (androidString) cx.setWrapFactory((WrapFactory) Class.forName("JavaStringAndroidReference$Factory").getDeclaredConstructor().newInstance());
         try {
             Scriptable reader = cx.initStandardObjects();
             ScriptableObject.putProperty(reader, "fixtureJSON", input);
@@ -17,7 +19,7 @@ public final class JavaTypesReference {
                 Scriptable fixture = (Scriptable) fixtures.get(i, fixtures);
                 String code = Context.toString(fixture.get("code", fixture));
                 Scriptable scope = cx.initStandardObjects();
-                if (args.length > 2) {
+                if (args.length > 2 && !androidString) {
                     Scriptable standard = scope;
                     scope = cx.newObject(standard);
                     scope.setPrototype(standard);

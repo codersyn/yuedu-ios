@@ -9,6 +9,7 @@ enum ScriptJavaTypes {
       var cipherObjects=new Map(),cipherModes=new WeakMap(),algorithmParameters=new WeakMap();
       var mgfSpecs=new WeakMap(),pSources=new WeakMap(),oaepSpecs=new WeakMap(),parameterMGF=new WeakMap();
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
+      var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -37,6 +38,17 @@ enum ScriptJavaTypes {
       function charsetName(value){if(value===null)throw new Error('Charset 名称不能为 null');value=NativeString(value);if(!/^[a-zA-Z0-9][a-zA-Z0-9+._:-]*$/.test(value))throw new Error('Charset 名称语法无效');var name=charsetNames[value.toLowerCase()];if(!name)unsupported('Charset '+value);return name;}
       var Charset={forName:function(value){return charsetObject(charsetName(value));},isSupported:function(value){charsetName(value);return true;},defaultCharset:function(){return charsetObject('UTF-8');},availableCharsets:function(){unsupported('Charset.availableCharsets');}};
       var StandardCharsets={};Object.keys(standardCharsetAliases).forEach(function(name){StandardCharsets[name.replace(/-/g,'_')]=charsetObject(name);});
+      function stringText(value){if(value===null)throw new Error('Java String 参数不能为 null');return NativeString(value);}
+      function stringCost(length){stringWork+=length;if(length>4194304||stringWork>67108864)unsupported('String 运算超过 UTF-16 输入或累计预算');}
+      function stringResult(value){if(value===''){if(!emptyString)emptyString=JavaString('');return emptyString;}return JavaString(value);}
+      function stringChar(value){
+        if(typeof value==='string'||strings.has(value)){value=NativeString(value);if(value.length!==1)throw new Error('无法转换为 Java char');return value.charCodeAt(0);}
+        var n=rhinoInt(value);if(n<0||n>65535)throw new Error('Java char 越界');return n;
+      }
+      function stringNeedle(value){
+        if(typeof value==='number'){var n=rhinoInt(value);return n<0||n>1114111?null:String.fromCodePoint(n);}
+        return stringText(value);
+      }
       function JavaString(value,a,b,c){
         var result='';
         if(value===null)throw new Error('Java String(null) 构造函数不明确');
@@ -50,16 +62,39 @@ enum ScriptJavaTypes {
           if(arguments.length!==1)unsupported('String 构造函数重载');
           result=strings.has(value)?strings.get(value):NativeString(value);
         }
+        stringUnits+=result.length;if(result.length>4194304||stringUnits>16777216||++stringObjects>4096)unsupported('String 对象或累计 UTF-16 字符超过限制');
+        function range(start,end){start=rhinoInt(start);end=rhinoInt(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return start===0&&end===result.length?object:stringResult(result.substring(start,end));}
+        function find(value,from,backwards){var needle=stringNeedle(value);if(needle===null)return -1;stringCost(result.length+needle.length);if(backwards&&from<0)return -1;return backwards?result.lastIndexOf(needle,from):result.indexOf(needle,from);}
         var object={toString:function(){if(arguments.length)throw new Error('String.toString 无参数');return object;},valueOf:function(){if(arguments.length)unsupported('String.valueOf 对象重载');throw new Error('String.valueOf 没有匹配的对象方法');},toJSON:function(){return result;},
-          length:function(){return result.length;},isEmpty:function(){return result.length===0;},
+          length:function(){if(arguments.length)throw new Error('String.length 无参数');return result.length;},isEmpty:function(){if(arguments.length)throw new Error('String.isEmpty 无参数');return result.length===0;},
           charAt:function(index){if(arguments.length!==1)throw new Error('String.charAt 需要索引');index=rhinoInt(index);if(index<0||index>=result.length)throw new Error('String 索引越界');return result.charCodeAt(index);},
           getBytes:function(encoding){return __bytes(JSON.parse(__utility('strToBytes',result,encoding===undefined?'utf-8':charset(encoding))));},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
           equalsIgnoreCase:function(other){return other!==null&&result.toLowerCase()===NativeString(other).toLowerCase();},
-          contains:function(other){return result.indexOf(NativeString(other))>=0;},
-          startsWith:function(other,offset){return result.startsWith(NativeString(other),offset===undefined?0:integer(offset));},endsWith:function(other){return result.endsWith(NativeString(other));},
-          substring:function(start,end){start=integer(start);end=end===undefined?result.length:integer(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return JavaString(result.substring(start,end));},
-          concat:function(other){if(other===null)throw new Error('String.concat(null)');return JavaString(result+NativeString(other));},
+          contains:function(other){if(arguments.length!==1||(typeof other!=='string'&&!strings.has(other)))throw new Error('String.contains 需要字符序列');other=stringText(other);stringCost(result.length+other.length);return result.indexOf(other)>=0;},
+          startsWith:function(other,offset){if(arguments.length<1||arguments.length>2)throw new Error('String.startsWith 参数无效');other=stringText(other);offset=arguments.length===2?rhinoInt(offset):0;stringCost(other.length);return offset>=0&&offset<=result.length-other.length&&result.indexOf(other,offset)===offset;},
+          endsWith:function(other){if(arguments.length!==1)throw new Error('String.endsWith 需要字符串');other=stringText(other);stringCost(other.length);var offset=result.length-other.length;return offset>=0&&result.indexOf(other,offset)===offset;},
+          substring:function(start,end){if(arguments.length<1||arguments.length>2)throw new Error('String.substring 参数无效');return range(start,arguments.length===2?end:result.length);},
+          subSequence:function(start,end){if(arguments.length!==2)throw new Error('String.subSequence 需要两个索引');return range(start,end);},
+          concat:function(other){if(arguments.length!==1)throw new Error('String.concat 需要字符串');other=stringText(other);if(!other.length)return object;stringCost(result.length+other.length);return JavaString(result+other);},
+          indexOf:function(value,from){if(arguments.length<1||arguments.length>2)throw new Error('String.indexOf 参数无效');return find(value,arguments.length===2?rhinoInt(from):0,false);},
+          lastIndexOf:function(value,from){if(arguments.length<1||arguments.length>2)throw new Error('String.lastIndexOf 参数无效');return find(value,arguments.length===2?rhinoInt(from):result.length,true);},
+          trim:function(){if(arguments.length)throw new Error('String.trim 无参数');stringCost(result.length);var start=0,end=result.length;while(start<end&&result.charCodeAt(start)<=32)start++;while(end>start&&result.charCodeAt(end-1)<=32)end--;return range(start,end);},
+          hashCode:function(){if(arguments.length)throw new Error('String.hashCode 无参数');stringCost(result.length);var hash=0;for(var i=0;i<result.length;i++)hash=(hash*31+result.charCodeAt(i))|0;return hash;},
+          replace:function(before,after){
+            if(arguments.length!==2)throw new Error('String.replace 需要两个参数');
+            var chars=typeof before==='number'||typeof after==='number'||integers.has(before)||integers.has(after);
+            if(chars){before=String.fromCharCode(stringChar(before));after=String.fromCharCode(stringChar(after));if(before===after)return object;}
+            else {if((typeof before!=='string'&&!strings.has(before))||(typeof after!=='string'&&!strings.has(after)))throw new Error('String.replace 需要字符序列');before=stringText(before);after=stringText(after);}
+            stringCost(result.length+before.length+after.length);
+            var at=result.indexOf(before);if(at<0)return object;
+            var count=0,cursor=0;
+            if(!before.length)count=result.length+1;
+            else {while(at>=0){count++;cursor=at+before.length;at=result.indexOf(before,cursor);}}
+            var length=result.length+count*(after.length-before.length);stringCost(length);
+            if(before.length)return JavaString(result.split(before).join(after));
+            return JavaString(result.length?after+result.split('').join(after)+after:after);
+          },
           getClass:function(){unsupported('String.getClass／反射');}};
         Object.defineProperty(object,Symbol.toPrimitive,{value:function(){return result;}});
         object=new Proxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));}});

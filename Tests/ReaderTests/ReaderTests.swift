@@ -187,6 +187,7 @@ struct ReaderTests {
         try await htmlFormatting()
         try await chineseConversion()
         try await sourceURLs()
+        try await javaStrings()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()

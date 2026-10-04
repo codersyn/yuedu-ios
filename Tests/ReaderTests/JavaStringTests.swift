@@ -1,0 +1,61 @@
+import Foundation
+
+extension ReaderTests {
+    static func javaStrings() async throws {
+        let fields: [String: Any] = [
+            "bookSourceUrl": "https://string-utility.invalid", "bookSourceName": "Java 字符串全链路夹具",
+            "header": #"@js:var S=Packages.java.lang.String,s=new S('  abc😀abc  ').trim();JSON.stringify({'X-String':String(s.substring(0,3).concat(':').concat(new S('abc').hashCode()).concat(':').concat(s.indexOf(0x1f600)).concat(':').concat(s.lastIndexOf('abc'))),'X-String-Identity':String(s.replace('abc','abc')===s)});"#,
+            "searchUrl": "/search?q={{key}}",
+            "ruleSearch": ["bookList": "$.books", "name": "$.name@js:new Packages.java.lang.String(result).trim()", "author": "$.author", "bookUrl": "$.url@js:new Packages.java.lang.String(result).substring(2)"],
+            "ruleBookInfo": ["name": "$.name@js:new Packages.java.lang.String(result).trim()", "author": "$.author", "tocUrl": "$.toc"],
+            "ruleToc": ["chapterList": "$.chapters", "chapterName": "$.name@js:new Packages.java.lang.String(result).trim().replace(32,95)", "chapterUrl": "$.url"],
+            "ruleContent": ["content": #"$.body@js:var S=Packages.java.lang.String,s=new S(result);s.subSequence(s.indexOf('|')+1,s.lastIndexOf('|')).replace('占位','正确').replace('😀','[表情]').concat('|').concat(new S('abc').hashCode());"#]
+        ]
+        func body(_ chapter: String) -> String { String(repeating: "字符串占位正文" + chapter, count: 40) + "😀" }
+        let fetch: BookReader.Fetch = { request in
+            try check(request.value(forHTTPHeaderField: "X-String") == "abc:96354:3:5", "Java trim, UTF-16 indices, substring, concat and hash build actual dynamic headers")
+            try check(request.value(forHTTPHeaderField: "X-String-Identity") == "false", "Matched CharSequence replacement retains the measured distinct returned object")
+            let value: [String: Any]
+            switch request.url!.path {
+            case "/search": value = ["books": [["name": "  字符串书  ", "author": "作者", "url": "XX/book/7"]]]
+            case "/book/7": value = ["name": "  字符串书  ", "author": "作者", "toc": "/toc"]
+            case "/toc": value = ["chapters": [["name": " 第一 章 ", "url": "/read/1"], ["name": " 第二 章 ", "url": "/read/2"]]]
+            case "/read/1", "/read/2": value = ["body": "前缀|" + body(request.url!.lastPathComponent) + "|尾部"]
+            default: throw NSError(domain: "Java String produced an incorrect actual request", code: 1)
+            }
+            return ReaderPage(html: String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self), url: request.url!)
+        }
+        let source = try SourcePack.decode(JSONSerialization.data(withJSONObject: fields)).sources[0]
+        let reader = BookReader(source: source, fetch: fetch)
+        let books = try await reader.search("字符串书"), chapters = try await reader.chapters(books[0])
+        try check(books[0].title == "字符串书" && chapters.map(\.title) == ["第一_章", "第二_章"], "Actual search/detail/catalog preserve Java String values and numeric char replacement")
+        let text = try await reader.content(chapters[0])
+        try check(text == String(repeating: "字符串正确正文1", count: 40) + "[表情]|96354", "Actual body strips markers and performs literal sequence replacement")
+        let report = await SourceValidator.check(source, keyword: "字符串书", fetch: fetch)
+        try check(report.outcome == .samplePassed && report.observations.count == 5, "Java String flow passes title/author identity and two distinct chapter bodies")
+        print("PASS production Java String headers, actual book URL, search/detail/catalog and literal body with identity/two-chapter checking")
+
+        for code in [
+            #"try{new Packages.java.lang.String('x'.repeat(4194305));}catch(e){}result;"#,
+            #"try{var S=Packages.java.lang.String;for(var i=0;i<4097;i++)new S('x');}catch(e){}result;"#,
+            #"try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<17;i++)s.substring(1);}catch(e){}result;"#,
+            #"try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<65;i++)s.indexOf('y');}catch(e){}result;"#,
+            #"try{new Packages.java.lang.String('ab').replace('b','x'.repeat(4194304));}catch(e){}result;"#,
+            #"try{new Packages.java.lang.String(result).replaceAll('正文','text');}catch(e){}result;"#,
+            #"try{new Packages.java.lang.String(result).getClass();}catch(e){}result;"#
+        ] {
+            var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
+            let failure = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
+            try check(failure.outcome == .compatibility && failure.stage == "正文第 1 章", "Caught String limits and remaining regex/reflection gaps retain engine evidence in the actual body stage")
+        }
+        for expression in ["substring(-1)", "contains(null)", "startsWith('x',null)", "replace(-1,98)", "trim(1)"] {
+            var changed = fields; changed["ruleContent"] = ["content": "$.body@js:new Packages.java.lang.String(result)." + expression]
+            let failure = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
+            try check(failure.outcome == .uncertain && failure.stage == "正文第 1 章", "Ordinary String argument/bounds errors cannot be called a broken website or engine gap")
+            changed["ruleContent"] = ["content": "$.body@js:try{new Packages.java.lang.String(result)." + expression + "}catch(e){result};"]
+            let recovery = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
+            try check(recovery.outcome == .samplePassed, "Original recoverable String errors can return a valid source body")
+        }
+        print("PASS caught Java String input/object/output/work limits and explicit gaps; ordinary argument failure/recovery stays distinct")
+    }
+}

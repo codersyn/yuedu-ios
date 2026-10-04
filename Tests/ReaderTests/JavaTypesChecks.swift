@@ -17,7 +17,7 @@ enum JavaTypesChecks {
             }
             let value = try evaluate(item["code"] as! String)
             let actual = try JSONSerialization.data(withJSONObject: value ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
-            let expected = try JSONSerialization.data(withJSONObject: item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
+            let expected = try JSONSerialization.data(withJSONObject: item["androidExpected"] ?? item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
             guard actual == expected else {
                 throw NSError(domain: "JavaTypesChecks: " + (item["id"] as! String) + "\nactual: " + String(decoding: actual, as: UTF8.self) + "\nexpected: " + String(decoding: expected, as: UTF8.self), code: 1)
             }
@@ -40,6 +40,11 @@ enum JavaTypesChecks {
             "try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}'cannot hide an unavailable provider';",
             "try{for(var i=0;i<4097;i++)new Packages.java.lang.Integer(i);}catch(e){}'cannot hide Integer object budget';",
             "try{Packages.java.lang.Integer.parseInt('0'.repeat(65537));}catch(e){}'cannot hide Integer text budget';",
+            "try{new Packages.java.lang.String('x'.repeat(4194305));}catch(e){}'cannot hide String input limit';",
+            "try{var S=Packages.java.lang.String;for(var i=0;i<4097;i++)new S('x');}catch(e){}'cannot hide String object budget';",
+            "try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<17;i++)s.substring(1);}catch(e){}'cannot hide cumulative String output';",
+            "try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<65;i++)s.indexOf('y');}catch(e){}'cannot hide cumulative String work';",
+            "try{new Packages.java.lang.String('ab').replace('b','x'.repeat(4194304));}catch(e){}'cannot hide String replacement output';",
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});"
         ].enumerated() {

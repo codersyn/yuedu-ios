@@ -26863,5 +26863,784 @@
       66,
       255
     ]
+  },
+  {
+    "id": "string-method-trim-hash-0",
+    "code": "var S=Packages.java.lang.String;var s=new S(\" \\t\\r\\nabc\\u0000 \");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "abc",
+      3,
+      -172043140,
+      96354,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-1",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"\\u00a0 abc \\u00a0\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "  abc  ",
+      7,
+      1275398370,
+      1275398370,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-2",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"\\u2000abc\\u2000\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      " abc ",
+      5,
+      -1021455394,
+      -1021455394,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-3",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"\\u0000\\u001f\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "",
+      0,
+      31,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-4",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"\\ufeffabc\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "﻿abc",
+      4,
+      1944823043,
+      1944823043,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-5",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"a\\ud83d\\ude00b\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "a😀b",
+      4,
+      57849694,
+      57849694,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-6",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"e\\u0301\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "é",
+      2,
+      3900,
+      3900,
+      true
+    ]
+  },
+  {
+    "id": "string-method-trim-hash-7",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"\\u00e9\");var v=s.trim();[String(v),v.length(),s.hashCode(),v.hashCode(),v.toString()===v];",
+    "expected": [
+      "é",
+      1,
+      233,
+      233,
+      true
+    ]
+  },
+  {
+    "id": "string-method-indices-0",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf('a'),s.indexOf('a',3),s.indexOf('a',-2),s.lastIndexOf('a'),s.lastIndexOf('a',3),s.lastIndexOf('a',-2),s.lastIndexOf('a',100)];",
+    "expected": [
+      0,
+      3,
+      0,
+      7,
+      3,
+      -1,
+      7
+    ]
+  },
+  {
+    "id": "string-method-indices-1",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf('😀'),s.indexOf('😀',3),s.indexOf('😀',-2),s.lastIndexOf('😀'),s.lastIndexOf('😀',3),s.lastIndexOf('😀',-2),s.lastIndexOf('😀',100)];",
+    "expected": [
+      1,
+      -1,
+      1,
+      1,
+      1,
+      -1,
+      1
+    ]
+  },
+  {
+    "id": "string-method-indices-2",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf('é'),s.indexOf('é',3),s.indexOf('é',-2),s.lastIndexOf('é'),s.lastIndexOf('é',3),s.lastIndexOf('é',-2),s.lastIndexOf('é',100)];",
+    "expected": [
+      4,
+      4,
+      4,
+      4,
+      -1,
+      -1,
+      4
+    ]
+  },
+  {
+    "id": "string-method-indices-3",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(''),s.indexOf('',3),s.indexOf('',-2),s.lastIndexOf(''),s.lastIndexOf('',3),s.lastIndexOf('',-2),s.lastIndexOf('',100)];",
+    "expected": [
+      0,
+      3,
+      0,
+      8,
+      3,
+      -1,
+      8
+    ]
+  },
+  {
+    "id": "string-method-indices-4",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(97),s.indexOf(97,3),s.indexOf(97,-2),s.lastIndexOf(97),s.lastIndexOf(97,3),s.lastIndexOf(97,-2),s.lastIndexOf(97,100)];",
+    "expected": [
+      0,
+      3,
+      0,
+      7,
+      3,
+      -1,
+      7
+    ]
+  },
+  {
+    "id": "string-method-indices-5",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(0x1f600),s.indexOf(0x1f600,3),s.indexOf(0x1f600,-2),s.lastIndexOf(0x1f600),s.lastIndexOf(0x1f600,3),s.lastIndexOf(0x1f600,-2),s.lastIndexOf(0x1f600,100)];",
+    "expected": [
+      1,
+      -1,
+      1,
+      1,
+      1,
+      -1,
+      1
+    ]
+  },
+  {
+    "id": "string-method-indices-6",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(0xd83d),s.indexOf(0xd83d,3),s.indexOf(0xd83d,-2),s.lastIndexOf(0xd83d),s.lastIndexOf(0xd83d,3),s.lastIndexOf(0xd83d,-2),s.lastIndexOf(0xd83d,100)];",
+    "expected": [
+      1,
+      -1,
+      1,
+      1,
+      1,
+      -1,
+      1
+    ]
+  },
+  {
+    "id": "string-method-indices-7",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(0xde00),s.indexOf(0xde00,3),s.indexOf(0xde00,-2),s.lastIndexOf(0xde00),s.lastIndexOf(0xde00,3),s.lastIndexOf(0xde00,-2),s.lastIndexOf(0xde00,100)];",
+    "expected": [
+      2,
+      -1,
+      2,
+      2,
+      2,
+      -1,
+      2
+    ]
+  },
+  {
+    "id": "string-method-indices-8",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(-1),s.indexOf(-1,3),s.indexOf(-1,-2),s.lastIndexOf(-1),s.lastIndexOf(-1,3),s.lastIndexOf(-1,-2),s.lastIndexOf(-1,100)];",
+    "expected": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": "string-method-indices-9",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aé--a');[s.indexOf(0x110000),s.indexOf(0x110000,3),s.indexOf(0x110000,-2),s.lastIndexOf(0x110000),s.lastIndexOf(0x110000,3),s.lastIndexOf(0x110000,-2),s.lastIndexOf(0x110000,100)];",
+    "expected": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": "string-method-arguments-0",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(0);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": [
+      97,
+      55357,
+      56832,
+      97,
+      98,
+      99
+    ]
+  },
+  {
+    "id": "string-method-arguments-1",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(1,3);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": [
+      55357,
+      56832
+    ]
+  },
+  {
+    "id": "string-method-arguments-2",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(1.8,4.9);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": [
+      55357,
+      56832,
+      97
+    ]
+  },
+  {
+    "id": "string-method-arguments-3",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(\"1.8\",4.9);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": [
+      55357,
+      56832,
+      97
+    ]
+  },
+  {
+    "id": "string-method-arguments-4",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.subSequence(1,3);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": [
+      55357,
+      56832
+    ]
+  },
+  {
+    "id": "string-method-arguments-5",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(-1);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-6",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(4,2);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-7",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(10);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-8",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-9",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring(undefined);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-10",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.startsWith(\"a\",1.8);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": false
+  },
+  {
+    "id": "string-method-arguments-11",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.startsWith(\"a\",-2);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": false
+  },
+  {
+    "id": "string-method-arguments-12",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.startsWith(\"\",100);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": false
+  },
+  {
+    "id": "string-method-arguments-13",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.length(1);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-14",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.isEmpty(1);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-15",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.contains(null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-16",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.startsWith(null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-17",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.endsWith(null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-18",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.concat(null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-19",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.substring();if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-20",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.subSequence(0);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-21",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.indexOf(null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-22",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.indexOf(undefined);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": -1
+  },
+  {
+    "id": "string-method-arguments-23",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.indexOf(true);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": -1
+  },
+  {
+    "id": "string-method-arguments-24",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.indexOf(\"a\",null);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-25",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.indexOf(\"a\",undefined);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-26",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.lastIndexOf(\"\",-1);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": -1
+  },
+  {
+    "id": "string-method-arguments-27",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.trim(1);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-arguments-28",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀abc');try{var v=s.hashCode(1);if(typeof v==='number'||typeof v==='boolean')v;else{var t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));a;}}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-replace-0",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('a','b'),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        98,
+        55357,
+        56832,
+        98,
+        98,
+        98
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-1",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('ab','c'),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        97,
+        55357,
+        56832,
+        99,
+        97
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-2",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('','.'),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        46,
+        97,
+        46,
+        55357,
+        46,
+        56832,
+        46,
+        97,
+        46,
+        98,
+        46,
+        97,
+        46
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-3",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('',''),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        97,
+        55357,
+        56832,
+        97,
+        98,
+        97
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-4",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('a','$1\\\\x'),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        36,
+        49,
+        92,
+        120,
+        55357,
+        56832,
+        36,
+        49,
+        92,
+        120,
+        98,
+        36,
+        49,
+        92,
+        120
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-5",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(97,98),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        98,
+        55357,
+        56832,
+        98,
+        98,
+        98
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-6",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(97.9,98.9),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        98,
+        55357,
+        56832,
+        98,
+        98,
+        98
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-7",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(-1,98),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-replace-8",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(65536,98),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-replace-9",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('a',null),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-replace-10",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(null,'b'),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-method-replace-11",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(new S('a'),new S('b')),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        98,
+        55357,
+        56832,
+        98,
+        98,
+        98
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-12",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace(97,'b'),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        98,
+        55357,
+        56832,
+        98,
+        98,
+        98
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-13",
+    "code": "var S=Packages.java.lang.String;var s=new S('a😀aba');try{var v=s.replace('a',98),t=String(v),a=[];for(var i=0;i<t.length;i++)a.push(t.charCodeAt(i));[a,v.toString()===v];}catch(e){'ERROR';}",
+    "expected": [
+      [
+        98,
+        55357,
+        56832,
+        98,
+        98,
+        98
+      ],
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-0",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.substring(0);[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-1",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.substring(0,3);[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-2",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.substring(1);[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      false,
+      false,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-3",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.substring(0,0);[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      false,
+      false,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-4",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.concat(\"\");[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-5",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.trim();[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-6",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.replace(\"z\",\"x\");[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "string-method-identity-7",
+    "code": "var S=Packages.java.lang.String;var s=new S(\"abc\"),v=s.replace(\"a\",\"a\");[v===s,v.equals(s),v.toString()===v];",
+    "expected": [
+      true,
+      true,
+      true
+    ],
+    "androidExpected": [
+      false,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "string-method-replace-sequence-identity",
+    "code": "var S=Packages.java.lang.String,s=new S('ababa');[s.replace('ab','ab')===s,s.replace('','')===s,s.replace('z','x')===s,new S('abc')===new S('abc')];",
+    "expected": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  {
+    "id": "string-method-replace-mixed-long",
+    "code": "var s=new Packages.java.lang.String('ababa');var a=[];try{a.push(String(s.replace('ab',98)))}catch(e){a.push('ERROR')}try{a.push(String(s.replace(97,'bc')))}catch(e){a.push('ERROR')}a;",
+    "expected": [
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-method-string-empty-identity",
+    "code": "var S=Packages.java.lang.String,a=new S('abc'),b=new S('def');[a.substring(1,1)===b.substring(1,1),a.substring(3)===b.substring(3),new S('')===new S('')];",
+    "expected": [
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "id": "string-method-string-replace-booleans",
+    "code": "var s=new Packages.java.lang.String('true false');var a=[];try{a.push(String(s.replace(true,false)))}catch(e){a.push('ERROR')}try{a.push(String(s.replace('true',false)))}catch(e){a.push('ERROR')}a;",
+    "expected": [
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-method-extra-empty-replace",
+    "code": "var S=Packages.java.lang.String,a=new S(''),b=a.replace('','x'),c=a.replace('','');[String(b),String(c),c===a,c.toString()===c];",
+    "expected": [
+      "x",
+      "",
+      false,
+      true
+    ]
+  },
+  {
+    "id": "string-method-extra-boxed-replace",
+    "code": "var S=Packages.java.lang.String,I=Packages.java.lang.Integer,s=new S('ababa');try{String(s.replace(new I(97),new I(98)))}catch(e){'ERROR'};",
+    "expected": "bbbbb"
+  },
+  {
+    "id": "string-method-extra-boxed-indices",
+    "code": "var S=Packages.java.lang.String,I=Packages.java.lang.Integer,s=new S('a😀abc');[s.indexOf(new I(97)),s.indexOf(new I(0x1f600)),s.lastIndexOf(new I(97)),s.lastIndexOf('a',new I(2))];",
+    "expected": [
+      -1,
+      -1,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "string-method-extra-from-fraction",
+    "code": "var s=new Packages.java.lang.String('abcabc');[s.indexOf('bc',1.8),s.indexOf('bc','1.8'),s.lastIndexOf('bc',4.8),s.lastIndexOf('bc','4.8'),s.startsWith('bc','1.8')];",
+    "expected": [
+      1,
+      1,
+      4,
+      4,
+      true
+    ]
+  },
+  {
+    "id": "string-method-extra-empty-prefixes",
+    "code": "var s=new Packages.java.lang.String('abc');[s.startsWith('',3),s.startsWith('',4),s.startsWith('',-1),s.endsWith(''),s.indexOf('',100),s.lastIndexOf('',-2)];",
+    "expected": [
+      true,
+      false,
+      false,
+      true,
+      3,
+      -1
+    ]
+  },
+  {
+    "id": "string-method-extra-false-undefined-sequences",
+    "code": "var s=new Packages.java.lang.String('undefined false null'),a=[];var f=[function(){return s.contains(undefined)},function(){return s.contains(false)},function(){return s.startsWith(undefined)},function(){return s.endsWith(false)},function(){return String(s.concat(undefined))}];for(var i=0;i<f.length;i++){try{a.push(f[i]())}catch(e){a.push('ERROR')}}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      true,
+      false,
+      "undefined false nullundefined"
+    ]
+  },
+  {
+    "id": "string-method-extra-argument-nan",
+    "code": "var s=new Packages.java.lang.String('abc'),a=[];for(var i=0;i<4;i++){try{a.push([function(){return s.substring(NaN)},function(){return s.indexOf('a',Infinity)},function(){return s.replace(NaN,98)},function(){return s.indexOf(NaN)}][i]())}catch(e){a.push('ERROR')}}a;",
+    "expected": [
+      "ERROR",
+      "ERROR",
+      "ERROR",
+      "ERROR"
+    ]
+  },
+  {
+    "id": "string-method-extra-production-header",
+    "code": "var S=Packages.java.lang.String,s=new S('  abc😀abc  ').trim();[String(s.substring(0,3).concat(':').concat(new S('abc').hashCode()).concat(':').concat(s.indexOf(0x1f600)).concat(':').concat(s.lastIndexOf('abc'))),s.replace('abc','abc')===s];",
+    "expected": [
+      "abc:96354:3:5",
+      false
+    ]
+  },
+  {
+    "id": "string-method-extra-production-body",
+    "code": "var S=Packages.java.lang.String,s=new S('前缀|字符串占位正文1😀|尾部');s.subSequence(s.indexOf('|')+1,s.lastIndexOf('|')).replace('占位','正确').replace('😀','[表情]').concat('|').concat(new S('abc').hashCode());",
+    "expected": "字符串正确正文1[表情]|96354"
+  },
+  {
+    "id": "string-method-extra-char-sequence-identity",
+    "code": "var S=Packages.java.lang.String,s=new S('abc');[s.replace(97,97)===s,s.replace('a','a')===s,s.replace(new S('a'),new S('a'))===s,s.replace(97,'a')===s];",
+    "expected": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "androidExpected": [
+      true,
+      false,
+      false,
+      true
+    ]
   }
 ]
