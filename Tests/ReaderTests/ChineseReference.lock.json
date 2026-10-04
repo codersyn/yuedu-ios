@@ -1,0 +1,111 @@
+{
+  "upstreamCommit": "8ec3ef70b10039222602e5ca6412c6cae0beb291",
+  "sources": [
+    {
+      "file": "ChineseUtils.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/ChineseUtils.kt",
+      "sha256": "f346a544d0ec88d5537b08a1b27850de267aedeb7c1b5996826e4650da5c7a5d",
+      "gitBlob": "a363f47d6124d537ef3bb65047cccaea7575fba9"
+    },
+    {
+      "file": "JsExtensions.kt",
+      "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/JsExtensions.kt",
+      "sha256": "15bfb0bbf2c7cd98bf0532a63a047ef85f8cfee1cf07c093faeda2cf43edf0cc",
+      "gitBlob": "082003c2f5a3c161fe6d6529af91436ac66ad071"
+    },
+    {
+      "file": "fixed/pom.xml",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/pom.xml",
+      "sha256": "63e0fc39fb7245afef8fae269994dab2e9c05c1c84f797df2f807c56fab508ed",
+      "gitBlob": "bc5433064494a5cbbeed66aa303518d8551ada89"
+    },
+    {
+      "file": "fixed/transfer-core/pom.xml",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/pom.xml",
+      "sha256": "62c40694a5a076eae92a8fe64cb5cb96b04eea6f4fac7ca89f3436e5a6ea5258",
+      "gitBlob": "be66532a5f9167dc909381b72309a85450abe109"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/ChineseUtils.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/ChineseUtils.java",
+      "sha256": "ffcd7bfd8e25e77565676019774eeb6e59a068cc4cbc28ffa0d3d7469b66e8a5",
+      "gitBlob": "5d9c68ed3087c1da3d9be4a36329e54b3a721e09"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/Trie.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/Trie.java",
+      "sha256": "6d3a8c3c2514dd7ef2637c4573c84ee9fc6f38a1749cb0e3c7afcfdf7ed87d1e",
+      "gitBlob": "dd7f75fe155cf43c0593b239c2e0685c84e9a5fe"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/TrieNode.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/TrieNode.java",
+      "sha256": "df2c465d0b937676937ea8607f36526e3b811b15c62cb4bbe1754e5aa8f5b12b",
+      "gitBlob": "7985dd5d852c005c518b88043de81edfbbadb975"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/constants/TransType.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/constants/TransType.java",
+      "sha256": "481144d8fe5798d100d67272ad13601c90478d6713d68211c6d6f22c8dec8079",
+      "gitBlob": "3f081dca68f51aad825eaedd916ab638d6479ec6"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/BasicDictionary.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/BasicDictionary.java",
+      "sha256": "ad1bbd184ddfea244c993ba1511c68a289621f296e22ccf2eecaf71fdc637ea7",
+      "gitBlob": "19c576ea3989884feeb7f800cae7cd8e5c846646"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/DictionaryContainer.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/DictionaryContainer.java",
+      "sha256": "ee6aef7888e5abf4f6a6889c8afd2d0386d7992458becc70c19f06eef997c6f6",
+      "gitBlob": "0a9164b970924e14b71798a96086a64fc7afa229"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/DictionaryFactory.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/DictionaryFactory.java",
+      "sha256": "06fe1652a6fe83da852a66e7bc5d125d83daf3998fd50641b74dd4adcd1c9beb",
+      "gitBlob": "4571f3f22b2d14987fd93fe8005eac6d6ff3f5fa"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/SecondParserDictionary.java",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/java/com/github/liuyueyi/quick/transfer/dictionary/SecondParserDictionary.java",
+      "sha256": "aff2721a0887c6142b85307ed6a48d3e69003ffc87d7591d9ac17db379ddc222",
+      "gitBlob": "4564593ebf0c24d2895216e2ba5da96bb912c211"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/resources/tc/s2t.txt",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/resources/tc/s2t.txt",
+      "sha256": "b43d95dfaa76e266aecbe392ee5f08023b1832474e597feaaf0945ca0eb13f8b",
+      "gitBlob": "42dcf447a60db3cf37fc149864e583ef4e40df62"
+    },
+    {
+      "file": "fixed/transfer-core/src/main/resources/tc/t2s.txt",
+      "url": "https://raw.githubusercontent.com/liuyueyi/quick-chinese-transfer/8ec3ef70b10039222602e5ca6412c6cae0beb291/transfer-core/src/main/resources/tc/t2s.txt",
+      "sha256": "7c8ded21e47fdf392866957e17bf2bf1702307219e7ea8a342243e477e7da6fa",
+      "gitBlob": "07d2b4d8da800ebd88ff053209fc9060e3d23931"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "quick-transfer-core-0.2.16.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/github/liuyueyi/quick-transfer-core/0.2.16/quick-transfer-core-0.2.16.jar",
+      "sha256": "b979e5b8e5326382a1aa6d1ebcac4898eb75c413f5c46e72c4f5cbd07de393b9"
+    },
+    {
+      "file": "quick-transfer-core-0.2.16-sources.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/github/liuyueyi/quick-transfer-core/0.2.16/quick-transfer-core-0.2.16-sources.jar",
+      "sha256": "f8ba4bf7db3eb9b1b2d4233769da5fd39aa1ea11c74dd79ea4407f349704466b"
+    }
+  ],
+  "dictionaryDigests": {
+    "s2t": {
+      "count": 52826,
+      "sha256": "eeb756c745572eb349af3a46919ad8aa26d130a655dd88b2cb6e5dbc44b190c3"
+    },
+    "t2s": {
+      "count": 9978,
+      "sha256": "8099d42aed9517cdd2fa0a6155bab9cc97011db46c299c2d63be59b69c2ba3c8"
+    }
+  }
+}

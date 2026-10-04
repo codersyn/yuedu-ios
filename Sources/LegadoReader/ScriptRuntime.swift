@@ -307,6 +307,14 @@ enum ScriptRuntime {
             } catch { fail(error); return "null" }
         }
         context.setObject(htmlFormat, forKeyedSubscript: "__htmlFormat" as NSString)
+        let chinese: @convention(block) (String, String) -> String = { method, text in
+            do {
+                try stateBudget()
+                let value = try ReaderChinese.convert(method, text)
+                return String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
+            } catch { fail(error); return "null" }
+        }
+        context.setObject(chinese, forKeyedSubscript: "__chinese" as NSString)
         let cryptoSession = ScriptCryptoSession()
         let failCryptoBoundary: (Error) -> Void = { error in
             if hostBoundaryError == nil { hostBoundaryError = error }
@@ -596,6 +604,8 @@ enum ScriptRuntime {
         if context.exception != nil { throw ScriptError.failed("章节数字宿主初始化失败") }
         context.evaluateScript(ReaderHTMLFormat.javascript)
         if context.exception != nil { throw ScriptError.failed("HTML 格式化宿主初始化失败") }
+        context.evaluateScript(ReaderChinese.javascript)
+        if context.exception != nil { throw ScriptError.failed("繁简转换宿主初始化失败") }
         context.evaluateScript(ScriptFontHost.javascript)
         if context.exception != nil { throw ScriptError.failed("字体宿主初始化失败") }
         context.evaluateScript(ScriptResponse.javascript + """

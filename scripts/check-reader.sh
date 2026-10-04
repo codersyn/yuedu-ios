@@ -13,5 +13,7 @@ xcrun swiftc -swift-version 5 -parse-as-library -I "$output" -L "$output" -lSwif
     -module-cache-path "$output/module-cache" -module-name ReaderChecks \
     Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift Tests/ReaderTests/*.swift \
     -Xlinker -rpath -Xlinker "$output" -o "$output/reader-checks"
+mkdir -p "$output/ChineseTransfer"
+cp Vendor/ChineseTransfer/{s2t.txt,t2s.txt,LICENSE,NOTICE.md} "$output/ChineseTransfer/"
 "$output/reader-checks"
 python3 scripts/check-webkit.py

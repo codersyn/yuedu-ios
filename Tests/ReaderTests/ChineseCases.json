@@ -1,0 +1,2894 @@
+[
+  {
+    "id": "chinese-s2t-0",
+    "method": "s2t",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "id": "chinese-s2t-1",
+    "method": "s2t",
+    "input": "汉字简繁转换 龙门规则 第一章",
+    "expected": "漢字簡繁轉換 龍門規則 第一章"
+  },
+  {
+    "id": "chinese-s2t-2",
+    "method": "s2t",
+    "input": "漢字簡繁轉換 龍門規則 第一章",
+    "expected": "漢字簡繁轉換 龍門規則 第一章"
+  },
+  {
+    "id": "chinese-s2t-3",
+    "method": "s2t",
+    "input": "头发发展 发型发条 一只 干杯 干乾",
+    "expected": "頭髮發展 髮型發條 一隻 乾杯 幹乾"
+  },
+  {
+    "id": "chinese-s2t-4",
+    "method": "s2t",
+    "input": "頭髮發展 發型發條 一隻 乾杯 干乾",
+    "expected": "頭髮發展 發型發條 一隻 乾杯 幹乾"
+  },
+  {
+    "id": "chinese-s2t-5",
+    "method": "s2t",
+    "input": "软件鼠标内存网络 程序后台数据库",
+    "expected": "軟件鼠標內存網絡 程序後臺數據庫"
+  },
+  {
+    "id": "chinese-s2t-6",
+    "method": "s2t",
+    "input": "軟體滑鼠記憶體網路 程式後臺資料庫",
+    "expected": "軟體滑鼠記憶體網路 程式後臺資料庫"
+  },
+  {
+    "id": "chinese-s2t-7",
+    "method": "s2t",
+    "input": "槃盘槃槃盤槃",
+    "expected": "槃盤槃槃盤槃"
+  },
+  {
+    "id": "chinese-s2t-8",
+    "method": "s2t",
+    "input": "新力新喻神祕索尼周杰倫",
+    "expected": "新力新喻神祕索尼周杰倫"
+  },
+  {
+    "id": "chinese-s2t-9",
+    "method": "s2t",
+    "input": "列印機列印解碼快取槃",
+    "expected": "列印機列印解碼快取槃"
+  },
+  {
+    "id": "chinese-s2t-10",
+    "method": "s2t",
+    "input": "𪨊㞞𫝈㑮𡝠㜷",
+    "expected": "㞞㞞㑮㑮㜷㜷"
+  },
+  {
+    "id": "chinese-s2t-11",
+    "method": "s2t",
+    "input": "😀 é é BOM﻿ \n \r\t\u0000",
+    "expected": "😀 é é BOM﻿ \n \r\t\u0000"
+  },
+  {
+    "id": "chinese-s2t-12",
+    "method": "s2t",
+    "input": "a=b==c",
+    "expected": "a=b==c"
+  },
+  {
+    "id": "chinese-s2t-13",
+    "method": "s2t",
+    "input": "0多隻0隻1隻2隻一隻",
+    "expected": "0多隻0隻1隻2隻一隻"
+  },
+  {
+    "id": "chinese-s2t-14",
+    "method": "s2t",
+    "input": "特征特徵征徴 后後后土皇后",
+    "expected": "特徵特徵徵徴 後後后土皇后"
+  },
+  {
+    "id": "chinese-s2t-15",
+    "method": "s2t",
+    "input": "不知道什么都不知道那个人那个人们",
+    "expected": "不知道什麼都不知道那個人那個人們"
+  },
+  {
+    "id": "chinese-s2t-16",
+    "method": "s2t",
+    "input": "這個人不知道什麼都不知道那個人那個人們",
+    "expected": "這個人不知道什麼都不知道那個人那個人們"
+  },
+  {
+    "id": "chinese-s2t-17",
+    "method": "s2t",
+    "input": "槃",
+    "expected": "槃"
+  },
+  {
+    "id": "chinese-s2t-18",
+    "method": "s2t",
+    "input": "划槳",
+    "expected": "劃槳"
+  },
+  {
+    "id": "chinese-s2t-19",
+    "method": "s2t",
+    "input": "列根",
+    "expected": "列根"
+  },
+  {
+    "id": "chinese-s2t-20",
+    "method": "s2t",
+    "input": "雪梨",
+    "expected": "雪梨"
+  },
+  {
+    "id": "chinese-s2t-21",
+    "method": "s2t",
+    "input": "雪糕",
+    "expected": "雪糕"
+  },
+  {
+    "id": "chinese-s2t-22",
+    "method": "s2t",
+    "input": "多士",
+    "expected": "多士"
+  },
+  {
+    "id": "chinese-s2t-23",
+    "method": "s2t",
+    "input": "起司",
+    "expected": "起司"
+  },
+  {
+    "id": "chinese-s2t-24",
+    "method": "s2t",
+    "input": "芝士",
+    "expected": "芝士"
+  },
+  {
+    "id": "chinese-s2t-25",
+    "method": "s2t",
+    "input": "沙芬",
+    "expected": "沙芬"
+  },
+  {
+    "id": "chinese-s2t-26",
+    "method": "s2t",
+    "input": "母音",
+    "expected": "母音"
+  },
+  {
+    "id": "chinese-s2t-27",
+    "method": "s2t",
+    "input": "华乐",
+    "expected": "華樂"
+  },
+  {
+    "id": "chinese-s2t-28",
+    "method": "s2t",
+    "input": "民乐",
+    "expected": "民樂"
+  },
+  {
+    "id": "chinese-s2t-29",
+    "method": "s2t",
+    "input": "晶元",
+    "expected": "晶元"
+  },
+  {
+    "id": "chinese-s2t-30",
+    "method": "s2t",
+    "input": "晶片",
+    "expected": "晶片"
+  },
+  {
+    "id": "chinese-s2t-31",
+    "method": "s2t",
+    "input": "映像",
+    "expected": "映像"
+  },
+  {
+    "id": "chinese-s2t-32",
+    "method": "s2t",
+    "input": "明覆",
+    "expected": "明覆"
+  },
+  {
+    "id": "chinese-s2t-33",
+    "method": "s2t",
+    "input": "明瞭",
+    "expected": "明瞭"
+  },
+  {
+    "id": "chinese-s2t-34",
+    "method": "s2t",
+    "input": "新力",
+    "expected": "新力"
+  },
+  {
+    "id": "chinese-s2t-35",
+    "method": "s2t",
+    "input": "新喻",
+    "expected": "新喻"
+  },
+  {
+    "id": "chinese-s2t-36",
+    "method": "s2t",
+    "input": "零錢",
+    "expected": "零錢"
+  },
+  {
+    "id": "chinese-s2t-37",
+    "method": "s2t",
+    "input": "零钱",
+    "expected": "零錢"
+  },
+  {
+    "id": "chinese-s2t-38",
+    "method": "s2t",
+    "input": "離線",
+    "expected": "離線"
+  },
+  {
+    "id": "chinese-s2t-39",
+    "method": "s2t",
+    "input": "碟片",
+    "expected": "碟片"
+  },
+  {
+    "id": "chinese-s2t-40",
+    "method": "s2t",
+    "input": "模組",
+    "expected": "模組"
+  },
+  {
+    "id": "chinese-s2t-41",
+    "method": "s2t",
+    "input": "桌球",
+    "expected": "桌球"
+  },
+  {
+    "id": "chinese-s2t-42",
+    "method": "s2t",
+    "input": "案頭",
+    "expected": "案頭"
+  },
+  {
+    "id": "chinese-s2t-43",
+    "method": "s2t",
+    "input": "機車",
+    "expected": "機車"
+  },
+  {
+    "id": "chinese-s2t-44",
+    "method": "s2t",
+    "input": "電漿",
+    "expected": "電漿"
+  },
+  {
+    "id": "chinese-s2t-45",
+    "method": "s2t",
+    "input": "鳳梨",
+    "expected": "鳳梨"
+  },
+  {
+    "id": "chinese-s2t-46",
+    "method": "s2t",
+    "input": "魔戒",
+    "expected": "魔戒"
+  },
+  {
+    "id": "chinese-s2t-47",
+    "method": "s2t",
+    "input": "載入",
+    "expected": "載入"
+  },
+  {
+    "id": "chinese-s2t-48",
+    "method": "s2t",
+    "input": "菲林",
+    "expected": "菲林"
+  },
+  {
+    "id": "chinese-s2t-49",
+    "method": "s2t",
+    "input": "整合",
+    "expected": "整合"
+  },
+  {
+    "id": "chinese-s2t-50",
+    "method": "s2t",
+    "input": "變數",
+    "expected": "變數"
+  },
+  {
+    "id": "chinese-s2t-51",
+    "method": "s2t",
+    "input": "解碼",
+    "expected": "解碼"
+  },
+  {
+    "id": "chinese-s2t-52",
+    "method": "s2t",
+    "input": "散钱",
+    "expected": "散錢"
+  },
+  {
+    "id": "chinese-s2t-53",
+    "method": "s2t",
+    "input": "插水",
+    "expected": "插水"
+  },
+  {
+    "id": "chinese-s2t-54",
+    "method": "s2t",
+    "input": "房屋",
+    "expected": "房屋"
+  },
+  {
+    "id": "chinese-s2t-55",
+    "method": "s2t",
+    "input": "房价",
+    "expected": "房價"
+  },
+  {
+    "id": "chinese-s2t-56",
+    "method": "s2t",
+    "input": "快取",
+    "expected": "快取"
+  },
+  {
+    "id": "chinese-s2t-57",
+    "method": "s2t",
+    "input": "德士",
+    "expected": "德士"
+  },
+  {
+    "id": "chinese-s2t-58",
+    "method": "s2t",
+    "input": "建立",
+    "expected": "建立"
+  },
+  {
+    "id": "chinese-s2t-59",
+    "method": "s2t",
+    "input": "常式",
+    "expected": "常式"
+  },
+  {
+    "id": "chinese-s2t-60",
+    "method": "s2t",
+    "input": "席丹",
+    "expected": "席丹"
+  },
+  {
+    "id": "chinese-s2t-61",
+    "method": "s2t",
+    "input": "布殊",
+    "expected": "布殊"
+  },
+  {
+    "id": "chinese-s2t-62",
+    "method": "s2t",
+    "input": "布希",
+    "expected": "布希"
+  },
+  {
+    "id": "chinese-s2t-63",
+    "method": "s2t",
+    "input": "巴哈",
+    "expected": "巴哈"
+  },
+  {
+    "id": "chinese-s2t-64",
+    "method": "s2t",
+    "input": "巨集",
+    "expected": "巨集"
+  },
+  {
+    "id": "chinese-s2t-65",
+    "method": "s2t",
+    "input": "夜学",
+    "expected": "夜學"
+  },
+  {
+    "id": "chinese-s2t-66",
+    "method": "s2t",
+    "input": "向量",
+    "expected": "向量"
+  },
+  {
+    "id": "chinese-s2t-67",
+    "method": "s2t",
+    "input": "半形",
+    "expected": "半形"
+  },
+  {
+    "id": "chinese-s2t-68",
+    "method": "s2t",
+    "input": "加彭",
+    "expected": "加彭"
+  },
+  {
+    "id": "chinese-s2t-69",
+    "method": "s2t",
+    "input": "列印",
+    "expected": "列印"
+  },
+  {
+    "id": "chinese-s2t-70",
+    "method": "s2t",
+    "input": "函式",
+    "expected": "函式"
+  },
+  {
+    "id": "chinese-s2t-71",
+    "method": "s2t",
+    "input": "全形",
+    "expected": "全形"
+  },
+  {
+    "id": "chinese-s2t-72",
+    "method": "s2t",
+    "input": "光碟",
+    "expected": "光碟"
+  },
+  {
+    "id": "chinese-s2t-73",
+    "method": "s2t",
+    "input": "介面",
+    "expected": "介面"
+  },
+  {
+    "id": "chinese-s2t-74",
+    "method": "s2t",
+    "input": "乳酪",
+    "expected": "乳酪"
+  },
+  {
+    "id": "chinese-s2t-75",
+    "method": "s2t",
+    "input": "沈船",
+    "expected": "沈船"
+  },
+  {
+    "id": "chinese-s2t-76",
+    "method": "s2t",
+    "input": "永珍",
+    "expected": "永珍"
+  },
+  {
+    "id": "chinese-s2t-77",
+    "method": "s2t",
+    "input": "演化",
+    "expected": "演化"
+  },
+  {
+    "id": "chinese-s2t-78",
+    "method": "s2t",
+    "input": "牛油",
+    "expected": "牛油"
+  },
+  {
+    "id": "chinese-s2t-79",
+    "method": "s2t",
+    "input": "相容",
+    "expected": "相容"
+  },
+  {
+    "id": "chinese-s2t-80",
+    "method": "s2t",
+    "input": "磁碟",
+    "expected": "磁碟"
+  },
+  {
+    "id": "chinese-s2t-81",
+    "method": "s2t",
+    "input": "菲林",
+    "expected": "菲林"
+  },
+  {
+    "id": "chinese-s2t-82",
+    "method": "s2t",
+    "input": "規則",
+    "expected": "規則"
+  },
+  {
+    "id": "chinese-s2t-83",
+    "method": "s2t",
+    "input": "酵素",
+    "expected": "酵素"
+  },
+  {
+    "id": "chinese-s2t-84",
+    "method": "s2t",
+    "input": "雷根",
+    "expected": "雷根"
+  },
+  {
+    "id": "chinese-s2t-85",
+    "method": "s2t",
+    "input": "饭盒",
+    "expected": "飯盒"
+  },
+  {
+    "id": "chinese-s2t-86",
+    "method": "s2t",
+    "input": "路易斯",
+    "expected": "路易斯"
+  },
+  {
+    "id": "chinese-s2t-87",
+    "method": "s2t",
+    "input": "非同步",
+    "expected": "非同步"
+  },
+  {
+    "id": "chinese-s2t-88",
+    "method": "s2t",
+    "input": "出租车",
+    "expected": "出租車"
+  },
+  {
+    "id": "chinese-s2t-89",
+    "method": "s2t",
+    "input": "周杰倫",
+    "expected": "周杰倫"
+  },
+  {
+    "id": "chinese-s2t-90",
+    "method": "s2t",
+    "input": "马铃薯",
+    "expected": "馬鈴薯"
+  },
+  {
+    "id": "chinese-s2t-91",
+    "method": "s2t",
+    "input": "馬鈴薯",
+    "expected": "馬鈴薯"
+  },
+  {
+    "id": "chinese-s2t-92",
+    "method": "s2t",
+    "input": "機械人",
+    "expected": "機械人"
+  },
+  {
+    "id": "chinese-s2t-93",
+    "method": "s2t",
+    "input": "電單車",
+    "expected": "電單車"
+  },
+  {
+    "id": "chinese-s2t-94",
+    "method": "s2t",
+    "input": "電扶梯",
+    "expected": "電扶梯"
+  },
+  {
+    "id": "chinese-s2t-95",
+    "method": "s2t",
+    "input": "音效卡",
+    "expected": "音效卡"
+  },
+  {
+    "id": "chinese-s2t-96",
+    "method": "s2t",
+    "input": "飆車族",
+    "expected": "飆車族"
+  },
+  {
+    "id": "chinese-s2t-97",
+    "method": "s2t",
+    "input": "點陣圖",
+    "expected": "點陣圖"
+  },
+  {
+    "id": "chinese-s2t-98",
+    "method": "s2t",
+    "input": "個入球",
+    "expected": "個入球"
+  },
+  {
+    "id": "chinese-s2t-99",
+    "method": "s2t",
+    "input": "顆進球",
+    "expected": "顆進球"
+  },
+  {
+    "id": "chinese-s2t-100",
+    "method": "s2t",
+    "input": "沃尓沃",
+    "expected": "沃尓沃"
+  },
+  {
+    "id": "chinese-s2t-101",
+    "method": "s2t",
+    "input": "晶片集",
+    "expected": "晶片集"
+  },
+  {
+    "id": "chinese-s2t-102",
+    "method": "s2t",
+    "input": "斯瓦巴",
+    "expected": "斯瓦巴"
+  },
+  {
+    "id": "chinese-s2t-103",
+    "method": "s2t",
+    "input": "斜角巷",
+    "expected": "斜角巷"
+  },
+  {
+    "id": "chinese-s2t-104",
+    "method": "s2t",
+    "input": "战列舰",
+    "expected": "戰列艦"
+  },
+  {
+    "id": "chinese-s2t-105",
+    "method": "s2t",
+    "input": "快速面",
+    "expected": "快速麪"
+  },
+  {
+    "id": "chinese-s2t-106",
+    "method": "s2t",
+    "input": "希特拉",
+    "expected": "希特拉"
+  },
+  {
+    "id": "chinese-s2t-107",
+    "method": "s2t",
+    "input": "太空梭",
+    "expected": "太空梭"
+  },
+  {
+    "id": "chinese-s2t-108",
+    "method": "s2t",
+    "input": "吐瓦魯",
+    "expected": "吐瓦魯"
+  },
+  {
+    "id": "chinese-s2t-109",
+    "method": "s2t",
+    "input": "吉布堤",
+    "expected": "吉布堤"
+  },
+  {
+    "id": "chinese-s2t-110",
+    "method": "s2t",
+    "input": "吉布地",
+    "expected": "吉布地"
+  },
+  {
+    "id": "chinese-s2t-111",
+    "method": "s2t",
+    "input": "史太林",
+    "expected": "史太林"
+  },
+  {
+    "id": "chinese-s2t-112",
+    "method": "s2t",
+    "input": "南冰洋",
+    "expected": "南冰洋"
+  },
+  {
+    "id": "chinese-s2t-113",
+    "method": "s2t",
+    "input": "区域网",
+    "expected": "區域網"
+  },
+  {
+    "id": "chinese-s2t-114",
+    "method": "s2t",
+    "input": "波札那",
+    "expected": "波札那"
+  },
+  {
+    "id": "chinese-s2t-115",
+    "method": "s2t",
+    "input": "解析度",
+    "expected": "解析度"
+  },
+  {
+    "id": "chinese-s2t-116",
+    "method": "s2t",
+    "input": "酷洛米",
+    "expected": "酷洛米"
+  },
+  {
+    "id": "chinese-s2t-117",
+    "method": "s2t",
+    "input": "金夏沙",
+    "expected": "金夏沙"
+  },
+  {
+    "id": "chinese-s2t-118",
+    "method": "s2t",
+    "input": "魔獸紀元",
+    "expected": "魔獸紀元"
+  },
+  {
+    "id": "chinese-s2t-119",
+    "method": "s2t",
+    "input": "高空彈跳",
+    "expected": "高空彈跳"
+  },
+  {
+    "id": "chinese-s2t-120",
+    "method": "s2t",
+    "input": "铁达尼号",
+    "expected": "鐵達尼號"
+  },
+  {
+    "id": "chinese-s2t-121",
+    "method": "s2t",
+    "input": "太空战士",
+    "expected": "太空戰士"
+  },
+  {
+    "id": "chinese-s2t-122",
+    "method": "s2t",
+    "input": "埃及妖后",
+    "expected": "埃及妖后"
+  },
+  {
+    "id": "chinese-s2t-123",
+    "method": "s2t",
+    "input": "吉里巴斯",
+    "expected": "吉里巴斯"
+  },
+  {
+    "id": "chinese-s2t-124",
+    "method": "s2t",
+    "input": "附加元件",
+    "expected": "附加元件"
+  },
+  {
+    "id": "chinese-s2t-125",
+    "method": "s2t",
+    "input": "魔鬼終結者",
+    "expected": "魔鬼終結者"
+  },
+  {
+    "id": "chinese-s2t-126",
+    "method": "s2t",
+    "input": "純文字檔案",
+    "expected": "純文字檔案"
+  },
+  {
+    "id": "chinese-s2t-127",
+    "method": "s2t",
+    "input": "奇幻魔法Melody",
+    "expected": "奇幻魔法Melody"
+  },
+  {
+    "id": "chinese-s2t-128",
+    "method": "s2t",
+    "input": "列支敦斯登",
+    "expected": "列支敦斯登"
+  },
+  {
+    "id": "chinese-s2t-129",
+    "method": "s2t",
+    "input": "前槃后",
+    "expected": "前槃後"
+  },
+  {
+    "id": "chinese-s2t-130",
+    "method": "s2t",
+    "input": "前划槳后",
+    "expected": "前劃槳後"
+  },
+  {
+    "id": "chinese-s2t-131",
+    "method": "s2t",
+    "input": "前列根后",
+    "expected": "前列根後"
+  },
+  {
+    "id": "chinese-s2t-132",
+    "method": "s2t",
+    "input": "前雪梨后",
+    "expected": "前雪梨後"
+  },
+  {
+    "id": "chinese-s2t-133",
+    "method": "s2t",
+    "input": "前雪糕后",
+    "expected": "前雪糕後"
+  },
+  {
+    "id": "chinese-s2t-134",
+    "method": "s2t",
+    "input": "前多士后",
+    "expected": "前多士後"
+  },
+  {
+    "id": "chinese-s2t-135",
+    "method": "s2t",
+    "input": "前起司后",
+    "expected": "前起司後"
+  },
+  {
+    "id": "chinese-s2t-136",
+    "method": "s2t",
+    "input": "前芝士后",
+    "expected": "前芝士後"
+  },
+  {
+    "id": "chinese-s2t-137",
+    "method": "s2t",
+    "input": "前沙芬后",
+    "expected": "前沙芬後"
+  },
+  {
+    "id": "chinese-s2t-138",
+    "method": "s2t",
+    "input": "前母音后",
+    "expected": "前母音後"
+  },
+  {
+    "id": "chinese-s2t-139",
+    "method": "s2t",
+    "input": "前华乐后",
+    "expected": "前華樂後"
+  },
+  {
+    "id": "chinese-s2t-140",
+    "method": "s2t",
+    "input": "前民乐后",
+    "expected": "前民樂後"
+  },
+  {
+    "id": "chinese-s2t-141",
+    "method": "s2t",
+    "input": "前晶元后",
+    "expected": "前晶元后"
+  },
+  {
+    "id": "chinese-s2t-142",
+    "method": "s2t",
+    "input": "前晶片后",
+    "expected": "前晶片後"
+  },
+  {
+    "id": "chinese-s2t-143",
+    "method": "s2t",
+    "input": "前映像后",
+    "expected": "前映像後"
+  },
+  {
+    "id": "chinese-s2t-144",
+    "method": "s2t",
+    "input": "前明覆后",
+    "expected": "前明覆後"
+  },
+  {
+    "id": "chinese-s2t-145",
+    "method": "s2t",
+    "input": "前明瞭后",
+    "expected": "前明瞭後"
+  },
+  {
+    "id": "chinese-s2t-146",
+    "method": "s2t",
+    "input": "前新力后",
+    "expected": "前新力後"
+  },
+  {
+    "id": "chinese-s2t-147",
+    "method": "s2t",
+    "input": "前新喻后",
+    "expected": "前新喻後"
+  },
+  {
+    "id": "chinese-s2t-148",
+    "method": "s2t",
+    "input": "前零錢后",
+    "expected": "前零錢後"
+  },
+  {
+    "id": "chinese-s2t-149",
+    "method": "s2t",
+    "input": "前零钱后",
+    "expected": "前零錢後"
+  },
+  {
+    "id": "chinese-s2t-150",
+    "method": "s2t",
+    "input": "前離線后",
+    "expected": "前離線後"
+  },
+  {
+    "id": "chinese-s2t-151",
+    "method": "s2t",
+    "input": "前碟片后",
+    "expected": "前碟片後"
+  },
+  {
+    "id": "chinese-s2t-152",
+    "method": "s2t",
+    "input": "前模組后",
+    "expected": "前模組後"
+  },
+  {
+    "id": "chinese-s2t-153",
+    "method": "s2t",
+    "input": "前桌球后",
+    "expected": "前桌球后"
+  },
+  {
+    "id": "chinese-s2t-154",
+    "method": "s2t",
+    "input": "前案頭后",
+    "expected": "前案頭後"
+  },
+  {
+    "id": "chinese-s2t-155",
+    "method": "s2t",
+    "input": "前機車后",
+    "expected": "前機車後"
+  },
+  {
+    "id": "chinese-s2t-156",
+    "method": "s2t",
+    "input": "前電漿后",
+    "expected": "前電漿後"
+  },
+  {
+    "id": "chinese-s2t-157",
+    "method": "s2t",
+    "input": "前鳳梨后",
+    "expected": "前鳳梨後"
+  },
+  {
+    "id": "chinese-s2t-158",
+    "method": "s2t",
+    "input": "前魔戒后",
+    "expected": "前魔戒後"
+  },
+  {
+    "id": "chinese-s2t-159",
+    "method": "s2t",
+    "input": "前載入后",
+    "expected": "前載入後"
+  },
+  {
+    "id": "chinese-s2t-160",
+    "method": "s2t",
+    "input": "前菲林后",
+    "expected": "前菲林後"
+  },
+  {
+    "id": "chinese-s2t-161",
+    "method": "s2t",
+    "input": "前整合后",
+    "expected": "前整合後"
+  },
+  {
+    "id": "chinese-s2t-162",
+    "method": "s2t",
+    "input": "前變數后",
+    "expected": "前變數後"
+  },
+  {
+    "id": "chinese-s2t-163",
+    "method": "s2t",
+    "input": "前解碼后",
+    "expected": "前解碼後"
+  },
+  {
+    "id": "chinese-s2t-164",
+    "method": "s2t",
+    "input": "前散钱后",
+    "expected": "前散錢後"
+  },
+  {
+    "id": "chinese-s2t-165",
+    "method": "s2t",
+    "input": "前插水后",
+    "expected": "前插水後"
+  },
+  {
+    "id": "chinese-s2t-166",
+    "method": "s2t",
+    "input": "前房屋后",
+    "expected": "前房屋後"
+  },
+  {
+    "id": "chinese-s2t-167",
+    "method": "s2t",
+    "input": "前房价后",
+    "expected": "前房價後"
+  },
+  {
+    "id": "chinese-s2t-168",
+    "method": "s2t",
+    "input": "前快取后",
+    "expected": "前快取後"
+  },
+  {
+    "id": "chinese-s2t-169",
+    "method": "s2t",
+    "input": "前德士后",
+    "expected": "前德士後"
+  },
+  {
+    "id": "chinese-s2t-170",
+    "method": "s2t",
+    "input": "前建立后",
+    "expected": "前建立後"
+  },
+  {
+    "id": "chinese-s2t-171",
+    "method": "s2t",
+    "input": "前常式后",
+    "expected": "前常式後"
+  },
+  {
+    "id": "chinese-s2t-172",
+    "method": "s2t",
+    "input": "前席丹后",
+    "expected": "前席丹後"
+  },
+  {
+    "id": "chinese-s2t-173",
+    "method": "s2t",
+    "input": "前布殊后",
+    "expected": "前布殊後"
+  },
+  {
+    "id": "chinese-s2t-174",
+    "method": "s2t",
+    "input": "前布希后",
+    "expected": "前布希後"
+  },
+  {
+    "id": "chinese-s2t-175",
+    "method": "s2t",
+    "input": "前巴哈后",
+    "expected": "前巴哈後"
+  },
+  {
+    "id": "chinese-s2t-176",
+    "method": "s2t",
+    "input": "前巨集后",
+    "expected": "前巨集後"
+  },
+  {
+    "id": "chinese-s2t-177",
+    "method": "s2t",
+    "input": "前夜学后",
+    "expected": "前夜學後"
+  },
+  {
+    "id": "chinese-s2t-178",
+    "method": "s2t",
+    "input": "前向量后",
+    "expected": "前向量後"
+  },
+  {
+    "id": "chinese-s2t-179",
+    "method": "s2t",
+    "input": "前半形后",
+    "expected": "前半形後"
+  },
+  {
+    "id": "chinese-s2t-180",
+    "method": "s2t",
+    "input": "前加彭后",
+    "expected": "前加彭後"
+  },
+  {
+    "id": "chinese-s2t-181",
+    "method": "s2t",
+    "input": "前列印后",
+    "expected": "前列印後"
+  },
+  {
+    "id": "chinese-s2t-182",
+    "method": "s2t",
+    "input": "前函式后",
+    "expected": "前函式後"
+  },
+  {
+    "id": "chinese-s2t-183",
+    "method": "s2t",
+    "input": "前全形后",
+    "expected": "前全形後"
+  },
+  {
+    "id": "chinese-s2t-184",
+    "method": "s2t",
+    "input": "前光碟后",
+    "expected": "前光碟後"
+  },
+  {
+    "id": "chinese-s2t-185",
+    "method": "s2t",
+    "input": "前介面后",
+    "expected": "前介面後"
+  },
+  {
+    "id": "chinese-s2t-186",
+    "method": "s2t",
+    "input": "前乳酪后",
+    "expected": "前乳酪後"
+  },
+  {
+    "id": "chinese-s2t-187",
+    "method": "s2t",
+    "input": "前沈船后",
+    "expected": "前沈船後"
+  },
+  {
+    "id": "chinese-s2t-188",
+    "method": "s2t",
+    "input": "前永珍后",
+    "expected": "前永珍後"
+  },
+  {
+    "id": "chinese-s2t-189",
+    "method": "s2t",
+    "input": "前演化后",
+    "expected": "前演化後"
+  },
+  {
+    "id": "chinese-s2t-190",
+    "method": "s2t",
+    "input": "前牛油后",
+    "expected": "前牛油後"
+  },
+  {
+    "id": "chinese-s2t-191",
+    "method": "s2t",
+    "input": "前相容后",
+    "expected": "前相容後"
+  },
+  {
+    "id": "chinese-s2t-192",
+    "method": "s2t",
+    "input": "前磁碟后",
+    "expected": "前磁碟後"
+  },
+  {
+    "id": "chinese-s2t-193",
+    "method": "s2t",
+    "input": "前菲林后",
+    "expected": "前菲林後"
+  },
+  {
+    "id": "chinese-s2t-194",
+    "method": "s2t",
+    "input": "前規則后",
+    "expected": "前規則後"
+  },
+  {
+    "id": "chinese-s2t-195",
+    "method": "s2t",
+    "input": "前酵素后",
+    "expected": "前酵素後"
+  },
+  {
+    "id": "chinese-s2t-196",
+    "method": "s2t",
+    "input": "前雷根后",
+    "expected": "前雷根後"
+  },
+  {
+    "id": "chinese-s2t-197",
+    "method": "s2t",
+    "input": "前饭盒后",
+    "expected": "前飯盒後"
+  },
+  {
+    "id": "chinese-s2t-198",
+    "method": "s2t",
+    "input": "前路易斯后",
+    "expected": "前路易斯後"
+  },
+  {
+    "id": "chinese-s2t-199",
+    "method": "s2t",
+    "input": "前非同步后",
+    "expected": "前非同步後"
+  },
+  {
+    "id": "chinese-s2t-200",
+    "method": "s2t",
+    "input": "前出租车后",
+    "expected": "前出租車後"
+  },
+  {
+    "id": "chinese-s2t-201",
+    "method": "s2t",
+    "input": "前周杰倫后",
+    "expected": "前周杰倫後"
+  },
+  {
+    "id": "chinese-s2t-202",
+    "method": "s2t",
+    "input": "前马铃薯后",
+    "expected": "前馬鈴薯後"
+  },
+  {
+    "id": "chinese-s2t-203",
+    "method": "s2t",
+    "input": "前馬鈴薯后",
+    "expected": "前馬鈴薯後"
+  },
+  {
+    "id": "chinese-s2t-204",
+    "method": "s2t",
+    "input": "前機械人后",
+    "expected": "前機械人後"
+  },
+  {
+    "id": "chinese-s2t-205",
+    "method": "s2t",
+    "input": "前電單車后",
+    "expected": "前電單車後"
+  },
+  {
+    "id": "chinese-s2t-206",
+    "method": "s2t",
+    "input": "前電扶梯后",
+    "expected": "前電扶梯後"
+  },
+  {
+    "id": "chinese-s2t-207",
+    "method": "s2t",
+    "input": "前音效卡后",
+    "expected": "前音效卡後"
+  },
+  {
+    "id": "chinese-s2t-208",
+    "method": "s2t",
+    "input": "前飆車族后",
+    "expected": "前飆車族後"
+  },
+  {
+    "id": "chinese-s2t-209",
+    "method": "s2t",
+    "input": "前點陣圖后",
+    "expected": "前點陣圖後"
+  },
+  {
+    "id": "chinese-s2t-210",
+    "method": "s2t",
+    "input": "前個入球后",
+    "expected": "前個入球后"
+  },
+  {
+    "id": "chinese-s2t-211",
+    "method": "s2t",
+    "input": "前顆進球后",
+    "expected": "前顆進球后"
+  },
+  {
+    "id": "chinese-s2t-212",
+    "method": "s2t",
+    "input": "前沃尓沃后",
+    "expected": "前沃尓沃後"
+  },
+  {
+    "id": "chinese-s2t-213",
+    "method": "s2t",
+    "input": "前晶片集后",
+    "expected": "前晶片集後"
+  },
+  {
+    "id": "chinese-s2t-214",
+    "method": "s2t",
+    "input": "前斯瓦巴后",
+    "expected": "前斯瓦巴後"
+  },
+  {
+    "id": "chinese-s2t-215",
+    "method": "s2t",
+    "input": "前斜角巷后",
+    "expected": "前斜角巷後"
+  },
+  {
+    "id": "chinese-s2t-216",
+    "method": "s2t",
+    "input": "前战列舰后",
+    "expected": "前戰列艦後"
+  },
+  {
+    "id": "chinese-s2t-217",
+    "method": "s2t",
+    "input": "前快速面后",
+    "expected": "前快速麪後"
+  },
+  {
+    "id": "chinese-s2t-218",
+    "method": "s2t",
+    "input": "前希特拉后",
+    "expected": "前希特拉後"
+  },
+  {
+    "id": "chinese-s2t-219",
+    "method": "s2t",
+    "input": "前太空梭后",
+    "expected": "前太空梭後"
+  },
+  {
+    "id": "chinese-s2t-220",
+    "method": "s2t",
+    "input": "前吐瓦魯后",
+    "expected": "前吐瓦魯後"
+  },
+  {
+    "id": "chinese-s2t-221",
+    "method": "s2t",
+    "input": "前吉布堤后",
+    "expected": "前吉布堤後"
+  },
+  {
+    "id": "chinese-s2t-222",
+    "method": "s2t",
+    "input": "前吉布地后",
+    "expected": "前吉布地後"
+  },
+  {
+    "id": "chinese-s2t-223",
+    "method": "s2t",
+    "input": "前史太林后",
+    "expected": "前史太林後"
+  },
+  {
+    "id": "chinese-s2t-224",
+    "method": "s2t",
+    "input": "前南冰洋后",
+    "expected": "前南冰洋後"
+  },
+  {
+    "id": "chinese-s2t-225",
+    "method": "s2t",
+    "input": "前区域网后",
+    "expected": "前區域網後"
+  },
+  {
+    "id": "chinese-s2t-226",
+    "method": "s2t",
+    "input": "前波札那后",
+    "expected": "前波札那後"
+  },
+  {
+    "id": "chinese-s2t-227",
+    "method": "s2t",
+    "input": "前解析度后",
+    "expected": "前解析度後"
+  },
+  {
+    "id": "chinese-s2t-228",
+    "method": "s2t",
+    "input": "前酷洛米后",
+    "expected": "前酷洛米後"
+  },
+  {
+    "id": "chinese-s2t-229",
+    "method": "s2t",
+    "input": "前金夏沙后",
+    "expected": "前金夏沙後"
+  },
+  {
+    "id": "chinese-s2t-230",
+    "method": "s2t",
+    "input": "前魔獸紀元后",
+    "expected": "前魔獸紀元后"
+  },
+  {
+    "id": "chinese-s2t-231",
+    "method": "s2t",
+    "input": "前高空彈跳后",
+    "expected": "前高空彈跳後"
+  },
+  {
+    "id": "chinese-s2t-232",
+    "method": "s2t",
+    "input": "前铁达尼号后",
+    "expected": "前鐵達尼號後"
+  },
+  {
+    "id": "chinese-s2t-233",
+    "method": "s2t",
+    "input": "前太空战士后",
+    "expected": "前太空戰士後"
+  },
+  {
+    "id": "chinese-s2t-234",
+    "method": "s2t",
+    "input": "前埃及妖后后",
+    "expected": "前埃及妖后後"
+  },
+  {
+    "id": "chinese-s2t-235",
+    "method": "s2t",
+    "input": "前吉里巴斯后",
+    "expected": "前吉里巴斯後"
+  },
+  {
+    "id": "chinese-s2t-236",
+    "method": "s2t",
+    "input": "前附加元件后",
+    "expected": "前附加元件後"
+  },
+  {
+    "id": "chinese-s2t-237",
+    "method": "s2t",
+    "input": "前魔鬼終結者后",
+    "expected": "前魔鬼終結者後"
+  },
+  {
+    "id": "chinese-s2t-238",
+    "method": "s2t",
+    "input": "前純文字檔案后",
+    "expected": "前純文字檔案後"
+  },
+  {
+    "id": "chinese-s2t-239",
+    "method": "s2t",
+    "input": "前奇幻魔法Melody后",
+    "expected": "前奇幻魔法Melody後"
+  },
+  {
+    "id": "chinese-s2t-240",
+    "method": "s2t",
+    "input": "前列支敦斯登后",
+    "expected": "前列支敦斯登後"
+  },
+  {
+    "id": "chinese-t2s-0",
+    "method": "t2s",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "id": "chinese-t2s-1",
+    "method": "t2s",
+    "input": "汉字简繁转换 龙门规则 第一章",
+    "expected": "汉字简繁转换 龙门规则 第一章"
+  },
+  {
+    "id": "chinese-t2s-2",
+    "method": "t2s",
+    "input": "漢字簡繁轉換 龍門規則 第一章",
+    "expected": "汉字简繁转换 龙门規則 第一章"
+  },
+  {
+    "id": "chinese-t2s-3",
+    "method": "t2s",
+    "input": "头发发展 发型发条 一只 干杯 干乾",
+    "expected": "头发发展 发型发条 一只 干杯 干乾"
+  },
+  {
+    "id": "chinese-t2s-4",
+    "method": "t2s",
+    "input": "頭髮發展 發型發條 一隻 乾杯 干乾",
+    "expected": "头发发展 发型发条 一只 干杯 干乾"
+  },
+  {
+    "id": "chinese-t2s-5",
+    "method": "t2s",
+    "input": "软件鼠标内存网络 程序后台数据库",
+    "expected": "软件鼠标内存网络 程序后台数据库"
+  },
+  {
+    "id": "chinese-t2s-6",
+    "method": "t2s",
+    "input": "軟體滑鼠記憶體網路 程式後臺資料庫",
+    "expected": "软件鼠标内存网络 程序后台数据库"
+  },
+  {
+    "id": "chinese-t2s-7",
+    "method": "t2s",
+    "input": "槃盘槃槃盤槃",
+    "expected": "槃盘槃槃盘槃"
+  },
+  {
+    "id": "chinese-t2s-8",
+    "method": "t2s",
+    "input": "新力新喻神祕索尼周杰倫",
+    "expected": "新力新喻神秘索尼周杰倫"
+  },
+  {
+    "id": "chinese-t2s-9",
+    "method": "t2s",
+    "input": "列印機列印解碼快取槃",
+    "expected": "列印机列印解碼快取槃"
+  },
+  {
+    "id": "chinese-t2s-10",
+    "method": "t2s",
+    "input": "𪨊㞞𫝈㑮𡝠㜷",
+    "expected": "𪨊𪨊𫝈𫝈𡝠𡝠"
+  },
+  {
+    "id": "chinese-t2s-11",
+    "method": "t2s",
+    "input": "😀 é é BOM﻿ \n \r\t\u0000",
+    "expected": "😀 é é BOM﻿ \n \r\t\u0000"
+  },
+  {
+    "id": "chinese-t2s-12",
+    "method": "t2s",
+    "input": "a=b==c",
+    "expected": "a=b==c"
+  },
+  {
+    "id": "chinese-t2s-13",
+    "method": "t2s",
+    "input": "0多隻0隻1隻2隻一隻",
+    "expected": "0多只0只1只2只一只"
+  },
+  {
+    "id": "chinese-t2s-14",
+    "method": "t2s",
+    "input": "特征特徵征徴 后後后土皇后",
+    "expected": "特征特征征徴 后后后土皇后"
+  },
+  {
+    "id": "chinese-t2s-15",
+    "method": "t2s",
+    "input": "不知道什么都不知道那个人那个人们",
+    "expected": "不知道什么都不知道那个人那个人们"
+  },
+  {
+    "id": "chinese-t2s-16",
+    "method": "t2s",
+    "input": "這個人不知道什麼都不知道那個人那個人們",
+    "expected": "这个人不知道什么都不知道那个人那个人们"
+  },
+  {
+    "id": "chinese-t2s-17",
+    "method": "t2s",
+    "input": "槃",
+    "expected": "槃"
+  },
+  {
+    "id": "chinese-t2s-18",
+    "method": "t2s",
+    "input": "划槳",
+    "expected": "划槳"
+  },
+  {
+    "id": "chinese-t2s-19",
+    "method": "t2s",
+    "input": "列根",
+    "expected": "列根"
+  },
+  {
+    "id": "chinese-t2s-20",
+    "method": "t2s",
+    "input": "雪梨",
+    "expected": "雪梨"
+  },
+  {
+    "id": "chinese-t2s-21",
+    "method": "t2s",
+    "input": "雪糕",
+    "expected": "雪糕"
+  },
+  {
+    "id": "chinese-t2s-22",
+    "method": "t2s",
+    "input": "多士",
+    "expected": "多士"
+  },
+  {
+    "id": "chinese-t2s-23",
+    "method": "t2s",
+    "input": "起司",
+    "expected": "起司"
+  },
+  {
+    "id": "chinese-t2s-24",
+    "method": "t2s",
+    "input": "芝士",
+    "expected": "芝士"
+  },
+  {
+    "id": "chinese-t2s-25",
+    "method": "t2s",
+    "input": "沙芬",
+    "expected": "沙芬"
+  },
+  {
+    "id": "chinese-t2s-26",
+    "method": "t2s",
+    "input": "母音",
+    "expected": "母音"
+  },
+  {
+    "id": "chinese-t2s-27",
+    "method": "t2s",
+    "input": "华乐",
+    "expected": "华乐"
+  },
+  {
+    "id": "chinese-t2s-28",
+    "method": "t2s",
+    "input": "民乐",
+    "expected": "民乐"
+  },
+  {
+    "id": "chinese-t2s-29",
+    "method": "t2s",
+    "input": "晶元",
+    "expected": "晶元"
+  },
+  {
+    "id": "chinese-t2s-30",
+    "method": "t2s",
+    "input": "晶片",
+    "expected": "晶片"
+  },
+  {
+    "id": "chinese-t2s-31",
+    "method": "t2s",
+    "input": "映像",
+    "expected": "映像"
+  },
+  {
+    "id": "chinese-t2s-32",
+    "method": "t2s",
+    "input": "明覆",
+    "expected": "明覆"
+  },
+  {
+    "id": "chinese-t2s-33",
+    "method": "t2s",
+    "input": "明瞭",
+    "expected": "明瞭"
+  },
+  {
+    "id": "chinese-t2s-34",
+    "method": "t2s",
+    "input": "新力",
+    "expected": "新力"
+  },
+  {
+    "id": "chinese-t2s-35",
+    "method": "t2s",
+    "input": "新喻",
+    "expected": "新喻"
+  },
+  {
+    "id": "chinese-t2s-36",
+    "method": "t2s",
+    "input": "零錢",
+    "expected": "零錢"
+  },
+  {
+    "id": "chinese-t2s-37",
+    "method": "t2s",
+    "input": "零钱",
+    "expected": "零钱"
+  },
+  {
+    "id": "chinese-t2s-38",
+    "method": "t2s",
+    "input": "離線",
+    "expected": "離線"
+  },
+  {
+    "id": "chinese-t2s-39",
+    "method": "t2s",
+    "input": "碟片",
+    "expected": "碟片"
+  },
+  {
+    "id": "chinese-t2s-40",
+    "method": "t2s",
+    "input": "模組",
+    "expected": "模組"
+  },
+  {
+    "id": "chinese-t2s-41",
+    "method": "t2s",
+    "input": "桌球",
+    "expected": "桌球"
+  },
+  {
+    "id": "chinese-t2s-42",
+    "method": "t2s",
+    "input": "案頭",
+    "expected": "案頭"
+  },
+  {
+    "id": "chinese-t2s-43",
+    "method": "t2s",
+    "input": "機車",
+    "expected": "機車"
+  },
+  {
+    "id": "chinese-t2s-44",
+    "method": "t2s",
+    "input": "電漿",
+    "expected": "電漿"
+  },
+  {
+    "id": "chinese-t2s-45",
+    "method": "t2s",
+    "input": "鳳梨",
+    "expected": "鳳梨"
+  },
+  {
+    "id": "chinese-t2s-46",
+    "method": "t2s",
+    "input": "魔戒",
+    "expected": "魔戒"
+  },
+  {
+    "id": "chinese-t2s-47",
+    "method": "t2s",
+    "input": "載入",
+    "expected": "載入"
+  },
+  {
+    "id": "chinese-t2s-48",
+    "method": "t2s",
+    "input": "菲林",
+    "expected": "菲林"
+  },
+  {
+    "id": "chinese-t2s-49",
+    "method": "t2s",
+    "input": "整合",
+    "expected": "整合"
+  },
+  {
+    "id": "chinese-t2s-50",
+    "method": "t2s",
+    "input": "變數",
+    "expected": "變數"
+  },
+  {
+    "id": "chinese-t2s-51",
+    "method": "t2s",
+    "input": "解碼",
+    "expected": "解碼"
+  },
+  {
+    "id": "chinese-t2s-52",
+    "method": "t2s",
+    "input": "散钱",
+    "expected": "散钱"
+  },
+  {
+    "id": "chinese-t2s-53",
+    "method": "t2s",
+    "input": "插水",
+    "expected": "插水"
+  },
+  {
+    "id": "chinese-t2s-54",
+    "method": "t2s",
+    "input": "房屋",
+    "expected": "房屋"
+  },
+  {
+    "id": "chinese-t2s-55",
+    "method": "t2s",
+    "input": "房价",
+    "expected": "房价"
+  },
+  {
+    "id": "chinese-t2s-56",
+    "method": "t2s",
+    "input": "快取",
+    "expected": "快取"
+  },
+  {
+    "id": "chinese-t2s-57",
+    "method": "t2s",
+    "input": "德士",
+    "expected": "德士"
+  },
+  {
+    "id": "chinese-t2s-58",
+    "method": "t2s",
+    "input": "建立",
+    "expected": "建立"
+  },
+  {
+    "id": "chinese-t2s-59",
+    "method": "t2s",
+    "input": "常式",
+    "expected": "常式"
+  },
+  {
+    "id": "chinese-t2s-60",
+    "method": "t2s",
+    "input": "席丹",
+    "expected": "席丹"
+  },
+  {
+    "id": "chinese-t2s-61",
+    "method": "t2s",
+    "input": "布殊",
+    "expected": "布殊"
+  },
+  {
+    "id": "chinese-t2s-62",
+    "method": "t2s",
+    "input": "布希",
+    "expected": "布希"
+  },
+  {
+    "id": "chinese-t2s-63",
+    "method": "t2s",
+    "input": "巴哈",
+    "expected": "巴哈"
+  },
+  {
+    "id": "chinese-t2s-64",
+    "method": "t2s",
+    "input": "巨集",
+    "expected": "巨集"
+  },
+  {
+    "id": "chinese-t2s-65",
+    "method": "t2s",
+    "input": "夜学",
+    "expected": "夜学"
+  },
+  {
+    "id": "chinese-t2s-66",
+    "method": "t2s",
+    "input": "向量",
+    "expected": "向量"
+  },
+  {
+    "id": "chinese-t2s-67",
+    "method": "t2s",
+    "input": "半形",
+    "expected": "半形"
+  },
+  {
+    "id": "chinese-t2s-68",
+    "method": "t2s",
+    "input": "加彭",
+    "expected": "加彭"
+  },
+  {
+    "id": "chinese-t2s-69",
+    "method": "t2s",
+    "input": "列印",
+    "expected": "列印"
+  },
+  {
+    "id": "chinese-t2s-70",
+    "method": "t2s",
+    "input": "函式",
+    "expected": "函式"
+  },
+  {
+    "id": "chinese-t2s-71",
+    "method": "t2s",
+    "input": "全形",
+    "expected": "全形"
+  },
+  {
+    "id": "chinese-t2s-72",
+    "method": "t2s",
+    "input": "光碟",
+    "expected": "光碟"
+  },
+  {
+    "id": "chinese-t2s-73",
+    "method": "t2s",
+    "input": "介面",
+    "expected": "介面"
+  },
+  {
+    "id": "chinese-t2s-74",
+    "method": "t2s",
+    "input": "乳酪",
+    "expected": "乳酪"
+  },
+  {
+    "id": "chinese-t2s-75",
+    "method": "t2s",
+    "input": "沈船",
+    "expected": "沈船"
+  },
+  {
+    "id": "chinese-t2s-76",
+    "method": "t2s",
+    "input": "永珍",
+    "expected": "永珍"
+  },
+  {
+    "id": "chinese-t2s-77",
+    "method": "t2s",
+    "input": "演化",
+    "expected": "演化"
+  },
+  {
+    "id": "chinese-t2s-78",
+    "method": "t2s",
+    "input": "牛油",
+    "expected": "牛油"
+  },
+  {
+    "id": "chinese-t2s-79",
+    "method": "t2s",
+    "input": "相容",
+    "expected": "相容"
+  },
+  {
+    "id": "chinese-t2s-80",
+    "method": "t2s",
+    "input": "磁碟",
+    "expected": "磁碟"
+  },
+  {
+    "id": "chinese-t2s-81",
+    "method": "t2s",
+    "input": "菲林",
+    "expected": "菲林"
+  },
+  {
+    "id": "chinese-t2s-82",
+    "method": "t2s",
+    "input": "規則",
+    "expected": "規則"
+  },
+  {
+    "id": "chinese-t2s-83",
+    "method": "t2s",
+    "input": "酵素",
+    "expected": "酵素"
+  },
+  {
+    "id": "chinese-t2s-84",
+    "method": "t2s",
+    "input": "雷根",
+    "expected": "雷根"
+  },
+  {
+    "id": "chinese-t2s-85",
+    "method": "t2s",
+    "input": "饭盒",
+    "expected": "饭盒"
+  },
+  {
+    "id": "chinese-t2s-86",
+    "method": "t2s",
+    "input": "路易斯",
+    "expected": "路易斯"
+  },
+  {
+    "id": "chinese-t2s-87",
+    "method": "t2s",
+    "input": "非同步",
+    "expected": "非同步"
+  },
+  {
+    "id": "chinese-t2s-88",
+    "method": "t2s",
+    "input": "出租车",
+    "expected": "出租车"
+  },
+  {
+    "id": "chinese-t2s-89",
+    "method": "t2s",
+    "input": "周杰倫",
+    "expected": "周杰倫"
+  },
+  {
+    "id": "chinese-t2s-90",
+    "method": "t2s",
+    "input": "马铃薯",
+    "expected": "马铃薯"
+  },
+  {
+    "id": "chinese-t2s-91",
+    "method": "t2s",
+    "input": "馬鈴薯",
+    "expected": "馬鈴薯"
+  },
+  {
+    "id": "chinese-t2s-92",
+    "method": "t2s",
+    "input": "機械人",
+    "expected": "機械人"
+  },
+  {
+    "id": "chinese-t2s-93",
+    "method": "t2s",
+    "input": "電單車",
+    "expected": "電單車"
+  },
+  {
+    "id": "chinese-t2s-94",
+    "method": "t2s",
+    "input": "電扶梯",
+    "expected": "電扶梯"
+  },
+  {
+    "id": "chinese-t2s-95",
+    "method": "t2s",
+    "input": "音效卡",
+    "expected": "音效卡"
+  },
+  {
+    "id": "chinese-t2s-96",
+    "method": "t2s",
+    "input": "飆車族",
+    "expected": "飆車族"
+  },
+  {
+    "id": "chinese-t2s-97",
+    "method": "t2s",
+    "input": "點陣圖",
+    "expected": "點陣圖"
+  },
+  {
+    "id": "chinese-t2s-98",
+    "method": "t2s",
+    "input": "個入球",
+    "expected": "個入球"
+  },
+  {
+    "id": "chinese-t2s-99",
+    "method": "t2s",
+    "input": "顆進球",
+    "expected": "顆進球"
+  },
+  {
+    "id": "chinese-t2s-100",
+    "method": "t2s",
+    "input": "沃尓沃",
+    "expected": "沃尓沃"
+  },
+  {
+    "id": "chinese-t2s-101",
+    "method": "t2s",
+    "input": "晶片集",
+    "expected": "晶片集"
+  },
+  {
+    "id": "chinese-t2s-102",
+    "method": "t2s",
+    "input": "斯瓦巴",
+    "expected": "斯瓦巴"
+  },
+  {
+    "id": "chinese-t2s-103",
+    "method": "t2s",
+    "input": "斜角巷",
+    "expected": "斜角巷"
+  },
+  {
+    "id": "chinese-t2s-104",
+    "method": "t2s",
+    "input": "战列舰",
+    "expected": "战列舰"
+  },
+  {
+    "id": "chinese-t2s-105",
+    "method": "t2s",
+    "input": "快速面",
+    "expected": "快速面"
+  },
+  {
+    "id": "chinese-t2s-106",
+    "method": "t2s",
+    "input": "希特拉",
+    "expected": "希特拉"
+  },
+  {
+    "id": "chinese-t2s-107",
+    "method": "t2s",
+    "input": "太空梭",
+    "expected": "太空梭"
+  },
+  {
+    "id": "chinese-t2s-108",
+    "method": "t2s",
+    "input": "吐瓦魯",
+    "expected": "吐瓦魯"
+  },
+  {
+    "id": "chinese-t2s-109",
+    "method": "t2s",
+    "input": "吉布堤",
+    "expected": "吉布堤"
+  },
+  {
+    "id": "chinese-t2s-110",
+    "method": "t2s",
+    "input": "吉布地",
+    "expected": "吉布地"
+  },
+  {
+    "id": "chinese-t2s-111",
+    "method": "t2s",
+    "input": "史太林",
+    "expected": "史太林"
+  },
+  {
+    "id": "chinese-t2s-112",
+    "method": "t2s",
+    "input": "南冰洋",
+    "expected": "南冰洋"
+  },
+  {
+    "id": "chinese-t2s-113",
+    "method": "t2s",
+    "input": "区域网",
+    "expected": "区域网"
+  },
+  {
+    "id": "chinese-t2s-114",
+    "method": "t2s",
+    "input": "波札那",
+    "expected": "波札那"
+  },
+  {
+    "id": "chinese-t2s-115",
+    "method": "t2s",
+    "input": "解析度",
+    "expected": "解析度"
+  },
+  {
+    "id": "chinese-t2s-116",
+    "method": "t2s",
+    "input": "酷洛米",
+    "expected": "酷洛米"
+  },
+  {
+    "id": "chinese-t2s-117",
+    "method": "t2s",
+    "input": "金夏沙",
+    "expected": "金夏沙"
+  },
+  {
+    "id": "chinese-t2s-118",
+    "method": "t2s",
+    "input": "魔獸紀元",
+    "expected": "魔獸紀元"
+  },
+  {
+    "id": "chinese-t2s-119",
+    "method": "t2s",
+    "input": "高空彈跳",
+    "expected": "高空彈跳"
+  },
+  {
+    "id": "chinese-t2s-120",
+    "method": "t2s",
+    "input": "铁达尼号",
+    "expected": "铁达尼号"
+  },
+  {
+    "id": "chinese-t2s-121",
+    "method": "t2s",
+    "input": "太空战士",
+    "expected": "太空战士"
+  },
+  {
+    "id": "chinese-t2s-122",
+    "method": "t2s",
+    "input": "埃及妖后",
+    "expected": "埃及妖后"
+  },
+  {
+    "id": "chinese-t2s-123",
+    "method": "t2s",
+    "input": "吉里巴斯",
+    "expected": "吉里巴斯"
+  },
+  {
+    "id": "chinese-t2s-124",
+    "method": "t2s",
+    "input": "附加元件",
+    "expected": "附加元件"
+  },
+  {
+    "id": "chinese-t2s-125",
+    "method": "t2s",
+    "input": "魔鬼終結者",
+    "expected": "魔鬼終結者"
+  },
+  {
+    "id": "chinese-t2s-126",
+    "method": "t2s",
+    "input": "純文字檔案",
+    "expected": "純文字檔案"
+  },
+  {
+    "id": "chinese-t2s-127",
+    "method": "t2s",
+    "input": "奇幻魔法Melody",
+    "expected": "奇幻魔法Melody"
+  },
+  {
+    "id": "chinese-t2s-128",
+    "method": "t2s",
+    "input": "列支敦斯登",
+    "expected": "列支敦斯登"
+  },
+  {
+    "id": "chinese-t2s-129",
+    "method": "t2s",
+    "input": "前槃后",
+    "expected": "前槃后"
+  },
+  {
+    "id": "chinese-t2s-130",
+    "method": "t2s",
+    "input": "前划槳后",
+    "expected": "前划槳后"
+  },
+  {
+    "id": "chinese-t2s-131",
+    "method": "t2s",
+    "input": "前列根后",
+    "expected": "前列根后"
+  },
+  {
+    "id": "chinese-t2s-132",
+    "method": "t2s",
+    "input": "前雪梨后",
+    "expected": "前雪梨后"
+  },
+  {
+    "id": "chinese-t2s-133",
+    "method": "t2s",
+    "input": "前雪糕后",
+    "expected": "前雪糕后"
+  },
+  {
+    "id": "chinese-t2s-134",
+    "method": "t2s",
+    "input": "前多士后",
+    "expected": "前多士后"
+  },
+  {
+    "id": "chinese-t2s-135",
+    "method": "t2s",
+    "input": "前起司后",
+    "expected": "前起司后"
+  },
+  {
+    "id": "chinese-t2s-136",
+    "method": "t2s",
+    "input": "前芝士后",
+    "expected": "前芝士后"
+  },
+  {
+    "id": "chinese-t2s-137",
+    "method": "t2s",
+    "input": "前沙芬后",
+    "expected": "前沙芬后"
+  },
+  {
+    "id": "chinese-t2s-138",
+    "method": "t2s",
+    "input": "前母音后",
+    "expected": "前母音后"
+  },
+  {
+    "id": "chinese-t2s-139",
+    "method": "t2s",
+    "input": "前华乐后",
+    "expected": "前华乐后"
+  },
+  {
+    "id": "chinese-t2s-140",
+    "method": "t2s",
+    "input": "前民乐后",
+    "expected": "前民乐后"
+  },
+  {
+    "id": "chinese-t2s-141",
+    "method": "t2s",
+    "input": "前晶元后",
+    "expected": "前晶元后"
+  },
+  {
+    "id": "chinese-t2s-142",
+    "method": "t2s",
+    "input": "前晶片后",
+    "expected": "前晶片后"
+  },
+  {
+    "id": "chinese-t2s-143",
+    "method": "t2s",
+    "input": "前映像后",
+    "expected": "前映像后"
+  },
+  {
+    "id": "chinese-t2s-144",
+    "method": "t2s",
+    "input": "前明覆后",
+    "expected": "前明覆后"
+  },
+  {
+    "id": "chinese-t2s-145",
+    "method": "t2s",
+    "input": "前明瞭后",
+    "expected": "前明瞭后"
+  },
+  {
+    "id": "chinese-t2s-146",
+    "method": "t2s",
+    "input": "前新力后",
+    "expected": "前新力后"
+  },
+  {
+    "id": "chinese-t2s-147",
+    "method": "t2s",
+    "input": "前新喻后",
+    "expected": "前新喻后"
+  },
+  {
+    "id": "chinese-t2s-148",
+    "method": "t2s",
+    "input": "前零錢后",
+    "expected": "前零錢后"
+  },
+  {
+    "id": "chinese-t2s-149",
+    "method": "t2s",
+    "input": "前零钱后",
+    "expected": "前零钱后"
+  },
+  {
+    "id": "chinese-t2s-150",
+    "method": "t2s",
+    "input": "前離線后",
+    "expected": "前離線后"
+  },
+  {
+    "id": "chinese-t2s-151",
+    "method": "t2s",
+    "input": "前碟片后",
+    "expected": "前碟片后"
+  },
+  {
+    "id": "chinese-t2s-152",
+    "method": "t2s",
+    "input": "前模組后",
+    "expected": "前模組后"
+  },
+  {
+    "id": "chinese-t2s-153",
+    "method": "t2s",
+    "input": "前桌球后",
+    "expected": "前桌球后"
+  },
+  {
+    "id": "chinese-t2s-154",
+    "method": "t2s",
+    "input": "前案頭后",
+    "expected": "前案頭后"
+  },
+  {
+    "id": "chinese-t2s-155",
+    "method": "t2s",
+    "input": "前機車后",
+    "expected": "前機車后"
+  },
+  {
+    "id": "chinese-t2s-156",
+    "method": "t2s",
+    "input": "前電漿后",
+    "expected": "前電漿后"
+  },
+  {
+    "id": "chinese-t2s-157",
+    "method": "t2s",
+    "input": "前鳳梨后",
+    "expected": "前鳳梨后"
+  },
+  {
+    "id": "chinese-t2s-158",
+    "method": "t2s",
+    "input": "前魔戒后",
+    "expected": "前魔戒后"
+  },
+  {
+    "id": "chinese-t2s-159",
+    "method": "t2s",
+    "input": "前載入后",
+    "expected": "前載入后"
+  },
+  {
+    "id": "chinese-t2s-160",
+    "method": "t2s",
+    "input": "前菲林后",
+    "expected": "前菲林后"
+  },
+  {
+    "id": "chinese-t2s-161",
+    "method": "t2s",
+    "input": "前整合后",
+    "expected": "前整合后"
+  },
+  {
+    "id": "chinese-t2s-162",
+    "method": "t2s",
+    "input": "前變數后",
+    "expected": "前變數后"
+  },
+  {
+    "id": "chinese-t2s-163",
+    "method": "t2s",
+    "input": "前解碼后",
+    "expected": "前解碼后"
+  },
+  {
+    "id": "chinese-t2s-164",
+    "method": "t2s",
+    "input": "前散钱后",
+    "expected": "前散钱后"
+  },
+  {
+    "id": "chinese-t2s-165",
+    "method": "t2s",
+    "input": "前插水后",
+    "expected": "前插水后"
+  },
+  {
+    "id": "chinese-t2s-166",
+    "method": "t2s",
+    "input": "前房屋后",
+    "expected": "前房屋后"
+  },
+  {
+    "id": "chinese-t2s-167",
+    "method": "t2s",
+    "input": "前房价后",
+    "expected": "前房价后"
+  },
+  {
+    "id": "chinese-t2s-168",
+    "method": "t2s",
+    "input": "前快取后",
+    "expected": "前快取后"
+  },
+  {
+    "id": "chinese-t2s-169",
+    "method": "t2s",
+    "input": "前德士后",
+    "expected": "前德士后"
+  },
+  {
+    "id": "chinese-t2s-170",
+    "method": "t2s",
+    "input": "前建立后",
+    "expected": "前建立后"
+  },
+  {
+    "id": "chinese-t2s-171",
+    "method": "t2s",
+    "input": "前常式后",
+    "expected": "前常式后"
+  },
+  {
+    "id": "chinese-t2s-172",
+    "method": "t2s",
+    "input": "前席丹后",
+    "expected": "前席丹后"
+  },
+  {
+    "id": "chinese-t2s-173",
+    "method": "t2s",
+    "input": "前布殊后",
+    "expected": "前布殊后"
+  },
+  {
+    "id": "chinese-t2s-174",
+    "method": "t2s",
+    "input": "前布希后",
+    "expected": "前布希后"
+  },
+  {
+    "id": "chinese-t2s-175",
+    "method": "t2s",
+    "input": "前巴哈后",
+    "expected": "前巴哈后"
+  },
+  {
+    "id": "chinese-t2s-176",
+    "method": "t2s",
+    "input": "前巨集后",
+    "expected": "前巨集后"
+  },
+  {
+    "id": "chinese-t2s-177",
+    "method": "t2s",
+    "input": "前夜学后",
+    "expected": "前夜学后"
+  },
+  {
+    "id": "chinese-t2s-178",
+    "method": "t2s",
+    "input": "前向量后",
+    "expected": "前向量后"
+  },
+  {
+    "id": "chinese-t2s-179",
+    "method": "t2s",
+    "input": "前半形后",
+    "expected": "前半形后"
+  },
+  {
+    "id": "chinese-t2s-180",
+    "method": "t2s",
+    "input": "前加彭后",
+    "expected": "前加彭后"
+  },
+  {
+    "id": "chinese-t2s-181",
+    "method": "t2s",
+    "input": "前列印后",
+    "expected": "前列印后"
+  },
+  {
+    "id": "chinese-t2s-182",
+    "method": "t2s",
+    "input": "前函式后",
+    "expected": "前函式后"
+  },
+  {
+    "id": "chinese-t2s-183",
+    "method": "t2s",
+    "input": "前全形后",
+    "expected": "前全形后"
+  },
+  {
+    "id": "chinese-t2s-184",
+    "method": "t2s",
+    "input": "前光碟后",
+    "expected": "前光碟后"
+  },
+  {
+    "id": "chinese-t2s-185",
+    "method": "t2s",
+    "input": "前介面后",
+    "expected": "前介面后"
+  },
+  {
+    "id": "chinese-t2s-186",
+    "method": "t2s",
+    "input": "前乳酪后",
+    "expected": "前乳酪后"
+  },
+  {
+    "id": "chinese-t2s-187",
+    "method": "t2s",
+    "input": "前沈船后",
+    "expected": "前沈船后"
+  },
+  {
+    "id": "chinese-t2s-188",
+    "method": "t2s",
+    "input": "前永珍后",
+    "expected": "前永珍后"
+  },
+  {
+    "id": "chinese-t2s-189",
+    "method": "t2s",
+    "input": "前演化后",
+    "expected": "前演化后"
+  },
+  {
+    "id": "chinese-t2s-190",
+    "method": "t2s",
+    "input": "前牛油后",
+    "expected": "前牛油后"
+  },
+  {
+    "id": "chinese-t2s-191",
+    "method": "t2s",
+    "input": "前相容后",
+    "expected": "前相容后"
+  },
+  {
+    "id": "chinese-t2s-192",
+    "method": "t2s",
+    "input": "前磁碟后",
+    "expected": "前磁碟后"
+  },
+  {
+    "id": "chinese-t2s-193",
+    "method": "t2s",
+    "input": "前菲林后",
+    "expected": "前菲林后"
+  },
+  {
+    "id": "chinese-t2s-194",
+    "method": "t2s",
+    "input": "前規則后",
+    "expected": "前規則后"
+  },
+  {
+    "id": "chinese-t2s-195",
+    "method": "t2s",
+    "input": "前酵素后",
+    "expected": "前酵素后"
+  },
+  {
+    "id": "chinese-t2s-196",
+    "method": "t2s",
+    "input": "前雷根后",
+    "expected": "前雷根后"
+  },
+  {
+    "id": "chinese-t2s-197",
+    "method": "t2s",
+    "input": "前饭盒后",
+    "expected": "前饭盒后"
+  },
+  {
+    "id": "chinese-t2s-198",
+    "method": "t2s",
+    "input": "前路易斯后",
+    "expected": "前路易斯后"
+  },
+  {
+    "id": "chinese-t2s-199",
+    "method": "t2s",
+    "input": "前非同步后",
+    "expected": "前非同步后"
+  },
+  {
+    "id": "chinese-t2s-200",
+    "method": "t2s",
+    "input": "前出租车后",
+    "expected": "前出租车后"
+  },
+  {
+    "id": "chinese-t2s-201",
+    "method": "t2s",
+    "input": "前周杰倫后",
+    "expected": "前周杰倫后"
+  },
+  {
+    "id": "chinese-t2s-202",
+    "method": "t2s",
+    "input": "前马铃薯后",
+    "expected": "前马铃薯后"
+  },
+  {
+    "id": "chinese-t2s-203",
+    "method": "t2s",
+    "input": "前馬鈴薯后",
+    "expected": "前馬鈴薯后"
+  },
+  {
+    "id": "chinese-t2s-204",
+    "method": "t2s",
+    "input": "前機械人后",
+    "expected": "前機械人后"
+  },
+  {
+    "id": "chinese-t2s-205",
+    "method": "t2s",
+    "input": "前電單車后",
+    "expected": "前電單車后"
+  },
+  {
+    "id": "chinese-t2s-206",
+    "method": "t2s",
+    "input": "前電扶梯后",
+    "expected": "前電扶梯后"
+  },
+  {
+    "id": "chinese-t2s-207",
+    "method": "t2s",
+    "input": "前音效卡后",
+    "expected": "前音效卡后"
+  },
+  {
+    "id": "chinese-t2s-208",
+    "method": "t2s",
+    "input": "前飆車族后",
+    "expected": "前飆車族后"
+  },
+  {
+    "id": "chinese-t2s-209",
+    "method": "t2s",
+    "input": "前點陣圖后",
+    "expected": "前點陣圖后"
+  },
+  {
+    "id": "chinese-t2s-210",
+    "method": "t2s",
+    "input": "前個入球后",
+    "expected": "前個入球后"
+  },
+  {
+    "id": "chinese-t2s-211",
+    "method": "t2s",
+    "input": "前顆進球后",
+    "expected": "前顆進球后"
+  },
+  {
+    "id": "chinese-t2s-212",
+    "method": "t2s",
+    "input": "前沃尓沃后",
+    "expected": "前沃尓沃后"
+  },
+  {
+    "id": "chinese-t2s-213",
+    "method": "t2s",
+    "input": "前晶片集后",
+    "expected": "前晶片集后"
+  },
+  {
+    "id": "chinese-t2s-214",
+    "method": "t2s",
+    "input": "前斯瓦巴后",
+    "expected": "前斯瓦巴后"
+  },
+  {
+    "id": "chinese-t2s-215",
+    "method": "t2s",
+    "input": "前斜角巷后",
+    "expected": "前斜角巷后"
+  },
+  {
+    "id": "chinese-t2s-216",
+    "method": "t2s",
+    "input": "前战列舰后",
+    "expected": "前战列舰后"
+  },
+  {
+    "id": "chinese-t2s-217",
+    "method": "t2s",
+    "input": "前快速面后",
+    "expected": "前快速面后"
+  },
+  {
+    "id": "chinese-t2s-218",
+    "method": "t2s",
+    "input": "前希特拉后",
+    "expected": "前希特拉后"
+  },
+  {
+    "id": "chinese-t2s-219",
+    "method": "t2s",
+    "input": "前太空梭后",
+    "expected": "前太空梭后"
+  },
+  {
+    "id": "chinese-t2s-220",
+    "method": "t2s",
+    "input": "前吐瓦魯后",
+    "expected": "前吐瓦魯后"
+  },
+  {
+    "id": "chinese-t2s-221",
+    "method": "t2s",
+    "input": "前吉布堤后",
+    "expected": "前吉布堤后"
+  },
+  {
+    "id": "chinese-t2s-222",
+    "method": "t2s",
+    "input": "前吉布地后",
+    "expected": "前吉布地后"
+  },
+  {
+    "id": "chinese-t2s-223",
+    "method": "t2s",
+    "input": "前史太林后",
+    "expected": "前史太林后"
+  },
+  {
+    "id": "chinese-t2s-224",
+    "method": "t2s",
+    "input": "前南冰洋后",
+    "expected": "前南冰洋后"
+  },
+  {
+    "id": "chinese-t2s-225",
+    "method": "t2s",
+    "input": "前区域网后",
+    "expected": "前区域网后"
+  },
+  {
+    "id": "chinese-t2s-226",
+    "method": "t2s",
+    "input": "前波札那后",
+    "expected": "前波札那后"
+  },
+  {
+    "id": "chinese-t2s-227",
+    "method": "t2s",
+    "input": "前解析度后",
+    "expected": "前解析度后"
+  },
+  {
+    "id": "chinese-t2s-228",
+    "method": "t2s",
+    "input": "前酷洛米后",
+    "expected": "前酷洛米后"
+  },
+  {
+    "id": "chinese-t2s-229",
+    "method": "t2s",
+    "input": "前金夏沙后",
+    "expected": "前金夏沙后"
+  },
+  {
+    "id": "chinese-t2s-230",
+    "method": "t2s",
+    "input": "前魔獸紀元后",
+    "expected": "前魔獸紀元后"
+  },
+  {
+    "id": "chinese-t2s-231",
+    "method": "t2s",
+    "input": "前高空彈跳后",
+    "expected": "前高空彈跳后"
+  },
+  {
+    "id": "chinese-t2s-232",
+    "method": "t2s",
+    "input": "前铁达尼号后",
+    "expected": "前铁达尼号后"
+  },
+  {
+    "id": "chinese-t2s-233",
+    "method": "t2s",
+    "input": "前太空战士后",
+    "expected": "前太空战士后"
+  },
+  {
+    "id": "chinese-t2s-234",
+    "method": "t2s",
+    "input": "前埃及妖后后",
+    "expected": "前埃及妖后后"
+  },
+  {
+    "id": "chinese-t2s-235",
+    "method": "t2s",
+    "input": "前吉里巴斯后",
+    "expected": "前吉里巴斯后"
+  },
+  {
+    "id": "chinese-t2s-236",
+    "method": "t2s",
+    "input": "前附加元件后",
+    "expected": "前附加元件后"
+  },
+  {
+    "id": "chinese-t2s-237",
+    "method": "t2s",
+    "input": "前魔鬼終結者后",
+    "expected": "前魔鬼終結者后"
+  },
+  {
+    "id": "chinese-t2s-238",
+    "method": "t2s",
+    "input": "前純文字檔案后",
+    "expected": "前純文字檔案后"
+  },
+  {
+    "id": "chinese-t2s-239",
+    "method": "t2s",
+    "input": "前奇幻魔法Melody后",
+    "expected": "前奇幻魔法Melody后"
+  },
+  {
+    "id": "chinese-t2s-240",
+    "method": "t2s",
+    "input": "前列支敦斯登后",
+    "expected": "前列支敦斯登后"
+  }
+]

@@ -1,0 +1,180 @@
+[
+  {
+    "id": "chinese-rhino-0",
+    "code": "java.s2t(null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "chinese-rhino-1",
+    "code": "java.s2t(undefined)",
+    "expected": {
+      "accepted": true,
+      "value": "undefined"
+    }
+  },
+  {
+    "id": "chinese-rhino-2",
+    "code": "java.s2t(12)",
+    "expected": {
+      "accepted": true,
+      "value": "12"
+    }
+  },
+  {
+    "id": "chinese-rhino-3",
+    "code": "java.s2t(true)",
+    "expected": {
+      "accepted": true,
+      "value": "true"
+    }
+  },
+  {
+    "id": "chinese-rhino-4",
+    "code": "java.s2t([])",
+    "expected": {
+      "accepted": true,
+      "value": ""
+    }
+  },
+  {
+    "id": "chinese-rhino-5",
+    "code": "java.s2t([\"龍門规则\"])",
+    "expected": {
+      "accepted": true,
+      "value": "龍門規則"
+    }
+  },
+  {
+    "id": "chinese-rhino-6",
+    "code": "java.s2t({})",
+    "expected": {
+      "accepted": true,
+      "value": "[object Object]"
+    }
+  },
+  {
+    "id": "chinese-rhino-7",
+    "code": "java.s2t()",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "chinese-rhino-8",
+    "code": "java.s2t(\"甲\",\"乙\")",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "chinese-rhino-9",
+    "code": "[typeof java.s2t(\"龍门\"),java.s2t(\"龍门\").length(),\"\"+java.s2t(\"龍门\").concat(\"!\")]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        2,
+        "龍門!"
+      ]
+    }
+  },
+  {
+    "id": "chinese-rhino-10",
+    "code": "java.s2t(new Packages.java.lang.String(\"龍門规则\"))",
+    "expected": {
+      "accepted": true,
+      "value": "龍門規則"
+    }
+  },
+  {
+    "id": "chinese-rhino-11",
+    "code": "java.t2s(null)",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "chinese-rhino-12",
+    "code": "java.t2s(undefined)",
+    "expected": {
+      "accepted": true,
+      "value": "undefined"
+    }
+  },
+  {
+    "id": "chinese-rhino-13",
+    "code": "java.t2s(12)",
+    "expected": {
+      "accepted": true,
+      "value": "12"
+    }
+  },
+  {
+    "id": "chinese-rhino-14",
+    "code": "java.t2s(true)",
+    "expected": {
+      "accepted": true,
+      "value": "true"
+    }
+  },
+  {
+    "id": "chinese-rhino-15",
+    "code": "java.t2s([])",
+    "expected": {
+      "accepted": true,
+      "value": ""
+    }
+  },
+  {
+    "id": "chinese-rhino-16",
+    "code": "java.t2s([\"龍門规则\"])",
+    "expected": {
+      "accepted": true,
+      "value": "龙门规则"
+    }
+  },
+  {
+    "id": "chinese-rhino-17",
+    "code": "java.t2s({})",
+    "expected": {
+      "accepted": true,
+      "value": "[object Object]"
+    }
+  },
+  {
+    "id": "chinese-rhino-18",
+    "code": "java.t2s()",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "chinese-rhino-19",
+    "code": "java.t2s(\"甲\",\"乙\")",
+    "expected": {
+      "accepted": false
+    }
+  },
+  {
+    "id": "chinese-rhino-20",
+    "code": "[typeof java.t2s(\"龍门\"),java.t2s(\"龍门\").length(),\"\"+java.t2s(\"龍门\").concat(\"!\")]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "object",
+        2,
+        "龙门!"
+      ]
+    }
+  },
+  {
+    "id": "chinese-rhino-21",
+    "code": "java.t2s(new Packages.java.lang.String(\"龍門规则\"))",
+    "expected": {
+      "accepted": true,
+      "value": "龙门规则"
+    }
+  }
+]

@@ -18,6 +18,8 @@ xcrun --sdk iphoneos swiftc -sdk "$sdk" -target arm64-apple-ios16.0 \
     -Xlinker -rpath -Xlinker @executable_path/Frameworks -o "$app/Yuedu"
 cp App/Info.plist "$app/Info.plist"
 cp Vendor/SwiftSoup/LICENSE "$app/SwiftSoup-LICENSE.txt"
+mkdir -p "$app/ChineseTransfer"
+cp Vendor/ChineseTransfer/{s2t.txt,t2s.txt,LICENSE,NOTICE.md} "$app/ChineseTransfer/"
 plutil -lint "$app/Info.plist"
 # No signing identity or account is used. This package needs signing before installation.
 (cd "$output" && /usr/bin/ditto -c -k --keepParent Payload Yuedu-unsigned.ipa)

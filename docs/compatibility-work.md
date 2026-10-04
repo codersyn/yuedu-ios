@@ -29,7 +29,7 @@ core-21 已接通原生字体、真实二进制网络、实际 JSC 与源会话�
 
 core-22 已接通字体 String／Integer 返回对象、包装键和值读取及身份；新增原版 typeof／toString／charAt／valueOf 和参数输出，共 52 项字体 Rhino 与 739 项 Java 类输出（各 1 项仍明确为未实现）。原 String.toString 返回自身而非 JS 字符串、无参 valueOf 无匹配，Integer 对象 valueOf 转交真实静态重载；不暴露虚构的 JS 数值方法。包装字符集的 __charset 探测误触未知属性已稳定重现，改用已登记 Charset 的 WeakMap 查找后原用例通过。章节转换的 94 项 Kotlin／14 项 Rhino 和全部 Java char 数字表通过本机；私有 CI 37169967080 对 79f8423 全步骤通过，包含完整生产对象／目录／两章、失败分类和 iPhone，不标记全部兼容完成。
 
-继续 htmlFormat：固定 HtmlFormatter、NetworkUtils 和 AnalyzeUrl.paramPattern 的原源码；该 JsExtensions 签名只调用无 redirectUrl 的 formatKeepImg，不扩张为浏览器渲染。先执行原格式／图片／选项和空白的自产夹具，保留大小写、原正则的首个匹配与 src／data-src 优先级；网络辅助函数只使用经核验的 null base 分支，非空分支不假定已测。实现必须有文本、输出、匹配和截止时间预算，跨阶段正文及 catch 分类与 iPhone 分别验证。繁简转换固定原 quick-transfer-core 0.2.16 及阅读排除词，不能用系统转换表或字面替换冒充原词典。 本轮 htmlFormat 已完成 77 项 Kotlin／11 项 Rhino 冻结及本机原生／实际 JSC 对照，保留原 null-base 图片地址；有界正则进度中止已验证，完整生产两章／分类和 iPhone 待 CI。
+继续 htmlFormat：固定 HtmlFormatter、NetworkUtils 和 AnalyzeUrl.paramPattern 的原源码；该 JsExtensions 签名只调用无 redirectUrl 的 formatKeepImg，不扩张为浏览器渲染。先执行原格式／图片／选项和空白的自产夹具，保留大小写、原正则的首个匹配与 src／data-src 优先级；网络辅助函数只使用经核验的 null base 分支，非空分支不假定已测。实现必须有文本、输出、匹配和截止时间预算，跨阶段正文及 catch 分类与 iPhone 分别验证。繁简转换固定原 quick-transfer-core 0.2.16 及阅读排除词，不能用系统转换表或字面替换冒充原词典。 本轮 htmlFormat 已完成 77 项 Kotlin／11 项 Rhino 冻结及本机原生／实际 JSC 对照，保留原 null-base 图片地址；有界正则进度中止已验证；私有 CI 37184575445 对 3589a74 已通过完整生产两章／分类、实际 WebKit／阅友与 iPhone。
 
 core-19 完整回归暴露人工／自动网页等待的真实竞态：只依赖 semaphore 相对超时，回调超过期限但早于工作线程恢复调度时仍可被接纳。先将等待门固定为创建时的单调绝对截止时间，在完成和 isActive 检查时核验；保留原 20 ms／80 ms 超时输入，增加同步阻塞宿主后迟到回调，验证只完成一次且不写入 Cookie。旧等待器同一输入本机失败、修复后人工／自动等待通过；私有 CI 37157505279 对 896213b 全步骤通过，继续验证码接口。
 
@@ -140,3 +140,7 @@ core-13 完整回归暴露 JS 侧 byte[] 限制走 __unsupported 后可被 catch
 0.14.0 已接入系统对称／RSA／签名对象、原旧接口、资源 URL 捕获与配置登录 UI／响应检查，以及登录／请求头 Map 方法；详见 crypto-hosts.md、automatic-webview.md、script-state.md。私有 CI 36915509924 对 3b428b0 通过 63 组完整阅读、180 项 Hutool 密码向量与 RSA、178 项 JSONPath 对照、实际 macOS WebKit 回环、真实阅友及 iPhone 构建，无新增编译警告。最终 IPA 已核验。任意 Java 类型／完整对象、Worker 和账号／真机依赖保留具体边界，不能勾选全部兼容完成。
 
 core-23 首次完整 CI 37183575465 的新增未配对章节字符参考用例暴露测试错误类型不一致：独立 JSC 桥抛 ReaderError.unsupported，完整 ScriptRuntime 抛 ScriptError.unsupported。保留原 code／expected，完整检查按生产 ReaderFailure.engine 严格核对，独立检查继续原类型；不弱化错误分类或预算。本机复验通过，HTML 全阅读及 iPhone 待复验。
+
+下一检查点 s2t／t2s：官方原依赖 0.2.16 标签固定 8ec3ef70b10039222602e5ca6412c6cae0beb291，Maven 原 JAR／源码与该提交逐行一致，仅换行编码不同。核验 POM 声明 Apache-2.0；官方最近提交为 2026-03-03，仍有未关闭转换问题，不能改用更新表而偏离阅读。现有 Foundation／系统转换无法复现词语最长匹配、补充平面字符和阅读排除词；计划只复用两份有明确声明的原数据，生产移植有界 UTF-16 字符表／Trie，不引入 JVM 或第三方运行库。新增 Vendor/ChineseTransfer 仅存固定原词典、许可证和来源锁，禁止改写词典；资源复制进入现有本机检查和应用构建脚本，不改 CI 配置。先用原 Kotlin＋实际 JAR／Rhino 冻结词语、最长匹配、排除词和类型输出，以及全部词典键的转换摘要；原生逐项对比，再验证请求头／书名／两章及 catch 分类，资源缺失、超限、未配对字符明确为引擎边界。
+
+core-23 复验私有 CI 37184575445 对 3589a74 全步骤通过，原 HTML 和新增章节字符输入进入完整生产两章／错误分类，实际 WebKit／阅友和 iPhone 构建通过，原数据及预算保持不变。系统 Git 连续 TLS 断连造成一次旧提交运行 37184230117，未当作修正复验；改用已安装 Git 2.54 正常推送并核对精确新提交后才认定通过。繁简原 482／22 和全部 62804 词典键输出及本机资源／JSC 通过，完整生产和设备资源打包待后续 CI。

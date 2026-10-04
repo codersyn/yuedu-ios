@@ -8,7 +8,7 @@ java／source.toNumChapter 使用固定历史 AppPattern.titleNumPattern、Strin
 
 JS 只接受一个参数，null 以外按原 Rhino 的 String 参数转换；返回已登记 Java String 对象，支持已测 length／substring／concat 等方法及原类型比较。目录字段、全目录 formatJs、请求头和正文共用此宿主。参数上限为 2 MiB；调用计入已有每 VM 512 次状态宿主预算。未配对 UTF-16 代理在 JS 层保留明确引擎缺口，不能悄悄替换为 U+FFFD；超限和缺口被 catch 后仍保留失败证据。
 
-94 个 Kotlin 用例、14 个 Rhino 用例和全部 Java char 数字摘要先固定，再由生产原生模块和实际 JSC 比较。私有 CI 37169967080 对 79f8423 通过请求头、目录提取／全目录格式、Java String 正文、身份／两章及失败分类与 iPhone 构建。另补一项原版接受但当前须明确报告引擎缺口的未配对字符读取，使用 fromCharCode 消除测试表达歧义，本机原版及 JSC 已过，新增生产输入待后续 CI。本机入口如下；JDK 对照不代替 Android 数据库和 iOS 27 真机验收。
+94 个 Kotlin 用例、14 个 Rhino 用例和全部 Java char 数字摘要先固定，再由生产原生模块和实际 JSC 比较。私有 CI 37169967080 对 79f8423 通过请求头、目录提取／全目录格式、Java String 正文、身份／两章及失败分类与 iPhone 构建。另补一项原版接受但当前须明确报告引擎缺口的未配对字符读取，使用 fromCharCode 消除测试表达歧义，本机原版及 JSC 已过，新增生产输入已在私有 CI 37184575445 对 3589a74 通过。本机入口如下；JDK 对照不代替 Android 数据库和 iOS 27 真机验收。
 
 ```bash
 bash scripts/check-chapter-number-host.sh

@@ -185,6 +185,7 @@ struct ReaderTests {
         try await fontRules()
         try await chapterNumbers()
         try await htmlFormatting()
+        try await chineseConversion()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()
