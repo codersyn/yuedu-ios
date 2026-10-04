@@ -1,0 +1,34 @@
+{
+  "androidTag": "android-16.0.0_r1",
+  "string": {
+    "tag": "android-16.0.0_r1",
+    "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/String.java?format=TEXT",
+    "file": "String.java",
+    "sha256": "8b9fc5d6afa0037715d0a7bb390427c986accaa46eb9f12549ba81e6ce82af83",
+    "gitBlob": "9d2201384dc7c38f8865b575b6656f522416a6f2"
+  },
+  "icu4j": {
+    "file": "icu4j-76.1.jar",
+    "url": "https://repo.maven.apache.org/maven2/com/ibm/icu/icu4j/76.1/icu4j-76.1.jar",
+    "sha256": "732cdf18121b1642899da1f5e37e52cc7f48e3ec07fa737105d4603976781b33"
+  },
+  "unicode": {
+    "file": "UnicodeData.txt",
+    "url": "https://android.googlesource.com/platform/external/icu/+/refs/tags/android-16.0.0_r1/icu4c/source/data/unidata/UnicodeData.txt?format=TEXT",
+    "sha256": "ff58e5823bd095166564a006e47d111130813dcf8bf234ef79fa51a870edb48f"
+  },
+  "license": {
+    "file": "LICENSE",
+    "url": "https://android.googlesource.com/platform/external/icu/+/refs/tags/android-16.0.0_r1/LICENSE?format=TEXT",
+    "sha256": "ea75d2e79a97f8dfc1e1ca04beedc432a47af4993e0cd659cef062050a57d3f9"
+  },
+  "icuVersion": {
+    "file": "uvernum.h",
+    "url": "https://android.googlesource.com/platform/external/icu/+/refs/tags/android-16.0.0_r1/icu4c/source/common/unicode/uvernum.h?format=TEXT",
+    "sha256": "dd8038453c55bcc1b7a2a7825dd995447363e962abc81171f1f10a142ca9161a"
+  },
+  "bmpDigests": {
+    "upper": "7ac3b7d5470dc637b4869e0afadb980504da652cbd46a38ee8c25c7c545c6ed5",
+    "lower": "7c47b2537ad794a8157bcf3cea22d6b440c96f1485e346413602725f189cfa4d"
+  }
+}

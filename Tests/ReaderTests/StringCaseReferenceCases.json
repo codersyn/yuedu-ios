@@ -1,0 +1,409 @@
+[
+  {
+    "id": "string-case-pair-0",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u0130\"),b=new S(\"i\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-1",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u039f\\u03a3\"),b=new S(\"\\u03bf\\u03c3\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-2",
+    "code": "var S=Packages.java.lang.String,a=new S(\"A\"),b=new S(\"a\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-3",
+    "code": "var S=Packages.java.lang.String,a=new S(\"I\"),b=new S(\"\\u0131\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-4",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u03c3\"),b=new S(\"\\u03c2\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-5",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u00df\"),b=new S(\"\\u1e9e\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-6",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u00df\"),b=new S(\"SS\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      false,
+      false,
+      108,
+      -108,
+      false
+    ]
+  },
+  {
+    "id": "string-case-pair-7",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u017f\"),b=new S(\"s\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-8",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u212a\"),b=new S(\"k\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-9",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u212b\"),b=new S(\"\\u00e5\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-10",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u00b5\"),b=new S(\"\\u039c\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-11",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u01c5\"),b=new S(\"\\u01c6\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-12",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u00e9\"),b=new S(\"e\\u0301\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      false,
+      false,
+      132,
+      -132,
+      false
+    ]
+  },
+  {
+    "id": "string-case-pair-13",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\ud83d\\ude00\"),b=new S(\"\\ud83d\\ude00\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-14",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\ud801\\udc00\"),b=new S(\"\\ud801\\udc28\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ],
+    "androidExpected": [
+      false,
+      false,
+      -40,
+      40,
+      false
+    ]
+  },
+  {
+    "id": "string-case-pair-15",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u1c89\"),b=new S(\"\\u1c8a\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      false,
+      false,
+      -1,
+      1,
+      false
+    ],
+    "androidExpected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-16",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\ua7cb\"),b=new S(\"\\u0264\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      false,
+      false,
+      42343,
+      -42343,
+      false
+    ],
+    "androidExpected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-17",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\"),b=new S(\"\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-18",
+    "code": "var S=Packages.java.lang.String,a=new S(\"abc\"),b=new S(\"ABCD\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      false,
+      false,
+      -1,
+      1,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-19",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\ud800X\"),b=new S(\"\\ud800x\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-pair-20",
+    "code": "var S=Packages.java.lang.String,a=new S(\"\\u4e2d\"),b=new S(\"\\u4e2d\");[a.equalsIgnoreCase(b),a.equalsIgnoreCase(String(b)),a.compareToIgnoreCase(b),b.compareToIgnoreCase(a),a.regionMatches(true,0,b,0,Math.min(a.length(),b.length()))];",
+    "expected": [
+      true,
+      true,
+      0,
+      0,
+      true
+    ]
+  },
+  {
+    "id": "string-case-arguments-0",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.equalsIgnoreCase(null)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-1",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.equalsIgnoreCase(undefined)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-2",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.equalsIgnoreCase(true)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-3",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.equalsIgnoreCase([])}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-4",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.equalsIgnoreCase()}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-5",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.equalsIgnoreCase(\"abc\",1)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-6",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareToIgnoreCase(null)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-7",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareToIgnoreCase(undefined)}catch(e){\"ERROR\"};",
+    "expected": -20
+  },
+  {
+    "id": "string-case-arguments-8",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareToIgnoreCase(true)}catch(e){\"ERROR\"};",
+    "expected": -19
+  },
+  {
+    "id": "string-case-arguments-9",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareToIgnoreCase(new Packages.java.lang.Integer(97))}catch(e){\"ERROR\"};",
+    "expected": 40
+  },
+  {
+    "id": "string-case-arguments-10",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.compareToIgnoreCase()}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-11",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-12",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(true,0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": true
+  },
+  {
+    "id": "string-case-arguments-13",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(false,0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-14",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(0,\"abc\",0,-1)}catch(e){\"ERROR\"};",
+    "expected": true
+  },
+  {
+    "id": "string-case-arguments-15",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(4,\"abc\",4,-2)}catch(e){\"ERROR\"};",
+    "expected": true
+  },
+  {
+    "id": "string-case-arguments-16",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(-1,\"abc\",0,-2)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-17",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(0,null,0,0)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-18",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(0,null,0,-1)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-19",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(true,0,null,0,0)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-20",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(true,0,\"abc\",0,2147483647)}catch(e){\"ERROR\"};",
+    "expected": false
+  },
+  {
+    "id": "string-case-arguments-21",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(false,0,\"abc\",0,-2147483648)}catch(e){\"ERROR\"};",
+    "expected": true
+  },
+  {
+    "id": "string-case-arguments-22",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(true,1.8,\"bc\",0,2.9)}catch(e){\"ERROR\"};",
+    "expected": true
+  },
+  {
+    "id": "string-case-arguments-23",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(1,0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-24",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(0,0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-25",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(null,0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-26",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(undefined,0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-27",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(\"\",0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-28",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(\"false\",0,\"ABC\",0,3)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-29",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(0,\"abc\",0)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  },
+  {
+    "id": "string-case-arguments-30",
+    "code": "var s=new Packages.java.lang.String(\"abc\");try{s.regionMatches(true,0,\"abc\",0,3,1)}catch(e){\"ERROR\"};",
+    "expected": "ERROR"
+  }
+]

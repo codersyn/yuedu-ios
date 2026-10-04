@@ -47,6 +47,8 @@ import JavaScriptCore
             return json.objectForKeyedSubscript("parse")!.call(withArguments: [encoded])?.toObject()
         }
         try JavaTypesChecks.run { try evaluate($0) }
+        try StringCaseChecks.run { try evaluate($0) }
+        print("PASS native/JSC AOSP String comparisons and exhaustive fixed ICU BMP mappings")
         if CommandLine.arguments.count == 2 {
             let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"Tests/ReaderTests/JavaTypesReferenceCases.json"))) as! [[String:Any]]
             let reciprocal = try fixtures.filter { ($0["id"] as! String).hasPrefix("rsa-oaep-") && ($0["id"] as! String).hasSuffix("-parameters-roundtrip") }.map { item -> [String:Any] in

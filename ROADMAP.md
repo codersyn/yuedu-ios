@@ -12,7 +12,7 @@
 
 ## 进行中
 
-- 2026-10-05 01:52：core-28 接通 String codePointAt／Before／Count、offsetByCodePoints 与 UTF-16 compareTo；56 项新增原输出、共 878 项原 Rhino／JDK 与 AOSP 替换参考、实际 JSC 及当前 Mac 生产头／表情前缀书籍地址／负向正文截取／身份两章和 catch 分类通过。其余 Java／Android、完整原依赖与 iPhone／ART／真机继续；core-27 私有构建 37221368684 对 56289c3 仍被账单门禁阻止，未启动任何测试，不发包。
+- 2026-10-05 02:52：core-29 接通固定 Android 的 equalsIgnoreCase／compareToIgnoreCase／regionMatches，修复土耳其字母／Sigma 等误判；52 项原方法和全部 BMP 映射、878 项既有类及当前 Mac 生产头／正文／身份两章与 catch 分类通过。其余 Java／Android、完整原依赖与 iPhone／ART／真机继续；core-28 私有构建 37222559921 对 7713faf 被账单门禁阻止，未启动测试，不发包。
 
 - 2026-10-04 10:25：core-22 的字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter 通过完整生产对象／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。补充原版未配对字符的明确构造交叉检查，本机已过，新增生产输入待后续 CI；继续 HTML 格式化、繁简和 URL 原版对照。
 
@@ -35,6 +35,8 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新已核验设备包为 `build/reader-0.14.0-final/Yuedu-unsigned.ipa`，规则与检测固定样本、实际 macOS WebKit 及已测阅友链路通过云端检查；按最新交付条件仅供内部验证，全部兼容完成前不发送。签名安装和真机未验证。
 
 ## 最近完成
+
+- 2026-10-05 02:52：按固定 AOSP String／ICU 76.1 原输出修正简单大小写比较，接通四／五参数区域比较及未知静态方法边界；52 项输入保留 3 项 Android／桌面差异，全部 65536 个 BMP 的 upper／lower 核对原 ICU。原数据／许可锁定，只编译必要映射；生产动态头、正文、身份两章及普通异常恢复／catch 分类本机通过，完整平台验收未完成。
 
 - 2026-10-05 01:52：新增 56 项原 String 字符边界／UTF-16 比较及参数输出，补齐 codePointAt／Before／Count、offsetByCodePoints 和 compareTo；代理对／未配对字符、空值、负偏移、Java Object 桥重载差异和普通原异常通过原生／实际 JSC。生产表情前缀书籍地址、正文负向截取、请求头、身份两章及 catch 分类本机通过，完整平台验收仍未完成。
 
@@ -74,9 +76,11 @@
 
 - 2026-10-03 18:31：0.14.0-core-7 的签名对象与密钥互操作通过完整生产回归、真实阅友及 iPhone 构建；getSignature／setSignature 为实际共享状态，37 项后续字符集签名对照在下一批验收。其他对象方法／平台和真机未完成，构建产物仅内部保留。
 
-- 2026-10-03 17:52：0.14.0-core-6 的 ECDSA 密钥／签名、非原短方法占位修正、常用 JavaImporter／Packages 类及 Java 超限保留通过完整生产与 iPhone 构建。实际 Java 类签名请求头、两章解密、未知类正文分类、257 项原类输出、54 项签名与 180 项原密码向量保持通过；真实阅友两章抽查通过。仍只代表已测能力，其他 Java／Android 类型、对象方法和真机未完成，产物仅供内部验证。
-
 ## 最近验证
+
+- 2026-10-05 02:52：core-29 的 878 项既有原 Rhino／JDK、52 项 AOSP 原比较方法／真实 Rhino／ICU4J 和全部 BMP 映射、生成表／许可校验通过；实际 JSC／字体／签名独立桥和当前 Mac 生产 21 组目标检查通过，含 88 项 Signature／52 项 Cipher／99 项参数。RSA 沙箱内 -50 经上一版同输入及单独系统调用复现，按工具授权运行后原输入通过，无产品或预期改写。Swift／shell／Python 语法及 diff 通过；Vendor/SwiftSoup 未改，现代完整／WebKit／iPhone／ART／真机仍待验证。
+
+- 2026-10-05 02:52：私有 CI [37222559921](https://github.com/codersyn/yuedu-ios/actions/runs/37222559921) 核对 7713faf，作业 111495693510 无步骤；官方注释为账号付款失败／支出限制，未启动测试或设备构建。保持账单和 CI 配置不变，继续本机兼容，不发 IPA。
 
 - 2026-10-05 01:52：core-28 的 878 项原 Rhino／JDK 和 AOSP 替换参考、实际 JSC 通过；当前 Mac 临时等价依赖副本编译全部生产模块与原测试，19 组目标检查通过，新增字符边界贯穿动态头／实际书籍地址／两章及失败恢复，工作预算不能被 catch 吞掉。只有既有 5 处测试警告，Vendor 未改；全 Swift 语法及 diff 通过。现代全回归／WebKit／iPhone／ART／真机待验证，不发 IPA。
 
@@ -113,7 +117,3 @@
 - 2026-10-04 08:25：core-21 本机生产解析和实际 JSC 字体桥通过 38 个原字体、21 个原 Kotlin 替换、全部缩放文字、23 个原 Rhino 读取／参数转换；2 个公开 Map 动态键／修改尚未接通并保留引擎边界。9 项导入、全部 Swift 语法、Python／shell 与 diff 检查通过，无新增本机警告；生产身份两章、二进制选项／缓存／坏响应／catch 和 iPhone 尚待私有 CI。
 
 - 2026-10-04 07:53：私有 CI [37162656962](https://github.com/codersyn/yuedu-ios/actions/runs/37162656962) 核对 6fffc9c，全步骤通过：9 组导入、9 组回环、75 组生产阅读、实际 WebKit，包含验证码 6 组及既有 328 限流／637 Java 类等原版对照。阅友搜索 5 本、身份一致、779 章、两章 3299／2295 字符；iPhone 类型及新增验证码 UI 构建通过，仅既有 11 处测试警告，未下载 IPA。
-
-- 2026-10-04 07:53：38 个原 QueryTTF 字体、21 个原 Kotlin replaceFont 输出和全部 65536 Float 文字摘要先固定并复验；本机生产有界二进制解析全部一致，覆盖 cmap 0／4／6、长短 loca、相对点／复合轮廓、树根反查、原零索引、补充平面、空白／filter 和坏数据。新增字节／文本上限与索引失败通过；真实脚本／网络和 iPhone 尚未接通和验证。
-
-- 2026-10-04 07:37：私有 CI [37161884755](https://github.com/codersyn/yuedu-ios/actions/runs/37161884755) 核对 73584c5，9 组导入／9 组保存及全部生产阅读通过，包含验证码的 18 项原文本、实际 JSC 原样返回／人等候、身份两章及空输入／取消／catch 分类。随后独立 WebKit 手工编译清单漏掉新增 ReaderVerification 类型，网页与 iPhone 尚未执行；补齐实际生产依赖后继续复验，不能据此标记完整完成。

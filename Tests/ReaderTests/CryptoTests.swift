@@ -302,6 +302,7 @@ extension ReaderTests {
             do { return try ScriptRuntime.evaluate($0) }
             catch ScriptRuntime.ScriptError.unsupported(let detail) { throw ReaderError.unsupported(detail) }
         }
+        try StringCaseChecks.run { try ScriptRuntime.evaluate($0) }
         do {
             _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")
             throw NSError(domain: "Java library swallowed native budget", code: 1)

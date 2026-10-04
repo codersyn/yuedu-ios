@@ -11,7 +11,7 @@
 |类／接口|行为|
 |---|---|
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
-|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／subSequence／concat、charAt 原 Java char 数值、codePointAt／Before／Count／offsetByCodePoints、UTF-16 compareTo、indexOf／lastIndexOf 字符及字符串、trim／hashCode、字符及字面量序列 replace；未知对象方法明确报告边界，不是完整 Java String 类型|
+|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／subSequence／concat、charAt 原 Java char 数值、codePointAt／Before／Count／offsetByCodePoints、UTF-16 compareTo、equalsIgnoreCase／compareToIgnoreCase／regionMatches、indexOf／lastIndexOf 字符及字符串、trim／hashCode、字符及字面量序列 replace；未知对象／静态方法明确报告边界，不是完整 Java String 类型|
 |java.lang.Integer|int／String 构造、valueOf 的小整数缓存、parseInt／decode、基本进制转换、数值读取／hash／equals／compareTo、常量和已测位运算；保持对象类型及 Integer 与普通 JS Double 的区别；反射、系统属性、无符号／CharSequence 重载仍报告边界|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
 |javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体和 RSA PKCS1／NoPadding／OAEP，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；OAEP 六种已有摘要、独立 MGF1／标签；ByteBuffer、Provider、其余摘要与其他算法仍明确报缺口|
@@ -49,7 +49,7 @@ OAEP 的参数编码／默认值按固定 JDK 源码和 [OAEPParameterSpec](http
 
 `Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 878 项自产脚本和真实参考输出，包括 83 项 String 方法、UTF-16 索引、空／异常／小数转换、引用身份及生产请求／正文脚本，以及 56 项字符边界／比较／转换与生产地址／倒序正文截取；桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected。另有 100 项 Integer 类型／数值／转换／进制／位运算及边界（1 项反射仍须明确报告引擎缺口），以及 Integer 导入和包装字符串字符集的互操作。既有 637 项覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
 
-String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。matches／replaceAll／replaceFirst／split、完整 Unicode 大小写／Locale、char[] 构造和反射仍须后续对照，不用 JS 正则或小写转换证明 Java 等价。
+String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。matches／replaceAll／replaceFirst／split、toUpperCase／toLowerCase 的完整 Unicode／Locale、char[] 构造、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。
 
 Android 对照入口 `scripts/check-java-string-android-reference.py` 校验固定 [AOSP String.java](https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/String.java)，SHA-256／Git blob 见 JavaStringAndroidReference.lock.json。开发参考保留实际 java.lang.String 构造及原 Rhino 重载转换，只将 replace 分派到原 char／CharSequence 方法体；原 String 原生存储、char doReplace 和 StringBuilder 存储绑定 JDK。已确认 2 项桌面身份差异：Android 命中的 CharSequence 替换会创建新对象，即使单字符保持原文字；char 不变仍返回原对象。该入口不是 ART、Android Unicode 或全系统运行，其他方法／空对象原生身份不能据此宣称 Android 全部通过。
 
@@ -57,12 +57,18 @@ String 每 VM 最多 4096 个包装对象，单个输入／输出不超过 41943
 
 codePointAt／codePointBefore 合并边界内有效的 UTF-16 代理对；codePointCount 与 offsetByCodePoints 按原字符边界计数和前后移动，未配对代理字符计一个，不经 Swift Unicode 规范化。compareTo 返回第一处不同 code unit 的差或长度差，不能替换为本地化排序；Rhino 的 Object 桥重载会拒绝 Boolean、undefined、普通 JS 对象和包装 Integer，普通 JS Number 可按 String 重载转换。这 56 项原输出包括空串、半个代理对、负偏移、小数／字符串索引、null／arity／越界与请求／倒序正文脚本，扫描复用累计 String 工作预算。
 
+equalsIgnoreCase／compareToIgnoreCase／regionMatches 使用固定 AOSP `android-16.0.0_r1`／ICU 76.1／Unicode 16 的 BMP 简单字符映射。先比较原 char，再按 upper／lower 比较，不执行多字符展开或上下文／Locale 转换；土耳其字母、Sigma、长 s、Kelvin 等按原输出。AOSP 逐 char 比较，补充平面代理对不按桌面 JDK 的 code point 折叠。regionMatches 保留四／五参数重载、Rhino 转换、负长度和空值短路，非法参数为普通异常；未知静态方法及工作超限被 catch 后仍是兼容边界。
+
+`Tests/ReaderTests/StringCaseReferenceCases.json` 保留 52 项原输出及 3 项 Android／桌面差异。`scripts/check-string-case-reference.py` 校验原 AOSP 方法／版本／许可，使用真实 Rhino 分派及 ICU4J 76.1，逐项核对全部 65536 个 BMP 的 upper／lower，并验证生成的静态运行表。原方法的 charAt／length 存储绑定 JDK，Character 简单映射绑定同版 ICU4J，参考不等于 ART。原数据与许可存于 `Vendor/UnicodeCase/`，只编译必要映射；无 JVM、在线词典或新运行依赖。实际 JSC 和完整生产检查复用同一组输入／映射摘要，生产请求头、区域比较、正文及身份两章另外验证。
+
 Integer 对象与文本限制为每 VM 4096 个及每次 65536 个 UTF-16 字符；小整数 valueOf 重复读取不创建新对象。超限和未实现对象方法即使被 catch 仍保留引擎证据。字体 Map 读取返回 Integer／String 对象，原 key 的 Java 类型与引用身份保留；不通过统一转 JS Number 冒充 Java 类型。
 
 ```bash
 bash scripts/check-java-types-host.sh
 python3 scripts/check-java-types-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/check-java-string-android-reference.py --download --java-home /absolute/path/to/jdk
+python3 scripts/check-string-case-reference.py --download --java-home /absolute/path/to/jdk
+python3 scripts/generate-string-case.py
 ```
 
 第一个入口直接编译生产类桥、密码模块、ReaderCharset 和实际 JSC，当前旧工具链可运行；字符编码使用生产实现，请求构造仍是脚手架，不代替完整 ScriptRuntime。第二个入口重跑原版输出，只下载固定开发测试依赖。完整阅读与 iPhone 编译使用现代工具链，状态见 ROADMAP.md；本机桥／JDK 参考通过不等于 Android 全应用、全部网站或 iOS 27 真机验收。

@@ -29,6 +29,7 @@
 - `Tests/SourceLibraryTests/`：本地保存和下载失败路径；`python3 scripts/check-library.py` 使用回环 HTTP 测试服务。
 - `scripts/check-signature-host.sh`：当前 Mac 可运行的独立签名桥检查，复用生产加密模块、`ReaderCharset` 字符编码及 `Tests/ReaderTests/SignatureChecks.swift`，不依赖 SwiftSoup。请求构造仍是脚手架，不代替完整 ScriptRuntime／阅读回归；输出的自产签名可由固定 JVM 参考执行器交叉验证。
 - `docs/java-types.md`：JavaImporter／Packages 的明确类与重载范围、原版作用域和测试依赖；`scripts/check-java-types-host.sh` 用实际 JSC 验证生产类桥，`scripts/check-java-types-reference.py` 重跑固定 Rhino／JDK／AOSP 参考，`scripts/check-java-string-android-reference.py` 保留 AOSP String 替换的原方法与桌面差异；均不能代替完整阅读／Android／设备验收。
+- `Vendor/UnicodeCase/`：固定 Android ICU 的原大小写数据和许可，不改写；`scripts/generate-string-case.py` 校验生成的运行映射，`scripts/check-string-case-reference.py` 对照 AOSP String 原比较方法、Rhino 重载和全部 BMP 简单映射，范围见 `docs/java-types.md`。
 - `scripts/check-regex-host.sh`：独立运行生产替换规则与共享原输出检查；`scripts/check-regex-reference.py` 用固定开发测试依赖和 JDK Pattern／Matcher 复核自产输入，不执行真实书源。
 - `scripts/build-ios.sh`：使用完整 Xcode 的 iPhone SDK 编译无签名应用，交付物位于忽略的 `build/ios/`；需自签才能安装。
 - `.github/workflows/import-checks.yml`：仅手动触发的原生检查与 iOS SDK 类型检查；启动前核实授权范围内的费用边界。

@@ -4,18 +4,19 @@ extension ReaderTests {
     static func javaStrings() async throws {
         let fields: [String: Any] = [
             "bookSourceUrl": "https://string-utility.invalid", "bookSourceName": "Java 字符串全链路夹具",
-            "header": #"@js:var S=Packages.java.lang.String,s=new S('  abc😀abc  ').trim(),u=new S('a😀b');JSON.stringify({'X-String':String(s.substring(0,3).concat(':').concat(new S('abc').hashCode()).concat(':').concat(s.indexOf(0x1f600)).concat(':').concat(s.lastIndexOf('abc'))),'X-String-Identity':String(s.replace('abc','abc')===s),'X-Points':[u.codePointAt(1),u.codePointBefore(3),u.codePointCount(0,u.length()),u.offsetByCodePoints(1,1),u.compareTo(new S('a😀c'))].join(':')});"#,
+            "header": #"@js:var S=Packages.java.lang.String,s=new S('  abc😀abc  ').trim(),u=new S('a😀b');JSON.stringify({'X-String':String(s.substring(0,3).concat(':').concat(new S('abc').hashCode()).concat(':').concat(s.indexOf(0x1f600)).concat(':').concat(s.lastIndexOf('abc'))),'X-String-Identity':String(s.replace('abc','abc')===s),'X-Points':[u.codePointAt(1),u.codePointBefore(3),u.codePointCount(0,u.length()),u.offsetByCodePoints(1,1),u.compareTo(new S('a😀c'))].join(':'),'X-Cases':[new S('İ').equalsIgnoreCase('i'),new S('ΟΣ').equalsIgnoreCase('οσ'),new S('aİß').regionMatches(true,1,'iß',0,2),new S('\u1c89').compareToIgnoreCase('\u1c8a'),new S('\ud801\udc00').equalsIgnoreCase('\ud801\udc28')].join(':')});"#,
             "searchUrl": "/search?q={{key}}",
             "ruleSearch": ["bookList": "$.books", "name": "$.name@js:new Packages.java.lang.String(result).trim()", "author": "$.author", "bookUrl": "$.url@js:var s=new Packages.java.lang.String(result);s.substring(s.offsetByCodePoints(0,1))"],
             "ruleBookInfo": ["name": "$.name@js:new Packages.java.lang.String(result).trim()", "author": "$.author", "tocUrl": "$.toc"],
             "ruleToc": ["chapterList": "$.chapters", "chapterName": "$.name@js:new Packages.java.lang.String(result).trim().replace(32,95)", "chapterUrl": "$.url"],
-            "ruleContent": ["content": #"$.body@js:var S=Packages.java.lang.String,s=new S(result);s.subSequence(s.indexOf('|')+1,s.offsetByCodePoints(s.length(),-3)).replace('占位','正确').replace('😀','[表情]').concat('|').concat(new S('abc').hashCode());"#]
+            "ruleContent": ["content": #"$.body@js:var S=Packages.java.lang.String,s=new S(result);if(!s.regionMatches(0,'前缀|',0,3)||!new S('ΟΣ').equalsIgnoreCase('οσ'))throw new Error('错误的原字符比较');s.subSequence(s.indexOf('|')+1,s.offsetByCodePoints(s.length(),-3)).replace('占位','正确').replace('😀','[表情]').concat('|').concat(new S('abc').hashCode());"#]
         ]
         func body(_ chapter: String) -> String { String(repeating: "字符串占位正文" + chapter, count: 40) + "😀" }
         let fetch: BookReader.Fetch = { request in
             try check(request.value(forHTTPHeaderField: "X-String") == "abc:96354:3:5", "Java trim, UTF-16 indices, substring, concat and hash build actual dynamic headers")
             try check(request.value(forHTTPHeaderField: "X-String-Identity") == "false", "Matched CharSequence replacement retains the measured distinct returned object")
             try check(request.value(forHTTPHeaderField: "X-Points") == "128512:128512:3:3:-1", "Original code points, backward reads, counts, offsets and UTF-16 comparison reach actual headers")
+            try check(request.value(forHTTPHeaderField: "X-Cases") == "true:true:true:0:false", "Original Android case mappings, region comparison, Unicode 16 and char-based supplementary behavior reach actual headers")
             let value: [String: Any]
             switch request.url!.path {
             case "/search": value = ["books": [["name": "  字符串书  ", "author": "作者", "url": "😀/book/7"]]]
@@ -44,13 +45,15 @@ extension ReaderTests {
             #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.codePointCount(0,s.length());}catch(e){}result;"#,
             #"try{new Packages.java.lang.String('ab').replace('b','x'.repeat(4194304));}catch(e){}result;"#,
             #"try{new Packages.java.lang.String(result).replaceAll('正文','text');}catch(e){}result;"#,
-            #"try{new Packages.java.lang.String(result).getClass();}catch(e){}result;"#
+            #"try{new Packages.java.lang.String(result).getClass();}catch(e){}result;"#,
+            #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.equalsIgnoreCase(s);}catch(e){}result;"#,
+            #"try{Packages.java.lang.String.format('未接通');}catch(e){}result;"#
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
             let failure = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
             try check(failure.outcome == .compatibility && failure.stage == "正文第 1 章", "Caught String limits and remaining regex/reflection gaps retain engine evidence in the actual body stage")
         }
-        for expression in ["substring(-1)", "contains(null)", "startsWith('x',null)", "replace(-1,98)", "trim(1)", "codePointAt(-1)", "codePointBefore(0)", "codePointCount(3,1)", "offsetByCodePoints(0,-1)", "compareTo([])"] {
+        for expression in ["substring(-1)", "contains(null)", "startsWith('x',null)", "replace(-1,98)", "trim(1)", "codePointAt(-1)", "codePointBefore(0)", "codePointCount(3,1)", "offsetByCodePoints(0,-1)", "compareTo([])", "regionMatches(1,0,'x',0,1)", "compareToIgnoreCase(null)", "equalsIgnoreCase()"] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:new Packages.java.lang.String(result)." + expression]
             let failure = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
             try check(failure.outcome == .uncertain && failure.stage == "正文第 1 章", "Ordinary String argument/bounds errors cannot be called a broken website or engine gap")

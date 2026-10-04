@@ -170,3 +170,7 @@ core-27 本机 2026-10-05 01:17 已按桌面和固定 AOSP 的 822 项原输出�
 下一批 String 字符边界：先用原 Rhino／JDK 冻结 codePointAt／Before／Count、offsetByCodePoints 和 UTF-16 compareTo 的参数转换、代理对、未配对字符、负偏移及越界输出，再实现确认缺失的方法。基于原 UTF-16 数值规则，不套用 Swift Character／Unicode 规范等价，不提前引入正则或 Locale；方法扫描复用 String 工作预算，普通原异常与超限继续分别检测。输入先固定后进入实际 JSC 与生产动态头／书籍／两章，Android ART 和正式设备保持独立验证。
 
 core-28 本机 2026-10-05 01:52 已按 878 项原输出通过实际 JSC 与生产对象；新增 56 项先固定后实现，表情前缀地址与负向正文截取贯穿真实请求及身份两章，普通越界／类型错误仍可恢复，字符扫描超限保持引擎证据。当前 Mac 的 19 组目标检查通过，原依赖与完整现代／设备检查继续独立待验证，未交付 IPA。
+
+下一批 String 大小写与区域比较：现有 equalsIgnoreCase 使用 JS 全字符串小写，不能处理原 Java 的土耳其字母／末尾 Sigma 等简单字符映射，且固定 AOSP 按 char 比较补充平面，与桌面 JDK 不同。先冻结原输出并复现，再核对固定 Android ICU 的 Unicode 简单大小写数据及许可／来源；系统全字符串大小写可能展开字符且随系统版本变化，不能代替固定 Character 方法。数据若确需进入运行链，仅保留来源校验、许可和确定性必要映射，不引入 VM 或新的网络运行依赖。AOSP 原 equalsIgnoreCase／compareToIgnoreCase／regionMatches 方法体与原 Rhino 重载分别对照，普通输入失败／超限／未知静态方法进入生产两章分类；不能把 JDK／数据参考当作 ART 验收。
+
+core-29 本机 2026-10-05 02:52 已稳定复现并修正 dotted I 比较；52 项原方法／Rhino 参数和全部 BMP upper／lower 与固定 ICU4J 一致，保留 3 项 Android／桌面差异。878 项既有类及当前 Mac 生产 21 组目标检查通过，新增方法贯穿头／正文／身份两章与失败分类。扩大签名检查时，当前沙箱阻止系统 RSA 密钥生成报 -50，上一版与单独系统调用同样失败，工具授权运行后 88／52／99 项原对象及生产均通过，不修改产品或预期。完整现代原依赖／WebKit／iPhone／ART／真机继续，未交付 IPA。

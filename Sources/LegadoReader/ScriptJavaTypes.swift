@@ -10,6 +10,7 @@ enum ScriptJavaTypes {
       var mgfSpecs=new WeakMap(),pSources=new WeakMap(),oaepSpecs=new WeakMap(),parameterMGF=new WeakMap();
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
       var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
+      \#(ScriptStringCase.javascript)
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -68,6 +69,12 @@ enum ScriptJavaTypes {
         function range(start,end){start=rhinoInt(start);end=rhinoInt(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return start===0&&end===result.length?object:stringResult(result.substring(start,end));}
         function find(value,from,backwards){var needle=stringNeedle(value);if(needle===null)return -1;stringCost(result.length+needle.length);if(backwards&&from<0)return -1;return backwards?result.lastIndexOf(needle,from):result.indexOf(needle,from);}
         function point(index){var a=result.charCodeAt(index),b=result.charCodeAt(index+1);return highSurrogate(a)&&lowSurrogate(b)?65536+((a-55296)<<10)+b-56320:a;}
+        function compareCase(other){other=stringText(other);stringCost(result.length+other.length);for(var i=0;i<Math.min(result.length,other.length);i++){var difference=caseFold(result.charCodeAt(i))-caseFold(other.charCodeAt(i));if(difference)return difference;}return result.length-other.length;}
+        function region(ignore,start,other,offset,length){
+          start=rhinoInt(start);other=other===null?null:NativeString(other);offset=rhinoInt(offset);length=rhinoInt(length);
+          if(start<0||offset<0||start>result.length-length)return false;if(other===null)throw new Error('String.regionMatches 的 String 参数不能为 null');if(offset>other.length-length)return false;
+          stringCost(Math.max(0,length));for(var i=0;i<length;i++){var a=result.charCodeAt(start+i),b=other.charCodeAt(offset+i);if(a!==b&&(!ignore||caseFold(a)!==caseFold(b)))return false;}return true;
+        }
         var object={toString:function(){if(arguments.length)throw new Error('String.toString 无参数');return object;},valueOf:function(){if(arguments.length)unsupported('String.valueOf 对象重载');throw new Error('String.valueOf 没有匹配的对象方法');},toJSON:function(){return result;},
           length:function(){if(arguments.length)throw new Error('String.length 无参数');return result.length;},isEmpty:function(){if(arguments.length)throw new Error('String.isEmpty 无参数');return result.length===0;},
           charAt:function(index){if(arguments.length!==1)throw new Error('String.charAt 需要索引');index=rhinoInt(index);if(index<0||index>=result.length)throw new Error('String 索引越界');return result.charCodeAt(index);},
@@ -81,7 +88,9 @@ enum ScriptJavaTypes {
           },
           getBytes:function(encoding){return __bytes(JSON.parse(__utility('strToBytes',result,encoding===undefined?'utf-8':charset(encoding))));},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
-          equalsIgnoreCase:function(other){return other!==null&&result.toLowerCase()===NativeString(other).toLowerCase();},
+          equalsIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.equalsIgnoreCase 需要一个 String 参数');if(other===null)return false;other=NativeString(other);return result.length===other.length&&region(true,0,other,0,result.length);},
+          compareToIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.compareToIgnoreCase 需要一个 String 参数');return compareCase(other);},
+          regionMatches:function(ignore,start,other,offset,length){if(arguments.length===4)return region(false,ignore,start,other,offset);if(arguments.length!==5||typeof ignore!=='boolean')throw new Error('String.regionMatches 没有匹配的参数');return region(ignore,start,other,offset,length);},
           compareTo:function(other){if(arguments.length!==1||(typeof other!=='string'&&typeof other!=='number'&&!strings.has(other)))throw new Error('String.compareTo 没有匹配的 String 参数');other=stringText(other);stringCost(result.length+other.length);for(var i=0;i<Math.min(result.length,other.length);i++){var difference=result.charCodeAt(i)-other.charCodeAt(i);if(difference)return difference;}return result.length-other.length;},
           contains:function(other){if(arguments.length!==1||(typeof other!=='string'&&!strings.has(other)))throw new Error('String.contains 需要字符序列');other=stringText(other);stringCost(result.length+other.length);return result.indexOf(other)>=0;},
           startsWith:function(other,offset){if(arguments.length<1||arguments.length>2)throw new Error('String.startsWith 参数无效');other=stringText(other);offset=arguments.length===2?rhinoInt(offset):0;stringCost(other.length);return offset>=0&&offset<=result.length-other.length&&result.indexOf(other,offset)===offset;},
@@ -113,6 +122,7 @@ enum ScriptJavaTypes {
         strings.set(object,result);return object;
       }
       JavaString.valueOf=function(value){return JavaString(NativeString(value));};
+      JavaString=new Proxy(JavaString,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;unsupported('String 静态方法／字段 '+NativeString(key));},set:function(){unsupported('String 静态方法／字段修改');}});
       function rhinoInt(value){
         if(value===null||value===undefined||typeof value==='boolean')throw new Error('无法转换为 Java int');
         var number=Math.trunc(Number(value));if(!Number.isFinite(number)||number<-2147483648||number>2147483647)throw new Error('Java int 越界');return number===0?0:number;
