@@ -178,3 +178,5 @@ core-29 本机 2026-10-05 02:52 已稳定复现并修正 dotted I 比较；52 �
 下一批 String 空白与重复：固定同一 AOSP String／StringUTF16／Character 原源码，先核验原 Character 全码点输出及非 BMP ICU 绑定，再冻结 strip／stripLeading／stripTrailing／isBlank／repeat 的 Rhino 参数、引用身份、NBSP／BOM／控制字符／代理对及普通异常。Java 空白不等于 JS trim，repeat 分配前须检查输出及累计文本／工作预算；负数／非法重载保持普通异常，超限被 catch 后保留引擎证据。原输入先失败再实现，生产动态头／正文／身份两章及现代设备分别验收；String 原生存储／doRepeat 的 JDK 测试绑定不冒充 ART。
 
 core-30 本机 2026-10-05 08:55 已通过 81 项原 AOSP 方法／真实 Rhino 和全部 Unicode 码点，保留 U+180E／空 String 身份的 3 项桌面差异；原生 isWhitespaceImpl 的 u_isWhitespace 绑定已按固定源码核验。缺失 isBlank 在正确初始化的旧生产桥先复现，再按原输出接通五方法；输出数值 code unit 保留未配对字符。当前 Mac 生产 22 组目标检查及既有类、大小写、签名／Cipher／参数通过；新增测试头转义错误已修正，不改产品或原期望。审批服务临时额度失败未执行命令，恢复时间后重新申请并完成原回归；完整现代原依赖／WebKit／iPhone／ART／真机未完成，不发 IPA。
+
+2026-10-05 09:08 当前 ReaderProbe 用相同本机临时等价依赖编译后，指定真实阅友样本完成 5 本搜索、书籍身份、779 章目录及 3299／2295 字符两章不同正文；生产报告实际为 samplePassed。2595 条源的其他结果仅静态分析，未访问／认证为可读。私有 CI 37249784988 对 9be30ff 未启动任何步骤，原现代依赖、实际 WebKit、iPhone／ART／真机仍待验收；不修改账单或交付中间包。
