@@ -11,6 +11,7 @@ enum ScriptJavaTypes {
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
       var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
       \#(ScriptStringCase.javascript)
+      \#(ScriptStringWhitespace.javascript)
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -69,6 +70,12 @@ enum ScriptJavaTypes {
         function range(start,end){start=rhinoInt(start);end=rhinoInt(end);if(start<0||end<start||end>result.length)throw new Error('String 索引越界');return start===0&&end===result.length?object:stringResult(result.substring(start,end));}
         function find(value,from,backwards){var needle=stringNeedle(value);if(needle===null)return -1;stringCost(result.length+needle.length);if(backwards&&from<0)return -1;return backwards?result.lastIndexOf(needle,from):result.indexOf(needle,from);}
         function point(index){var a=result.charCodeAt(index),b=result.charCodeAt(index+1);return highSurrogate(a)&&lowSurrogate(b)?65536+((a-55296)<<10)+b-56320:a;}
+        function strip(leading,trailing){
+          stringCost(result.length);var start=0,end=result.length;
+          if(leading)while(start<end&&stringWhitespace(result.charCodeAt(start)))start++;
+          if(trailing)while(end>start&&stringWhitespace(result.charCodeAt(end-1)))end--;
+          return start===end?stringResult(''):range(start,end);
+        }
         function compareCase(other){other=stringText(other);stringCost(result.length+other.length);for(var i=0;i<Math.min(result.length,other.length);i++){var difference=caseFold(result.charCodeAt(i))-caseFold(other.charCodeAt(i));if(difference)return difference;}return result.length-other.length;}
         function region(ignore,start,other,offset,length){
           start=rhinoInt(start);other=other===null?null:NativeString(other);offset=rhinoInt(offset);length=rhinoInt(length);
@@ -101,6 +108,11 @@ enum ScriptJavaTypes {
           indexOf:function(value,from){if(arguments.length<1||arguments.length>2)throw new Error('String.indexOf 参数无效');return find(value,arguments.length===2?rhinoInt(from):0,false);},
           lastIndexOf:function(value,from){if(arguments.length<1||arguments.length>2)throw new Error('String.lastIndexOf 参数无效');return find(value,arguments.length===2?rhinoInt(from):result.length,true);},
           trim:function(){if(arguments.length)throw new Error('String.trim 无参数');stringCost(result.length);var start=0,end=result.length;while(start<end&&result.charCodeAt(start)<=32)start++;while(end>start&&result.charCodeAt(end-1)<=32)end--;return range(start,end);},
+          strip:function(){if(arguments.length)throw new Error('String.strip 无参数');return strip(true,true);},
+          stripLeading:function(){if(arguments.length)throw new Error('String.stripLeading 无参数');return strip(true,false);},
+          stripTrailing:function(){if(arguments.length)throw new Error('String.stripTrailing 无参数');return strip(false,true);},
+          isBlank:function(){if(arguments.length)throw new Error('String.isBlank 无参数');stringCost(result.length);for(var i=0;i<result.length;i++)if(!stringWhitespace(result.charCodeAt(i)))return false;return true;},
+          repeat:function(count){if(arguments.length!==1)throw new Error('String.repeat 需要一个 int 参数');count=rhinoInt(count);if(count<0)throw new Error('String.repeat 次数不能为负数');if(count===1)return object;if(!count||!result.length)return stringResult('');var length=result.length*count;stringCost(length);if(stringUnits+length>16777216||stringObjects>=4096)unsupported('String 重复结果超过累计对象或文本预算');return JavaString(result.repeat(count));},
           hashCode:function(){if(arguments.length)throw new Error('String.hashCode 无参数');stringCost(result.length);var hash=0;for(var i=0;i<result.length;i++)hash=(hash*31+result.charCodeAt(i))|0;return hash;},
           replace:function(before,after){
             if(arguments.length!==2)throw new Error('String.replace 需要两个参数');

@@ -48,6 +48,8 @@ import JavaScriptCore
         }
         try JavaTypesChecks.run { try evaluate($0) }
         try StringCaseChecks.run { try evaluate($0) }
+        try StringSpaceChecks.run { try evaluate($0) }
+        print("PASS native/JSC AOSP String whitespace/repeat and exhaustive all-codepoint whitespace")
         print("PASS native/JSC AOSP String comparisons and exhaustive fixed ICU BMP mappings")
         if CommandLine.arguments.count == 2 {
             let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"Tests/ReaderTests/JavaTypesReferenceCases.json"))) as! [[String:Any]]

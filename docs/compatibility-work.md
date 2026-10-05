@@ -174,3 +174,7 @@ core-28 本机 2026-10-05 01:52 已按 878 项原输出通过实际 JSC 与生�
 下一批 String 大小写与区域比较：现有 equalsIgnoreCase 使用 JS 全字符串小写，不能处理原 Java 的土耳其字母／末尾 Sigma 等简单字符映射，且固定 AOSP 按 char 比较补充平面，与桌面 JDK 不同。先冻结原输出并复现，再核对固定 Android ICU 的 Unicode 简单大小写数据及许可／来源；系统全字符串大小写可能展开字符且随系统版本变化，不能代替固定 Character 方法。数据若确需进入运行链，仅保留来源校验、许可和确定性必要映射，不引入 VM 或新的网络运行依赖。AOSP 原 equalsIgnoreCase／compareToIgnoreCase／regionMatches 方法体与原 Rhino 重载分别对照，普通输入失败／超限／未知静态方法进入生产两章分类；不能把 JDK／数据参考当作 ART 验收。
 
 core-29 本机 2026-10-05 02:52 已稳定复现并修正 dotted I 比较；52 项原方法／Rhino 参数和全部 BMP upper／lower 与固定 ICU4J 一致，保留 3 项 Android／桌面差异。878 项既有类及当前 Mac 生产 21 组目标检查通过，新增方法贯穿头／正文／身份两章与失败分类。扩大签名检查时，当前沙箱阻止系统 RSA 密钥生成报 -50，上一版与单独系统调用同样失败，工具授权运行后 88／52／99 项原对象及生产均通过，不修改产品或预期。完整现代原依赖／WebKit／iPhone／ART／真机继续，未交付 IPA。
+
+下一批 String 空白与重复：固定同一 AOSP String／StringUTF16／Character 原源码，先核验原 Character 全码点输出及非 BMP ICU 绑定，再冻结 strip／stripLeading／stripTrailing／isBlank／repeat 的 Rhino 参数、引用身份、NBSP／BOM／控制字符／代理对及普通异常。Java 空白不等于 JS trim，repeat 分配前须检查输出及累计文本／工作预算；负数／非法重载保持普通异常，超限被 catch 后保留引擎证据。原输入先失败再实现，生产动态头／正文／身份两章及现代设备分别验收；String 原生存储／doRepeat 的 JDK 测试绑定不冒充 ART。
+
+core-30 本机 2026-10-05 08:55 已通过 81 项原 AOSP 方法／真实 Rhino 和全部 Unicode 码点，保留 U+180E／空 String 身份的 3 项桌面差异；原生 isWhitespaceImpl 的 u_isWhitespace 绑定已按固定源码核验。缺失 isBlank 在正确初始化的旧生产桥先复现，再按原输出接通五方法；输出数值 code unit 保留未配对字符。当前 Mac 生产 22 组目标检查及既有类、大小写、签名／Cipher／参数通过；新增测试头转义错误已修正，不改产品或原期望。审批服务临时额度失败未执行命令，恢复时间后重新申请并完成原回归；完整现代原依赖／WebKit／iPhone／ART／真机未完成，不发 IPA。

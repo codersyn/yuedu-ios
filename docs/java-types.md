@@ -11,7 +11,7 @@
 |类／接口|行为|
 |---|---|
 |JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
-|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／subSequence／concat、charAt 原 Java char 数值、codePointAt／Before／Count／offsetByCodePoints、UTF-16 compareTo、equalsIgnoreCase／compareToIgnoreCase／regionMatches、indexOf／lastIndexOf 字符及字符串、trim／hashCode、字符及字面量序列 replace；未知对象／静态方法明确报告边界，不是完整 Java String 类型|
+|java.lang.String|UTF-8 默认字节构造、显式字符集／范围、getBytes、长度、空值、比较、包含、首尾、substring／subSequence／concat、charAt 原 Java char 数值、codePointAt／Before／Count／offsetByCodePoints、UTF-16 compareTo、equalsIgnoreCase／compareToIgnoreCase／regionMatches、indexOf／lastIndexOf 字符及字符串、trim／hashCode、strip／stripLeading／stripTrailing／isBlank／repeat、字符及字面量序列 replace；未知对象／静态方法明确报告边界，不是完整 Java String 类型|
 |java.lang.Integer|int／String 构造、valueOf 的小整数缓存、parseInt／decode、基本进制转换、数值读取／hash／equals／compareTo、常量和已测位运算；保持对象类型及 Integer 与普通 JS Double 的区别；反射、系统属性、无符号／CharSequence 重载仍报告边界|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
 |javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体和 RSA PKCS1／NoPadding／OAEP，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；OAEP 六种已有摘要、独立 MGF1／标签；ByteBuffer、Provider、其余摘要与其他算法仍明确报缺口|
@@ -61,6 +61,10 @@ equalsIgnoreCase／compareToIgnoreCase／regionMatches 使用固定 AOSP `androi
 
 `Tests/ReaderTests/StringCaseReferenceCases.json` 保留 52 项原输出及 3 项 Android／桌面差异。`scripts/check-string-case-reference.py` 校验原 AOSP 方法／版本／许可，使用真实 Rhino 分派及 ICU4J 76.1，逐项核对全部 65536 个 BMP 的 upper／lower，并验证生成的静态运行表。原方法的 charAt／length 存储绑定 JDK，Character 简单映射绑定同版 ICU4J，参考不等于 ART。原数据与许可存于 `Vendor/UnicodeCase/`，只编译必要映射；无 JVM、在线词典或新运行依赖。实际 JSC 和完整生产检查复用同一组输入／映射摘要，生产请求头、区域比较、正文及身份两章另外验证。
 
+strip／stripLeading／stripTrailing／isBlank 按固定 AOSP Character.isWhitespace 执行，与 trim／JS trim 分别保留。Android 显式保留 U+180E 为空白，排除 NBSP、FIGURE SPACE、窄不换行空格、BOM 和 NEL；不得仅套用当前 Unicode 分类。repeat 保留 Rhino int 转换、负数异常、零／空串与一次重复的引用身份；分配前检查 UTF-16 输出、累计文本／对象及工作预算。返回 Java String，原参数异常可以 catch，执行超限不能被 catch 隐藏。
+
+`StringSpaceReferenceCases.json` 冻结 81 项实际原输出与 3 项 Android／桌面差异，返回数值 code unit 以保留未配对代理字符。锁定同版 StringUTF16／Character／Character.cpp，原方法体完整保留，原生非 BMP 方法已核实调用 ICU u_isWhitespace；JDK 仅绑定 String 存储／doRepeat，ICU4J 绑定原生非 BMP 判定。全部 1114112 个码点验证为 26 个原空白字符，其余包含全部补充平面都为 false；实际 JSC 重验全部判定摘要。输入／身份／失败、全码点参考和当前平台／正式生产验收仍分开记录。
+
 Integer 对象与文本限制为每 VM 4096 个及每次 65536 个 UTF-16 字符；小整数 valueOf 重复读取不创建新对象。超限和未实现对象方法即使被 catch 仍保留引擎证据。字体 Map 读取返回 Integer／String 对象，原 key 的 Java 类型与引用身份保留；不通过统一转 JS Number 冒充 Java 类型。
 
 ```bash
@@ -68,6 +72,7 @@ bash scripts/check-java-types-host.sh
 python3 scripts/check-java-types-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/check-java-string-android-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/check-string-case-reference.py --download --java-home /absolute/path/to/jdk
+python3 scripts/check-string-space-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/generate-string-case.py
 ```
 

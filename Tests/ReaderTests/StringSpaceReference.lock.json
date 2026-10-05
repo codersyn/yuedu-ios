@@ -1,0 +1,51 @@
+{
+  "androidTag": "android-16.0.0_r1",
+  "whitespace": {
+    "points": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      28,
+      29,
+      30,
+      31,
+      32,
+      5760,
+      6158,
+      8192,
+      8193,
+      8194,
+      8195,
+      8196,
+      8197,
+      8198,
+      8200,
+      8201,
+      8202,
+      8232,
+      8233,
+      8287,
+      12288
+    ],
+    "sha256": "1684f6427f380f23d758f6b18fee9af927dc77c36382ff54b61c54ee991d7542"
+  },
+  "utf16": {
+    "file": "StringUTF16.java",
+    "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/StringUTF16.java?format=TEXT",
+    "sha256": "222c8d46b7b4be9bf0d701446db3f099194f1679ee9a8de30e9dde04ed03ed38",
+    "gitBlob": "0bce7ae69915b14a9a19d724d7d2edc12ca3c958"
+  },
+  "character": {
+    "file": "Character.java",
+    "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/Character.java?format=TEXT",
+    "sha256": "d46c981c3a3d56e743305c577edec1c35fb6b80d59e1fc134693fcaf5f12c8da",
+    "gitBlob": "141012d264238545ea79ef8ee4e75d12d7aea91e"
+  },
+  "native": {
+    "file": "Character.cpp",
+    "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/native/Character.cpp?format=TEXT",
+    "sha256": "419ab41a3fc8dcc80d85712a1bb6c8a8b922b9df11fd701a2e1348c9212b2963"
+  }
+}
