@@ -15,8 +15,8 @@ workflows:
     environment:
       xcode: "26.6"
       vars:
-        PROBE_SOURCE: ${{ inputs.probe_source }}
-        PROBE_KEYWORD: ${{ inputs.probe_keyword }}
+        PROBE_SOURCE: "input:${{ inputs.probe_source }}"
+        PROBE_KEYWORD: "input:${{ inputs.probe_keyword }}"
     # No triggering events: builds start manually. No signing or publishing.
     scripts:
       - name: Record exact commit and toolchain
@@ -45,10 +45,12 @@ workflows:
       - name: Optional live source probe
         script: |
           set -euo pipefail
-          if [[ -n "$PROBE_SOURCE" ]]; then
+          probe_source="${PROBE_SOURCE#input:}"
+          probe_keyword="${PROBE_KEYWORD#input:}"
+          if [[ -n "$probe_source" ]]; then
             bash scripts/probe-source.sh \
               https://legado.aoaostar.com/sources/b778fe6b.json \
-              "$PROBE_SOURCE" "$PROBE_KEYWORD" 2>&1 | tee .tmp/codemagic-logs/probe.log
+              "$probe_source" "$probe_keyword" 2>&1 | tee .tmp/codemagic-logs/probe.log
           fi
       - name: Typecheck for iPhone
         script: |
