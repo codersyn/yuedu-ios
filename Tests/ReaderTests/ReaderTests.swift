@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 import SwiftSoup
 
 func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
@@ -8,6 +9,7 @@ func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
 @main
 struct ReaderTests {
     static func main() async throws {
+        setbuf(stdout, nil)
         let fields: [String: Any] = [
             "bookSourceUrl": "https://fixture.invalid", "bookSourceName": "自产测试书源",
             "searchUrl": "/search?q={{key}}&page={{page}}",
@@ -104,7 +106,7 @@ struct ReaderTests {
         catch ScriptRuntime.ScriptError.executionLimit { try check(Date().timeIntervalSince(clock) < 3, "JS execution not terminated") }
         try check(try ScriptRuntime.evaluate("1+2") as? Int == 3, "fresh VM after timeout")
         print("PASS JS rule transforms, element bridge and actual loop termination")
-        try executionBudgets()
+        try await runStage("executionBudgets") { try executionBudgets() }
 
         var dynamic = fields
         dynamic["header"] = #"@js:JSON.stringify({"User-Agent":"DynamicFixture"})"#
@@ -157,45 +159,45 @@ struct ReaderTests {
         try check(postObject["query"] == "中文\"&", "JSON POST escaping")
         print("PASS JSON search-to-content flow, JSONPath and JSON POST")
 
-        try await templates()
-        try await searchResponses()
-        try await pipelines()
-        try await variables()
-        try stateStore()
-        try await scriptState()
-        try await loginHosts()
-        try await loginUI()
-        try await xpath()
-        try await scriptNetwork()
-        try await sourceRates()
-        try utilities()
-        try codecs()
-        try await codecFlow()
-        try digests()
-        try await digestFlow()
-        try cryptography()
-        try signatures()
-        try await cryptoFlow()
-        try await cookies()
-        try await requestCompatibility()
-        try await stageRequests()
-        try await aggregation()
-        try await extractions()
-        try await browsers()
-        try await verificationCodes()
-        try await fontRules()
-        try await chapterNumbers()
-        try await htmlFormatting()
-        try await chineseConversion()
-        try await sourceURLs()
-        try await javaStrings()
-        try await javaSplits()
-        try await automaticBrowsers()
-        try await resources()
-        try await sourceValidation()
-        try await ruleCompatibility()
-        try jsonPathReference()
-        try await jsonPathFlow()
+        try await runStage("templates") { try await templates() }
+        try await runStage("searchResponses") { try await searchResponses() }
+        try await runStage("pipelines") { try await pipelines() }
+        try await runStage("variables") { try await variables() }
+        try await runStage("stateStore") { try stateStore() }
+        try await runStage("scriptState") { try await scriptState() }
+        try await runStage("loginHosts") { try await loginHosts() }
+        try await runStage("loginUI") { try await loginUI() }
+        try await runStage("xpath") { try await xpath() }
+        try await runStage("scriptNetwork") { try await scriptNetwork() }
+        try await runStage("sourceRates") { try await sourceRates() }
+        try await runStage("utilities") { try utilities() }
+        try await runStage("codecs") { try codecs() }
+        try await runStage("codecFlow") { try await codecFlow() }
+        try await runStage("digests") { try digests() }
+        try await runStage("digestFlow") { try await digestFlow() }
+        try await runStage("cryptography") { try cryptography() }
+        try await runStage("signatures") { try signatures() }
+        try await runStage("cryptoFlow") { try await cryptoFlow() }
+        try await runStage("cookies") { try await cookies() }
+        try await runStage("requestCompatibility") { try await requestCompatibility() }
+        try await runStage("stageRequests") { try await stageRequests() }
+        try await runStage("aggregation") { try await aggregation() }
+        try await runStage("extractions") { try await extractions() }
+        try await runStage("browsers") { try await browsers() }
+        try await runStage("verificationCodes") { try await verificationCodes() }
+        try await runStage("fontRules") { try await fontRules() }
+        try await runStage("chapterNumbers") { try await chapterNumbers() }
+        try await runStage("htmlFormatting") { try await htmlFormatting() }
+        try await runStage("chineseConversion") { try await chineseConversion() }
+        try await runStage("sourceURLs") { try await sourceURLs() }
+        try await runStage("javaStrings") { try await javaStrings() }
+        try await runStage("javaSplits") { try await javaSplits() }
+        try await runStage("automaticBrowsers") { try await automaticBrowsers() }
+        try await runStage("resources") { try await resources() }
+        try await runStage("sourceValidation") { try await sourceValidation() }
+        try await runStage("ruleCompatibility") { try await ruleCompatibility() }
+        try await runStage("jsonPathReference") { try jsonPathReference() }
+        try await runStage("jsonPathFlow") { try await jsonPathFlow() }
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!
@@ -209,6 +211,14 @@ struct ReaderTests {
         do { _ = try BookReader.resolve("javascript:alert(1)", base: books[0].url); throw NSError(domain: "scheme accepted", code: 1) }
         catch ReaderError.invalidURL { }
         print("PASS cyclic pagination, empty content and invalid URL")
+    }
+    static func runStage(_ name: String, _ run: () async throws -> Void) async throws {
+        print("BEGIN \(name)")
+        do { try await run() }
+        catch {
+            fputs("FAIL \(name): \(String(reflecting: error))\n\(error.localizedDescription)\n", stderr)
+            throw error
+        }
     }
     static func tryString(_ rule: String, _ root: SwiftSoup.Element) -> String? { try? HTMLRules.string(rule, in: root) }
 }

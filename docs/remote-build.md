@@ -40,6 +40,8 @@ CLI 登录配置目录为 `.tmp/github-setup/auth/`，受 `.gitignore` 保护。
 
 首次接入由用户在 [Codemagic](https://codemagic.io/) 使用 GitHub 登录个人账号，按官方 [添加应用／GitHub App](https://docs.codemagic.io/getting-started/adding-apps/) 安装连接，仅选择 `codersyn/yuedu-ios`，不扩大至其他仓库。Add application 选该仓库及 iOS native／YAML，再扫描 `main` 下的配置。先运行带指定阅友样本的手动构建，记录构建 URL、提交、步骤结果和日志；没有这些证据时保持未验证。配置和本地语法检查不等于已在云端运行。
 
+修复后从 `main` 的最新提交重新启动 `native-ios-checks`，核对工具链步骤打印的 Git SHA；重新运行旧提交不能验证新修复。阅读回归与设备包都采用 `-O`，保留同样的资源限额和原测试输入。阅读阶段的 `BEGIN`／`FAIL` 日志即时输出，未捕获错误仍使构建失败。可通过该精确提交的 GitHub App Checks 核对 Codemagic 构建链接及步骤结果；完整错误原因仍以阅读日志为准，未执行的 WebKit／iPhone 步骤保持未验证。
+
 恢复方式是停止后续手动构建；需要断开时，可在 Codemagic 取消该应用的 GitHub 集成，或在 GitHub 仅撤销此应用的仓库访问。GitHub 原手动工作流保留，其他项目不受此配置影响。不在聊天中收取密码、验证码或 API token，不读取浏览器凭据；账号授权未完成时继续本地兼容开发。
 
 ## 自签安装

@@ -3,11 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 output="$PWD/.tmp/reader-tests"
 mkdir -p "$output/module-cache"
-xcrun swiftc -swift-version 5 -parse-as-library -emit-library -emit-module -module-name SwiftSoup \
+xcrun swiftc -swift-version 5 -O -parse-as-library -emit-library -emit-module -module-name SwiftSoup \
     -target "$(uname -m)-apple-macosx13.0" \
     -module-cache-path "$output/module-cache" Vendor/SwiftSoup/Sources/*.swift \
     -o "$output/libSwiftSoup.dylib" -emit-module-path "$output/SwiftSoup.swiftmodule"
-xcrun swiftc -swift-version 5 -parse-as-library -I "$output" -L "$output" -lSwiftSoup \
+xcrun swiftc -swift-version 5 -O -parse-as-library -I "$output" -L "$output" -lSwiftSoup \
     -target "$(uname -m)-apple-macosx13.0" \
     -I Sources/CXPath -Xcc -I"$(xcrun --show-sdk-path)/usr/include/libxml2" \
     -module-cache-path "$output/module-cache" -module-name ReaderChecks \
