@@ -41,7 +41,7 @@ extension ReaderTests {
         do {
             _ = try ReaderRules.string("{{while(true){}}}", in: node, context: RuleContext())
             throw NSError(domain: "Template infinite loop accepted", code: 1)
-        } catch ScriptRuntime.ScriptError.failed { }
+        } catch ScriptRuntime.ScriptError.executionLimit { }
         context.depth = 8
         do { _ = try ReaderRules.string("{{$.book_id}}", in: node, context: context); throw NSError(domain: "Template depth accepted", code: 1) }
         catch ReaderError.unsupported { }

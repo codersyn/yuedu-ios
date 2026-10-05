@@ -12,6 +12,7 @@ enum ScriptJavaTypes {
       var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
       \#(ScriptStringCase.javascript)
       \#(ScriptStringWhitespace.javascript)
+      \#(ScriptStringArrays.javascript)
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -19,7 +20,7 @@ enum ScriptJavaTypes {
       function slice(value,offset,length){value=bytes(value);offset=integer(offset);length=integer(length);if(offset<0||length<0||offset>value.length-length)throw new Error('Java 字节范围无效');return __bytes(value.slice(offset,offset+length));}
       function utf8(value){return __bytes(JSON.parse(__utility('strToBytes',NativeString(value),'utf-8')));}
       function charset(value){return charsets.get(value)||NativeString(value);}
-      function text(value,encoding){return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes(value)),encoding===undefined?'utf-8':charset(encoding)));}
+      function text(value,encoding){return JSON.parse(__utility('bytesToStr',JSON.stringify(bytes(value)),encoding===undefined?'utf-8':stringEncoding(encoding)));}
       function charsetObject(name){if(charsetObjects[name])return charsetObjects[name];var object={
         name:function(){return name;},displayName:function(){if(arguments.length)unsupported('Charset.displayName Locale');return name;},toString:function(){return name;},
         isRegistered:function(){return true;},canEncode:function(){return true;},equals:function(other){return charsets.get(other)===name;},
@@ -57,11 +58,19 @@ enum ScriptJavaTypes {
         var result='';
         if(value===null)throw new Error('Java String(null) 构造函数不明确');
         if(arguments.length===0)result='';
-        else if(Array.isArray(value)){
-          if(!value.__byteArray)throw new Error('Java String 的 byte[]／char[] 重载不明确');
-          if(arguments.length===1||arguments.length===2)result=text(value,a);
-          else if(arguments.length===3||arguments.length===4)result=text(slice(value,a,b),c);
-          else unsupported('String 构造函数重载');
+        else if(characterArrays.has(value)){
+          if(arguments.length!==1&&arguments.length!==3)throw new Error('String char[] 构造函数参数无效');
+          var chars=characterArrays.get(value);result=arrayText(chars,arguments.length===1?0:a,arguments.length===1?chars.length:b);
+        }else if(Array.isArray(value)){
+          if(!value.__byteArray&&arguments.length!==4)throw new Error('Java String 的 byte[]／char[] 重载不明确');
+          var data=copyArray(value,false);
+          if(arguments.length===2&&(typeof a==='number'||integers.has(a)))result=arrayText(data,0,data.length,rhinoInt(a));
+          else if(arguments.length===4&&(typeof c==='number'||integers.has(c)))result=arrayText(data,b,c,rhinoInt(a));
+          else if(arguments.length===1)result=text(data);
+          else if(arguments.length===2){if(a===null||a===undefined)throw new Error('String 字符集不能为空');result=text(data,a);}
+          else if(arguments.length===3)result=text(slice(data,rhinoInt(a),rhinoInt(b)));
+          else if(arguments.length===4){if(c===null||c===undefined)throw new Error('String 字符集不能为空');result=text(slice(data,rhinoInt(a),rhinoInt(b)),c);}
+          else throw new Error('String byte[] 构造函数参数无效');
         }else{
           if(arguments.length!==1)unsupported('String 构造函数重载');
           result=strings.has(value)?strings.get(value):NativeString(value);
@@ -93,7 +102,9 @@ enum ScriptJavaTypes {
             while(offset>0){if(index>=result.length)throw new Error('String 字符偏移越界');if(highSurrogate(result.charCodeAt(index))&&lowSurrogate(result.charCodeAt(index+1)))index++;index++;offset--;}
             while(offset<0){if(index<=0)throw new Error('String 字符偏移越界');index--;if(lowSurrogate(result.charCodeAt(index))&&highSurrogate(result.charCodeAt(index-1)))index--;offset++;}return index;
           },
-          getBytes:function(encoding){return __bytes(JSON.parse(__utility('strToBytes',result,encoding===undefined?'utf-8':charset(encoding))));},
+          getBytes:function(encoding){if(arguments.length===4)return stringCopy(result,arguments[0],arguments[1],arguments[2],arguments[3],false);if(arguments.length>1)throw new Error('String.getBytes 参数无效');return arguments.length?stringBytes(result,encoding):stringBytes(result);},
+          getChars:function(start,end,destination,offset){if(arguments.length!==4)throw new Error('String.getChars 需要四个参数');return stringCopy(result,start,end,destination,offset,true);},
+          toCharArray:function(){if(arguments.length)throw new Error('String.toCharArray 无参数');return characterArray(result);},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
           equalsIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.equalsIgnoreCase 需要一个 String 参数');if(other===null)return false;other=NativeString(other);return result.length===other.length&&region(true,0,other,0,result.length);},
           compareToIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.compareToIgnoreCase 需要一个 String 参数');return compareCase(other);},
@@ -133,7 +144,8 @@ enum ScriptJavaTypes {
         object=new Proxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));}});
         strings.set(object,result);return object;
       }
-      JavaString.valueOf=function(value){return JavaString(NativeString(value));};
+      JavaString.copyValueOf=function(value,offset,count){if(arguments.length!==1&&arguments.length!==3)throw new Error('String.copyValueOf 参数无效');var data=copyArray(value,true);return JavaString(arrayText(data,arguments.length===1?0:offset,arguments.length===1?data.length:count));};
+      JavaString.valueOf=function(value,offset,count){if(arguments.length===3||(arguments.length===1&&(characterArrays.has(value)||(Array.isArray(value)&&!value.__byteArray))))return JavaString.copyValueOf.apply(null,arguments);if(arguments.length!==1||value===null)throw new Error('String.valueOf 重载不明确');return strings.has(value)?value:JavaString(NativeString(value));};
       JavaString=new Proxy(JavaString,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;unsupported('String 静态方法／字段 '+NativeString(key));},set:function(){unsupported('String 静态方法／字段修改');}});
       function rhinoInt(value){
         if(value===null||value===undefined||typeof value==='boolean')throw new Error('无法转换为 Java int');

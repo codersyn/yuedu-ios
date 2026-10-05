@@ -180,3 +180,11 @@ core-29 本机 2026-10-05 02:52 已稳定复现并修正 dotted I 比较；52 �
 core-30 本机 2026-10-05 08:55 已通过 81 项原 AOSP 方法／真实 Rhino 和全部 Unicode 码点，保留 U+180E／空 String 身份的 3 项桌面差异；原生 isWhitespaceImpl 的 u_isWhitespace 绑定已按固定源码核验。缺失 isBlank 在正确初始化的旧生产桥先复现，再按原输出接通五方法；输出数值 code unit 保留未配对字符。当前 Mac 生产 22 组目标检查及既有类、大小写、签名／Cipher／参数通过；新增测试头转义错误已修正，不改产品或原期望。审批服务临时额度失败未执行命令，恢复时间后重新申请并完成原回归；完整现代原依赖／WebKit／iPhone／ART／真机未完成，不发 IPA。
 
 2026-10-05 09:08 当前 ReaderProbe 用相同本机临时等价依赖编译后，指定真实阅友样本完成 5 本搜索、书籍身份、779 章目录及 3299／2295 字符两章不同正文；生产报告实际为 samplePassed。2595 条源的其他结果仅静态分析，未访问／认证为可读。私有 CI 37249784988 对 9be30ff 未启动任何步骤，原现代依赖、实际 WebKit、iPhone／ART／真机仍待验收；不修改账单或交付中间包。
+
+下一批 String 数组互操作：现有 getBytes 忽略额外参数，且没有 getChars／toCharArray／char[] 构造，先按固定 AOSP 方法及实际 Rhino NativeJavaArray 冻结重载、临时 JS 数组转换、写入、null、范围、UTF-16／低八位输出和引用身份。typed char[] 与 byte[] 必须分开，不把原版不明确的 JS 数组强行选成字节；普通参数异常可恢复，未知类型／接口与分配前资源预算仍保留兼容证据。新增逻辑仅限字符串和数组互操作，不开放反射／文件／进程；原输出先冻结再实现，独立 JSC、生产请求头／书籍身份／两章及 catch 分类分别验收。实际 Android／现代原依赖／设备继续单独记录。
+
+扩大当前 Mac 回归时出现 JS execution terminated，正在使用原输入及实时检查点定位，不提高时间限额或改写夹具以求通过。另已核对 ScriptError.failed 将真实 JSC CPU 截止误归为待确认：改用现有 WebKit SPI 的超时回调记录引擎证据，执行完成时清除回调，避免根据异常文字猜测。保持 0.5 秒 CPU 限额和网络／人工等待语义；覆盖主脚本、库、返回转换、catch、普通同名错误／恢复及后续新 VM。此轮属于既有检测和执行边界修复，独立类桥通过不代替扩大生产／设备检查。
+
+core-31 本机 2026-10-05 16:51 已按 218 项原数组／编码、全部 BMP 及既有对照通过实际 JSC，旧生产桥在 toCharArray 稳定报告缺口，getBytes 额外参数和旧复制行为已按原输出修正。字体 map-7 的约 6.3 万映射在当前 Mac 未优化构建触发 0.5 秒；按产品已有 -O 配置的 98 组扩大生产回归通过，未改字体算法或提高限额。原时间回调、ordinary 同名错误／恢复、库／返回转换和实际两章分类通过；CPU 新夹具初始响应遗漏及模板旧类型断言已修正，原生产输入不变。现代原依赖、有界 XPath 两组、实际 WebKit／iPhone／ART／真机保持独立待验收，不发 IPA。
+
+下一批正则先核对固定 AOSP Pattern／Matcher：String.split 使用 Android fastSplit，Pattern 实际委托 ICU4C；UNICODE_CASE 被忽略，UNICODE_CHARACTER_CLASS 与 CANON_EQ 不支持，不能以桌面 Java Pattern 输出替代全部 Android 行为。固定原方法／来源及实际原生绑定后，再补 String matches／replaceAll／replaceFirst／split 和字符串数组返回类型；原普通异常、Java 替换模板、引用身份、UTF-16 和超限继续分别验证，未知模式不得静默套用 JS 正则。

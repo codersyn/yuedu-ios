@@ -12,7 +12,7 @@ java／source.s2t 和 t2s 使用随应用携带的原版词典、UTF-16 最长�
 
 java／source.toURL 提供 HTTP／HTTPS／FTP／file／jar 的已测纯地址解析、原查询值解码和 Java String 字段，按固定 Android 行为处理路径、端口和 UTF-16 分隔符；查询 Map 提供已测字符串读取／修改方法，详细接口及对象边界见 [URL 宿主](docs/source-url.md) 。
 
-Java String 提供已测 UTF-16 查找、截取／子序列、Unicode code point 读取／计数／前后偏移、Java trim／hashCode、compareTo／compareToIgnoreCase、equalsIgnoreCase／regionMatches、strip／stripLeading／stripTrailing／isBlank／repeat 和字符／字面量序列替换。大小写与空白使用固定 Android 行为，保留表情的双字符索引、Rhino 参数转换、返回 String 身份及固定 Android 差异，详细方法和原版检查入口见 [Java 类桥](docs/java-types.md) 。
+Java String 提供已测 UTF-16 查找、截取／子序列、Unicode code point 读取／计数／前后偏移、Java trim／hashCode、compareTo／compareToIgnoreCase、equalsIgnoreCase／regionMatches、strip／stripLeading／stripTrailing／isBlank／repeat 和字符／字面量序列替换；支持 toCharArray、getChars、getBytes 四参数低八位复制、char[] 构造及 valueOf／copyValueOf 字符数组重载。大小写与空白使用固定 Android 行为，保留表情的双字符索引、Rhino 参数转换、数组快照／临时 JS 数组转换、返回 String 身份及固定 Android 差异，详细方法和原版检查入口见 [Java 类桥](docs/java-types.md) 。
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入与阅读界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 

@@ -2,13 +2,17 @@ import Foundation
 
 enum FontBridgeChecks {
     static func run(_ evaluate: (String, [String: Any]) throws -> Any?, check: (Bool, String) throws -> Void) throws {
+        func evaluated(_ code: String, _ bindings: [String: Any], _ id: String) throws -> Any? {
+            do { return try evaluate(code, bindings) }
+            catch { throw NSError(domain: "FontBridgeChecks", code: 1, userInfo: [NSLocalizedDescriptionKey: "Original font case " + id + " failed: " + error.localizedDescription, NSUnderlyingErrorKey: error]) }
+        }
         let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/FontCases.json"))) as! [[String: Any]]
         let fonts = Dictionary(uniqueKeysWithValues: rows.map { ($0["id"] as! String, $0["font"] as! String) })
         let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/FontReplaceCases.json"))) as! [[String: Any]]
         for row in cases {
             let points = row["codepoints"] as! [UInt32], text = String(String.UnicodeScalarView(points.map { UnicodeScalar($0)! }))
             let bindings: [String: Any] = ["text": text, "errorData": (row["errorFont"] as? String).flatMap { fonts[$0] } ?? (NSNull() as Any), "correctData": (row["correctFont"] as? String).flatMap { fonts[$0] } ?? (NSNull() as Any), "filter": row["filter"]!]
-            let result = try evaluate("java.replaceFont(text,java.queryTTF(errorData),java.queryTTF(correctData),filter)", bindings) as? String
+            let result = try evaluated("java.replaceFont(text,java.queryTTF(errorData),java.queryTTF(correctData),filter)", bindings, row["id"] as! String) as? String
             try check(result?.unicodeScalars.map(\.value) == (row["expected"] as! [UInt32]), "Actual font JS bridge retains original codepoints: " + (row["id"] as! String))
         }
         let basic = fonts["cmap-0-loca-0"]!
@@ -17,7 +21,7 @@ enum FontBridgeChecks {
             let expected = row["expected"] as! [String: Any]
             let code = "var font=java.queryTTF(data);" + (row["code"] as! String)
             if expected["accepted"] as! Bool {
-                let value = try evaluate(code, ["data": basic]) ?? NSNull()
+                let value = try evaluated(code, ["data": basic], row["id"] as! String) ?? NSNull()
                 try check(NSDictionary(dictionary: ["value": value]).isEqual(to: ["value": expected["value"]!]), "Pinned original Rhino font map/int conversion: " + (row["id"] as! String))
             } else {
                 var rejected = false

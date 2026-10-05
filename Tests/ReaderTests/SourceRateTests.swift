@@ -153,7 +153,7 @@ extension ReaderTests {
             do {
                 _ = try ScriptRuntime.evaluate("java.ajax('/three');while(true){}", network: network)
                 throw NSError(domain: "rate wait weakened CPU termination", code: 1)
-            } catch ScriptRuntime.ScriptError.failed { }
+            } catch ScriptRuntime.ScriptError.executionLimit { }
         }.value
         print("PASS production rate cancellation, failure/retry release, preserved caught budgets and independent JS CPU termination")
     }

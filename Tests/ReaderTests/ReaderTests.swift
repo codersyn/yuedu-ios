@@ -101,9 +101,10 @@ struct ReaderTests {
         try check(try HTMLRules.string("<js>java.base64Decode('5Lit5paH')</js>", in: jsRoot) == "中文", "JS tag and base64")
         let clock = Date()
         do { _ = try ScriptRuntime.evaluate("while(true){}"); throw NSError(domain: "JS timeout failed", code: 1) }
-        catch ScriptRuntime.ScriptError.failed { try check(Date().timeIntervalSince(clock) < 3, "JS execution not terminated") }
+        catch ScriptRuntime.ScriptError.executionLimit { try check(Date().timeIntervalSince(clock) < 3, "JS execution not terminated") }
         try check(try ScriptRuntime.evaluate("1+2") as? Int == 3, "fresh VM after timeout")
         print("PASS JS rule transforms, element bridge and actual loop termination")
+        try executionBudgets()
 
         var dynamic = fields
         dynamic["header"] = #"@js:JSON.stringify({"User-Agent":"DynamicFixture"})"#

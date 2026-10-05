@@ -46,6 +46,8 @@ import JavaScriptCore
             if let error = context.exception { throw NSError(domain: "JSC Java JSON conversion: " + error.toString(), code: 1) }
             return json.objectForKeyedSubscript("parse")!.call(withArguments: [encoded])?.toObject()
         }
+        try StringArrayChecks.run { try evaluate($0) }
+        print("PASS native/JSC original String typed char arrays, copy and encoding overloads")
         try JavaTypesChecks.run { try evaluate($0) }
         try StringCaseChecks.run { try evaluate($0) }
         try StringSpaceChecks.run { try evaluate($0) }

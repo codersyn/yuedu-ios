@@ -50,6 +50,12 @@ enum JavaTypesChecks {
             "try{new Packages.java.lang.String('xx').repeat(2147483647);}catch(e){}'cannot hide repeat allocation limit';",
             "try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<5;i++)s.repeat(4);}catch(e){}'cannot hide cumulative repeat output';",
             "try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.strip();}catch(e){}'cannot hide whitespace scan budget';",
+            "try{new Packages.java.lang.String('x'.repeat(1048577)).toCharArray();}catch(e){}'cannot hide char array allocation';",
+            "try{new Packages.java.lang.String('中'.repeat(400000)).getBytes();}catch(e){}'cannot hide encoded byte array allocation';",
+            "try{var s=new Packages.java.lang.String('');for(var i=0;i<4097;i++)s.toCharArray();}catch(e){}'cannot hide char array object budget';",
+            "try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<17;i++)s.toCharArray();}catch(e){}'cannot hide aggregate char array capacity';",
+            "try{new Packages.java.lang.String('x').getChars(0,1,Array(1048577).fill(0),0);}catch(e){}'cannot hide temporary array conversion budget';",
+            "try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}'cannot hide array reflection gap';",
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});"
         ].enumerated() {

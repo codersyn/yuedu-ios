@@ -14,6 +14,8 @@ public final class JavaTypesReference {
         if (androidCase) cx.setWrapFactory((WrapFactory) Class.forName("StringCaseAndroidReference$Factory").getDeclaredConstructor().newInstance());
         boolean androidSpace = args.length > 2 && args[2].equals("--android-space");
         if (androidSpace) cx.setWrapFactory((WrapFactory) Class.forName("StringSpaceAndroidReference$Factory").getDeclaredConstructor().newInstance());
+        boolean androidArray = args.length > 2 && args[2].equals("--android-array");
+        if (androidArray) cx.setWrapFactory((WrapFactory) Class.forName("StringArrayAndroidReference$Factory").getDeclaredConstructor().newInstance());
         try {
             Scriptable reader = cx.initStandardObjects();
             ScriptableObject.putProperty(reader, "fixtureJSON", input);
@@ -23,7 +25,7 @@ public final class JavaTypesReference {
                 Scriptable fixture = (Scriptable) fixtures.get(i, fixtures);
                 String code = Context.toString(fixture.get("code", fixture));
                 Scriptable scope = cx.initStandardObjects();
-                if (args.length > 2 && !androidString && !androidCase && !androidSpace) {
+                if (args.length > 2 && !androidString && !androidCase && !androidSpace && !androidArray) {
                     Scriptable standard = scope;
                     scope = cx.newObject(standard);
                     scope.setPrototype(standard);
