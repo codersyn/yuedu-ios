@@ -1,0 +1,71 @@
+workflows:
+  native-ios-checks:
+    name: Yuedu native checks and unsigned iPhone build
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    inputs:
+      probe_source:
+        description: Optional exact source name for the live reading sample
+        type: string
+        default: ""
+      probe_keyword:
+        description: Book title for the optional live reading sample
+        type: string
+        default: "三国争锋"
+    environment:
+      xcode: "26.6"
+      vars:
+        PROBE_SOURCE: ${{ inputs.probe_source }}
+        PROBE_KEYWORD: ${{ inputs.probe_keyword }}
+    # No triggering events: builds start manually. No signing or publishing.
+    scripts:
+      - name: Record exact commit and toolchain
+        script: |
+          set -euo pipefail
+          mkdir -p .tmp/codemagic-logs
+          {
+            git rev-parse HEAD
+            sw_vers
+            xcodebuild -version
+            xcrun swiftc --version
+            xcrun --sdk iphoneos --show-sdk-version
+          } 2>&1 | tee .tmp/codemagic-logs/toolchain.log
+      - name: Compile and run native import checks
+        script: |
+          set -euo pipefail
+          bash scripts/check-import.sh 2>&1 | tee .tmp/codemagic-logs/import.log
+      - name: Verify source persistence and bounded downloads
+        script: |
+          set -euo pipefail
+          python3 scripts/check-library.py 2>&1 | tee .tmp/codemagic-logs/library.log
+      - name: Verify full reading flow and actual WebKit
+        script: |
+          set -euo pipefail
+          bash scripts/check-reader.sh 2>&1 | tee .tmp/codemagic-logs/reader.log
+      - name: Optional live source probe
+        script: |
+          set -euo pipefail
+          if [[ -n "$PROBE_SOURCE" ]]; then
+            bash scripts/probe-source.sh \
+              https://legado.aoaostar.com/sources/b778fe6b.json \
+              "$PROBE_SOURCE" "$PROBE_KEYWORD" 2>&1 | tee .tmp/codemagic-logs/probe.log
+          fi
+      - name: Typecheck for iPhone
+        script: |
+          set -euo pipefail
+          mkdir -p .tmp/ios-typecheck/module-cache
+          xcrun --sdk iphoneos swiftc \
+            -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -target arm64-apple-ios15.0 \
+            -module-cache-path .tmp/ios-typecheck/module-cache \
+            -module-name LegadoImport \
+            -typecheck Sources/LegadoImport/*.swift \
+            2>&1 | tee .tmp/codemagic-logs/iphone-typecheck.log
+      - name: Build unsigned iPhone app for internal verification
+        script: |
+          set -euo pipefail
+          bash scripts/build-ios.sh 2>&1 | tee .tmp/codemagic-logs/iphone-build.log
+          test -s build/ios/Yuedu-unsigned.ipa
+    artifacts:
+      - build/ios/Yuedu-unsigned.ipa
+      - .tmp/codemagic-logs/*.log

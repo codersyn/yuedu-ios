@@ -37,6 +37,54 @@ enum ScriptStringArrays {
           setPrototypeOf:function(){throw new Error('char[] 不能修改原型');}
         });characterArrays.set(object,data);return object;
       }
+      var emptyStringArray,stringArrays=new WeakSet();
+      function stringArray(data){
+        var identity=arrayObjects,object,target=Object.create(Array.prototype);
+        function values(){stringCost(data.length);return data.map(function(value){if(value===null)return null;var text=NativeString(value);stringCost(text.length);return text;});}
+        var methods={equals:function(other){if(arguments.length!==1)throw new Error('String[].equals 需要一个对象');return other===object;},
+          toString:function(){if(arguments.length)throw new Error('String[].toString 无参数');return JavaString('[Ljava.lang.String;@'+identity.toString(16));},
+          hashCode:function(){if(arguments.length)throw new Error('String[].hashCode 无参数');return identity;},
+          getClass:function(){unsupported('String[].getClass／反射');},
+          wait:function(){unsupported('String[].wait／Java 线程');},notify:function(){unsupported('String[].notify／Java 线程');},notifyAll:function(){unsupported('String[].notifyAll／Java 线程');},
+          toJSON:values};
+        object=new Proxy(target,{
+          get:function(target,key){
+            if(key===Symbol.toPrimitive)return function(hint){return hint==='number'?NaN:'[Ljava.lang.String;@'+identity.toString(16);};
+            if(key===Symbol.toStringTag)return 'JavaArray';if(key===Symbol.isConcatSpreadable)return true;
+            if(key==='length')return data.length;if(Object.prototype.hasOwnProperty.call(methods,key))return methods[key];
+            var index=arrayIndex(key);if(index!==null)return data[index];
+            if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;
+            throw new Error('String[] 没有成员 '+NativeString(key));
+          },
+          set:function(target,key,value){
+            if(key==='length')return true;var index=arrayIndex(key);if(index===null||index>=data.length)throw new Error('String[] 索引或成员无效');
+            if(value===null)data[index]=null;else {var text=NativeString(value);stringCost(text.length);data[index]=strings.has(value)?value:JavaString(text);}return true;
+          },
+          has:function(target,key){var index=arrayIndex(key);return index===null?key==='length'||key in methods||key in target:index<data.length;},
+          ownKeys:function(){return data.map(function(_,i){return NativeString(i);});},
+          getOwnPropertyDescriptor:function(target,key){var index=arrayIndex(key);return index!==null&&index<data.length?{configurable:true,enumerable:true,writable:true,value:data[index]}:undefined;},
+          deleteProperty:function(){return true;},
+          defineProperty:function(){throw new Error('String[] 不能定义成员');},
+          setPrototypeOf:function(){throw new Error('String[] 不能修改原型');}
+        });stringArrays.add(object);return object;
+      }
+      function stringFastSplit(value,regex,limit,range){
+        regex=stringText(regex);limit=rhinoInt(limit);stringCost(value.length+regex.length);
+        var meta='\\?*+[](){}^$.|',ch=regex.charAt(0),code=regex.charCodeAt(0);
+        if(regex.length===1&&!highSurrogate(code)&&!lowSurrogate(code)&&meta.indexOf(ch)<0){}
+        else if(regex.length===2&&ch==='\\'&&meta.indexOf(regex.charAt(1))>=0)ch=regex.charAt(1);
+        else unsupported('String.split 的完整 Android ICU 正则：'+regex);
+        if(!value.length){arrayReserve(1);return stringArray([stringResult('')]);}
+        var count=0,begin=0,end,last=value.length;
+        while(count+1!==limit&&(end=value.indexOf(ch,begin))>=0){count++;begin=end+1;}
+        if(limit===0&&begin===last){
+          if(count===last){if(!emptyStringArray){arrayReserve(0);emptyStringArray=stringArray([]);}return emptyStringArray;}
+          do {begin--;}while(value.charAt(begin-1)===ch);count-=value.length-begin;last=begin;
+        }
+        arrayReserve(count+1);stringCost(value.length);var parts=new Array(count+1);begin=0;
+        for(var i=0;i<count;i++){end=value.indexOf(ch,begin);parts[i]=range(begin,end);begin=end+1;}
+        parts[count]=range(begin,last);return stringArray(parts);
+      }
       function copyArray(value,chars){
         if(chars&&characterArrays.has(value))return characterArrays.get(value);
         if(!Array.isArray(value)||(chars&&value.__byteArray))throw new Error(chars?'需要 Java char[]':'需要 Java byte[]');

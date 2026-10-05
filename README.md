@@ -12,7 +12,7 @@ java／source.s2t 和 t2s 使用随应用携带的原版词典、UTF-16 最长�
 
 java／source.toURL 提供 HTTP／HTTPS／FTP／file／jar 的已测纯地址解析、原查询值解码和 Java String 字段，按固定 Android 行为处理路径、端口和 UTF-16 分隔符；查询 Map 提供已测字符串读取／修改方法，详细接口及对象边界见 [URL 宿主](docs/source-url.md) 。
 
-Java String 提供已测 UTF-16 查找、截取／子序列、Unicode code point 读取／计数／前后偏移、Java trim／hashCode、compareTo／compareToIgnoreCase、equalsIgnoreCase／regionMatches、strip／stripLeading／stripTrailing／isBlank／repeat 和字符／字面量序列替换；支持 toCharArray、getChars、getBytes 四参数低八位复制、char[] 构造及 valueOf／copyValueOf 字符数组重载。大小写与空白使用固定 Android 行为，保留表情的双字符索引、Rhino 参数转换、数组快照／临时 JS 数组转换、返回 String 身份及固定 Android 差异，详细方法和原版检查入口见 [Java 类桥](docs/java-types.md) 。
+Java String 提供已测 UTF-16 查找、截取／子序列、Unicode code point 读取／计数／前后偏移、Java trim／hashCode、compareTo／compareToIgnoreCase、equalsIgnoreCase／regionMatches、strip／stripLeading／stripTrailing／isBlank／repeat 和字符／字面量序列替换；支持 toCharArray、getChars、getBytes 四参数低八位复制、char[] 构造及 valueOf／copyValueOf 字符数组重载。split 支持原 Android fastSplit 的单字非元字符／转义元字符路径及 limit，返回固定长度的 Java String[]，保留空项、成员类型、修改和共享空数组身份。大小写与空白使用固定 Android 行为，保留表情的双字符索引、Rhino 参数转换、数组快照／临时 JS 数组转换、返回 String 身份及固定 Android 差异，详细方法和原版检查入口见 [Java 类桥](docs/java-types.md) 。
 
 当前包含 Swift 书源导入模块、原生 SwiftUI 导入与阅读界面和本地检查工具。设备包需自行签名后安装，当前验证状态见 `ROADMAP.md`。
 
@@ -101,6 +101,8 @@ python3 scripts/check-library.py
 ## 远程检查配置
 
 [import-checks.yml](.github/workflows/import-checks.yml) 配置了手动触发的 macOS 检查，运行原生回归和 iPhone SDK 类型检查，超时为 15 分钟。同时运行回环网络与保存测试，编译无签名 IPA，私有产物保留 1 天；实际远程执行状态以 `ROADMAP.md` 为准。
+
+[codemagic.yaml](codemagic.yaml) 提供 Codemagic 个人 macOS M2 的同等手动检查入口，固定 Xcode 26.6、15 分钟超时，支持可选书源样本；内部保存无签名 IPA 和各步骤日志。GitHub App 单仓库接入、个人免费额度和运行方式见 [远程构建](docs/remote-build.md) 。
 
 - 项目约定：[AGENTS.md](AGENTS.md)
 - 当前进度：[ROADMAP.md](ROADMAP.md)

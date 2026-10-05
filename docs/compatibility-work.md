@@ -188,3 +188,13 @@ core-30 本机 2026-10-05 08:55 已通过 81 项原 AOSP 方法／真实 Rhino �
 core-31 本机 2026-10-05 16:51 已按 218 项原数组／编码、全部 BMP 及既有对照通过实际 JSC，旧生产桥在 toCharArray 稳定报告缺口，getBytes 额外参数和旧复制行为已按原输出修正。字体 map-7 的约 6.3 万映射在当前 Mac 未优化构建触发 0.5 秒；按产品已有 -O 配置的 98 组扩大生产回归通过，未改字体算法或提高限额。原时间回调、ordinary 同名错误／恢复、库／返回转换和实际两章分类通过；CPU 新夹具初始响应遗漏及模板旧类型断言已修正，原生产输入不变。现代原依赖、有界 XPath 两组、实际 WebKit／iPhone／ART／真机保持独立待验收，不发 IPA。
 
 下一批正则先核对固定 AOSP Pattern／Matcher：String.split 使用 Android fastSplit，Pattern 实际委托 ICU4C；UNICODE_CASE 被忽略，UNICODE_CHARACTER_CLASS 与 CANON_EQ 不支持，不能以桌面 Java Pattern 输出替代全部 Android 行为。固定原方法／来源及实际原生绑定后，再补 String matches／replaceAll／replaceFirst／split 和字符串数组返回类型；原普通异常、Java 替换模板、引用身份、UTF-16 和超限继续分别验证，未知模式不得静默套用 JS 正则。
+
+2026-10-05 17:19 core-31 新编译的生产 ReaderProbe 对指定阅友样本再次完成 5 本搜索、书籍身份、779 章目录及 3299／2295 字符两章，报告 samplePassed。私有 CI 37288443714 对 f56d070 没有启动任何步骤，官方注释仍为账单／消费上限拒绝；不修改账单，现代构建继续未验证。
+
+本轮先实施原 Android fastSplit 的确定性路径及真实 Rhino String[]：冻结单字非元字符／转义元字符、limit、空／尾空项、UTF-16、返回成员与可变数组的原输出；固定 Pattern 源码与完整 fastSplit 方法，JDK 仅绑定 String 存储／substring 和 Character.isSurrogate。范围内输入先在旧生产桥复现，再接入原生 JSC／动态头／身份两章。复杂正则暂保留明确引擎证据，不能由 JS split 猜测；返回数组分配前检查单次／累计容量、读写的字符串对象／扫描预算，普通坏参数和缺失成员仍可恢复。完整 ICU Pattern／Matcher 是后续同一任务，不将 fastSplit 当作正则整体完成。
+
+core-32 本机 2026-10-05 17:56 已按 154 项实际原方法／Rhino 输出通过独立生产桥及 ScriptRuntime，保留共享空数组和空 String 身份的 2 项桌面差异。旧桥先稳定报 String.split 缺口；新 UTF-16 对照采用 JSC JSON／eval 传输和 JSON 转义比较，避免 Foundation 修复或拒绝原未配对 code unit，原输入输出保持不变。identity hash 本身不固定，仅核对稳定类型结构。当前 Mac 按产品 -O 的 100 组扩大原生产回归通过，含完整头／搜索／详情／目录／两章和 catch 分类；9 组导入／9 组回环保存及同一指定阅友实测通过。现代原依赖、有界 XPath 两组、WebKit／iPhone／ART／真机仍独立未验收，原 0.5 秒限制及 Vendor 未变，未发 IPA。
+
+后续 Pattern／Matcher 已另核对固定阅读 app/build.gradle，Git blob 2540d56d3cdbe731360bd01b8cc9c2229dcace80、targetSdk 36；因此一般 split 的零宽首项采用 >28 分支，替换模板采用 Android 14+ 严格分支。继续对照固定原 Matcher 方法和真正 ICU 原生实现，不套用原阅读规则 ## 替换的非法模板字面回退来实现 String.replaceAll；matches 须验证整串回溯、替换须验证命名／数值捕获、空匹配与未参与捕获。原生 ICU／Unicode 版本与未配对字符跨边界必须单独证实；资源限制和普通语法异常分别保持分类。
+
+2026-10-05 17:50 用户选择 Codemagic 个人免费计划作为现代构建替代。先按官方 YAML／机器说明准备根目录 codemagic.yaml，固定免费 mac_mini_m2、现有已验 Xcode 26.6、仅手动触发；复用导入／保存／完整阅读（含实际 WebKit）／可选阅友／iPhone 类型／无签名设备包检查。源码只经选定私有仓库授权给 Codemagic，不使用 Apple 签名凭据，不启用付费或发布。账号登录／GitHub App 单仓库授权由用户完成，准备和本地验证可并行；配置解析不代替实际云端验收。新平台不解除兼容完成前不发包的条件。

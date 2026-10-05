@@ -189,6 +189,7 @@ struct ReaderTests {
         try await chineseConversion()
         try await sourceURLs()
         try await javaStrings()
+        try await javaSplits()
         try await automaticBrowsers()
         try await resources()
         try await sourceValidation()

@@ -32,6 +32,16 @@ GitHub 私有仓库有随计划提供的 Actions 额度，macOS 构建消耗额�
 
 CLI 登录配置目录为 `.tmp/github-setup/auth/`，受 `.gitignore` 保护。不把登录 token 放进命令行参数、日志或仓库。此次登录选择不更改全局 Git 凭据配置；后续推送按单次命令使用凭据助手。
 
+## Codemagic 个人免费构建
+
+2026-10-05 用户明确选择 Codemagic，授权为现有私有仓库接入替代构建。根目录 [codemagic.yaml](../codemagic.yaml) 固定 `mac_mini_m2`、Xcode `26.6` 和单次 15 分钟上限；没有 triggering events，手动选择 `main`／`native-ios-checks`。复用现有导入、保存、完整阅读（包含真实 WebKit）、iPhone SDK 类型检查和无签名 IPA 脚本；可选 `probe_source`／`probe_keyword` 通过环境变量传入，不插入 shell 脚本文本。工具链日志记录精确 Git 提交，产物与分步日志只在账号内用于验证。兼容完成前不下载或推送中间 IPA。
+
+官方 [个人计划](https://docs.codemagic.io/billing/pricing/) 提供每月 500 分钟 macOS M2，每月 1 日恢复；Team 不含这些免费分钟。选择个人账号，保持未启用 billing；不启用其他机器类型、付费并发、签名或发布。15 分钟仅限制一次运行时间，不能代表账号仍有免费余额。官方 [Xcode 26.6 镜像](https://docs.codemagic.io/specs-macos/xcode-26-6/) 列出 macOS 26.5.1 和 Xcode 26.6；运行时记录实际版本，构建通过也不能代替 iOS 27 真机验收。
+
+首次接入由用户在 [Codemagic](https://codemagic.io/) 使用 GitHub 登录个人账号，按官方 [添加应用／GitHub App](https://docs.codemagic.io/getting-started/adding-apps/) 安装连接，仅选择 `codersyn/yuedu-ios`，不扩大至其他仓库。Add application 选该仓库及 iOS native／YAML，再扫描 `main` 下的配置。先运行带指定阅友样本的手动构建，记录构建 URL、提交、步骤结果和日志；没有这些证据时保持未验证。配置和本地语法检查不等于已在云端运行。
+
+恢复方式是停止后续手动构建；需要断开时，可在 Codemagic 取消该应用的 GitHub 集成，或在 GitHub 仅撤销此应用的仓库访问。GitHub 原手动工作流保留，其他项目不受此配置影响。不在聊天中收取密码、验证码或 API token，不读取浏览器凭据；账号授权未完成时继续本地兼容开发。
+
 ## 自签安装
 
 SideStore 官方要求包含 macOS High Sierra 或更高版本、Apple 账号、Wi-Fi 和 LocalDevVPN，当前 Mac 系统版本满足其文档中的电脑最低要求。该要求不能单独证明当前 iOS 27 设备已可安装；配对、账号、自签和应用启动都需要实测。

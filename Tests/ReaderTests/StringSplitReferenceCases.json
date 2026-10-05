@@ -1,0 +1,1942 @@
+[
+  {
+    "id": "colon-0--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-0-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ""
+      ],
+      "[\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-1-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"abc\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "abc"
+      ],
+      "[\"abc\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "[\"a\",\"b\",\"c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "[\"a\",\"b\",\"c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "[\"a\",\"b\",\"c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "[\"a\",\"b\",\"c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "a:b:c"
+      ],
+      "[\"a:b:c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        "b:c"
+      ],
+      "[\"a\",\"b:c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "[\"a\",\"b\",\"c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-2-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:b:c\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "a",
+        "b",
+        "c"
+      ],
+      "[\"a\",\"b\",\"c\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      6,
+      [
+        "",
+        "a",
+        "",
+        "b",
+        "",
+        ""
+      ],
+      "[\"\",\"a\",\"\",\"b\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      6,
+      [
+        "",
+        "a",
+        "",
+        "b",
+        "",
+        ""
+      ],
+      "[\"\",\"a\",\"\",\"b\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      6,
+      [
+        "",
+        "a",
+        "",
+        "b",
+        "",
+        ""
+      ],
+      "[\"\",\"a\",\"\",\"b\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      4,
+      [
+        "",
+        "a",
+        "",
+        "b"
+      ],
+      "[\"\",\"a\",\"\",\"b\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ":a::b::"
+      ],
+      "[\":a::b::\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "",
+        "a::b::"
+      ],
+      "[\"\",\"a::b::\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "a",
+        ":b::"
+      ],
+      "[\"\",\"a\",\":b::\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-3-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a::b::\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      6,
+      [
+        "",
+        "a",
+        "",
+        "b",
+        "",
+        ""
+      ],
+      "[\"\",\"a\",\"\",\"b\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      4,
+      [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "[\"\",\"\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      4,
+      [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "[\"\",\"\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      4,
+      [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "[\"\",\"\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      0,
+      [],
+      "[]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ":::"
+      ],
+      "[\":::\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "",
+        "::"
+      ],
+      "[\"\",\"::\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        ":"
+      ],
+      "[\"\",\"\",\":\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-4-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":::\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      4,
+      [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "[\"\",\"\",\"\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        ""
+      ],
+      "[\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        ""
+      ],
+      "[\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        ""
+      ],
+      "[\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "a"
+      ],
+      "[\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "a:"
+      ],
+      "[\"a:\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        ""
+      ],
+      "[\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        ""
+      ],
+      "[\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-5-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a:\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "a",
+        ""
+      ],
+      "[\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        "a"
+      ],
+      "[\"\",\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        "a"
+      ],
+      "[\"\",\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        "a"
+      ],
+      "[\"\",\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        "a"
+      ],
+      "[\"\",\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "::a"
+      ],
+      "[\"::a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "",
+        ":a"
+      ],
+      "[\"\",\":a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        "a"
+      ],
+      "[\"\",\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-6-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"::a\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "",
+        "a"
+      ],
+      "[\"\",\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "a",
+        ""
+      ],
+      "[\"\",\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "a",
+        ""
+      ],
+      "[\"\",\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "a",
+        ""
+      ],
+      "[\"\",\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "",
+        "a"
+      ],
+      "[\"\",\"a\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        ":a:"
+      ],
+      "[\":a:\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "",
+        "a:"
+      ],
+      "[\"\",\"a:\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "a",
+        ""
+      ],
+      "[\"\",\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-7-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\":a:\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "",
+        "a",
+        ""
+      ],
+      "[\"\",\"a\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ud800",
+        "\udfff",
+        "\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff\",\"\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ud800",
+        "\udfff",
+        "\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff\",\"\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ud800",
+        "\udfff",
+        "\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff\",\"\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ud800",
+        "\udfff",
+        "\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff\",\"\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "\ud800:\udfff:\ud83d\ude00"
+      ],
+      "[\"\\ud800:\\udfff:\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "\ud800",
+        "\udfff:\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff:\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ud800",
+        "\udfff",
+        "\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff\",\"\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-8-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ud800:\\udfff:\\ud83d\\ude00\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ud800",
+        "\udfff",
+        "\ud83d\ude00"
+      ],
+      "[\"\\ud800\",\"\\udfff\",\"\ud83d\ude00\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9--2147483648",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",-2147483648);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ufeff",
+        "\u4e2d",
+        ""
+      ],
+      "[\"\ufeff\",\"\u4e2d\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9--2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",-2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ufeff",
+        "\u4e2d",
+        ""
+      ],
+      "[\"\ufeff\",\"\u4e2d\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9--1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",-1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ufeff",
+        "\u4e2d",
+        ""
+      ],
+      "[\"\ufeff\",\"\u4e2d\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",0);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "\ufeff",
+        "\u4e2d"
+      ],
+      "[\"\ufeff\",\"\u4e2d\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",1);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      1,
+      [
+        "\ufeff:\u4e2d:"
+      ],
+      "[\"\ufeff:\u4e2d:\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",2);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      2,
+      [
+        "\ufeff",
+        "\u4e2d:"
+      ],
+      "[\"\ufeff\",\"\u4e2d:\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",3);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ufeff",
+        "\u4e2d",
+        ""
+      ],
+      "[\"\ufeff\",\"\u4e2d\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "colon-9-2147483647",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\\ufeff:\\u4e2d:\"),a=s.split(\":\",2147483647);return [typeof a,Array.isArray(a),a.length,vals(a),JSON.stringify(a),a[0]===a[0]];})()",
+    "expected": [
+      "object",
+      false,
+      3,
+      [
+        "\ufeff",
+        "\u4e2d",
+        ""
+      ],
+      "[\"\ufeff\",\"\u4e2d\",\"\"]",
+      true
+    ]
+  },
+  {
+    "id": "escaped-meta-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a\\\\b\\\\\\\\\").split(\"\\\\\\\\\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a?b??\").split(\"\\\\?\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a*b**\").split(\"\\\\*\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a+b++\").split(\"\\\\+\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-4",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a[b[[\").split(\"\\\\[\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-5",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a]b]]\").split(\"\\\\]\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-6",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a(b((\").split(\"\\\\(\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-7",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a)b))\").split(\"\\\\)\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-8",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a{b{{\").split(\"\\\\{\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-9",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a}b}}\").split(\"\\\\}\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-10",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a^b^^\").split(\"\\\\^\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-11",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a$b$$\").split(\"\\\\$\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-12",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a.b..\").split(\"\\\\.\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "escaped-meta-13",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a|b||\").split(\"\\\\|\"));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "literal-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"xaya\").split(\"a\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x,y,\").split(\",\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x;y;\").split(\";\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x/y/\").split(\"/\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-4",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x:y:\").split(\":\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-5",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x-y-\").split(\"-\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-6",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x=y=\").split(\"=\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-7",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x\\u4e2dy\\u4e2d\").split(\"\\u4e2d\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-8",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x\\u0000y\\u0000\").split(\"\\u0000\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-9",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x\\u180ey\\u180e\").split(\"\\u180e\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-10",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x\\ufeffy\\ufeff\").split(\"\\ufeff\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-11",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x\\u2028y\\u2028\").split(\"\\u2028\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "literal-12",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"x\\uffffy\\uffff\").split(\"\\uffff\"));})()",
+    "expected": [
+      "x",
+      "y"
+    ]
+  },
+  {
+    "id": "default-limit",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\":a::\").split(\":\"));})()",
+    "expected": [
+      "",
+      "a"
+    ]
+  },
+  {
+    "id": "boxed-regex",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return vals(S(\"a:b\").split(S(\":\")));})()",
+    "expected": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "limit-coercion-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",null))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",undefined))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",true))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",false))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-4",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",NaN))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-5",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",Infinity))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-6",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",-Infinity))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-7",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",0.9))});})()",
+    "expected": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "limit-coercion-8",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",1.9))});})()",
+    "expected": [
+      "a:b:c:"
+    ]
+  },
+  {
+    "id": "limit-coercion-9",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",2.9))});})()",
+    "expected": [
+      "a",
+      "b:c:"
+    ]
+  },
+  {
+    "id": "limit-coercion-10",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",\"2\"))});})()",
+    "expected": [
+      "a",
+      "b:c:"
+    ]
+  },
+  {
+    "id": "limit-coercion-11",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",\"x\"))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-12",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",[]))});})()",
+    "expected": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "limit-coercion-13",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",[2]))});})()",
+    "expected": [
+      "a",
+      "b:c:"
+    ]
+  },
+  {
+    "id": "limit-coercion-14",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",{}))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "limit-coercion-15",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"a:b:c:\").split(\":\",Packages.java.lang.Integer.valueOf(2)))});})()",
+    "expected": [
+      "a",
+      "b:c:"
+    ]
+  },
+  {
+    "id": "arity-null-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"abc\").split())});})()",
+    "expected": "error"
+  },
+  {
+    "id": "arity-null-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"abc\").split(null))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "arity-null-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"abc\").split(\":\",0,1))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "arity-null-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"abc\").split(null,1))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "arity-null-4",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};return attempt(function(){return vals(S(\"abc\").split(\":\",null,1))});})()",
+    "expected": "error"
+  },
+  {
+    "id": "array-members",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");a.length=7;delete a[0];return [a.length,vals(a),Object.keys(a),a[2]===undefined,attempt(function(){return a[-1]}),attempt(function(){return a[\"01\"]}),a.equals(a),a.equals(S(\"a:b\").split(\":\")),a[0]===a[0],a[0].equals(a[0]),typeof a[0].length,a[0].length(),Object.prototype.toString.call(a),Number(a)!==Number(a),a[Symbol.isConcatSpreadable]===true];})()",
+    "expected": [
+      2,
+      [
+        "a",
+        "b"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      true,
+      "error",
+      "error",
+      true,
+      false,
+      true,
+      true,
+      "function",
+      1,
+      "[object JavaArray]",
+      true,
+      true
+    ]
+  },
+  {
+    "id": "array-prototype",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [a.join(\":\"),a.slice(0,1),a.map(function(x){return x.toString()}),[0].concat(a),Array.from(a)];})()",
+    "expected": [
+      "a:b",
+      [
+        "a"
+      ],
+      [
+        "a",
+        "b"
+      ],
+      [
+        0,
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "shared-empty",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\":\").split(\":\"),b=S(\"::\").split(\":\"),c=S(\"z\").split(\":\");return [a===b,a.equals(b),a.equals(c),a.equals([]),a.toString().equals(b.toString())];})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "androidExpected": [
+      true,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  {
+    "id": "non-empty-distinct",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"\").split(\":\"),b=S(\"\").split(\":\"),s=S(\"abc\"),c=s.split(\":\",1);return [a.equals(b),c[0]===s,c[0].equals(s),c[0].toString()===c[0]];})()",
+    "expected": [
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "array-write-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=null;return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        null,
+        "b"
+      ],
+      [
+        null,
+        "b"
+      ],
+      "[null,\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=undefined;return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "undefined",
+        "b"
+      ],
+      [
+        "undefined",
+        "b"
+      ],
+      "[\"undefined\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=true;return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "true",
+        "b"
+      ],
+      [
+        "true",
+        "b"
+      ],
+      "[\"true\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=false;return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "false",
+        "b"
+      ],
+      [
+        "false",
+        "b"
+      ],
+      "[\"false\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-4",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=1.9;return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "1.9",
+        "b"
+      ],
+      [
+        "1.9",
+        "b"
+      ],
+      "[\"1.9\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-5",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=65;return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "65",
+        "b"
+      ],
+      [
+        "65",
+        "b"
+      ],
+      "[\"65\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-6",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=[];return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "",
+        "b"
+      ],
+      [
+        "",
+        "b"
+      ],
+      "[\"\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-7",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=[1,2];return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "1,2",
+        "b"
+      ],
+      [
+        "1,2",
+        "b"
+      ],
+      "[\"1,2\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-8",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]={};return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "[object Object]",
+        "b"
+      ],
+      [
+        "[object Object]",
+        "b"
+      ],
+      "[\"[object Object]\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-9",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=S(\"\u4e2d\");return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "\u4e2d",
+        "b"
+      ],
+      [
+        "\u4e2d",
+        "b"
+      ],
+      "[\"\u4e2d\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-10",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[0]=\"\\ud800\";return vals(a)}),vals(a),JSON.stringify(a)];})()",
+    "expected": [
+      [
+        "\ud800",
+        "b"
+      ],
+      [
+        "\ud800",
+        "b"
+      ],
+      "[\"\\ud800\",\"b\"]"
+    ]
+  },
+  {
+    "id": "array-write-bad-0",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[-1]=1;return true}),vals(a)];})()",
+    "expected": [
+      "error",
+      [
+        "a",
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "array-write-bad-1",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[2]=1;return true}),vals(a)];})()",
+    "expected": [
+      "error",
+      [
+        "a",
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "array-write-bad-2",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[\"01\"]=1;return true}),vals(a)];})()",
+    "expected": [
+      "error",
+      [
+        "a",
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "array-write-bad-3",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[\"missing\"]=1;return true}),vals(a)];})()",
+    "expected": [
+      "error",
+      [
+        "a",
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "array-write-bad-4",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){a[2147483648]=1;return true}),vals(a)];})()",
+    "expected": [
+      "error",
+      [
+        "a",
+        "b"
+      ]
+    ]
+  },
+  {
+    "id": "array-utf16",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"\ud800:\ud83d\ude00:\udfff\").split(\":\");return [units(a[0]),units(a[1]),units(a[2])];})()",
+    "expected": [
+      [
+        55296
+      ],
+      [
+        55357,
+        56832
+      ],
+      [
+        57343
+      ]
+    ]
+  },
+  {
+    "id": "empty-item-identity",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"\"),a=s.split(\":\");return [a[0]===s,a[0]===S(\"\"),a[0]===a[0]];})()",
+    "expected": [
+      true,
+      false,
+      true
+    ],
+    "androidExpected": [
+      false,
+      false,
+      true
+    ]
+  },
+  {
+    "id": "assignment-object-identity",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var s=S(\"a\"),a=S(\"x:y\").split(\":\");a[0]=s;return [a[0]===s,a[0]===a[0],vals(a)];})()",
+    "expected": [
+      true,
+      true,
+      [
+        "a",
+        "y"
+      ]
+    ]
+  },
+  {
+    "id": "nonmatching-array-constructors",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function units(s){var r=[];for(var i=0;i<s.length();i++)r.push(s.charAt(i));return r;}function attempt(f){try{return f()}catch(e){return 'error'}};var a=S(\"a:b\").split(\":\");return [attempt(function(){return S(a).startsWith(\"[Ljava.lang.String;@\")}),attempt(function(){return S(a,0,1).length()}),attempt(function(){S(\"x\").getChars(0,1,a,0);return true}),vals(a)];})()",
+    "expected": [
+      true,
+      "error",
+      "error",
+      [
+        "a",
+        "b"
+      ]
+    ]
+  }
+]

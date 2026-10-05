@@ -95,6 +95,8 @@ toNumChapter 的原首匹配、数字表、全角／空白及 Int 溢出行为�
 
 String 数组互操作按固定 AOSP String 与真实 Rhino 分派：char[]／byte[] 类型和普通 JS Array 不混同，getChars／四参数 getBytes 是 void，临时 JS 数组转换不回写原数组；字符构造保留 UTF-16 快照，编码／旧低八位复制分别处理。原方法、全部 BMP／异常／资源限制的检查入口和开发 JVM 绑定边界见 [Java 类型桥](java-types.md)。
 
+String.split 的 fastSplit 以同版原 Pattern 方法为准：单字非元字符／转义元字符、limit、尾空项与共享空 String[]，不能按 JS split 的 limit 或数组类型实现。String[] 成员返回 Java String，原身份／修改／null／数字键及异常分别对照；完整 ICU 正则路径仍是明确兼容缺口。固定源校验、原方法提取及 154 项 Rhino 参考见 [Java 类型桥](java-types.md)。
+
 宿主缺口清单仅登记固定原实现中存在的方法。已核验的 JsEncodeUtils、JsExtensions、AnalyzeRule、AnalyzeUrl 和 BaseSource 中不存在 rsaEncode／rsaDecode／aesEncode／aesDecode／desEncode／desDecode 这 6 个短名称；它们不是上述完整加密接口的原生别名。静态调用保持待确认，运行时未定义保持 JS 异常，书源库自行定义时正常使用，不注入“未实现”占位覆盖其特性检测。实际加密工厂的未知算法仍独立报告兼容边界。
 
 - 对原语义明确的差异先加回归：阶段对象字符串、`###` 提取、java.put 返回值、src/title 绑定；不批量重写用户书源。

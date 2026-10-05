@@ -33,6 +33,7 @@
 - `scripts/check-regex-host.sh`：独立运行生产替换规则与共享原输出检查；`scripts/check-regex-reference.py` 用固定开发测试依赖和 JDK Pattern／Matcher 复核自产输入，不执行真实书源。
 - `scripts/build-ios.sh`：使用完整 Xcode 的 iPhone SDK 编译无签名应用，交付物位于忽略的 `build/ios/`；需自签才能安装。
 - `.github/workflows/import-checks.yml`：仅手动触发的原生检查与 iOS SDK 类型检查；启动前核实授权范围内的费用边界。
+- `codemagic.yaml`：个人免费 macOS M2 的手动替代构建，复用既有检查及无签名设备编译；接入／授权范围见 `docs/remote-build.md`，不配置签名、付费或对外发布。
 - 候选阅读器仍在审查，不得将未经评估的项目直接作为已完成实现。
 
 ## 工程边界

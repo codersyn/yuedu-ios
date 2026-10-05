@@ -61,6 +61,8 @@ enum ScriptJavaTypes {
         else if(characterArrays.has(value)){
           if(arguments.length!==1&&arguments.length!==3)throw new Error('String char[] 构造函数参数无效');
           var chars=characterArrays.get(value);result=arrayText(chars,arguments.length===1?0:a,arguments.length===1?chars.length:b);
+        }else if(stringArrays.has(value)){
+          if(arguments.length!==1)throw new Error('String[] 没有匹配的 String 构造函数');result=NativeString(value);
         }else if(Array.isArray(value)){
           if(!value.__byteArray&&arguments.length!==4)throw new Error('Java String 的 byte[]／char[] 重载不明确');
           var data=copyArray(value,false);
@@ -105,6 +107,7 @@ enum ScriptJavaTypes {
           getBytes:function(encoding){if(arguments.length===4)return stringCopy(result,arguments[0],arguments[1],arguments[2],arguments[3],false);if(arguments.length>1)throw new Error('String.getBytes 参数无效');return arguments.length?stringBytes(result,encoding):stringBytes(result);},
           getChars:function(start,end,destination,offset){if(arguments.length!==4)throw new Error('String.getChars 需要四个参数');return stringCopy(result,start,end,destination,offset,true);},
           toCharArray:function(){if(arguments.length)throw new Error('String.toCharArray 无参数');return characterArray(result);},
+          split:function(regex,limit){if(arguments.length<1||arguments.length>2)throw new Error('String.split 参数无效');return stringFastSplit(result,regex,arguments.length===2?limit:0,range);},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
           equalsIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.equalsIgnoreCase 需要一个 String 参数');if(other===null)return false;other=NativeString(other);return result.length===other.length&&region(true,0,other,0,result.length);},
           compareToIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.compareToIgnoreCase 需要一个 String 参数');return compareCase(other);},
