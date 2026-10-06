@@ -17,6 +17,14 @@
 
 ## 当前连续实施范围
 
+2026-10-06 19:16 用户允许连接后，实际 Chrome DevTools MCP 已读取精确构建 6ac3d2a47394575b200b581a／528c98e 的页面和完整阅读步骤响应：失败位于 signatures → JavaTypesChecks，原 0.5 秒 CPU 限制触发 executionLimit 后退出 133，实际 WebKit／iPhone 尚未运行。先给原 Java 类型参考及预算检查补充仅在异常时输出的用例编号，保持全部原脚本、预期、顺序及错误断言；以相同生产运行时在本机检查耗时，必要时运行已授权的标准云端构建定位具体输入，再按根因修复。不得接受超时替代宿主预算断言、放宽限制或跳过输入，也不把本机先前字体超限当作本次云端原因。未完成兼容与真机验收前仍不发送安装包。
+
+2026-10-06 19:37 新异常定位包装移除后与原 JavaTypesChecks 逐字一致，当前 Mac 的原生产运行时通过 878 原类型和 35 原预算输入；全量编译成功，仅原 11 处 trailing closure 警告。完整回归另在 35 组通过后报 cryptography／ScriptCryptoError.failed，尚未确定具体密码调用，不把它混同云端的 executionLimit，也不据此前 100 组结果宣称本次全量通过。正在用相同原密码方法的临时逐调用日志定位，并将已验证的 Java 用例编号提交到私有仓库供标准云端复测；生产实现、全部参考夹具和预算保持原样。
+
+2026-10-06 00:42 继续完整 String 正则路径：先把固定 AOSP Pattern／Matcher 整体方法及原 PatternNative／MatcherNative／MatcherState 接入开发 JNI，对 UTF-16 原字符和真实 Rhino 分派冻结 matches、replaceAll／replaceFirst、一般 split、捕获和异常输出。只迁移原 Java 包名并绑定已核对的 targetSdk 36／Android 14+ 兼容开关、JDK 字符串存储及分配释放，不以桌面 Pattern 或自写替换算法生成原期望；原 native 方法体保持不变。随后才接有界生产桥，覆盖普通异常恢复、预算不能 catch、动态请求头／书籍身份／目录／两章。任何新运行依赖须先核对原实现、许可证、维护和实际需要；开发 JNI／当前 Mac 结果不冒充 ART、现代原依赖或 iPhone 验收，最新 Codemagic 构建状态独立读取。
+
+2026-10-06 00:59 原辅助 IcuUtilities.h／cpp、JniConstants.h／cpp 与 ScopedJavaUnicodeString.h 已按固定标签目录的 Git blob 下载核对，加上原 Java／JNI／MatcherState 共 11 文件通过 SHA-256／Git blob 复验。一次源码响应被远端提前断开，仅增加最多两次完整重读，未接受截断正文或降低 TLS 校验。下一步仍是原 Java 方法、原 native 调用与实际 Rhino 的可运行开发绑定及固定输出，暂未增加应用依赖或生产方法。
+
 下一字体范围为 queryTTF／queryBase64TTF／replaceFont：已核验固定原 QueryTTF.java blob c5b9695c7ee72a8b53f8501dd723f053f48e5cbd，其运行依赖只有 JDK 和 Keep 注解，可直接编译原解析器。先生成不含用户字体的 cmap 0／4／6、短／长 loca、简单／复合轮廓与坏数据夹具，冻结原字形字符串、正反查、空白和替换结果；保留原相对坐标、忽略格式及重复映射语义，不用系统字体渲染冒充轮廓等价。再实现有界二进制解析、真实对象查询、原样文本替换与源会话缓存；网络字体走原请求选项、Cookie、频率及已有网络预算，未知本地／文件类型仍明确分类。必须验证重复字形的原 HashMap 顺序、复合缩放浮点文字和 malformed 输入，再加入生产两章／错误／catch 回归；JDK 对照不代替 Android 或设备验收。
 
 字体输入／原输出已先固定为 38 个自产二进制、21 个原 Kotlin replaceFont 结果及全部 65536 缩放文字摘要，源码和开发依赖逐项校验；原 HashMap 树根前移导致同形逆查实际选 256 而非后插入的 384，必须保留。原生解析先独立验证，不预先删除未实现提示；读取范围与累计轮廓／映射操作有界，坏数据保持原因待确认，超限明确为引擎边界。后续二进制下载纳入共用脚本网络预算并使用源 Cookie 和限流，不能用文本响应重编码获取字体字节。
@@ -205,4 +213,8 @@ core-32 本机 2026-10-05 17:56 已按 154 项实际原方法／Rhino 输出通�
 
 2026-10-05 20:44 Codemagic 首次实际构建 6ac399437394575b200b4533／5c9ae59 已由 GitHub App Checks 确认：准备／拉取／工具链／导入／保存通过，阅读脚本在执行 reader-checks 时以 133 退出；用户日志明确是未捕获 ScriptError.executionLimit，WebKit 子检查尚未执行，末尾 XML 错误属于原失败路径输入。当前 check-reader.sh 没有产品 build-ios.sh 的 -O，此前当前 Mac 的未优化字体检查已有同类 0.5 秒失败。先在最新生产代码／原测试输入复现未优化路径并保留阶段日志，再令阅读回归采用产品优化模式，补即时 stdout／阶段定位；不放宽资源预算、不改原夹具／断言、不跳过失败检查。现代原依赖／完整 WebKit／iPhone 仍以修复后云端步骤结果独立验收。
 
-2026-10-05 21:16 最新未优化回归在当前 Mac 62 组通过后，原字体 map-7 经字体错误上下文报告实际 ScriptError.executionLimit；这是同类本机复现，云端原日志没有阶段，不能认定同一具体用例。修复限定为解析库／检查程序加入产品已有 -O，以及即时 stdout、40 个阶段和 5 个 Java／String 子阶段日志；错误打印后仍抛出，全部调用顺序、原输入／断言、算法及 0.5 秒限额不变。还原日志包装后与原测试逐字一致，未使用会被优化移除的 Swift assert。当前 Mac 临时等价依赖副本的 100 组完整可运行原回归退出 0，包括原字体与真正 CPU 终止／catch 分类；有界 XPath 两组、现代原依赖／实际 WebKit／iPhone／ART／真机保持未验。原 11 处尾闭包警告没有新增，shell／diff 通过。新云端结果待从最新 main 启动，兼容工作不因修复此构建失败而完成，不发 IPA。
+2026-10-05 21:16 最新未优化回归在当前 Mac 62 组通过后，原字体 map-7 经字体错误上下文报告实际 ScriptError.executionLimit；这是同类本机复现，云端原日志没有阶段，不能认定同一具体用例。修复限定为解析库／检查程序加入产品已有 -O，以及即时 stdout、40 个阶段和 5 个 Java／String 子阶段日志；错误打印后仍抛出，全部调用顺序、原输入／断言、算法及 0.5 秒限额不变。还原日志包装后与原测试逐字一致，未使用会被优化移除的 Swift assert。当前 Mac 临时等价依赖副本的 100 组完整可运行原回归退出 0，包括原字体与真正 CPU 终止／catch 分类；有界 XPath 两组、现代原依赖／实际 WebKit／iPhone／ART／真机保持未验。原 11 处尾闭包警告没有新增，shell／diff 通过。现代云端结果独立核对，兼容工作不因修复此构建失败而完成，不发 IPA。
+
+2026-10-06 01:51 用户指定 Chrome DevTools MCP。已在本任务临时目录安装官方 1.10.1，实际 MCP initialize 返回 chrome_devtools／1.10.1，tools/list 成功；连接现有 Chrome 的 list_pages 因缺少 DevToolsActivePort 失败，按官方 autoConnect 流程请求用户在 chrome://inspect/#remote-debugging 开启调试并允许连接。仅打开设置入口，未验证渲染或修改浏览器配置，未读浏览器凭据；当前浏览器没有接通，不把 GitHub 检查视为页面日志。等待期间的私有 GitHub App Check 111874410362 只读确认最新 528c98e 已构建：6ac3d2a47394575b200b581a 的导入／保存通过，阅读与 WebKit 合并步骤 3 分 22 秒后退出 133，后续实测／iPhone 未运行。失败子阶段及原始错误必须从该精确构建的即时 BEGIN／FAIL 日志核对后再修复，不据旧超限复现猜测或弱化断言／预算。
+
+2026-10-06 11:02 用户授权代操作 Chrome 连接设置，已由原生 AppleScript 定位 inspect 任务标签。辅助功能权限可用，但窗口对象返回应用角色，未取得可点击的任务页面控件；系统截图权限未开启，未申请新录屏权限或更换浏览器。按 Chrome 官方源码临时请求原生界面识别后恢复请求返回成功，仍没有可用任务窗口。开发者菜单的临时 AppleEvents JavaScript 操作未读到页面，恢复报错；后续该菜单属性为 NoValue／disabled，AppleEvent 查询超时，不能宣称已恢复持久设置，须先核对原关闭状态。菜单 Esc 请求已发送，界面效果未验证。两次自动审批超时各只按允许流程重试一次，均随后执行，未绕过权限门禁。最后实际 MCP list_pages 仍因缺少 DevToolsActivePort 失败；没有读取 Codemagic 页面或原始阶段日志，故本轮没有据猜测修改生产代码或再次触发构建。

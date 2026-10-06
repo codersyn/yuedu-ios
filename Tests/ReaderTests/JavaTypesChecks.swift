@@ -3,6 +3,14 @@ import JavaScriptCore
 
 enum JavaTypesChecks {
     static func run(_ evaluate: (String) throws -> Any?) throws {
+        func evaluateCase(_ code: String, id: String, expectsUnsupported: Bool = false) throws -> Any? {
+            do { return try evaluate(code) }
+            catch {
+                if expectsUnsupported, case ReaderError.unsupported = error { throw error }
+                print("FAIL JavaTypesChecks \(id): \(String(reflecting: error))")
+                throw error
+            }
+        }
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("JavaTypesReferenceCases.json")
         // Foundation strips an initial U+FEFF inside JSON strings on the current Mac.
         // Preserve the original oracle's BOM with the same JSC parser used in production.
@@ -11,11 +19,11 @@ enum JavaTypesChecks {
         let cases = context.evaluateScript("JSON.parse(fixtureJSON)")!.toObject() as! [[String: Any]]
         for item in cases {
             if item["gap"] as? Bool == true {
-                do { _ = try evaluate(item["code"] as! String); throw NSError(domain: "Unimplemented Java object silently accepted", code: 1) }
+                do { _ = try evaluateCase(item["code"] as! String, id: item["id"] as! String, expectsUnsupported: true); throw NSError(domain: "Unimplemented Java object silently accepted", code: 1) }
                 catch ReaderError.unsupported { }
                 continue
             }
-            let value = try evaluate(item["code"] as! String)
+            let value = try evaluateCase(item["code"] as! String, id: item["id"] as! String)
             let actual = try JSONSerialization.data(withJSONObject: value ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
             let expected = try JSONSerialization.data(withJSONObject: item["androidExpected"] ?? item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
             guard actual == expected else {
@@ -59,7 +67,7 @@ enum JavaTypesChecks {
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});"
         ].enumerated() {
-            do { _ = try evaluate(code); throw NSError(domain:"JavaTypesChecks: host budget accepted at case \(index + 1)",code:1) }
+            do { _ = try evaluateCase(code, id: "host-budget-\(index + 1)", expectsUnsupported: true); throw NSError(domain:"JavaTypesChecks: host budget accepted at case \(index + 1)",code:1) }
             catch ReaderError.unsupported { }
         }
     }
