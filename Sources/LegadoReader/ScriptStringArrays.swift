@@ -3,14 +3,14 @@ import Foundation
 /// Private String/NativeJavaArray interoperability inside the per-VM class scope.
 enum ScriptStringArrays {
     static let javascript = #"""
-      var characterArrays=new WeakMap(),arrayObjects=0,arrayUnits=0;
+      var CharacterArrayData=Uint16Array,characterArrays=new WeakMap(),arrayObjects=0,arrayUnits=0;
       function arrayReserve(length){
         if(length>1048576||arrayUnits+length>16777216||arrayObjects>=4096)unsupported('String 数组超过单次数量或累计对象／容量预算');
         arrayObjects++;arrayUnits+=length;stringCost(length);
       }
       function arrayIndex(key){if(typeof key!=='string'||!/^(0|[1-9][0-9]*)$/.test(key))return null;var n=Number(key);return n<=2147483647?n:null;}
       function characterArray(value){
-        arrayReserve(value.length);var data=new Array(value.length);
+        arrayReserve(value.length);var data=new CharacterArrayData(value.length);
         for(var i=0;i<value.length;i++)data[i]=value.charCodeAt(i);
         var identity=arrayObjects,object,target=Object.create(Array.prototype);
         var methods={equals:function(other){if(arguments.length!==1)throw new Error('char[].equals 需要一个对象');return other===object;},
@@ -18,7 +18,7 @@ enum ScriptStringArrays {
           hashCode:function(){if(arguments.length)throw new Error('char[].hashCode 无参数');return identity;},
           getClass:function(){unsupported('char[].getClass／反射');},
           wait:function(){unsupported('char[].wait／Java 线程');},notify:function(){unsupported('char[].notify／Java 线程');},notifyAll:function(){unsupported('char[].notifyAll／Java 线程');},
-          toJSON:function(){stringCost(data.length);return data.map(function(n){return String.fromCharCode(n);});}};
+          toJSON:function(){stringCost(data.length);return Array.from(data,function(n){return String.fromCharCode(n);});}};
         object=new Proxy(target,{
           get:function(target,key){
             if(key===Symbol.toPrimitive)return function(hint){return hint==='number'?NaN:'[C@'+identity.toString(16);};
@@ -30,7 +30,7 @@ enum ScriptStringArrays {
           },
           set:function(target,key,value){if(key==='length')return true;var index=arrayIndex(key);if(index===null||index>=data.length)throw new Error('char[] 索引或成员无效');data[index]=stringChar(value);return true;},
           has:function(target,key){var index=arrayIndex(key);return index===null?key==='length'||key in methods||key in target:index<data.length;},
-          ownKeys:function(){return data.map(function(_,i){return NativeString(i);});},
+          ownKeys:function(){return Array.from(data,function(_,i){return NativeString(i);});},
           getOwnPropertyDescriptor:function(target,key){var index=arrayIndex(key);return index!==null&&index<data.length?{configurable:true,enumerable:true,writable:true,value:data[index]}:undefined;},
           deleteProperty:function(){return true;},
           defineProperty:function(){throw new Error('char[] 不能定义成员');},

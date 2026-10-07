@@ -67,6 +67,8 @@ strip／stripLeading／stripTrailing／isBlank 按固定 AOSP Character.isWhites
 
 `StringArrayReferenceCases.json` 固定 218 项实际 Rhino 数组／AOSP 复制方法输出，包括全部 BMP 字符的数组往返。toCharArray 返回固定长度的 char[]，读取 char 为数值、JSON 为单字符列表，保留代理对和未配对 code unit；构造／valueOf／copyValueOf 复制数组，后续写入不改变 String。getChars／getBytes 四参数原 void 返回 undefined；旧字节复制只取每个 char 的低八位，区别于 UTF-8。普通 JS 数组转换为临时 Java 数组，不回写原 JS Array，稀疏／越界／类型异常仍可 catch。旧字节构造保留 high-byte 的低八位；一／三参数普通 JS 数组构造的不明确重载不强行选择 byte[]。显式空／坏字符集参数仍为普通异常，六种标准 Charset 别名按已有原输出归一化，不误作默认 UTF-8。
 
+char[] 的私有存储使用捕获的 Uint16Array 构造器，避免大型数组逐项创建普通 JS 数字槽；外部仍为原 Java 数组代理，JSON 和数字键枚举显式返回普通 JS Array。原 218 项输出与 35 项预算断言保持不变，另检查累计容量恰好达到 16777216 时的 16 个独立数组快照、末项写入和属性描述。超出容量仍须报原宿主预算错误，不能用 CPU 超时替代，也不放宽 0.5 秒 watchdog。
+
 `StringSplitReferenceCases.json` 固定 154 项原 String／Pattern fastSplit／真实 Rhino String[] 输出，保留 2 项 Android／桌面身份差异。split 的确定性路径是单个非元字符且非代理 code unit，或反斜线转义 `\?*+[](){}^$.|` 中的一个元字符；其余模式保持完整 ICU 正则缺口。默认／零 limit 去除尾部空项，负 limit 保留，正 limit 限制结果数且最后项保留余串。空输入返回含空 String 的数组，仅由分隔符组成的零 limit 输入返回同一空数组；非空数组／String 成员引用身份、固定长度／数字键、可变成员、JS Array 原型方法、null 和 UTF-16 保留原输出。String[] 是 Java 对象，不是 JS Array；成员为已登记 Java String，赋值保留原 String 对象或按 Rhino 转换字符串。identity hash／地址文本使用 VM 内标识，不声称等于 ART 的随机 identityHashCode；反射／线程仍明确缺口。
 
 入口 `scripts/check-string-split-reference.py` 校验同版原 String／Pattern 的 SHA-256 与 Git blob，提取完整 fastSplit／String.split 方法及原许可；JDK 仅绑定 String 存储／substring 和 Character.isSurrogate，不用桌面 Pattern 代替 Android ICU。输入中的未配对 code unit 通过 JSC JSON／eval 传输，对照实际 JSON 转义值，防止 Foundation 测试桥在 UTF-8 转换时先行修复字符。此对照不证明 Android ART、原生 ICU 全部正则或 Swift 对任意未配对 String 返回值的跨边界行为。数组沿用单次／累计／对象预算，分配前检查结果数，分隔扫描／序列化／赋值计入字符串预算；普通参数／成员／越界可 catch，已明确缺口和资源超限保持引擎证据。

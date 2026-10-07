@@ -19,7 +19,7 @@
 
 2026-10-07 12:21 完整原正则开发参考已运行：固定同版 29 个 Java／JNI／辅助文件及官方 ICU 76.1 归档，全部原源码／Unicode 数据与归档逐文件比较，15 个正则文件另核对 AOSP Git blob。原 Pattern／Matcher 整体方法仅迁移包名，原 String 五种方法、JNI 状态与匹配方法体不改；明确绑定 JDK String 存储／Cleaner／JNI、SDK／targetSdk 36 及两项原 Android 14+ 开关。新正式入口在实际 Rhino 中通过 261 项正则、保留 38 项桌面／Android 差异，并通过原 154 项拆分及 878 项类参考；异常类别和未配对 UTF-16 已固定。不执行网站或 Android UI，不增加 iOS 依赖，不冒充 ART 或生产接入。原拆分锁漏写 java 包目录的两条 URL 已用官方目录／鲜下载哈希证明并修正，原 SHA／blob／期望不变。下一步按这些输出接有界生产桥，完整回溯／分配／超时不能 catch 后伪装成功，必须进入动态请求头／身份／目录／两章回归；若需要运行依赖，先核对许可、维护及实际需要。
 
-最新云端状态保持独立：私有 GitHub App Check 112258006534 确认 e01092b／6ac4dec07394575b200b9e1a 已结束，导入／保存通过，阅读步骤 3 分 51 秒后退出 133，后续未运行；具体异常用例仍须读取真实步骤日志。当前 Chrome DevTools MCP 缺少 DevToolsActivePort，官方 Chrome 插件也返回 extension unavailable，用户已收到恢复同一 Chrome 调试连接的请求。保持待定位，不重复触发构建或凭本机参考结果猜测云端原因。
+2026-10-07 19:30 用户明确授权开启 Chrome 远程调试后，实际 Chrome DevTools MCP 经原生批准入口 `/devtools/browser` 连到既有浏览器，并读到 e01092b／6ac4dec07394575b200b9e1a 的原阅读日志：`FAIL JavaTypesChecks host-budget-31`／executionLimit。原脚本连续创建 17 个 1048576 单元 char[]，应由累计容量保护拒绝；当前实现每次先构造普通 JS 数字数组，云端在到达第 17 次容量检查前耗尽原 0.5 秒 CPU。修复范围只改变私有字符存储为 Uint16Array，并将 JSON／枚举结果显式转换为普通 JS Array；不改变 UTF-16、复制／写入、Java 数组对象身份、输入、容量／对象／工作预算或 watchdog。先核对原 218 数组／878 类型／35 预算用例、JSON／数字键／未配对字符及大数组边界，再跑原完整生产阅读、WebKit 和 iPhone 流程；现代云端复验通过前保持未修复，不发包。原生批准入口已核对 Chromium 官方源代码，HTTP 404 不再当作调试服务未开启。
 
 2026-10-06 19:16 用户允许连接后，实际 Chrome DevTools MCP 已读取精确构建 6ac3d2a47394575b200b581a／528c98e 的页面和完整阅读步骤响应：失败位于 signatures → JavaTypesChecks，原 0.5 秒 CPU 限制触发 executionLimit 后退出 133，实际 WebKit／iPhone 尚未运行。先给原 Java 类型参考及预算检查补充仅在异常时输出的用例编号，保持全部原脚本、预期、顺序及错误断言；以相同生产运行时在本机检查耗时，必要时运行已授权的标准云端构建定位具体输入，再按根因修复。不得接受超时替代宿主预算断言、放宽限制或跳过输入，也不把本机先前字体超限当作本次云端原因。未完成兼容与真机验收前仍不发送安装包。
 
