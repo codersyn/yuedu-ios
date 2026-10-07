@@ -1,17 +1,54 @@
 import Foundation
+import JavaScriptCore
 
 /// Private String/NativeJavaArray interoperability inside the per-VM class scope.
 enum ScriptStringArrays {
+    static func install(in context: JSContext, failure: @escaping (String) -> Void) {
+        var objects = 0, units = 0
+        let copy: @convention(block) (JSValue) -> JSValue? = { [weak context] value in
+            guard let context else { return nil }
+            guard value.isString,
+                  let text = JSValueToStringCopy(context.jsGlobalContextRef, value.jsValueRef, nil) else {
+                context.exception = JSValue(newErrorFromMessage: "char[] 复制需要原始 JS 字符串", in: context)
+                return nil
+            }
+            defer { JSStringRelease(text) }
+            let length = JSStringGetLength(text)
+            guard length <= 1048576, units + length <= 16777216, objects < 4096 else {
+                failure("String 数组超过单次数量或累计对象／容量预算")
+                return nil
+            }
+            objects += 1; units += length
+            let characters = JSStringGetCharactersPtr(text)
+            var exception: JSValueRef?
+            guard let array = JSObjectMakeTypedArray(context.jsGlobalContextRef, kJSTypedArrayTypeUint16Array, length, &exception) else {
+                failure("char[] 原生缓冲区分配失败")
+                return nil
+            }
+            if length > 0 {
+                guard let characters,
+                      let bytes = JSObjectGetTypedArrayBytesPtr(context.jsGlobalContextRef, array, &exception) else {
+                    failure("char[] 原生缓冲区不可用")
+                    return nil
+                }
+                // No JSC calls while its temporary buffer pointer is in use.
+                memcpy(bytes, characters, length * MemoryLayout<JSChar>.stride)
+            }
+            return JSValue(jsValueRef: array, in: context)
+        }
+        context.setObject(copy, forKeyedSubscript: "__characterArrayData" as NSString)
+    }
+
     static let javascript = #"""
-      var CharacterArrayData=Uint16Array,characterArrays=new WeakMap(),arrayObjects=0,arrayUnits=0;
+      var CharacterArrayData=__characterArrayData,characterArrays=new WeakMap(),arrayObjects=0,arrayUnits=0;
+      delete globalThis.__characterArrayData;
       function arrayReserve(length){
         if(length>1048576||arrayUnits+length>16777216||arrayObjects>=4096)unsupported('String 数组超过单次数量或累计对象／容量预算');
         arrayObjects++;arrayUnits+=length;stringCost(length);
       }
       function arrayIndex(key){if(typeof key!=='string'||!/^(0|[1-9][0-9]*)$/.test(key))return null;var n=Number(key);return n<=2147483647?n:null;}
       function characterArray(value){
-        arrayReserve(value.length);var data=new CharacterArrayData(value.length);
-        for(var i=0;i<value.length;i++)data[i]=value.charCodeAt(i);
+        arrayReserve(value.length);var data=CharacterArrayData(value);
         var identity=arrayObjects,object,target=Object.create(Array.prototype);
         var methods={equals:function(other){if(arguments.length!==1)throw new Error('char[].equals 需要一个对象');return other===object;},
           toString:function(){if(arguments.length)throw new Error('char[].toString 无参数');return JavaString('[C@'+identity.toString(16));},

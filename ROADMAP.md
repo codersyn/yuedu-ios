@@ -14,7 +14,7 @@
 
 - 2026-10-07 12:21：core-32 保留原 fastSplit／String[] 和本机 100 组生产回归；完整原 Java／JNI／ICU／Rhino 开发参考已跑通，29 个原文件、ICU 全归档／Unicode 数据及 15 个 AOSP 正则文件校验通过，261 项新增正则保留 38 项平台差异，原 154 项拆分不变。下一步为有界生产桥；完整 matches／replaceAll／replaceFirst／split 尚未接入 iOS，不能以参考通过替代生产／ART／现代 WebKit／iPhone／真机，不发包。
 
-- 2026-10-07 19:47：用户明确授权开启 Chrome 远程调试后，实际 MCP 经原生批准的 `/devtools/browser` 入口连接；e01092b 的 [原失败构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac4dec07394575b200b9e1a) 完整阅读日志确认 `host-budget-31`，连续大型 char[] 在容量保护前触发 0.5 秒 CPU 超限。core-33 改用私有 Uint16Array 并保留普通数组 JSON／数字键，原输入／断言／预算不改，新增恰好达到累计容量时的独立快照和写入检查。本机生产原 100 组已通过；现代 WebKit／iPhone 待既有 Codemagic 复验，尚不认定云端修复，不发包。临时诊断分支未推送，未创建 webhook 或修改 CI／账单。
+- 2026-10-07 21:23：Chrome 远程调试已获授权且实际 MCP 已连接；84a22ff 的 [复验构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac6376fde4f6899ca0cd51c) 仍在原 `host-budget-31` 因逐字 JS 复制退出 133。core-34 改用系统 JSC 原始 UTF-16 缓冲区复制，保留私有 Uint16Array、JSON／数字键、原 0.5 秒及全部输入／预算／断言，原生分配前再次限额。独立 Java／字体／HTML／章节／繁简／URL／签名检查及本机完整 100 组生产回归通过；现代 WebKit／iPhone 待既有 Codemagic 复验，尚不认定云端修复，不发包。未创建 webhook 或修改 CI／账单。
 
 - 2026-10-04 10:25：core-22 的字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter 通过完整生产对象／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。补充原版未配对字符的明确构造交叉检查，本机已过，新增生产输入待后续 CI；继续 HTML 格式化、繁简和 URL 原版对照。
 
@@ -80,6 +80,8 @@
 
 ## 最近验证
 
+- 2026-10-07 21:23：core-34 原生 JSC UTF-16 复制由当前最终源码在本机 -O／WMO 编译并退出 0，100 组生产检查通过，含原 878／35／218、全部 BMP、原容量拒绝／正向上限、原生分配前拒绝、私有接口隔离和动态头／身份两章。7 个受影响独立 JSC 宿主入口通过；JavaTypesChecks 和两份原 JSON 与 84a22ff 逐字一致。当前 Mac 仅使用临时 Swift 5.7 依赖副本，两组 macOS 13 XPath、现代原依赖／WebKit／iPhone／ART／真机仍未验证。真实 MCP 页面核对 84a22ff 云端失败仍为 host-budget-31，并确认 macOS 26.5.1／Swift 6.3.3／Xcode 26.6；不放宽 CPU 或替换断言，不发 IPA。
+
 - 2026-10-07 19:47：真实 Chrome MCP 读取精确 e01092b 的构建页和完整步骤 GET 200 响应，明确 `FAIL JavaTypesChecks host-budget-31`，不是先前字体用例。原生产代码以 -O 在当前 Mac 的临时等价依赖副本编译、正常 Security 服务权限下退出 0，100 组通过，含原 878 类型／35 预算／218 数组、容量上限快照、JSON／枚举、全部 BMP／UTF-16／catch 分类和生产请求／身份两章。两个原 JSON 及整个 JavaTypesChecks 与 HEAD 逐字一致。当前 Mac 的两组 macOS 13 XPath、现代原依赖、实际 WebKit／iPhone／ART／真机仍未验收；私有 API 核对 main 与本地改动基线均为 5366b89，未用本机结果替代云端结论。
 
 - 2026-10-07 18:59：只读 AppleEvents 核对当前 Chrome 精确版本，刷新 inspect 任务页后原生 AX 确认目标复选框可用；MCP list_pages 仍报缺少 DevToolsActivePort，开启请求被自动审批拒绝，未执行安全设置变更。隔离 `.tmp/codemagic-fix-20261007/worktree` 的生产 Swift 字节、878 条参考 JSON 和 35 条预算脚本顺序与 main 完全一致；原生产运行时／0.5 秒 watchdog 在正常 Security 服务权限下全部断言通过，5 类无效参数／范围拒绝和 shell 语法检查通过。当前 Mac 使用临时等价 SwiftSoup 依赖，现代云端、完整 WebKit／iPhone／ART／真机及 133 根因仍未验收；没有提交、推送、改 CI、创建 webhook 或启动新构建。
@@ -117,5 +119,3 @@
 - 2026-10-05 17:56：GitHub 私有 CI [37288443714](https://github.com/codersyn/yuedu-ios/actions/runs/37288443714) 核对 f56d070，作业 111692885808 无步骤；官方注释为付款／消费上限拒绝，不是代码编译失败。用户随后确认额度用完并选择 Codemagic，保持 GitHub 账单／配置不变。
 
 - 2026-10-05 16:51：core-31 原 String 源码 SHA 校验、218 项 AOSP／Rhino 数组／编码、全部 BMP、既有 878／52／81 项原类／比较／空白及实际 JSC 通过；9 组导入和 9 组回环保存通过，后者回环绑定需工具授权，未改变测试。当前 Mac 临时等价依赖副本按产品现有 -O 编译，98 组扩大生产回归通过，含密码／数组／CPU 分类、源状态、登录／网页注入、字体、JSONPath、网络及两章检测；仅既有警告，原 Vendor/SwiftSoup 未改。有界 XPath 两组、现代原依赖、实际 WebKit／iPhone／ART／真机未验收。
-
-- 2026-10-05 16:51：本机默认未优化的扩大回归在原字体 map-7 超过 JSC 0.5 秒，原输入经字体错误上下文稳定复现；产品现有 -O 模式下同输入和全部字体流程通过，字体算法、输入与限额均未改。首次新 CPU 夹具缺初始响应对象及旧模板捕获类型不匹配均已按原接口修正，仅调整新增测试／类型断言；保留失败日志，不把调试或参考结果当作设备验收。

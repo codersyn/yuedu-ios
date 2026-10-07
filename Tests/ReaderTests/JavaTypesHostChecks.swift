@@ -34,6 +34,7 @@ import JavaScriptCore
             context.setObject(type, forKeyedSubscript: "__javaType" as NSString)
             context.setObject(utility, forKeyedSubscript: "__utility" as NSString)
             context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
+            ScriptStringArrays.install(in: context) { name in unsupported("Java 类／对象 " + name) }
             context.evaluateScript("function __bytes(v){Object.defineProperty(v,'__byteArray',{value:true});return v;}")
             context.evaluateScript(ScriptJavaTypes.javascript)
             let value = context.evaluateScript(code)

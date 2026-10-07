@@ -26,6 +26,7 @@ private func checkChinese(_ value: Bool, _ message: String) throws {
             }
             context.setObject(format, forKeyedSubscript: "__chinese" as NSString)
             context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
+            ScriptStringArrays.install(in: context) { name in unsupported("Java 类／对象 " + name) }
             context.evaluateScript("var java={};function __bytes(value){Object.defineProperty(value,'__byteArray',{value:true});return value;}")
             context.evaluateScript(ScriptJavaTypes.javascript)
             context.evaluateScript(ReaderChinese.javascript)

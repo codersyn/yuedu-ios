@@ -19,6 +19,10 @@ enum ReaderRequest {
                 catch { failure = error; context.exception = JSValue(newErrorFromMessage: error.localizedDescription, in: context); return "null" }
             }
             context.setObject(native, forKeyedSubscript: "__font" as NSString)
+            ScriptStringArrays.install(in: context) { name in
+                failure = ReaderError.unsupported(name)
+                context.exception = JSValue(newErrorFromMessage: name, in: context)
+            }
             context.evaluateScript("var java={};function __unsupported(s){throw new Error(s);}function __bytes(value){Object.defineProperty(value,'__byteArray',{value:true});return value;}")
             context.evaluateScript(ScriptJavaTypes.javascript)
             context.evaluateScript(ScriptFontHost.javascript)
