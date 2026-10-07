@@ -71,6 +71,12 @@ strip／stripLeading／stripTrailing／isBlank 按固定 AOSP Character.isWhites
 
 入口 `scripts/check-string-split-reference.py` 校验同版原 String／Pattern 的 SHA-256 与 Git blob，提取完整 fastSplit／String.split 方法及原许可；JDK 仅绑定 String 存储／substring 和 Character.isSurrogate，不用桌面 Pattern 代替 Android ICU。输入中的未配对 code unit 通过 JSC JSON／eval 传输，对照实际 JSON 转义值，防止 Foundation 测试桥在 UTF-8 转换时先行修复字符。此对照不证明 Android ART、原生 ICU 全部正则或 Swift 对任意未配对 String 返回值的跨边界行为。数组沿用单次／累计／对象预算，分配前检查结果数，分隔扫描／序列化／赋值计入字符串预算；普通参数／成员／越界可 catch，已明确缺口和资源超限保持引擎证据。
 
+完整正则的开发参考为 `scripts/check-string-regex-android-reference.py`，输入与原输出固定于 `StringRegexReferenceCases.json`。同一固定 Android 16 标签的 29 个 Java／JNI／辅助文件锁定 SHA-256 与 Git blob；Pattern／Matcher／MatchResult／PatternSyntaxException／ASCII 仅迁移包名，原 String 五种正则方法体及原 native 匹配／状态方法保持不变。JNI 导出由 javac 原声明生成并调用原函数；JniConstants 仅调整异常类的包名查找。ICU 76.1 官方归档的大小和 SHA-256 固定，缓存中全部 118 MB 原源码／Unicode 数据逐文件与归档比较，15 个 AOSP 正则实现文件另核对 Git blob。修改过的缓存拒绝继续，不覆盖为“通过”。
+
+参考使用 macOS 的 clang／make 和开发 JDK 17，首次 `--download` 下载固定依赖、在 `.tmp/string-regex-reference/` 编译原 ICU 静态库及 JNI 动态库，全部原文件保留许可；未增加 iOS 运行依赖。JDK 绑定 String 存储／普通集合、Cleaner 分配释放及 JNI；元数据明确为 SDK／targetSdk 36，仅启用原两项 Android 14+ 兼容开关 247079863／288845345，其他开关拒绝执行。日志适配保留原 CHECK 的失败中止。CharsetICU 只作为原 JniConstants 初始化需要的类标识，不执行字符集方法。不运行书源、网站、账号、文件宿主或平台 UI。
+
+261 项匹配／替换／拆分／捕获／区域／异常的真实 Rhino 输入保留 38 项 Android／桌面差异，包括 Unicode 数字／空白／大小写、Unicode 16 新字符、无界后行断言、原语法错误和不支持标志；异常类别也冻结。已有 154 项 fastSplit／String[] 原输入通过同一完整 JNI 参考，未改原身份／数组断言。桌面输出不作为 Android 期望。此参考仍不是 ART／整个 Android 应用／iOS 生产桥；完整正则接入和 CPU／内存限制、生产阅读及设备验收的进度只见 ROADMAP.md。
+
 六种 StandardCharsets 的 getBytes 在 JS 内按原编码规则处理 UTF-16，避免经过 Swift String 丢失未配对字符：UTF-8／ASCII／Latin1 替换坏代理字符为 `?`，UTF-16 使用 U+FFFD，UTF-16 的空串不产生 BOM。其他已有系统编码仍沿用既有原生路径，未据此宣称全部字符集等价。每 VM 字符串数组单次数量不超过 1048576、累计容量不超过 16777216、对象不超过 4096，标准字节输出分配前计数，扫描复用 String 工作预算；超限不能被 catch 隐藏。char[] 的反射／线程等待仍是明确缺口；身份文字仅表示对象身份，不提供 ART identity hash 相等保证。原 AOSP getChars／四参数 getBytes 和 bounds 方法体保留；构造、toCharArray、getCharsNoCheck 和编码的 JDK 绑定只作开发参考，不冒充 Android 运行时。
 
 Integer 对象与文本限制为每 VM 4096 个及每次 65536 个 UTF-16 字符；小整数 valueOf 重复读取不创建新对象。超限和未实现对象方法即使被 catch 仍保留引擎证据。字体 Map 读取返回 Integer／String 对象，原 key 的 Java 类型与引用身份保留；不通过统一转 JS Number 冒充 Java 类型。
@@ -83,6 +89,7 @@ python3 scripts/check-string-case-reference.py --download --java-home /absolute/
 python3 scripts/check-string-space-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/check-string-array-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/check-string-split-reference.py --download --java-home /absolute/path/to/jdk
+python3 scripts/check-string-regex-android-reference.py --download --java-home /absolute/path/to/jdk
 python3 scripts/generate-string-case.py
 ```
 

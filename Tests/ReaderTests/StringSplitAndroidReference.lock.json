@@ -3,13 +3,13 @@
   "sources": [
     {
       "file": "String.java",
-      "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/lang/String.java?format=TEXT",
+      "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/String.java?format=TEXT",
       "sha256": "8b9fc5d6afa0037715d0a7bb390427c986accaa46eb9f12549ba81e6ce82af83",
       "gitBlob": "9d2201384dc7c38f8865b575b6656f522416a6f2"
     },
     {
       "file": "Pattern.java",
-      "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/util/regex/Pattern.java?format=TEXT",
+      "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/util/regex/Pattern.java?format=TEXT",
       "sha256": "54cbc90ba12c8d273e9d7f8c0b516bb9a8271d9b44c3368f3af589bc40cc43f9",
       "gitBlob": "43fa23389df70a22f9879cb4703d54e0458447bc"
     }

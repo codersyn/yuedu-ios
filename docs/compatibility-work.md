@@ -17,9 +17,15 @@
 
 ## 当前连续实施范围
 
+2026-10-07 12:21 完整原正则开发参考已运行：固定同版 29 个 Java／JNI／辅助文件及官方 ICU 76.1 归档，全部原源码／Unicode 数据与归档逐文件比较，15 个正则文件另核对 AOSP Git blob。原 Pattern／Matcher 整体方法仅迁移包名，原 String 五种方法、JNI 状态与匹配方法体不改；明确绑定 JDK String 存储／Cleaner／JNI、SDK／targetSdk 36 及两项原 Android 14+ 开关。新正式入口在实际 Rhino 中通过 261 项正则、保留 38 项桌面／Android 差异，并通过原 154 项拆分及 878 项类参考；异常类别和未配对 UTF-16 已固定。不执行网站或 Android UI，不增加 iOS 依赖，不冒充 ART 或生产接入。原拆分锁漏写 java 包目录的两条 URL 已用官方目录／鲜下载哈希证明并修正，原 SHA／blob／期望不变。下一步按这些输出接有界生产桥，完整回溯／分配／超时不能 catch 后伪装成功，必须进入动态请求头／身份／目录／两章回归；若需要运行依赖，先核对许可、维护及实际需要。
+
+最新云端状态保持独立：私有 GitHub App Check 112258006534 确认 e01092b／6ac4dec07394575b200b9e1a 已结束，导入／保存通过，阅读步骤 3 分 51 秒后退出 133，后续未运行；具体异常用例仍须读取真实步骤日志。当前 Chrome DevTools MCP 缺少 DevToolsActivePort，官方 Chrome 插件也返回 extension unavailable，用户已收到恢复同一 Chrome 调试连接的请求。保持待定位，不重复触发构建或凭本机参考结果猜测云端原因。
+
 2026-10-06 19:16 用户允许连接后，实际 Chrome DevTools MCP 已读取精确构建 6ac3d2a47394575b200b581a／528c98e 的页面和完整阅读步骤响应：失败位于 signatures → JavaTypesChecks，原 0.5 秒 CPU 限制触发 executionLimit 后退出 133，实际 WebKit／iPhone 尚未运行。先给原 Java 类型参考及预算检查补充仅在异常时输出的用例编号，保持全部原脚本、预期、顺序及错误断言；以相同生产运行时在本机检查耗时，必要时运行已授权的标准云端构建定位具体输入，再按根因修复。不得接受超时替代宿主预算断言、放宽限制或跳过输入，也不把本机先前字体超限当作本次云端原因。未完成兼容与真机验收前仍不发送安装包。
 
-2026-10-06 19:37 新异常定位包装移除后与原 JavaTypesChecks 逐字一致，当前 Mac 的原生产运行时通过 878 原类型和 35 原预算输入；全量编译成功，仅原 11 处 trailing closure 警告。完整回归另在 35 组通过后报 cryptography／ScriptCryptoError.failed，尚未确定具体密码调用，不把它混同云端的 executionLimit，也不据此前 100 组结果宣称本次全量通过。正在用相同原密码方法的临时逐调用日志定位，并将已验证的 Java 用例编号提交到私有仓库供标准云端复测；生产实现、全部参考夹具和预算保持原样。
+2026-10-06 19:37 新异常定位包装移除后与原 JavaTypesChecks 逐字一致，当前 Mac 的原生产运行时通过 878 原类型和 35 原预算输入；全量编译成功，仅原 11 处 trailing closure 警告。当时完整回归在 35 组后报 cryptography／ScriptCryptoError.failed，未确定具体密码调用；随后以同一原方法的逐调用日志和系统 API 权限对照定位为工具沙箱限制，见下一条。Java 用例编号已提交至私有仓库供云端定位，生产实现、全部参考夹具和预算保持原样。
+
+2026-10-06 19:54 原密码方法逐调用定位为固定 RSA 脚本，继续用完全相同 SecKeyCreateRandomKey／SecKeyCopyPublicKey 输入对照：工具沙箱返回 Security -50，正常权限通过；不是新的产品密码算法差异。原完整编译程序在正常系统服务权限下退出 0、100 组通过，没有改生产实现、原夹具、断言或执行限额。异常编号提交 e01092b 已正常推送并只读确认 main，真实 MCP 已提交新构建 6ac4dec07394575b200b9e1a，后端确认 main／该精确 SHA／mac_mini_m2／native-ios-checks、无 SSH；页面输入保持阅友小说@sma.yueyouxs.com／三国争锋。当时 queued、startedAt=null，后续已结束 133，最新状态见本节开头；不将排队、提交或本机通过当作现代 WebKit／iPhone 验收。
 
 2026-10-06 00:42 继续完整 String 正则路径：先把固定 AOSP Pattern／Matcher 整体方法及原 PatternNative／MatcherNative／MatcherState 接入开发 JNI，对 UTF-16 原字符和真实 Rhino 分派冻结 matches、replaceAll／replaceFirst、一般 split、捕获和异常输出。只迁移原 Java 包名并绑定已核对的 targetSdk 36／Android 14+ 兼容开关、JDK 字符串存储及分配释放，不以桌面 Pattern 或自写替换算法生成原期望；原 native 方法体保持不变。随后才接有界生产桥，覆盖普通异常恢复、预算不能 catch、动态请求头／书籍身份／目录／两章。任何新运行依赖须先核对原实现、许可证、维护和实际需要；开发 JNI／当前 Mac 结果不冒充 ART、现代原依赖或 iPhone 验收，最新 Codemagic 构建状态独立读取。
 

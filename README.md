@@ -78,6 +78,8 @@ URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGe
 
 正则替换的数值／命名捕获、转义、子串重新匹配和非法模板字面回退由 104 项固定原 JDK 输出约束。当前 Mac 可运行 `bash scripts/check-regex-host.sh`，重查原输出用 `python3 scripts/check-regex-reference.py --java-home /absolute/path/to/jdk`；参考依赖沿用固定开发测试 JAR，不进入应用运行链。该检查也纳入完整阅读回归。
 
+原 Android String／Pattern／Matcher 正则开发对照使用 `python3 scripts/check-string-regex-android-reference.py --download --java-home /absolute/path/to/jdk`。入口校验固定原 Java／JNI、ICU 76.1 全部源码与 Unicode 数据，运行 261 项正则和 154 项拆分的真实 Rhino 输出；桌面与 Android 输出分别保存。开发绑定范围与使用要求见 [Java／Android 类桥](docs/java-types.md)。
+
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
 ```bash
