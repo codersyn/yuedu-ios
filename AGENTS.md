@@ -10,6 +10,7 @@
 - `ROADMAP.md`：实施状态、阻塞和最近验证。
 - `docs/`：源码评估、兼容性结论和构建方案。
 - `docs/source-rule-contract.md`：固定历史阅读源码的字段、语法、执行顺序及校验依据；实现规则前先核对该约定。
+- `docs/shared-js-scope.md`：原 ScriptBindings／库原型／密封状态、缓存与生产接入边界；原版独立对照为 `scripts/check-shared-scope-reference.py`，不代替 Android 缓存服务或生产共享作用域验收。
 - `docs/source-rate.md`：concurrentRate 的固定原版语义、同源共享与等待边界；独立原生检查为 `scripts/check-source-rate-host.sh`，原 Kotlin 对照为 `scripts/check-source-rate-reference.py`，参考编译器仅为开发缓存。
 - `docs/verification-code.md`：图片验证码的原输入／请求语义、源会话隔离、资源和 UI 验收边界；本机入口为 `scripts/check-verification-host.sh`，文本原对照为 `scripts/check-verification-reference.py`。
 - `docs/font-rules.md`：固定原字体解析、真实二进制请求、查询／替换、源缓存和公开 Map 的边界；本机解析／JSC 检查为 `scripts/check-font-host.sh`，原 Kotlin／Rhino 参考为 `scripts/check-font-reference.py`。

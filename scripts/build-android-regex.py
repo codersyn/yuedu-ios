@@ -92,6 +92,8 @@ def build(target, src):
     tool = subprocess.check_output(['xcrun', '--sdk', sdk, '--find', 'clang'], text=True).strip()
     fingerprint = {'archive': LOCK['sha256'], 'sdk': sdk_path, 'target': triple,
                    'compiler': subprocess.check_output([tool, '--version'], text=True), 'suffix': '_yuedu'}
+    if target == 'ios':
+        fingerprint['tools'] = False
     stamp = output / 'icu-build.json'
     log = output / 'build.log'
     libraries = [output / 'lib' / ('libicu' + name + '_yuedu.a') for name in ('i18n', 'uc', 'data')]
@@ -107,7 +109,8 @@ def build(target, src):
                    '--disable-extras', '--disable-icuio', '--prefix=' + str(output / 'install')]
         if target == 'ios':
             host = build('mac', src)
-            options.extend(['--host=aarch64-apple-darwin', '--with-cross-build=' + str(host)])
+            # pkgdata invokes system(); command-line tools run on the build Mac.
+            options.extend(['--disable-tools', '--host=aarch64-apple-darwin', '--with-cross-build=' + str(host)])
             command = [str(src / 'configure')]
         else:
             command = [str(src / 'runConfigureICU'), 'macOS']

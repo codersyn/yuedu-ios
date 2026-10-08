@@ -1,6 +1,6 @@
 # Android 正则运行桥
 
-core-35／69a80f9 已通过现代阅读及实际 WebKit 共 105 组，iPhone ICU 交叉构建在 make 失败，根因待带日志复验。core-36 对象状态与返回桥修复通过原版／独立 JSC 及本机 102 组完整阅读复验，现代 CI／设备构建仍待验，不能用 core-35 的记录代替。
+core-36／7812104 已通过现代阅读及实际 WebKit 共 105 组、已测真实阅友和基础 iPhone 类型检查。带日志的设备构建确认 ICU tools/pkgdata.cpp 调用 system()，iOS SDK 禁止该 API；交叉构建仍错误编译了设备端命令行工具。修复范围只在 iOS configure 关闭 tools，并由现有 macOS cross-build 的 pkgdata／icupkg 打包固定数据，构建指纹记录该选项；运行算法、原输入、许可和执行预算不变。先检查原 configure／Makefile 的实际交叉构建计划及既有 Mac 原生桥，再重新运行现代 iPhone 构建。此修复和现代 SwiftPM／设备验收保持进行中。
 
 ## 依据与依赖决策
 

@@ -12,7 +12,9 @@
 
 ## 进行中
 
-- 2026-10-08 22:05：core-35／69a80f9 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac79134546ce6236cec8962) 完整现代阅读／实际 WebKit 共 105 PASS、真实阅友及导入／保存／iPhone 基础类型检查通过；新增 ICU 的 iPhone 交叉构建在 make 退出 2，旧脚本未输出原编译日志，根因待下一轮带日志构建确认。core-36 追加快照／usePattern／Matcher 文本、19 项原状态及返回桥异常／空数组检查，本机 102 组完整阅读、292 项原正则／状态、原 154 拆分及原 Java 类型通过。SwiftPM 缺少新 C 模块依赖已补，macOS／iOS 分别链接固定归档，现代 manifest／该产品验收待验。原 0.5 秒／878／35／218 和冻结期望不变；Stream／StringBuilder append／其余 Java／Android、ART 和真机仍未完成，不发包。
+- 2026-10-08 23:20：共享脚本库原输出已核定：7 个固定原源码经 SHA-256／Git blob 校验，原 ScriptBindings／getRuntimeScope 与实际 Rhino 1.8.1 的 29 项、57 次规则调用冻结并复核通过，篡改参考源码拒绝。对象／闭包／原型状态共享和密封顶层／新局部作用域的差异已确认；当前生产仍重新执行库，共享实例、跨规则预算和并发隔离待实现，不能以原版参考代替生产验收，详见 [共享脚本库](docs/shared-js-scope.md)。
+
+- 2026-10-08 23:59：core-36／7812104 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac7aa12546ce6236cec929a) 于 23:41 开始、23:50 结束：完整现代阅读／实际 WebKit共 105 PASS、真实阅友、导入／保存和基础 iPhone 类型检查通过；iPhone 构建日志定位 ICU tools/pkgdata.cpp 的 system() 被 SDK 禁止。已在 iOS configure 关闭设备命令行工具，沿用 Mac cross-build 工具打包数据，并把选项写入 iOS 构建指纹；原库源、算法、CPU／878／35／218 不改。原 ICU 配置前后对照及 Mac 原生桥／292 正则状态／154 拆分通过，修复后 iPhone 交叉编译／manifest／设备链接待下一轮 CI；其余兼容及真机仍未完成，不发包。
 
 - 2026-10-07 22:18：字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter，以及后续未配对字符输入已通过当前完整现代生产／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。HTML 格式化、繁简和 URL 的已测范围继续保留各自平台缺口。
 
@@ -35,6 +37,8 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新内部构建为 [Codemagic core-34](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac6487dde4f6899ca0cdb33) 的 `Yuedu-unsigned.ipa`，未下载／发送；先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。固定样本、实际 macOS WebKit 和已测阅友链路通过当前云端检查，不能代替全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-08 23:20：新增固定原共享作用域开发参考与文档：保留完整 ScriptBindings／buildScriptBindings 和原 getRuntimeScope 方法体，以真正 Rhino sealObject 对照 29 项、57 次规则调用；原输出冻结、重复复核及篡改源码拒绝通过。仅完成参考，不是生产共享库／Android 缓存／设备兼容。
 
 - 2026-10-08 22:05：补齐原 Android MatchResult 捕获快照、usePattern 的区域／边界／重置游标及 Matcher 文本；19 项原输出保留 5 项平台差异，292 项正则／状态合计保留 46 项。根据实际 SIGSEGV 栈修正 NSArray 返回转换，原型索引 setter 的同一输入旧桥失败／新桥通过，异常／空对象检查与原 CPU 限制保留；本机动态头／身份／目录／不同两章和普通失败恢复／资源 catch 分类通过。整体云端／设备兼容仍在进行。
 
@@ -74,9 +78,11 @@
 
 - 2026-10-04 07:53：0.14.0-core-20 图片验证码通过完整生产阅读、实际 macOS WebKit、真实阅友与 iPhone 构建；原样输入／Cookie 隔离、空白／取消／超时、catch 保留和身份两章通过。旧错误捕获／文案断言及独立 WebKit 漏编译依赖已按原输入修正，新增 async 警告消除；Android 文件 URI、全部图片格式和 iOS 27 人工输入未验证，IPA 未下载或发送。
 
-- 2026-10-04 06:26：0.14.0-core-19 的原 Gson 频率字段、原 JSON 保存与固定网页截止时间通过完整生产、实际 WebKit、真实阅友及 iPhone 构建；34 项原字段贯穿真实脚本头，1000.0 混合两章无虚构一秒间隔，328 动作及既有对照保持通过。旧等待器同步迟到成功已重现并修正，原超时输入保留；其他平台与真机仍未完成，IPA 未下载或发送。
-
 ## 最近验证
+
+- 2026-10-08 23:59：实际 MCP 取得 core-36 完整步骤 GET 200：105 PASS、0 FAIL，真实阅友及 iPhone 基础类型 success，设备 make 在 pkgdata.cpp:554 的 system() 不可用于 iOS 而失败，具体 compiler 日志已保存。原 ICU 交叉配置修复前 TOOLS=tools、修复后关闭该目录，双方保留 host pkgdata／icupkg；本机采用 arm64 macOS SDK 检查配置计划，不冒充 iPhone 构建。既有 Mac 校验缓存及独立生产 JSC 292／154／预算通过，运行源和原测试保持不变。
+
+- 2026-10-08 23:20：`scripts/check-shared-scope-reference.py` 在固定开发 JDK 17／Kotlin／Rhino 下退出 0，29 项／57 次规则调用与原输出逐项相同；普通异常、子规则遮蔽、密封顶层、对象／闭包／原型持续状态及未配对字符均有固定结果。缓存源附加改动在编译前校验拒绝，恢复后的原参考再次退出 0；Python／JSON／diff 检查通过。core-36 的实际 MCP 状态仍为精确 7812104、queued、全部步骤未开始，没有新 compiler 日志。
 
 - 2026-10-08 22:05：core-36 最终运行时代码以本机 -O／WMO 完成 102 PASS、0 FAIL，含原 292 正则／状态、快照请求头和重置后的两章正文、12 项资源／未实现边界；macOS 13 两组 XPath 与现代平台保留未验。正式原 Java／JNI／ICU／Rhino 对照通过原 261／12／154 和新 19 项；独立 JSC 正则／Java 类型通过，原型回归的旧桥退出 132／新桥退出 0。原 878／35／218、原 JSON 和原状态字节不变。构建缓存仍校验通过，失败日志保留原退出码并输出有界编译文本；当前 Mac 的 PackageDescription 仍不能加载，不据此声称 manifest 通过。
 
@@ -113,7 +119,3 @@
 - 2026-10-05 21:16：通过私有 GitHub App Checks 核对 [首次 Codemagic 构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac399437394575b200b4533) 精确提交 5c9ae59：配置／工具链／导入／保存通过，阅读 133；用户完整错误明确 ScriptError.executionLimit，末尾 XML 为原负向输入。当前 Mac 未优化原输入 62 组后在字体 map-7 同类超限，不能推断云端也是该项；优化后原输入通过。后续步骤未运行，未认定网站失效或下载／发送安装包。
 
 - 2026-10-05 18:49：Android 固定 ICU 的 6 个 Java／JNI／状态文件校验通过；15 个正则实现文件与官方 ICU 76.1 资产逐字节一致，资产版本／大小／SHA-256 核对后只在本任务临时目录编译原静态库。按原调用顺序的 C++ 开发绑定通过 25 项整串回溯、Unicode 16／UTF-16、捕获偏移和语法异常；原 Java 包装、Rhino、生产桥／ART／设备仍未验收，未新增应用依赖。
-
-- 2026-10-05 18:36：Codemagic 原默认输入展开为零长度 PROBE_SOURCE，匹配用户提供的平台校验错误；修复后 6 组输入按官方替换规则展开，环境字符串均非空、官方 schema 及 7 步 bash 语法通过。实际可选步骤在本机参数捕获脚手架中保持留空跳过及原参数，引号／换行／命令字符没有执行。平台复验、现代回归与 iPhone 未完成，未发送安装包。
-
-- 2026-10-05 18:02：codemagic.yaml 通过官方 schema、本地 YAML 与 7 步 shell 语法校验；固定免费 mac_mini_m2／Xcode 26.6／15 分钟，仅手动触发，原回归和无签名包步骤保持。schema 验证器只安装到本任务临时目录，未改系统依赖；账号／实际运行与设备继续未验证。
