@@ -19,7 +19,7 @@
 
 共享脚本库先固定原行为再接入：已校验原 ScriptBindings、buildScriptBindings、RhinoScriptEngine 与 SharedJsScope 的 SHA-256／Git blob，44 项、85 次规则调用的实际原 Rhino 输出已冻结并通过复核。普通对象／闭包／原型状态共享、密封顶层不可改、规则局部遮蔽及库函数不读取规则绑定分别验证；原标准 java 是包对象。参考只隔离执行作用域方法，不冒充原 Android LruCache／WeakReference／ACache 或生产接入。下一步按 [共享库接入约束](shared-js-scope.md) 设计库实例和新子作用域，先复现当前生产差异，再覆盖动态头／身份／目录／两章、初始化失败、并发隔离、跨规则原生预算和 CPU catch；不能用保留整个带登录宿主 VM 或 JSON 序列化对象代替原语义。
 
-core-36 已补齐原 MatchResult 捕获快照、usePattern 和 Matcher.toString；19 项原版对象状态保留 5 项桌面差异，合计 292 项正则／状态。原型 setter 干扰的同一输入在旧 NSArray 返回桥失败、新 JSObjectMakeArray 桥通过；系统正则返回栈的 SIGSEGV 已按异常／空对象检查修正。本机 102 组完整动态头／身份／目录／两章及 catch 分类通过，7812104 的现代阅读和实际 WebKit 105 PASS、阅友抽样通过。完整设备日志已定位 ICU 的 pkgdata 命令行工具调用 iOS 禁止的 system()，a36669a 已关闭设备工具目录并保留原 Mac 数据打包工具和 iOS 配置指纹；修复后的 [精确构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac7c0ec546ce6236cec9af0) 待运行。SwiftPM 新 C 模块依赖、manifest、iPhone 交叉编译及设备链接仍待本轮实际验收，其余 Java／Android 与 ART／真机保持未验，不发包。
+core-36 已补齐原 MatchResult 捕获快照、usePattern 和 Matcher.toString；19 项原版对象状态保留 5 项桌面差异，合计 292 项正则／状态。原型 setter 干扰的同一输入在旧 NSArray 返回桥失败、新 JSObjectMakeArray 桥通过；系统正则返回栈的 SIGSEGV 已按异常／空对象检查修正。本机 102 组完整动态头／身份／目录／两章及 catch 分类通过，7812104 的现代阅读和实际 WebKit 105 PASS、阅友抽样通过。完整设备日志已定位 ICU 的 pkgdata 命令行工具调用 iOS 禁止的 system()，a36669a 已关闭设备工具目录并保留原 Mac 数据打包工具和 iOS 配置指纹；修复后的 [精确构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac7c0ec546ce6236cec9af0) 已全部成功，11 步包括 105 组现代阅读／实际 WebKit、真实阅友、SwiftPM 新 C 模块依赖／manifest、iPhone 交叉编译及设备链接。其余 Java／Android 与 ART／真机保持未验，不发包。
 
 core-37 已修复内联 jsLib 的静态漏报：同样存在共享状态／密封顶层／局部绑定差异时，也保留 review，且不阻止样本阅读、不将空搜索认定为网站失效。本机完整生产 102 PASS／0 FAIL，现代平台仍独立待验。扩展后生产 44 项库夹具的精确输出比较为 16 项一致、28 项不同，包含错误表示差异；临时 JSC 的 36 项一致仅用于接入研究。原 29 项输入与期望不改，生产共享库仍须完成同 Realm、声明、this／原型、生命周期与预算验收。
 

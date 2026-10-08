@@ -1,6 +1,6 @@
 # Android 正则运行桥
 
-core-36／7812104 已通过现代阅读及实际 WebKit 共 105 组、已测真实阅友和基础 iPhone 类型检查。带日志的设备构建确认 ICU tools/pkgdata.cpp 调用 system()，iOS SDK 禁止该 API；交叉构建仍错误编译了设备端命令行工具。修复范围只在 iOS configure 关闭 tools，并由现有 macOS cross-build 的 pkgdata／icupkg 打包固定数据，构建指纹记录该选项；运行算法、原输入、许可和执行预算不变。先检查原 configure／Makefile 的实际交叉构建计划及既有 Mac 原生桥，再重新运行现代 iPhone 构建。此修复和现代 SwiftPM／设备验收保持进行中。
+core-36／a36669a 已通过 [完整现代构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac7c0ec546ce6236cec9af0)：105 组阅读／实际 WebKit、真实阅友样本、SwiftPM manifest、iPhone 原生正则交叉构建和设备链接全部成功。此前 pkgdata.cpp 的 system() 被 iOS SDK 禁止，原因是交叉构建错误编译了设备端命令行工具；修复仅在 iOS configure 关闭 tools，由既有 macOS cross-build 的 pkgdata／icupkg 打包固定数据，并记录构建指纹。原 configure／Makefile 前后计划和 Mac 原生桥已复核，运行算法、原输入、许可和执行预算不变。内部非空无签名 IPA 未下载／发送；其余 Java／Android API、ART、签名安装和 iOS 27 真机保持未验。
 
 ## 依据与依赖决策
 
