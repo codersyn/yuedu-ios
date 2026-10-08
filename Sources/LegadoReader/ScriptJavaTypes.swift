@@ -1,7 +1,12 @@
 import Foundation
+import JavaScriptCore
 
 /// Explicit Java class adapters. They expose no Java VM, file access, processes or reflection.
 enum ScriptJavaTypes {
+    static func install(in context: JSContext, failure: @escaping (String) -> Void) {
+        ScriptStringArrays.install(in: context, failure: failure)
+        ScriptAndroidRegex.install(in: context, failure: failure)
+    }
     static let javascript = #"""
     (function(){
       var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
@@ -13,6 +18,7 @@ enum ScriptJavaTypes {
       \#(ScriptStringCase.javascript)
       \#(ScriptStringWhitespace.javascript)
       \#(ScriptStringArrays.javascript)
+      \#(ScriptAndroidRegex.javascript)
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -108,6 +114,9 @@ enum ScriptJavaTypes {
           getChars:function(start,end,destination,offset){if(arguments.length!==4)throw new Error('String.getChars 需要四个参数');return stringCopy(result,start,end,destination,offset,true);},
           toCharArray:function(){if(arguments.length)throw new Error('String.toCharArray 无参数');return characterArray(result);},
           split:function(regex,limit){if(arguments.length<1||arguments.length>2)throw new Error('String.split 参数无效');return stringFastSplit(result,regex,arguments.length===2?limit:0,range);},
+          matches:function(regex){regexArity(arguments.length,1,1);return stringRegex(object,regex);},
+          replaceAll:function(regex,replacement){regexArity(arguments.length,2,2);return stringRegex(object,regex,replacement,false);},
+          replaceFirst:function(regex,replacement){regexArity(arguments.length,2,2);return stringRegex(object,regex,replacement,true);},
           equals:function(other){return (typeof other==='string'||strings.has(other))&&NativeString(other)===result;},
           equalsIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.equalsIgnoreCase 需要一个 String 参数');if(other===null)return false;other=NativeString(other);return result.length===other.length&&region(true,0,other,0,result.length);},
           compareToIgnoreCase:function(other){if(arguments.length!==1)throw new Error('String.compareToIgnoreCase 需要一个 String 参数');return compareCase(other);},
@@ -437,6 +446,11 @@ enum ScriptJavaTypes {
       add('java.security.MessageDigest',MessageDigest);add('javax.crypto.Mac',Mac);add('java.security.AlgorithmParameters',AlgorithmParameters);
       add('java.security.Signature',Signature);add('java.security.KeyFactory',KeyFactory);add('java.security.spec.PKCS8EncodedKeySpec',PKCS8EncodedKeySpec);add('java.security.spec.X509EncodedKeySpec',X509EncodedKeySpec);
       add('android.util.Base64',AndroidBase64);add('java.util.Base64',JavaBase64);add('java.util.Arrays',Arrays);
+      add('java.util.regex.Pattern',Pattern);add('java.util.regex.Matcher',Matcher);
+      ['java.util.regex.Pattern','java.util.regex.Matcher'].forEach(function(name){classes[name]=new Proxy(classes[name],{get:function(target,key){
+        if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;
+        unsupported(name+'.'+key);
+      },set:function(){unsupported(name+' 静态字段修改');}});});
       function namespace(name){if(packages[name])return packages[name];var target=Object.create(null);
         Object.defineProperty(target,'__javaPackage',{value:name});
         var prefix=name?name+'.':'';

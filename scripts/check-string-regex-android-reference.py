@@ -305,7 +305,7 @@ subprocess.run([str(jdk / 'bin/java'), '-Xcheck:jni', '-cp', str(classes), 'Orig
 subprocess.run([str(jdk / 'bin/javac'), '--release', '17', '-encoding', 'UTF-8',
  '-cp', str(classes) + ':' + str(jar), '-d', str(classes),
  str(project / 'Tests/ReaderTests/StringRegexAndroidReference.java')], check=True, timeout=60)
-for fixture_name in ['StringRegexReferenceCases.json', 'StringSplitReferenceCases.json']:
+for fixture_name in ['StringRegexReferenceCases.json', 'StringSplitReferenceCases.json', 'StringRegexStateReferenceCases.json']:
     fixture = project / 'Tests/ReaderTests' / fixture_name
     cases = json.loads(fixture.read_text())
     for name, flags in [('desktop', []), ('android', ['--android', str(library)])]:

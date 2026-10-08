@@ -33,8 +33,13 @@ extension ReaderTests {
         try check(report.outcome == .samplePassed && report.observations.count == 5, "Original fastSplit flow passes title/author identity and two distinct bodies")
         print("PASS production Android fastSplit, typed String[] headers/book identity/catalog and two chapter bodies")
 
+        // The original unsupported-regex input now has a real Android implementation.
+        var supported = fields
+        supported["ruleContent"] = ["content": #"$.body@js:try{Packages.java.lang.String(result).split('[|]');}catch(e){}result;"#]
+        let supportedReport = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: supported)).sources[0], keyword: "分隔书", fetch: fetch)
+        try check(supportedReport.outcome == .samplePassed, "Original complex split input no longer reports an engine gap")
+
         for code in [
-            #"try{Packages.java.lang.String(result).split('[|]');}catch(e){}result;"#,
             #"try{Packages.java.lang.String(result).split(':')[0].getClass();}catch(e){}result;"#,
             #"try{Packages.java.lang.String(result).split(':').getClass();}catch(e){}result;"#,
             #"try{Packages.java.lang.String(':'.repeat(1048576)).split(':',-1);}catch(e){}result;"#,
@@ -48,6 +53,7 @@ extension ReaderTests {
             try check(failure.outcome == .compatibility && failure.stage == "正文第 1 章", "Caught regex/reflection gaps and split allocation/object/text/work limits retain actual engine evidence")
         }
         for code in [
+            #"Packages.java.lang.String(result).split('[')"#,
             #"Packages.java.lang.String(result).split(null)"#,
             #"Packages.java.lang.String(result).split(':',null)"#,
             #"Packages.java.lang.String(result).split(':',true)"#,

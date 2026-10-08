@@ -1,0 +1,4 @@
+module CAndroidRegex {
+  header "AndroidRegex.h"
+  export *
+}

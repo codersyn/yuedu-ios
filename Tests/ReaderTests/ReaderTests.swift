@@ -192,6 +192,7 @@ struct ReaderTests {
         try await runStage("sourceURLs") { try await sourceURLs() }
         try await runStage("javaStrings") { try await javaStrings() }
         try await runStage("javaSplits") { try await javaSplits() }
+        try await runStage("javaRegex") { try await javaRegex() }
         try await runStage("automaticBrowsers") { try await automaticBrowsers() }
         try await runStage("resources") { try await resources() }
         try await runStage("sourceValidation") { try await sourceValidation() }

@@ -311,6 +311,9 @@ extension ReaderTests {
         try StringArrayChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringSplitChecks")
         try StringSplitChecks.run { try ScriptRuntime.evaluate($0) }
+        print("BEGIN StringRegexChecks")
+        try StringRegexChecks.run { try ScriptRuntime.evaluate($0) }
+        try StringRegexChecks.boundaries({ try ScriptRuntime.evaluate($0) }) { ReaderFailure.classify($0) == .engine }
         do {
             _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")
             throw NSError(domain: "Java library swallowed native budget", code: 1)

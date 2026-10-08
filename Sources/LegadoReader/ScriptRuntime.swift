@@ -97,7 +97,7 @@ enum ScriptRuntime {
             fail(ScriptError.unsupported("尚未实现阅读宿主 API：" + name))
         }
         context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
-        ScriptStringArrays.install(in: context) { name in unsupported("Java 类／对象 " + name) }
+        ScriptJavaTypes.install(in: context) { name in unsupported("Java 类／对象 " + name) }
         if bindings["src"] == nil { context.setObject(result, forKeyedSubscript: "src" as NSString) }
         let setContent: @convention(block) (String, String) -> String = { [weak context] content, base in
             do {

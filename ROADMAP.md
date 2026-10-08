@@ -12,7 +12,7 @@
 
 ## 进行中
 
-- 2026-10-07 22:18：当前 core-34 的原 fastSplit／String[]、字符数组和预算已通过完整现代生产／WebKit／iPhone 构建；完整正则仍只有原 Java／JNI／ICU／Rhino 开发参考，29 个原文件、ICU 全归档／Unicode 数据及 15 个 AOSP 正则文件校验通过，261 项新增正则保留 38 项平台差异，原 154 项拆分不变。继续有界生产桥；完整 matches／replaceAll／replaceFirst／split 尚未接入 iOS，不能以当前已测字符串方法、原参考或构建代替完整正则／ART／真机验收，不发包。
+- 2026-10-08 20:43：core-35 已按 [Android 正则运行桥](docs/android-regex-runtime.md) 接通固定 ICU 76.1、String matches／replaceAll／replaceFirst／完整 split 及已测 Pattern／Matcher 方法。本机 102 组生产阅读、273 项原正则／状态输出与原 154 项拆分通过，保留 41 项桌面差异、原 0.5 秒及全部原预算断言；动态请求头／身份／目录／两章和资源错误 catch 保留已验证。现代原依赖、实际 WebKit 与 iPhone 编译待本轮 Codemagic 验证；MatchResult／Stream／StringBuilder append 等其余 Java API、ART 和真机仍未完成，不发包。
 
 - 2026-10-07 22:18：字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter，以及后续未配对字符输入已通过当前完整现代生产／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。HTML 格式化、繁简和 URL 的已测范围继续保留各自平台缺口。
 
@@ -35,6 +35,8 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新内部构建为 [Codemagic core-34](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac6487dde4f6899ca0cdb33) 的 `Yuedu-unsigned.ipa`，未下载／发送；先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。固定样本、实际 macOS WebKit 和已测阅友链路通过当前云端检查，不能代替全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-08 20:43：补齐正则运行桥的原版状态对照与构建依赖校验：追加 12 项原 AOSP／Rhino 输出，确认 Pattern.split fastSplit 忽略编译标志、reset／region／边界与引用身份；既有 261／154 原输入与期望不改。固定 ICU 归档／源码逐字节验证、私有符号、共享缓存锁、桥源码指纹及 ICU／Android 完整许可已纳入源码，未知新增源码、修改源码和损坏归档均拒绝。运行桥整体平台验收仍在进行。
 
 - 2026-10-07 22:18：core-34 使用系统 JSC 原始 UTF-16 缓冲区复制替代逐字 JS 循环，修复 Codemagic 原 host-budget-31／133，私有分配前限额与接口隔离、普通数组 JSON／数字键及原未配对字符保持；原 0.5 秒／输入／35 预算断言不改。本机 100 组、7 个独立宿主入口和 [私有 Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac6487dde4f6899ca0cdb33) 的完整现代阅读／实际 WebKit／阅友／iPhone 全部通过。原完整正则／其余 Java／Android 和 iOS 27 真机未完成，无签名产物仅内部保留。
 
@@ -74,9 +76,9 @@
 
 - 2026-10-04 05:26：0.14.0-core-18 的同源请求频率通过完整生产、实际 WebKit、真实阅友与 iPhone 构建；原 Kotlin 47 组／328 动作、并行隔离、混合两章、自动 POST 单令牌、登录后重取、取消／失败释放及 catch 保留通过。首次 CI 暴露测试未捕获原生 ReaderError，修正断言适配后复验通过，产品预算未弱化；非字符串参数继续 core-19，其他平台与真机仍未完成，IPA 未下载或发送。
 
-- 2026-10-04 02:43：0.14.0-core-17 的 OAEP 参数／ASN.1、六摘要、独立 MGF1 与标签通过完整生产、真实阅友及 iPhone 构建；637 项类、99 项参数与既有对照保持通过。原默认及 SHA256／MGF SHA384／标签封装密钥读取、编码、重建、解封和两章正文通过；错标签待确认与 SHA3 缺口分类通过。Android 提供器／其余平台和真机仍未完成，IPA 未下载或发送。
-
 ## 最近验证
+
+- 2026-10-08 20:43：core-35 当前生产代码以本机 -O／WMO 完成 102 组阅读回归、无 FAIL，含动态头／搜索详情身份／目录／不同两章、273 项原正则和原 154 项拆分、普通原异常恢复、隐藏接口及 10 项资源／缺失 API 边界；原 878／35／218 和冻结 JSON 不变。7 个受影响独立宿主入口、导入 9 项、固定原 Java／JNI／ICU／Rhino 参考与缓存 3 项拒绝检查通过。本机仍使用临时 Swift 5.7 依赖副本，两组 macOS 13 XPath、现代原依赖／实际 WebKit／iPhone／ART／真机未验收；Chrome DevTools MCP 已重连并读到精确旧构建页，本轮新云端构建尚未启动。
 
 - 2026-10-07 22:18：真实 Chrome DevTools MCP 读取 dc75cd3 精确构建页、完整阅读／工具链／书源／iPhone 日志及带时间的只读后端状态：11 步全部 success，2026-10-07 22:03 北京时间结束、12 分 16 秒。macOS 26.5.1／Xcode 26.6／Swift 6.3.3／iPhone SDK 26.5；阅读含两组有界 XPath 共 102 组，加实际 WebKit 合计 103 PASS、无 FAIL。原 878／35／218、原生分配拒绝／隐藏宿主／正向容量上限均执行，阅友搜索 5 本／目录 779 章／两章 3299 与 2295 非空白字符且不同、身份一致，运行指纹 core-34；设备编译和非空无签名 IPA 成功。实际书源仅样本通过，全源 2595 条仍非运行验收；IPA 未下载／发送，完整正则／ART／签名安装／真机仍未验证。
 
@@ -115,5 +117,3 @@
 - 2026-10-05 17:56：core-32 的原 String／Pattern SHA-256／Git blob、154 项真实 Rhino／原方法和既有 878／218／52／81 项检查通过；本机旧生产桥稳定复现 String.split 缺口，同输入修正通过。原未配对字符用 JSC JSON／eval 传输并比较原转义，避免 Foundation 在测试中修复字符；身份地址仅比较稳定结构，不冻结随机 hash。当前 Mac 临时等价依赖副本按产品 -O 编译原生产／测试，100 组回归通过（仅原 11 处警告），有界 XPath 两组保持 macOS 13 未验；9 组导入／9 组回环保存及 Swift／Python／YAML／shell／diff 检查通过，Vendor/SwiftSoup 未改。
 
 - 2026-10-05 17:56：新编译 core-32 ReaderProbe 对指定阅友样本实测 samplePassed：5 本搜索、详情身份、779 章及 3299／2295 字符两章不同正文。其余源仍只有静态信息，未认定全部可读；Codemagic／现代设备／ART／真机继续，未发 IPA。
-
-- 2026-10-05 17:56：GitHub 私有 CI [37288443714](https://github.com/codersyn/yuedu-ios/actions/runs/37288443714) 核对 f56d070，作业 111692885808 无步骤；官方注释为付款／消费上限拒绝，不是代码编译失败。用户随后确认额度用完并选择 Codemagic，保持 GitHub 账单／配置不变。

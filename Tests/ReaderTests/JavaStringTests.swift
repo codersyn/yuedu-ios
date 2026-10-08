@@ -41,6 +41,11 @@ extension ReaderTests {
         try check(report.outcome == .samplePassed && report.observations.count == 5, "Java String flow passes title/author identity and two distinct chapter bodies")
         print("PASS production Java String headers, actual book URL, search/detail/catalog and literal body with identity/two-chapter checking")
 
+        var supported = fields
+        supported["ruleContent"] = ["content": #"$.body@js:try{new Packages.java.lang.String(result).replaceAll('正文','text');}catch(e){}result;"#]
+        let supportedReport = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: supported)).sources[0], keyword: "字符串书", fetch: fetch)
+        try check(supportedReport.outcome == .samplePassed, "Original replaceAll input now executes and no longer reports an engine gap")
+
         for code in [
             #"try{new Packages.java.lang.String('x'.repeat(4194305));}catch(e){}result;"#,
             #"try{var S=Packages.java.lang.String;for(var i=0;i<4097;i++)new S('x');}catch(e){}result;"#,
@@ -48,7 +53,6 @@ extension ReaderTests {
             #"try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<65;i++)s.indexOf('y');}catch(e){}result;"#,
             #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.codePointCount(0,s.length());}catch(e){}result;"#,
             #"try{new Packages.java.lang.String('ab').replace('b','x'.repeat(4194304));}catch(e){}result;"#,
-            #"try{new Packages.java.lang.String(result).replaceAll('正文','text');}catch(e){}result;"#,
             #"try{new Packages.java.lang.String(result).getClass();}catch(e){}result;"#,
             #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.equalsIgnoreCase(s);}catch(e){}result;"#,
             #"try{Packages.java.lang.String.format('未接通');}catch(e){}result;"#,

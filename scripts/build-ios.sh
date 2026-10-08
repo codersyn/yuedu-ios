@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+regex_target=ios
+source scripts/android-regex-flags.sh
 output="$PWD/build/ios"
 app="$output/Payload/Yuedu.app"
 mkdir -p "$app" "$output/module-cache"
@@ -14,10 +16,13 @@ xcrun --sdk iphoneos swiftc -sdk "$sdk" -target arm64-apple-ios16.0 \
     -module-cache-path "$output/module-cache" \
     -I "$output" -L "$output" -lSwiftSoup \
     -I Sources/CXPath -Xcc -I"$sdk/usr/include/libxml2" \
-    Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift App/*.swift \
+    "${regex_flags[@]}" Sources/LegadoImport/*.swift Sources/LegadoReader/*.swift App/*.swift \
     -Xlinker -rpath -Xlinker @executable_path/Frameworks -o "$app/Yuedu"
 cp App/Info.plist "$app/Info.plist"
 cp Vendor/SwiftSoup/LICENSE "$app/SwiftSoup-LICENSE.txt"
+cp Vendor/ICU/LICENSE "$app/ICU-LICENSE.txt"
+mkdir -p "$app/AndroidRegex"
+cp Vendor/AndroidRegex/{GPL-2.0-Classpath.txt,Apache-2.0.txt,NOTICE.md} "$app/AndroidRegex/"
 mkdir -p "$app/ChineseTransfer"
 cp Vendor/ChineseTransfer/{s2t.txt,t2s.txt,LICENSE,NOTICE.md} "$app/ChineseTransfer/"
 plutil -lint "$app/Info.plist"

@@ -17,6 +17,8 @@
 
 ## 当前连续实施范围
 
+2026-10-08 20:43 core-35 已接通 [固定 Android 正则运行桥](android-regex-runtime.md)：ICU 76.1 私有静态符号、原始 UTF-16、String 的 matches／replaceAll／replaceFirst／完整 split，以及已测 Pattern／Matcher 状态和 Java 替换模板。原 261 项及 154 项输入不改，追加 12 项真正原版状态输出，合计保留 41 项桌面差异；本机 102 组生产阅读、7 个受影响宿主入口、原参考和资源／缓存拒绝路径通过。原 0.5 秒与原预算断言保留，catch 不能隐藏 native 超限；完整许可与源码／构建指纹固定。现代 CI、实际 WebKit、iPhone 交叉编译及 ART／真机继续独立验收；MatchResult、Stream、StringBuilder append、其他 Java／Android 与全源检测仍未完成，不推送安装包。下一步先完成本批云端验收，再逐项核对原版未接入 API，不能以样本成功判断站点失效。
+
 2026-10-07 12:21 完整原正则开发参考已运行：固定同版 29 个 Java／JNI／辅助文件及官方 ICU 76.1 归档，全部原源码／Unicode 数据与归档逐文件比较，15 个正则文件另核对 AOSP Git blob。原 Pattern／Matcher 整体方法仅迁移包名，原 String 五种方法、JNI 状态与匹配方法体不改；明确绑定 JDK String 存储／Cleaner／JNI、SDK／targetSdk 36 及两项原 Android 14+ 开关。新正式入口在实际 Rhino 中通过 261 项正则、保留 38 项桌面／Android 差异，并通过原 154 项拆分及 878 项类参考；异常类别和未配对 UTF-16 已固定。不执行网站或 Android UI，不增加 iOS 依赖，不冒充 ART 或生产接入。原拆分锁漏写 java 包目录的两条 URL 已用官方目录／鲜下载哈希证明并修正，原 SHA／blob／期望不变。下一步按这些输出接有界生产桥，完整回溯／分配／超时不能 catch 后伪装成功，必须进入动态请求头／身份／目录／两章回归；若需要运行依赖，先核对许可、维护及实际需要。
 
 2026-10-07 22:18 core-34／dc75cd3 已完成本轮 Codemagic 133 修复验收：[精确构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac6487dde4f6899ca0cdb33) 11 步全部 success，完整生产 102 组及实际 macOS WebKit 合计 103 PASS，原 host-budget-31 和新原生分配／私有接口／正向容量检查保留。原始 JSStringRef UTF-16 直接复制到 JSC 管理的 Uint16Array，不经 Swift String 或逐字 JS 循环；原生分配前再次限额，初始化后删除全局私有宿主，Java Proxy／JSON／数字键／未配对字符不改。原 0.5 秒、878／35／218 输入／期望保持不变；本机 100 组及 7 个受影响独立宿主入口先已通过。阅友实测身份一致，搜索 5 本、目录 779 章、两章 3299／2295 非空白字符且不同；iPhone SDK 类型检查／无签名设备包构建通过。原批准入口 `/devtools/browser` 已连接并读到实际失败／成功日志，未改变 CI／账单或推送诊断分支／创建 webhook。完整正则／其余 Java／Android、全源与 ART／iOS 27 真机仍未验收，IPA 未下载或发送；继续本节的有界正则接入。

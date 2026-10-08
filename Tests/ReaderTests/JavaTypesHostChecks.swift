@@ -34,7 +34,7 @@ import JavaScriptCore
             context.setObject(type, forKeyedSubscript: "__javaType" as NSString)
             context.setObject(utility, forKeyedSubscript: "__utility" as NSString)
             context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
-            ScriptStringArrays.install(in: context) { name in unsupported("Java 类／对象 " + name) }
+            ScriptJavaTypes.install(in: context) { name in unsupported("Java 类／对象 " + name) }
             context.evaluateScript("function __bytes(v){Object.defineProperty(v,'__byteArray',{value:true});return v;}")
             context.evaluateScript(ScriptJavaTypes.javascript)
             let value = context.evaluateScript(code)
@@ -49,6 +49,9 @@ import JavaScriptCore
         }
         try StringArrayChecks.run { try evaluate($0) }
         try StringSplitChecks.run { try evaluate($0) }
+        try StringRegexChecks.run { try evaluate($0) }
+        try StringRegexChecks.boundaries({ try evaluate($0) }) { if case ReaderError.unsupported = $0 { return true }; return false }
+        print("PASS native/JSC fixed Android regex 261/state 12 and caught budgets")
         print("PASS native/JSC original Android String fastSplit and typed String[]")
         print("PASS native/JSC original String typed char arrays, copy and encoding overloads")
         try JavaTypesChecks.run { try evaluate($0) }

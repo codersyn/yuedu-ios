@@ -1,0 +1,168 @@
+[
+  {
+    "id": "pattern-fastSplit-flags",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};return [vals(Pattern.compile('A',Pattern.CASE_INSENSITIVE).split('aAa',-1)),vals(Pattern.compile('[A]',Pattern.CASE_INSENSITIVE).split('aAa',-1))];})()",
+    "expected": [
+      [
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "androidExpected": [
+      [
+        "a",
+        "a"
+      ],
+      [
+        "",
+        "",
+        "",
+        ""
+      ]
+    ]
+  },
+  {
+    "id": "pattern-flags-text",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var p=Pattern.compile('(?i)a',Pattern.MULTILINE);return [p.flags(),String(p.pattern()),String(p.toString()),p.matcher('A').matches()];})()",
+    "expected": [
+      10,
+      "(?i)a",
+      "(?i)a",
+      true
+    ],
+    "androidExpected": [
+      8,
+      "(?i)a",
+      "(?i)a",
+      true
+    ]
+  },
+  {
+    "id": "replacement-identity",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var s=S('abc');return [Matcher.quoteReplacement(s)===s,s.replaceAll('z','x')===s,s.replaceFirst('z','x')===s,s.replaceAll('a','a')===s];})()",
+    "expected": [
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  {
+    "id": "pattern-split-identity",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var s=S('ab');return [Pattern.compile('[z]').split(s)[0]===s,Pattern.compile('[a]').split(s,1)[0]===s];})()",
+    "expected": [
+      true,
+      true
+    ]
+  },
+  {
+    "id": "reset-region-bounds",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('baab').region(1,3).useAnchoringBounds(false).useTransparentBounds(true);m.find();m.reset('aaa');return [m.regionStart(),m.regionEnd(),m.hasAnchoringBounds(),m.hasTransparentBounds(),m.find(),m.start(),m.end()];})()",
+    "expected": [
+      0,
+      3,
+      false,
+      true,
+      true,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "reset-previous-input",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('baab').region(1,3);m.find();m.reset();return [m.regionStart(),m.regionEnd(),m.find(),m.start(),m.end()];})()",
+    "expected": [
+      0,
+      4,
+      true,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "find-index-reset",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('baab').region(2,3);return [m.find(1),m.regionStart(),m.regionEnd(),m.start(),m.end()];})()",
+    "expected": [
+      true,
+      0,
+      4,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "bounds-lookbehind",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(?<=b)a').matcher('ba').region(1,2);return [m.matches(),m.useTransparentBounds(true).matches(),m.start(),m.end()];})()",
+    "expected": [
+      false,
+      true,
+      1,
+      2
+    ],
+    "androidExpected": [
+      true,
+      true,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "bounds-anchors",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('^a$').matcher('bab').region(1,2);return [m.matches(),m.useAnchoringBounds(false).matches()];})()",
+    "expected": [
+      true,
+      false
+    ]
+  },
+  {
+    "id": "ordinary-syntax-recovery",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var error;try{Pattern.compile('[');}catch(e){error=String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.');}return [error,Pattern.compile('(a|ab)').matcher('ab').matches()];})()",
+    "expected": [
+      "java.util.regex.PatternSyntaxException",
+      true
+    ]
+  },
+  {
+    "id": "group-before-after-reset",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)?b').matcher('b');var before=attempt(function(){return m.group(0);});m.matches();var value=[String(m.group()),m.group(1),m.start(1),m.end(1)];m.reset();return [before,value,attempt(function(){return m.start();})];})()",
+    "expected": [
+      [
+        "error",
+        "java.lang.IllegalStateException"
+      ],
+      [
+        "b",
+        null,
+        -1,
+        -1
+      ],
+      [
+        "error",
+        "java.lang.IllegalStateException"
+      ]
+    ]
+  },
+  {
+    "id": "replace-reset-state",
+    "code": "(function(){var S=Packages.java.lang.String;function vals(a){var r=[];for(var i=0;i<a.length;i++)r.push(a[i]===null?null:String(a[i]));return r;}function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('aba');var first=String(m.replaceFirst('$1x')),g=String(m.group(1)),all=String(m.replaceAll('$1x'));return [first,g,all,attempt(function(){return m.group();}),m.find(),m.hitEnd()];})()",
+    "expected": [
+      "axba",
+      "a",
+      "axbax",
+      [
+        "error",
+        "java.lang.IllegalStateException"
+      ],
+      false,
+      true
+    ]
+  }
+]

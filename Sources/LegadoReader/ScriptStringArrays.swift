@@ -105,12 +105,12 @@ enum ScriptStringArrays {
           setPrototypeOf:function(){throw new Error('String[] 不能修改原型');}
         });stringArrays.add(object);return object;
       }
-      function stringFastSplit(value,regex,limit,range){
-        regex=stringText(regex);limit=rhinoInt(limit);stringCost(value.length+regex.length);
+      function stringFastSplit(value,regex,limit,range,compiled){
+        regex=regexText(regex);limit=rhinoInt(limit);stringCost(value.length+regex.length);
         var meta='\\?*+[](){}^$.|',ch=regex.charAt(0),code=regex.charCodeAt(0);
         if(regex.length===1&&!highSurrogate(code)&&!lowSurrogate(code)&&meta.indexOf(ch)<0){}
         else if(regex.length===2&&ch==='\\'&&meta.indexOf(regex.charAt(1))>=0)ch=regex.charAt(1);
-        else unsupported('String.split 的完整 Android ICU 正则：'+regex);
+        else {if(compiled)return regexSplit(value,compiled,limit,range);var pattern=regexCompile(regex,0);try{return regexSplit(value,pattern,limit,range);}finally{AndroidRegex([4,regexPatterns.get(pattern).id]);}}
         if(!value.length){arrayReserve(1);return stringArray([stringResult('')]);}
         var count=0,begin=0,end,last=value.length;
         while(count+1!==limit&&(end=value.indexOf(ch,begin))>=0){count++;begin=end+1;}

@@ -95,7 +95,7 @@ toNumChapter 的原首匹配、数字表、全角／空白及 Int 溢出行为�
 
 String 数组互操作按固定 AOSP String 与真实 Rhino 分派：char[]／byte[] 类型和普通 JS Array 不混同，getChars／四参数 getBytes 是 void，临时 JS 数组转换不回写原数组；字符构造保留 UTF-16 快照，编码／旧低八位复制分别处理。原方法、全部 BMP／异常／资源限制的检查入口和开发 JVM 绑定边界见 [Java 类型桥](java-types.md)。
 
-String.split 的 fastSplit 以同版原 Pattern 方法为准：单字非元字符／转义元字符、limit、尾空项与共享空 String[]，不能按 JS split 的 limit 或数组类型实现。String[] 成员返回 Java String，原身份／修改／null／数字键及异常分别对照；完整 ICU 正则路径仍是明确兼容缺口。固定源校验、原方法提取及 154 项 Rhino 参考见 [Java 类型桥](java-types.md)。
+String.split 的 fastSplit 以同版原 Pattern 方法为准：单字非元字符／转义元字符、limit、尾空项与共享空 String[]，不能按 JS split 的 limit 或数组类型实现。String[] 成员返回 Java String，原身份／修改／null／数字键及异常分别对照；其余 String 正则路径接入固定 Android ICU 和原 Java 拆分／替换语义，Pattern.split 保留原 fastSplit 与 flags 的实际关系；完整 Java 类型／ART／设备仍分别验收。固定源校验、原方法提取及 154 项 Rhino 参考见 [Java 类型桥](java-types.md)。
 
 同版 [PatternNative](https://android.googlesource.com/platform/external/icu/+/refs/tags/android-16.0.0_r1/android_icu4j/libcore_bridge/src/native/com_android_icu_util_regex_PatternNative.cpp) 的实际编译调用额外设置 UREGEX_ERROR_ON_UNKNOWN_ESCAPES；[MatcherState](https://android.googlesource.com/platform/external/icu/+/refs/tags/android-16.0.0_r1/android_icu4j/libcore_bridge/src/native/MatcherState.cpp) 持有原 UTF-16 副本，通过 UText 重置匹配器。[MatcherNative](https://android.googlesource.com/platform/external/icu/+/refs/tags/android-16.0.0_r1/android_icu4j/libcore_bridge/src/native/com_android_icu_util_regex_MatcherNative.cpp) 的 matches 是 ICU 整串匹配调用，不是 find 后比较首个匹配的长度。固定 Android 的 15 个 ICU 正则实现文件已逐字节核对 [官方 ICU 76.1 发布源](https://github.com/unicode-org/icu/releases/tag/release-76-1)；开发期库及原调用顺序的 25 项检查不能代替原 Java 包装、Rhino 分派、生产桥或 ART。保持匹配偏移为 UTF-16 code unit，后续接入不得在 Swift String 转换中修复原未配对字符。
 

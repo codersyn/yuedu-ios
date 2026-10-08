@@ -78,7 +78,9 @@ URL 的 `webView`／`webJs`／`webViewDelayTime` 及 `java.webView`／`webViewGe
 
 正则替换的数值／命名捕获、转义、子串重新匹配和非法模板字面回退由 104 项固定原 JDK 输出约束。当前 Mac 可运行 `bash scripts/check-regex-host.sh`，重查原输出用 `python3 scripts/check-regex-reference.py --java-home /absolute/path/to/jdk`；参考依赖沿用固定开发测试 JAR，不进入应用运行链。该检查也纳入完整阅读回归。
 
-原 Android String／Pattern／Matcher 正则开发对照使用 `python3 scripts/check-string-regex-android-reference.py --download --java-home /absolute/path/to/jdk`。入口校验固定原 Java／JNI、ICU 76.1 全部源码与 Unicode 数据，运行 261 项正则和 154 项拆分的真实 Rhino 输出；桌面与 Android 输出分别保存。开发绑定范围与使用要求见 [Java／Android 类桥](docs/java-types.md)。
+String matches／replaceAll／replaceFirst 和 split 使用固定 Android ICU 内核，Pattern／Matcher 已测方法保留原 UTF-16、捕获、Java 模板／返回对象和普通异常。`bash scripts/check-string-regex-host.sh` 运行实际 JSC 的原输出及资源限制检查；首次会下载校验固定 ICU 源码到项目 `.build/android-regex/` 并本地编译，不安装全局依赖。方法／资源范围见 [Android 正则运行桥](docs/android-regex-runtime.md)。
+
+原 Android String／Pattern／Matcher 正则开发对照使用 `python3 scripts/check-string-regex-android-reference.py --download --java-home /absolute/path/to/jdk`。入口校验固定原 Java／JNI、ICU 76.1 全部源码与 Unicode 数据，运行 261 项正则、12 项状态和 154 项拆分的真实 Rhino 输出；桌面与 Android 输出分别保存。开发绑定范围与使用要求见 [Java／Android 类桥](docs/java-types.md)。
 
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
@@ -89,7 +91,7 @@ python3 scripts/check-library.py
 
 完整阅读回归包含自产 JSONPath 输入及固定原版解析器输出，不需要 Java。重新核对参考结果时，使用现有 JDK 17 或更新版本运行 `python3 scripts/check-jsonpath-reference.py --download --java-home /absolute/path/to/jdk`；只下载校验和固定的开发测试 JAR 到项目临时目录，不进入 iOS 应用运行链。加密参考复核使用 `python3 scripts/check-crypto-reference.py --download --java-home /absolute/path/to/jdk`；实际回环 WebKit 检查已纳入阅读回归，也可单独运行 `python3 scripts/check-webkit.py`。
 
-脚本编译库、检查程序和审查工具，运行断言检查；产物放在 `.tmp/import-tests/direct/`。不安装依赖或改动系统。使用直接编译路径是为了兼容缺少 XCTest／SwiftPM 模块的当前环境。
+脚本编译库、检查程序和审查工具，运行断言检查；产物放在 `.tmp/import-tests/direct/`。导入／保存入口不安装依赖或改动系统；包含阅读运行时的检查与设备构建还需固定 ICU 的项目内构建缓存。使用直接编译路径是为了兼容缺少 XCTest／SwiftPM 模块的当前环境。
 
 检查本地下载的目录或书源数据：
 
