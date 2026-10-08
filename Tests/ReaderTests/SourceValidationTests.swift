@@ -155,6 +155,23 @@ extension ReaderTests {
         auditFields["searchUrl"] = #"/search,{"webView":true}"#
         let issues = SourceCompatibility.inspect(try source(auditFields))
         try check(Set(issues.map(\.field)).isSuperset(of:["ruleContent.content","ruleContent.webJs","jsLib","searchUrl.webView"]), "static issues point to precise syntax/API/configuration fields")
+        var inlineFields = fields
+        inlineFields["jsLib"] = "var state={n:0};function take(){return ++state.n;}"
+        let inlineRecord = try source(inlineFields)
+        let inlineIssues = SourceCompatibility.inspect(inlineRecord).filter { $0.field == "jsLib" }
+        try check(inlineIssues.count == 1 && inlineIssues[0].kind == .review,
+                  "inline library scope differences receive the same review boundary as remote libraries")
+        let inlineReport = await SourceValidator.check(inlineRecord, keyword:"正确书", expectedTitle:"正确书", fetch:fetch())
+        try check(inlineReport.outcome == .samplePassed && inlineReport.observations.count == 5 && inlineReport.issues.contains { $0.field == "jsLib" && $0.kind == .review },
+                  "library scope review remains visible while a sample completes identity and two chapters")
+        let inlineEmpty = await SourceValidator.check(inlineRecord, keyword:"书", fetch:fetch("empty"))
+        try check(inlineEmpty.outcome == .noResults && inlineEmpty.issues.contains { $0.field == "jsLib" && $0.kind == .review },
+                  "empty search retains inline library uncertainty rather than establishing website failure")
+        for library in ["", " \n\t", "{}", #"{"lib":"ignored-non-http-value"}"#] {
+            inlineFields["jsLib"] = library
+            try check(!SourceCompatibility.inspect(try source(inlineFields)).contains { $0.field == "jsLib" },
+                      "empty library plans introduce no shared-scope finding")
+        }
         var proxyFields = fields; proxyFields["header"] = #"{"proxy":"socks5://127.0.0.1:1080"}"#
         let proxy = await SourceValidator.check(try source(proxyFields), keyword:"书", fetch:{ _ in throw NSError(domain:"proxy configuration leaked as header",code:1) })
         try check(proxy.outcome == .compatibility && proxy.issues.contains { $0.field == "header.proxy" }, "transport option is explicit engine gap and never a header sent to a website")

@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.14.0-core-36"
+    public static let engineRevision = "0.14.0-core-37"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -110,7 +110,11 @@ public enum SourceCompatibility {
             do {
                 if field == "jsLib" {
                     switch try ScriptLibrary.plan(text) {
-                    case .inline(let code): script(code, field: field)
+                    case .inline(let code):
+                        if !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            add(field, .review, "内联库的共享状态、密封顶层和局部绑定尚未对齐原 Rhino；需原版对照，不能据此认定网站失效")
+                        }
+                        script(code, field: field)
                     case .resources(let resources):
                         if !resources.isEmpty { add(field, .review, "库代码需在实际 JS 执行时下载；共享密封 Rhino 作用域尚未对齐") }
                     }

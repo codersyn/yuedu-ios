@@ -60,7 +60,7 @@ URL 支持普通文本与 `<js>…</js>`／`@js:` 连续段及 `@result` 传递�
 
 JSONPath 支持常用过滤、嵌套路径过滤，以及固定 Jayway 的 length／size、数值聚合、concat／append、keys、first／last／index 函数。JSON 文本和多属性选择保留原提供器的键插入顺序；程序生成对象的原顺序仍有边界。字符串／列表转换保留 null、嵌套数组／对象、集合及数字文本类型。切片沿用固定版本行为，第三段数值不会作为步长执行。`java.getString(rule, Boolean)` 的第二参数控制 HTML 4 实体解码，URL 参数位于第三位；getString/getStringList 可使用显式 HTML／JSON 文本，简单对象内容按直接键访问。字符串列表保留项内换行，URL 列表去重。复杂对象宿主与其余解析器边界见引擎说明。
 
-`jsLib` 支持内联代码及原阅读的名称到远程 HTTP／HTTPS URL 的 JSON 映射，按声明顺序执行。代码下载有大小、次数和时长限制，并在当前书源阅读会话内缓存；每次规则仍使用新的脚本 VM。规则语法缓存不保存书籍响应，检测信息在后台计算，原始书源规则保留。
+`jsLib` 支持内联代码及原阅读的名称到远程 HTTP／HTTPS URL 的 JSON 映射，按声明顺序执行。代码下载有大小、次数和时长限制，并在当前书源阅读会话内缓存；每次规则仍使用新的脚本 VM。内联和远程库均显示共享作用域待核对的 review，样本通过或搜索为空仍保留该提示。规则语法缓存不保存书籍响应，检测信息在后台计算，原始书源规则保留。
 
 `@@` 使用默认选择器语法，`@CSS:` 才指定纯 CSS。已识别的 `header.proxy` 代理配置尚未实现，会报告兼容边界，不会当作普通请求头发往书籍网站。
 
@@ -82,7 +82,7 @@ String matches／replaceAll／replaceFirst 和 split 使用固定 Android ICU �
 
 原 Android String／Pattern／Matcher 正则开发对照使用 `python3 scripts/check-string-regex-android-reference.py --download --java-home /absolute/path/to/jdk`。入口校验固定原 Java／JNI、ICU 76.1 全部源码与 Unicode 数据，运行 261 项正则、12 项状态、19 项对象状态和 154 项拆分的真实 Rhino 输出；桌面与 Android 输出分别保存。开发绑定范围与使用要求见 [Java／Android 类桥](docs/java-types.md)。
 
-原脚本库作用域开发对照使用 `python3 scripts/check-shared-scope-reference.py --download --java-home /absolute/path/to/jdk-17`，校验固定原 ScriptBindings／getRuntimeScope，并运行 29 个自产用例、57 次规则调用的原 Rhino 密封／原型／状态输出。参考不运行真实书源或 Android 缓存服务，说明见 [共享脚本库](docs/shared-js-scope.md)。
+原脚本库作用域开发对照使用 `python3 scripts/check-shared-scope-reference.py --download --java-home /absolute/path/to/jdk-17`，校验固定原 ScriptBindings／getRuntimeScope，并运行 44 个自产用例、85 次规则调用的原 Rhino 密封／原型／状态／声明／eval 输出。参考不运行真实书源或 Android 缓存服务，说明见 [共享脚本库](docs/shared-js-scope.md)。
 
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
