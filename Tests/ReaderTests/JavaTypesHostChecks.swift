@@ -51,7 +51,7 @@ import JavaScriptCore
         try StringSplitChecks.run { try evaluate($0) }
         try StringRegexChecks.run { try evaluate($0) }
         try StringRegexChecks.boundaries({ try evaluate($0) }) { if case ReaderError.unsupported = $0 { return true }; return false }
-        print("PASS native/JSC fixed Android regex 261/state 12 and caught budgets")
+        print("PASS native/JSC fixed Android regex 261/state 12/objects 19 and caught budgets")
         print("PASS native/JSC original Android String fastSplit and typed String[]")
         print("PASS native/JSC original String typed char arrays, copy and encoding overloads")
         try JavaTypesChecks.run { try evaluate($0) }

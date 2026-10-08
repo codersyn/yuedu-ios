@@ -9,6 +9,7 @@ from pathlib import Path
 import platform
 import ssl
 import subprocess
+import sys
 import tarfile
 import urllib.request
 
@@ -19,8 +20,18 @@ CACHE = ROOT / '.build/android-regex'
 
 def run(argv, cwd, log, env=None):
     with log.open('a') as stream:
-        subprocess.run(argv, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
-                       check=True, timeout=900)
+        try:
+            subprocess.run(argv, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                           check=True, timeout=900)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            stream.flush()
+            print('Native regex build failed; bounded compiler log: ' + str(log), file=sys.stderr)
+            text = log.read_text(errors='replace')
+            errors = [line for line in text.splitlines()
+                      if 'error:' in line or ': ***' in line or 'Undefined symbols' in line or 'ld:' in line]
+            print('\n'.join(errors)[:8000], file=sys.stderr)
+            print(text[-16000:], file=sys.stderr)
+            raise
 
 
 def sources():

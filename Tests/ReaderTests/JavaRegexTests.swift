@@ -4,15 +4,16 @@ extension ReaderTests {
     static func javaRegex() async throws {
         let fields: [String: Any] = [
             "bookSourceUrl": "https://android-regex.invalid", "bookSourceName": "Android 正则全链路夹具",
-            "header": #"@js:var S=Packages.java.lang.String,P=Packages.java.util.regex.Pattern;var m=P.compile('(?<x>a+)').matcher('bbaaac');JSON.stringify({'X-Regex':[S('ab').matches('(a|ab)'),m.find(),String(m.group('x')),m.start(),m.end(),Array.isArray(S('a1b2').split('[0-9]+')),S('\ud800').matches('.')].join(':')});"#,
+            "header": #"@js:var S=Packages.java.lang.String,P=Packages.java.util.regex.Pattern;var m=P.compile('(?<x>a+)').matcher('bbaaac');var h=[S('ab').matches('(a|ab)'),m.find(),String(m.group('x')),m.start(),m.end(),Array.isArray(S('a1b2').split('[0-9]+')),S('\ud800').matches('.')].join(':');var r=m.toMatchResult();m.usePattern(P.compile('b+'));JSON.stringify({'X-Regex':h,'X-Regex-State':[String(r.group()),r.start(),r.end(),m.find(),m.start(),String(m.group())].join(':')});"#,
             "searchUrl": "/search?q={{key}}",
             "ruleSearch": ["bookList": "$.books", "name": #"$.name@js:Packages.java.lang.String(result).replaceFirst('^分类[0-9]+：','')"#, "author": "$.author", "bookUrl": "$.url"],
             "ruleBookInfo": ["name": #"$.name@js:Packages.java.lang.String(result).replaceAll('^分类[0-9]+：','')"#, "author": "$.author", "tocUrl": "$.toc"],
             "ruleToc": ["chapterList": "$.chapters", "chapterName": #"$.name@js:Packages.java.lang.String(result).split('[0-9]+：')[1]"#, "chapterUrl": "$.url"],
-            "ruleContent": ["content": #"$.body@js:Packages.java.lang.String(result).replaceAll('^前缀：|：后缀$','')"#]
+            "ruleContent": ["content": #"$.body@js:var P=Packages.java.util.regex.Pattern,m=P.compile('(.*)').matcher(Packages.java.lang.String(result).replaceAll('^前缀：|：后缀$',''));m.matches();var r=m.toMatchResult();m.reset('ignored');r.group(1);"#]
         ]
         let fetch: BookReader.Fetch = { request in
             try check(request.value(forHTTPHeaderField: "X-Regex") == "true:true:aaa:2:5:false:true", "Android matches, named captures, UTF-16 and String[] reach actual headers")
+            try check(request.value(forHTTPHeaderField: "X-Regex-State") == "aaa:2:5:true:0:bb", "Immutable snapshots and original Android usePattern reach actual headers")
             let object: [String: Any]
             switch request.url!.path {
             case "/search": object = ["books": [["name": "分类123：正则书", "author": "作者", "url": "/book"]]]
@@ -42,7 +43,10 @@ extension ReaderTests {
         for code in [
             #"Packages.java.lang.String(result).matches('[')"#,
             #"Packages.java.lang.String(result).replaceAll('.', '${missing}')"#,
-            #"Packages.java.util.regex.Pattern.compile('(a)').matcher(result).group(1)"#
+            #"Packages.java.util.regex.Pattern.compile('(a)').matcher(result).group(1)"#,
+            #"Packages.java.util.regex.Pattern.compile('(a)').matcher(result).toMatchResult()"#,
+            #"Packages.java.util.regex.Pattern.compile('(a)').matcher(result).usePattern(null)"#,
+            #"Packages.java.util.regex.Pattern.compile('(a)').matcher(result).reset(undefined)"#
         ] {
             let failure = try await validate(code)
             try check(failure.outcome == .uncertain && failure.stage == "正文第 1 章", "Ordinary regex syntax/template/state errors do not mark a website invalid")

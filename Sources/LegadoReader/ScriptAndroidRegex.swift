@@ -70,8 +70,29 @@ enum ScriptAndroidRegex {
                 failure("Android 正则超过模式结构、原生分配、匹配或累计资源限制")
                 return nil
             }
-            let description = String(cString: yr_description(reply.status))
-            return JSValue(object: [reply.kind, reply.status, reply.value, reply.index, description] as [Any], in: context)
+            let rawContext = context.jsGlobalContextRef!
+            guard let description = JSStringCreateWithUTF8CString(yr_description(reply.status)) else { return nil }
+            defer { JSStringRelease(description) }
+            var values: [JSValueRef?] = [
+                JSValueMakeNumber(rawContext, Double(reply.kind)),
+                JSValueMakeNumber(rawContext, Double(reply.status)),
+                JSValueMakeNumber(rawContext, Double(reply.value)),
+                JSValueMakeNumber(rawContext, Double(reply.index)),
+                JSValueMakeString(rawContext, description)
+            ]
+            var exception: JSValueRef?
+            // NSArray conversion creates an empty JS array, then sets properties without
+            // checking failed allocation / pending termination. Build it atomically instead.
+            let array = JSObjectMakeArray(rawContext, values.count, &values, &exception)
+            if let exception {
+                context.exception = JSValue(jsValueRef: exception, in: context)
+                return nil
+            }
+            guard let array else {
+                failure("Android 正则返回数组分配失败")
+                return nil
+            }
+            return JSValue(jsValueRef: array, in: context)
         }
         context.setObject(block, forKeyedSubscript: "__androidRegex" as NSString)
     }
@@ -87,6 +108,9 @@ enum ScriptAndroidRegex {
         Object.defineProperty(error,'javaException',{value:javaException});throw error;
       }
       function regexText(value){if(value===null)regexError('NullPointerException','正则字符串不能为 null');return stringText(value);}
+      function regexConversion(){var error=new Error('Java 正则没有匹配的参数转换');error.name='InternalError';throw error;}
+      function regexSequence(value){if(value===null)regexError('NullPointerException','input is null');if(typeof value!=='string'&&!strings.has(value))regexConversion();return stringText(value);}
+      function regexInt(value){try{return rhinoInt(value);}catch(error){regexConversion();}}
       function regexCall(args,pattern){
         var r=AndroidRegex(args);
         if(!r)unsupported('Android 正则原生接口失败');
@@ -105,7 +129,7 @@ enum ScriptAndroidRegex {
           flags:function(){regexArity(arguments.length,0,0);return flags;},
           toString:function(){regexArity(arguments.length,0,0);return JavaString(pattern);},
           matcher:function(input){regexArity(arguments.length,1,1);return regexMatcher(object,input);},
-          split:function(input,limit){regexArity(arguments.length,1,2);var original=input;input=regexText(input);return stringFastSplit(input,pattern,arguments.length===2?rhinoInt(limit):0,function(a,b){return a===0&&b===input.length&&strings.has(original)?original:stringResult(input.substring(a,b));},object);}};
+          split:function(input,limit){regexArity(arguments.length,1,2);var original=input;input=regexSequence(input);return stringFastSplit(input,pattern,arguments.length===2?rhinoInt(limit):0,function(a,b){return a===0&&b===input.length&&strings.has(original)?original:stringResult(input.substring(a,b));},object);}};
         object=regexObject(methods,'Pattern');regexPatterns.set(object,{id:id,text:pattern,flags:flags});return object;
       }
       function regexObject(methods,type){return new Proxy(methods,{get:function(target,key){
@@ -116,7 +140,7 @@ enum ScriptAndroidRegex {
       },set:function(){throw new Error('Java 正则对象不能定义成员');},defineProperty:function(){throw new Error('Java 正则对象不能定义成员');},setPrototypeOf:function(){throw new Error('Java 正则对象不能修改原型');}});}
       function regexMatcher(pattern,input){
         var p=regexPatterns.get(pattern);if(!p)throw new Error('需要 Pattern');
-        var original=input,text=regexText(input),id=regexCall([1,p.id,text]);
+        var original=input,text=regexSequence(input),id=regexCall([1,p.id,text]);
         var matched=false,object;
         function action(op,a,b){return regexCall([2,id,op,a===undefined?0:a,b===undefined?0:b]);}
         function check(){if(!matched)regexError('IllegalStateException','No successful match so far');}
@@ -127,9 +151,22 @@ enum ScriptAndroidRegex {
         }
         function offsets(group){check();var n=groupIndex(group);return [action(4,n),action(5,n)];}
         function reset(value,supplied){
-          if(supplied){var next=regexText(value),anchoring=action(14),transparent=action(15),nextId=regexCall([1,p.id,next]);AndroidRegex([4,id]);id=nextId;text=next;original=value;action(12,anchoring);action(13,transparent);}
+          if(supplied){var next=regexSequence(value),anchoring=action(14),transparent=action(15),nextId=regexCall([1,p.id,next]);AndroidRegex([4,id]);id=nextId;text=next;original=value;action(12,anchoring);action(13,transparent);}
           else action(16);
           matched=false;return object;
+        }
+        function snapshot(){
+          check();var count=action(6),savedText=text,bounds=[];stringCost(savedText.length+(count+1)*2);
+          if(++regexSnapshots>4096)unsupported('MatchResult 快照对象超过累计限制');
+          for(var i=0;i<=count;i++)bounds.push([action(4,i),action(5,i)]);
+          function index(value){var n=regexInt(value);if(n<0||n>count)regexError('IndexOutOfBoundsException','No group '+n);return n;}
+          return regexObject({
+            groupCount:function(){regexArity(arguments.length,0,0);return count;},
+            start:function(group){regexArity(arguments.length,0,1);return bounds[arguments.length?index(group):0][0];},
+            end:function(group){regexArity(arguments.length,0,1);return bounds[arguments.length?index(group):0][1];},
+            group:function(group){regexArity(arguments.length,0,1);var b=bounds[arguments.length?index(group):0];return b[0]<0||b[1]<0?null:stringResult(savedText.substring(b[0],b[1]));},
+            toString:function(){unsupported('java.util.regex.MatchResult.toString 的对象身份');}
+          },'MatchResult');
         }
         function replacement(value,first){
           if(first&&value===null)regexError('NullPointerException','replacement is null');
@@ -145,6 +182,8 @@ enum ScriptAndroidRegex {
           append(text.substring(last));return stringResult(pieces.join(''));
         }
         var methods={pattern:function(){regexArity(arguments.length,0,0);return pattern;},
+          toMatchResult:function(){regexArity(arguments.length,0,0);return snapshot();},
+          usePattern:function(next){regexArity(arguments.length,1,1);if(next===null)regexError('IllegalArgumentException','Pattern cannot be null');var nextPattern=regexPatterns.get(next);if(!nextPattern)regexConversion();var start=action(8),end=action(9),anchoring=action(14),transparent=action(15),nextId=regexCall([1,nextPattern.id,text]);AndroidRegex([4,id]);id=nextId;p=nextPattern;pattern=next;action(7,start,end);action(12,anchoring);action(13,transparent);matched=false;return object;},
           matches:function(){regexArity(arguments.length,0,0);matched=!!action(0);return matched;},
           lookingAt:function(){regexArity(arguments.length,0,0);matched=!!action(1);return matched;},
           find:function(start){regexArity(arguments.length,0,1);if(arguments.length){start=rhinoInt(start);if(start<0||start>text.length)regexError('IndexOutOfBoundsException','Illegal start index');reset();matched=!!action(3,start);}else matched=!!action(2);return matched;},
@@ -159,7 +198,7 @@ enum ScriptAndroidRegex {
           hasAnchoringBounds:function(){regexArity(arguments.length,0,0);return !!action(14);},hasTransparentBounds:function(){regexArity(arguments.length,0,0);return !!action(15);},
           reset:function(value){regexArity(arguments.length,0,1);return reset(value,arguments.length===1);},
           replaceAll:function(value){regexArity(arguments.length,1,1);return replacement(value,false);},replaceFirst:function(value){regexArity(arguments.length,1,1);return replacement(value,true);},
-          toString:function(){unsupported('java.util.regex.Matcher.toString');}};
+          toString:function(){regexArity(arguments.length,0,0);return stringResult('java.util.regex.Matcher[pattern='+p.text+' region='+action(8)+','+action(9)+' lastmatch='+(matched?text.substring(action(4,0),action(5,0)):'')+']');}};
         object=regexObject(methods,'Matcher');regexMatchers.set(object,function(){AndroidRegex([4,id]);});return object;
       }
       function regexExpand(template,group,count){
@@ -209,5 +248,6 @@ enum ScriptAndroidRegex {
         matches:function(pattern,input){regexArity(arguments.length,2,2);return stringRegex(input,pattern);},quote:function(text){regexArity(arguments.length,1,1);return JavaString(regexQuote(text));},
         UNIX_LINES:1,CASE_INSENSITIVE:2,COMMENTS:4,MULTILINE:8,LITERAL:16,DOTALL:32,UNICODE_CASE:64,CANON_EQ:128,UNICODE_CHARACTER_CLASS:256};
       var Matcher={quoteReplacement:function(text){regexArity(arguments.length,1,1);var original=text;text=regexText(text);stringCost(text.length);if(text.indexOf('\\')<0&&text.indexOf('$')<0&&strings.has(original))return original;return JavaString(text.replace(/[\\$]/g,'\\$&'));}};
+      var regexSnapshots=0;
     """#
 }

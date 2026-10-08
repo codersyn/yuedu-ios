@@ -1,6 +1,6 @@
 # Android 正则运行桥
 
-运行桥已接入，固定原输出、本机 JSC、当前最终代码的 102 组完整生产阅读检查通过；现代 CI、实际 WebKit 与设备验证仍在进行。
+core-35／69a80f9 已通过现代阅读及实际 WebKit 共 105 组，iPhone ICU 交叉构建在 make 失败，根因待带日志复验。core-36 对象状态与返回桥修复通过原版／独立 JSC 及本机 102 组完整阅读复验，现代 CI／设备构建仍待验，不能用 core-35 的记录代替。
 
 ## 依据与依赖决策
 
@@ -24,9 +24,17 @@ ICU C 接口在进入原编译器前拒绝长度为零的模式，桥使用无�
 
 273 项真实原输出包含不变的 261 项及追加 12 项状态，保留合计 41 项桌面差异；原 154 项 fastSplit 单独保持。追加对照发现 Pattern.split 的 fastSplit 会忽略编译标志，原 flags 不吸收内联标志；引用身份、region／reset／边界／捕获状态也分别核对。公开适配仍不是完整 Pattern／Matcher／MatchResult：Stream、函数重载、StringBuilder append 等方法明确报引擎缺口，普通异常仅提供已测元数据，不开放任意 Class 反射。
 
+对象状态批追加 19 项真正原输出，共 292 项正则／状态并保留 46 项桌面差异；toMatchResult 保存当前捕获、UTF-16 输入和偏移，usePattern 按 Android 实际重置匹配游标而保留区域／边界，Matcher.toString 与空输入／失败重置按原输出。快照累计上限 4096，保存的文本及捕获数计入字符串工作预算，超限不能 catch。普通 MatchResult 整数参数按原 Rhino 转换，其他 Java 对象／身份／类反射继续保留缺口。
+
+本机完整回归出现一次正则返回桥 SIGSEGV，系统崩溃栈在 NSArray 转换后的 JSObjectSetPropertyAtIndex。已改用带异常输出与空对象检查的 JSObjectMakeArray，保留原数值元数据、ASCII 描述和原始文本通路；不放宽 0.5 秒。额外固定负向检查证明旧桥受 Array.prototype 的索引 setter 干扰，新桥使用同一输入通过；这一点与崩溃栈分别记录，不把重复 0.5 秒检查未复现当作故障不存在。API 对照为 [WebKit 数组接口](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/API/JSObjectRef.cpp) 与 [ObjC 转换接口](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/API/JSValue.mm)，修复后本机完整复验通过，现代设备验证保持待验。
+
 ## 验证顺序
+
+后续对象状态批先核对固定原 Matcher／MatchResult：toMatchResult 必须保存当前捕获、UTF-16 输入和偏移，后续 find／reset 不得改快照；未成功匹配时按原版抛普通异常。usePattern 按实际 Android resetForInput 的区域／边界和游标语义对照，不套用桌面实现或文档描述。Matcher.toString 核对匹配前／后／失败／重置的确切文本；null 输入／reset 的异常类别也要先冻结原输出。新夹具与现有 261／12／154 分开保存，先原 Rhino，再实际 JSC、生产动态头／两章与 catch 失败分类；快照的累计分配和输出超限沿用字符串预算，不能被脚本隐藏。
 
 1. 校验归档／许可，核对原生编译、未知 escape、整串回溯、捕获／区域、Unicode 16、代理对及未配对字符；检查错误／取消／内存／步骤边界。
 2. 实际 JSC 重跑不变的 261／154 项，含异常元数据、String／String[] 类型、身份和模板；追加普通错误后恢复、私有接口隔离、输入／对象／扫描／输出超限及 catch 保留。
 3. 正式 ScriptRuntime 动态头、搜索／详情身份／目录／不同两章、失败分类，完整回归、实际 WebKit、iPhone 类型检查及设备编译。
 4. 原参考、当前 Mac、现代 CI、ART 和 iOS 27 真机分别记录。全部兼容与必要真机验收前不发送安装包。
+
+SwiftPM 的 LegadoReader 产品也须显式依赖 CAndroidRegex 系统模块，并按 macOS／iOS 分别链接相同校验构建的私有静态归档；不能只在直接 swiftc 脚本接通新模块。使用前在项目根目录运行 `python3 scripts/build-android-regex.py --target mac` 或 `--target ios`，共享归档仍来自 `.build/android-regex/`，不是临时测试目录。当前 Mac 不能加载原 PackageDescription，manifest 与该产品的现代工具链验收须独立保留；完整 Xcode 的设备构建增加 dump-package 检查，不据此宣称 SwiftPM 产品已完成编译／链接。

@@ -1,0 +1,279 @@
+[
+  {
+    "id": "snapshot-before-match",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('a');return [attempt(function(){return m.toMatchResult().groupCount()}),m.find(),m.toMatchResult().groupCount()];})()",
+    "expected": [
+      1,
+      true,
+      1
+    ],
+    "androidExpected": [
+      [
+        "error",
+        "java.lang.IllegalStateException"
+      ],
+      true,
+      1
+    ]
+  },
+  {
+    "id": "snapshot-after-failed-find",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('a');m.find();m.find();return attempt(function(){return m.toMatchResult().groupCount()});})()",
+    "expected": 1,
+    "androidExpected": [
+      "error",
+      "java.lang.IllegalStateException"
+    ]
+  },
+  {
+    "id": "snapshot-immutable",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a+)').matcher('baaa ca');m.find();var r=m.toMatchResult();m.find();m.reset('zzz');return [r.start(),r.end(),r.groupCount(),String(r.group()),String(r.group(1)),r.start(1),r.end(1),m.find()];})()",
+    "expected": [
+      1,
+      4,
+      1,
+      "aaa",
+      "aaa",
+      1,
+      4,
+      false
+    ]
+  },
+  {
+    "id": "snapshot-optional-group",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)?(b)').matcher('b');m.matches();var r=m.toMatchResult();return [r.groupCount(),r.group(1),r.start(1),r.end(1),String(r.group(2)),r.start(2),r.end(2)];})()",
+    "expected": [
+      2,
+      null,
+      -1,
+      -1,
+      "b",
+      0,
+      1
+    ]
+  },
+  {
+    "id": "snapshot-group-errors",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('a');m.matches();var r=m.toMatchResult();return [attempt(function(){return r.group(-1)}),attempt(function(){return r.start(2)}),attempt(function(){return r.end(2)}),String(r.group('1')),attempt(function(){return r.start(null)})];})()",
+    "expected": [
+      [
+        "error",
+        "java.lang.IndexOutOfBoundsException"
+      ],
+      [
+        "error",
+        "java.lang.IndexOutOfBoundsException"
+      ],
+      [
+        "error",
+        "java.lang.IndexOutOfBoundsException"
+      ],
+      "a",
+      [
+        "error",
+        "InternalError"
+      ]
+    ]
+  },
+  {
+    "id": "snapshot-utf16",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(.)').matcher('\ud800X\ud83d\ude00');m.find();var r=m.toMatchResult();m.find();return [String(r.group()),r.start(),r.end(),String(r.group(1)),m.start(),m.end()];})()",
+    "expected": [
+      "\ud800",
+      0,
+      1,
+      "\ud800",
+      1,
+      2
+    ]
+  },
+  {
+    "id": "snapshot-region",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a+)').matcher('baaa ca').region(2,4);m.find();var r=m.toMatchResult();m.region(0,7);m.find();return [r.start(),r.end(),String(r.group()),m.start(),m.end()];})()",
+    "expected": [
+      2,
+      4,
+      "aa",
+      1,
+      4
+    ]
+  },
+  {
+    "id": "matcher-text-initial",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('baab');return [String(m.toString()),String(m.region(1,3).toString())];})()",
+    "expected": [
+      "java.util.regex.Matcher[pattern=(a) region=0,4 lastmatch=]",
+      "java.util.regex.Matcher[pattern=(a) region=1,3 lastmatch=]"
+    ]
+  },
+  {
+    "id": "matcher-text-state",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('ba');m.find();var found=String(m.toString());m.find();var failed=String(m.toString());m.reset();return [found,failed,String(m.toString())];})()",
+    "expected": [
+      "java.util.regex.Matcher[pattern=(a) region=0,2 lastmatch=a]",
+      "java.util.regex.Matcher[pattern=(a) region=0,2 lastmatch=]",
+      "java.util.regex.Matcher[pattern=(a) region=0,2 lastmatch=]"
+    ]
+  },
+  {
+    "id": "matcher-text-empty",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('').matcher('x');m.find();return [String(m.toString()),m.start(),m.end()];})()",
+    "expected": [
+      "java.util.regex.Matcher[pattern= region=0,1 lastmatch=]",
+      0,
+      0
+    ]
+  },
+  {
+    "id": "use-pattern-position",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var p=Pattern.compile('a'),q=Pattern.compile('b'),m=p.matcher('aab');m.find();m.usePattern(q);return [m.pattern()===q,m.find(),m.start(),m.end()];})()",
+    "expected": [
+      true,
+      true,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "use-pattern-region-bounds",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('baab').region(1,3).useTransparentBounds(true).useAnchoringBounds(false);m.find();m.usePattern(Pattern.compile('a'));return [m.regionStart(),m.regionEnd(),m.hasTransparentBounds(),m.hasAnchoringBounds(),m.find(),m.start(),m.end()];})()",
+    "expected": [
+      1,
+      3,
+      true,
+      false,
+      true,
+      2,
+      3
+    ],
+    "androidExpected": [
+      1,
+      3,
+      true,
+      false,
+      true,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "use-pattern-group-state",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('aa');m.find();var r=m.toMatchResult();m.usePattern(Pattern.compile('((a))'));return [m.groupCount(),attempt(function(){return m.group()}),m.find(),m.start(),String(m.group(2)),String(r.group(1))];})()",
+    "expected": [
+      2,
+      null,
+      true,
+      1,
+      "a",
+      "a"
+    ],
+    "androidExpected": [
+      2,
+      [
+        "error",
+        "java.lang.IllegalStateException"
+      ],
+      true,
+      0,
+      "a",
+      "a"
+    ]
+  },
+  {
+    "id": "use-pattern-null",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('a');m.matches();return [attempt(function(){return m.usePattern(null)}),m.groupCount(),String(m.group())];})()",
+    "expected": [
+      [
+        "error",
+        "java.lang.IllegalArgumentException"
+      ],
+      0,
+      "a"
+    ]
+  },
+  {
+    "id": "matcher-null-input",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};return [attempt(function(){return Pattern.compile('a').matcher(null)}),attempt(function(){return Pattern.compile('a').matcher(undefined)})];})()",
+    "expected": [
+      [
+        "error",
+        "java.lang.NullPointerException"
+      ],
+      [
+        "error",
+        "InternalError"
+      ]
+    ]
+  },
+  {
+    "id": "reset-null-input",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('a');m.matches();return [attempt(function(){return m.reset(null)}),attempt(function(){return String(m.group())}),attempt(function(){return m.reset()===m}),attempt(function(){return m.find()})];})()",
+    "expected": [
+      [
+        "error",
+        "java.lang.NullPointerException"
+      ],
+      [
+        "error",
+        "java.lang.IllegalStateException"
+      ],
+      [
+        "error",
+        "java.lang.NullPointerException"
+      ],
+      [
+        "error",
+        "java.lang.NullPointerException"
+      ]
+    ],
+    "androidExpected": [
+      [
+        "error",
+        "java.lang.NullPointerException"
+      ],
+      "a",
+      true,
+      true
+    ]
+  },
+  {
+    "id": "reset-undefined-input",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('a').matcher('a');return attempt(function(){return m.reset(undefined)});})()",
+    "expected": [
+      "error",
+      "InternalError"
+    ]
+  },
+  {
+    "id": "snapshot-bounds-numeric",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var m=Pattern.compile('(a)').matcher('a');m.find();var r=m.toMatchResult();return [r.start(0.9),r.end('1'),String(r.group(1.9)),attempt(function(){return r.group('x')})];})()",
+    "expected": [
+      0,
+      1,
+      "a",
+      [
+        "error",
+        "InternalError"
+      ]
+    ]
+  },
+  {
+    "id": "matcher-charsequence-conversion",
+    "code": "(function(){function attempt(f){try{return f()}catch(e){return ['error',e.javaException?String(e.javaException.getClass().getName()).replace('dev.yuedu.reference.regex.','java.util.regex.'):String(e.name)];}};var p=Pattern.compile('.+');return [attempt(function(){return p.matcher(1).matches()}),attempt(function(){return p.matcher(true).matches()}),attempt(function(){return p.matcher({toString:function(){return 'a'}}).matches()}),p.matcher(Packages.java.lang.String('a')).matches()];})()",
+    "expected": [
+      [
+        "error",
+        "InternalError"
+      ],
+      [
+        "error",
+        "InternalError"
+      ],
+      [
+        "error",
+        "InternalError"
+      ],
+      true
+    ]
+  }
+]

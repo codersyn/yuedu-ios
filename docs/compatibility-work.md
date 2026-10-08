@@ -17,6 +17,8 @@
 
 ## 当前连续实施范围
 
+2026-10-08 22:05 core-36 继续补齐原 MatchResult 捕获快照、usePattern 和 Matcher.toString；19 项原版对象状态保留 5 项桌面差异，合计 292 项正则／状态。原型 setter 干扰的同一输入在旧 NSArray 返回桥失败、新 JSObjectMakeArray 桥通过；系统正则返回栈出现的 SIGSEGV 已按异常／空对象检查修正，本机 102 组完整动态头／身份／目录／两章及 catch 分类复验通过。core-35／69a80f9 云端已有完整现代阅读和实际 WebKit 105 PASS、阅友通过，但 iPhone ICU make 失败且原日志被脚本隐藏；已补有界失败日志，下一轮先取得实际 compiler 错误再修复。SwiftPM 新 C 模块依赖及分平台链接已补，manifest／产品验证仍待现代工具链；其余 Java／Android 与 ART／真机保持未验，不发包。
+
 2026-10-08 20:43 core-35 已接通 [固定 Android 正则运行桥](android-regex-runtime.md)：ICU 76.1 私有静态符号、原始 UTF-16、String 的 matches／replaceAll／replaceFirst／完整 split，以及已测 Pattern／Matcher 状态和 Java 替换模板。原 261 项及 154 项输入不改，追加 12 项真正原版状态输出，合计保留 41 项桌面差异；本机 102 组生产阅读、7 个受影响宿主入口、原参考和资源／缓存拒绝路径通过。原 0.5 秒与原预算断言保留，catch 不能隐藏 native 超限；完整许可与源码／构建指纹固定。现代 CI、实际 WebKit、iPhone 交叉编译及 ART／真机继续独立验收；MatchResult、Stream、StringBuilder append、其他 Java／Android 与全源检测仍未完成，不推送安装包。下一步先完成本批云端验收，再逐项核对原版未接入 API，不能以样本成功判断站点失效。
 
 2026-10-07 12:21 完整原正则开发参考已运行：固定同版 29 个 Java／JNI／辅助文件及官方 ICU 76.1 归档，全部原源码／Unicode 数据与归档逐文件比较，15 个正则文件另核对 AOSP Git blob。原 Pattern／Matcher 整体方法仅迁移包名，原 String 五种方法、JNI 状态与匹配方法体不改；明确绑定 JDK String 存储／Cleaner／JNI、SDK／targetSdk 36 及两项原 Android 14+ 开关。新正式入口在实际 Rhino 中通过 261 项正则、保留 38 项桌面／Android 差异，并通过原 154 项拆分及 878 项类参考；异常类别和未配对 UTF-16 已固定。不执行网站或 Android UI，不增加 iOS 依赖，不冒充 ART 或生产接入。原拆分锁漏写 java 包目录的两条 URL 已用官方目录／鲜下载哈希证明并修正，原 SHA／blob／期望不变。下一步按这些输出接有界生产桥，完整回溯／分配／超时不能 catch 后伪装成功，必须进入动态请求头／身份／目录／两章回归；若需要运行依赖，先核对许可、维护及实际需要。

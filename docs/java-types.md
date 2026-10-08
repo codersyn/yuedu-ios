@@ -101,4 +101,4 @@ python3 scripts/generate-string-case.py
 
 `bash scripts/check-java-types-host.sh` 另输出六组原生 OAEP 密文到 `.tmp/java-types-host-checks/native-oaep-cases.json`，反向验证入口为 `python3 scripts/check-java-types-reference.py --java-home /absolute/path/to/jdk --native-oaep .tmp/java-types-host-checks/native-oaep-cases.json`；仅自产测试密钥，不进入应用数据。
 
-固定 ICU 76.1 的私有运行桥接通 String 正则方法，以及 Pattern 编译／flags／quote／matcher／split、Matcher 匹配／区域／边界／捕获／重置／替换。261 项原输出及原 154 项拆分不变，追加 12 项真实原状态输出及 3 项平台差异，覆盖默认 fastSplit 忽略 Pattern 标志、原 flags、引用身份、边界和重置。其余方法（如 MatchResult／Stream／函数重载／StringBuilder append）仍明确报引擎边界，不宣称完整 Java 类型已实现。原始 UTF-16、固定数据／许可、原生步骤／内存／截止时间与分层验收见 [Android 正则运行桥](android-regex-runtime.md)。
+固定 ICU 76.1 的私有运行桥接通 String 正则方法，以及 Pattern 编译／flags／quote／matcher／split、Matcher 匹配／区域／边界／捕获／重置／替换。261 项原输出及原 154 项拆分不变，追加 12 项真实原状态输出及 3 项平台差异，覆盖默认 fastSplit 忽略 Pattern 标志、原 flags、引用身份、边界和重置。toMatchResult 的捕获快照、usePattern 与 Matcher.toString 按追加 19 项原输出接通；合计 292 项正则／状态输出保留 46 项桌面差异。其余方法（如 MatchResult 对象身份／Stream／函数重载／StringBuilder append）仍明确报引擎边界，不宣称完整 Java 类型已实现。原始 UTF-16、固定数据／许可、原生步骤／内存／截止时间与分层验收见 [Android 正则运行桥](android-regex-runtime.md)。

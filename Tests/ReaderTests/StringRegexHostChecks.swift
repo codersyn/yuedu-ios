@@ -25,7 +25,7 @@ struct StringRegexHostChecks {
         try StringRegexChecks.run(evaluate)
         try StringSplitChecks.run(evaluate)
         try StringRegexChecks.boundaries(evaluate) { ($0 as NSError).domain.hasPrefix("Regex engine boundary: ") }
-        print("PASS native/JSC fixed Android regex 261, state 12, fastSplit 154 and caught budgets")
+        print("PASS native/JSC fixed Android regex 261, state 12, objects 19, fastSplit 154 and caught budgets")
     }
 }
 #endif

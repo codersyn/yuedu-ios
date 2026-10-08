@@ -12,7 +12,9 @@ enum StringRegexChecks {
         #"var m=Packages.java.util.regex.Pattern.compile('x').matcher('x');for(var i=0;i<65537;i++)m.groupCount();"#,
         #"Packages.java.util.regex.Pattern.compile('^(a+)+$').matcher('a'.repeat(100000)+'!').matches();"#,
         #"Packages.java.lang.String('a'.repeat(1048576)).replaceAll('(a+)','$1$1$1$1$1');"#,
-        #"Packages.java.util.regex.Pattern.compile('a').matcher('a').toMatchResult();"#
+        #"Packages.java.util.regex.Pattern.compile('a').matcher('a').results();"#,
+        #"var m=Packages.java.util.regex.Pattern.compile('a').matcher('a');m.matches();for(var i=0;i<4097;i++)m.toMatchResult();"#,
+        #"var m=Packages.java.util.regex.Pattern.compile('a+').matcher('a'.repeat(1048576));m.matches();for(var i=0;i<65;i++)m.toMatchResult();"#
     ]
     static func boundaries(_ evaluate: (String) throws -> Any?, isBoundary: (Error) -> Bool) throws {
         for (index, code) in boundaryInputs.enumerated() {
@@ -25,11 +27,14 @@ enum StringRegexChecks {
         }
     }
     static func run(_ evaluate: (String) throws -> Any?) throws {
-        for name in ["StringRegexReferenceCases.json", "StringRegexStateReferenceCases.json"] {
+        for name in ["StringRegexReferenceCases.json", "StringRegexStateReferenceCases.json", "StringRegexObjectReferenceCases.json"] {
             try reference(name, evaluate)
         }
         guard try evaluate("typeof __androidRegex") as? String == "undefined" else {
             throw NSError(domain: "StringRegexChecks private native interface leaked", code: 1)
+        }
+        guard try evaluate("Object.defineProperty(Array.prototype,'0',{set:function(){throw new Error('prototype setter')}});Packages.java.util.regex.Pattern.matches('a','a');") as? Bool == true else {
+            throw NSError(domain: "StringRegexChecks native metadata changed by prototype", code: 1)
         }
     }
 

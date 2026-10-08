@@ -3,6 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 regex_target=ios
 source scripts/android-regex-flags.sh
+mkdir -p .tmp/ios-package-check
+swift package --cache-path .tmp/ios-package-check/cache \
+    --scratch-path .tmp/ios-package-check/scratch dump-package > .tmp/ios-package-check/manifest.json
 output="$PWD/build/ios"
 app="$output/Payload/Yuedu.app"
 mkdir -p "$app" "$output/module-cache"
