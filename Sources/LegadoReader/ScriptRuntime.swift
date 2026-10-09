@@ -57,26 +57,42 @@ enum ScriptRuntime {
         let budget = ExecutionBudget(), retainedBudget = Unmanaged.passRetained(budget)
         defer { clearLimit(group); retainedBudget.release() }
         setLimit(group, 0.5, shouldTerminate, retainedBudget.toOpaque())
-        // Capture standard JSON functions before source libraries can replace globals.
+        // Capture conversion operations before source libraries can replace globals.
         let jsonObject = context.objectForKeyedSubscript("JSON")!
         let stringify = jsonObject.objectForKeyedSubscript("stringify")!
         let parse = jsonObject.objectForKeyedSubscript("parse")!
+        let responseValue = context.evaluateScript("""
+        (function(value){return value && typeof value.toJSON==='function' ? value.toJSON() : value;})
+        """)!
+        let normalizeValue = context.evaluateScript("""
+        (function(isArray,define){return function(value){
+          function element(item){return item && item.__html!==undefined ? item.__html : item;}
+          if(!isArray(value))return element(value);
+          var output=[];
+          output.length=value.length;
+          for(var i=0;i<value.length;i++)if(i in value)
+            define(output,i,{value:element(value[i]),writable:true,enumerable:true,configurable:true});
+          return output;
+        };})(Array.isArray,Object.defineProperty)
+        """)!
         let validateTree = context.evaluateScript("""
-        (function(keys,isArray){return function(root){
-          var stack=[[root,0]],count=0;
-          while(stack.length){
-            var entry=stack.pop(),value=entry[0],depth=entry[1];
+        (function(keys,isArray,create){return function(root){
+          var stack=create(null),pending=1,count=0;
+          stack[0]={value:root,depth:0};
+          while(pending){
+            var entry=stack[--pending],value=entry.value,depth=entry.depth;
+            delete stack[pending];
             if(++count>1000000 || depth>512)throw new Error('脚本 JSON 返回值超过节点／嵌套限制');
             if(value!==null && typeof value==='object'){
-              var room=1000000-count-stack.length;
+              var room=1000000-count-pending;
               if(isArray(value) && value.length>room)throw new Error('脚本 JSON 返回值超过节点限制');
               var names=keys(value);
               if(names.length>room)throw new Error('脚本 JSON 返回值超过节点限制');
-              names.forEach(function(key){stack.push([value[key],depth+1]);});
+              for(var i=0;i<names.length;i++)stack[pending++]={value:value[names[i]],depth:depth+1};
             }
           }
           return root;
-        };})(Object.keys,Array.isArray)
+        };})(Object.keys,Array.isArray,Object.create)
         """)!
         context.setObject(result, forKeyedSubscript: "result" as NSString)
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
@@ -678,14 +694,16 @@ enum ScriptRuntime {
         }
         guard let value, !value.isUndefined, !value.isNull else { return nil }
         // Normalize JS element wrappers so list rules can feed the native pipeline.
-        context.setObject(value, forKeyedSubscript: "__value" as NSString)
+        var converted = value
         if bindings["__checkResponse"] as? Bool == true {
-            context.evaluateScript("if(__value && typeof __value.toJSON==='function')__value=__value.toJSON();")
+            let response = responseValue.call(withArguments: [converted])
             if let hostBoundaryError { throw hostBoundaryError }
             try budget.check()
             if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "登录响应转换失败") }
+            guard let response else { throw ScriptError.failed("登录响应转换失败") }
+            converted = response
         }
-        let normalized = context.evaluateScript("Array.isArray(__value) ? __value.map(function(x){return x && x.__html !== undefined ? x.__html : x;}) : (__value && __value.__html !== undefined ? __value.__html : __value)")
+        let normalized = normalizeValue.call(withArguments: [converted])
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "结果转换失败") }

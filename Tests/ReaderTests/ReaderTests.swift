@@ -107,6 +107,7 @@ struct ReaderTests {
         try check(try ScriptRuntime.evaluate("1+2") as? Int == 3, "fresh VM after timeout")
         print("PASS JS rule transforms, element bridge and actual loop termination")
         try await runStage("executionBudgets") { try executionBudgets() }
+        try await runStage("scriptResults") { try await scriptResults() }
 
         var dynamic = fields
         dynamic["header"] = #"@js:JSON.stringify({"User-Agent":"DynamicFixture"})"#
