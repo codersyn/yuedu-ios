@@ -85,5 +85,11 @@
   {"id":"sealed-library-define-new","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'added',{value:2});root.added"}],"expected":[2]},
   {"id":"sealed-library-define-getter","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'marker',{get:function(){return 2;}});root.marker"}],"expected":["error:EcmaError:TypeError"]},
   {"id":"sealed-library-reflect-existing","library":"var marker=1;var root=this;","rules":[{"code":"Reflect.defineProperty(root,'marker',{value:2})+':'+root.marker"}],"expected":["false:1"]},
-  {"id":"sealed-library-reflect-new","library":"var marker=1;var root=this;","rules":[{"code":"Reflect.defineProperty(root,'added',{value:2})+':'+typeof root.added"}],"expected":["true:number"]}
+  {"id":"sealed-library-reflect-new","library":"var marker=1;var root=this;","rules":[{"code":"Reflect.defineProperty(root,'added',{value:2})+':'+typeof root.added"}],"expected":["true:number"]},
+  {"id":"sealed-library-define-existing-explicit-enumerable","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'marker',{value:2,enumerable:true});root.marker"}],"expected":[2]},
+  {"id":"sealed-library-reflect-existing-explicit-enumerable","library":"var marker=1;var root=this;","rules":[{"code":"Reflect.defineProperty(root,'marker',{value:2,enumerable:true})+':'+root.marker"}],"expected":["true:2"]},
+  {"id":"sealed-library-define-existing-empty-descriptor","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'marker',{});root.marker"}],"expected":["error:EcmaError:TypeError"]},
+  {"id":"ordinary-define-nonconfigurable-enumerable","library":"var marker=1;var root=this;","rules":[{"code":"var own={};Object.defineProperty(own,'marker',{value:1,writable:true,enumerable:true});Object.defineProperty(own,'marker',{value:2});own.marker"}],"expected":["error:EcmaError:TypeError"]},
+  {"id":"ordinary-define-nonconfigurable-nonenumerable","library":"var marker=1;var root=this;","rules":[{"code":"var own={};Object.defineProperty(own,'marker',{value:1,writable:true});Object.defineProperty(own,'marker',{value:2});own.marker"}],"expected":[2]},
+  {"id":"sealed-library-define-new-then-assignment","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'added',{value:2,writable:true});root.added=3;root.added"}],"expected":["error:EvaluatorException"]}
 ]

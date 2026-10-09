@@ -11,7 +11,7 @@
 实际原版对照确认：
 
 - 库中的对象、数组、闭包内部变量和标准原型修改跨规则保留。
-- sealObject 拒绝普通赋值修改、增加或删除库顶层属性；描述符 API 有单独的原版结果：Object.defineProperty／Reflect.defineProperty 可增加新属性，但修改既有 marker 分别抛 TypeError／返回 false。该 marker 的 writable／enumerable 为 true、configurable 为 false，Object.isSealed／isFrozen 均为 false。浅层 Object.seal 或 freeze 不能代替它。对象内部成员仍可修改。
+- sealObject 拒绝普通赋值修改、增加或删除库顶层属性；描述符 API 有单独的原版结果：Object.defineProperty／Reflect.defineProperty 可增加新属性；对既有 marker 使用省略 enumerable 的 `{value:2}` 时，分别抛 TypeError／返回 false；显式 enumerable:true 则可以修改。该 marker 的 writable／enumerable 为 true、configurable 为 false，Object.isSealed／isFrozen 均为 false。浅层 Object.seal 或 freeze 不能代替它。对象内部成员仍可修改。
 - 规则的 var、绑定和普通赋值只影响当前子作用域；下次执行创建新子作用域。库函数仍从自己的词法作用域读取库变量。
 - 库初始化及库函数不读取当前规则的 result、source、baseUrl。原标准 java 是 Java 包对象，不能将它误作当前规则的阅读 java 宿主。
 - 子规则可以遮蔽库属性；删除子属性后重新看到库属性。普通异常不会回滚已发生的对象修改。
@@ -23,7 +23,7 @@
 python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jdk-17 --download
 ```
 
-87 个自产用例覆盖 137 次规则调用。whole ScriptBindings／buildScriptBindings 和 getRuntimeScope 方法体来自已校验原源码；getRuntimeScope 仅移除 override 并置于独立参考对象。实际 Rhino 1.8.1 使用原 ES6／解释执行／Java Map 特性；每条库和规则使用 evaluateReader。sealObject 由原 Rhino 执行，输出冻结后逐项核对，错误类型保留而不按系统语言固定提示文字。
+93 个自产用例覆盖 143 次规则调用。whole ScriptBindings／buildScriptBindings 和 getRuntimeScope 方法体来自已校验原源码；getRuntimeScope 仅移除 override 并置于独立参考对象。实际 Rhino 1.8.1 使用原 ES6／解释执行／Java Map 特性；每条库和规则使用 evaluateReader。sealObject 由原 Rhino 执行，输出冻结后逐项核对，错误类型保留而不按系统语言固定提示文字。
 
 新增 15 项实际原输出补充约束：全局 var／函数／let 是当前子绑定的属性，动态 eval 声明按执行位置绑定；保存到库对象的规则函数继续读取定义时的 result，私有闭包状态持续；普通对象／数组／包装字符串的原型身份与共享标准对象一致；库自定义 eval 和规则局部遮蔽不能被执行器绕过。原 29 项代码、规则绑定与期望逐项不改，扩展输出先由原执行器生成，再冻结并重复复核。
 
@@ -57,4 +57,4 @@ python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jd
 
 验收先以冻结原输出复现现有差异，再覆盖生产动态请求头、搜索／详情身份、目录和两章；另检查缓存失效、源会话隔离、初始化／普通异常恢复、原生超限与 CPU catch 分类。现代原依赖、实际 WebKit、iPhone 编译及 iOS 27 真机继续独立验收，状态以 ROADMAP.md 为准。
 
-新增 6 项描述符原输出后合计 87 项；临时库初始化改为 evaluateScript，保留原库声明不可配置属性后，同输入 81 项精确一致／6 项不同，87 个 Swift 上下文包装对象全部释放。剩余 3 项真实 Java 包、1 项语法错误标签和 2 项既有库属性的 defineProperty 差异；这仍是临时方案，不是生产共享库验收。
+新增 12 项描述符原输出后合计 93 项。原 Rhino [checkPropertyChangeForSlot](https://github.com/mozilla/rhino/blob/Rhino1_8_1_Release/rhino/src/main/java/org/mozilla/javascript/ScriptableObject.java) 对不可配置属性检查 enumerable 时，缺省值按 false 比较；普通对象也有该差异，不能误归因于 sealObject。显式 enumerable:true 可修改原库 marker，新增后普通赋值仍被密封拒绝。临时库初始化改为 evaluateScript，保留不可配置声明；再加入仅供实验的描述符前置判定后，同输入 89 项精确一致／4 项不同，93 个 Swift 上下文包装对象全部释放。剩余 3 项真实 Java 包与 1 项语法错误标签；该实验尚未覆盖描述符 getter 的读取顺序、defineProperties 与所有无效参数，不是完整内置方法兼容，也没有接入生产。
