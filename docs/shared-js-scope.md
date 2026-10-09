@@ -23,7 +23,7 @@
 python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jdk-17 --download
 ```
 
-44 个自产用例覆盖 85 次规则调用。whole ScriptBindings／buildScriptBindings 和 getRuntimeScope 方法体来自已校验原源码；getRuntimeScope 仅移除 override 并置于独立参考对象。实际 Rhino 1.8.1 使用原 ES6／解释执行／Java Map 特性；每条库和规则使用 evaluateReader。sealObject 由原 Rhino 执行，输出冻结后逐项核对，错误类型保留而不按系统语言固定提示文字。
+77 个自产用例覆盖 127 次规则调用。whole ScriptBindings／buildScriptBindings 和 getRuntimeScope 方法体来自已校验原源码；getRuntimeScope 仅移除 override 并置于独立参考对象。实际 Rhino 1.8.1 使用原 ES6／解释执行／Java Map 特性；每条库和规则使用 evaluateReader。sealObject 由原 Rhino 执行，输出冻结后逐项核对，错误类型保留而不按系统语言固定提示文字。
 
 新增 15 项实际原输出补充约束：全局 var／函数／let 是当前子绑定的属性，动态 eval 声明按执行位置绑定；保存到库对象的规则函数继续读取定义时的 result，私有闭包状态持续；普通对象／数组／包装字符串的原型身份与共享标准对象一致；库自定义 eval 和规则局部遮蔽不能被执行器绕过。原 29 项代码、规则绑定与期望逐项不改，扩展输出先由原执行器生成，再冻结并重复复核。
 
@@ -39,9 +39,15 @@ python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jd
 
 当前 Mac 的独立实际 JSC 实验确认：Object.freeze(this) 后非严格模式的全局 ++ 静默返回，而原 Rhino sealObject 抛异常；自定义 JSClass 的 setProperty 回调可以拦截这条写入。直接改变全局对象原型失败的原因与 [WebKit 已落地的不可变全局原型规则](https://bugs.webkit.org/show_bug.cgi?id=177070) 一致；将父对象连接到 JSClass 的普通原型后，子脚本能够找到库函数。普通原型可连接不等于全局声明、函数调用接收者或标准对象的 Realm 已与 Rhino 相同。
 
-进一步的临时 JSC 实验区分了原始全局执行、虚拟属性存储、间接 eval 和全局 with 环境。间接 eval／可密封父上下文与全局 with 子上下文的组合，在首批 29 项中有 25 项精确一致，扩展的 44 项中有 36 项一致。剩余 8 项包括没有安装生产 Java 类型的 3 项、标准原型更新／身份／新增删除字段的 3 项、let 的子绑定属性及库自定义 eval 各 1 项。实验有自行定义的错误标签，尚未连接生产宿主、CPU 限制、跨规则原生预算、缓存或并发；不能计为生产 36 项通过，也不能改原输出接受这些差异。
+后续追加 33 项实际原输出，原 44 项代码、绑定及期望逐项不改。顶层没有 arguments；普通函数声明是不可删除的数据属性，eval 函数声明可删除；无初值 var 不遮蔽继承值。const 是只读、不可删除的子属性，普通赋值静默保留旧值，严格模式赋值抛 TypeError。动态 eval 只在实际执行原生 eval 时声明，未执行分支与自定义 eval 不产生声明。普通异常可捕获，异常前的变量和库状态不回滚；eval 生成函数保留定义时绑定。嵌套函数中的间接 eval 仍指向当前规则子作用域，不能套用 JSC 的库全局行为。
 
-下一阶段须先验证同一 Realm 内的普通子绑定对象，覆盖 this、可删除 var／函数声明、声明提升、动态 eval、对象／数组原型的即时修改与引用身份；跨上下文复制构造器或标准原型属性不足以保证这些行为。若需要语法分析，必须先证明标准 JSC API 和现有依赖无法表达目标，并完成新增核心依赖的版本、许可、维护及有界解析评估，不能用正则重写脚本。原生回调跨规则保留时还须检查实际对象生命周期，避免已经释放的 Swift 状态指针或过期错误接收器。
+2026-10-09 的同 Realm／普通子绑定实验使用真实 JSC、密封父对象及按 AST 位置处理的声明；新箭头执行入口没有顶层 arguments，函数属性按原声明／eval 区分，解析器与书源分处两个 Realm。77 项中 72 项精确输出一致：剩余 3 项尚未安装真实 Java 标准包宿主、1 项顶层语法错误的标签不同、1 项嵌套间接 eval 仍有语义差异。错误标签是实验适配，不能计入生产通过或解释为 5 个网站失败。动态 eval 的异常曾在宿主回调丢失，改为真实 JSValue 错误回传并在 JS 重新抛出后，普通 catch 与声明保留的原用例通过。未对照的词法／语法、函数源码、别名、内部 helper 可见性、资源及并发边界仍须补齐；实验的 unsupported 标记尚未形成完整拒绝机制。
+
+原生回调强捕获上下文的临时实现，在 autoreleasepool 后有 74 个 Swift JSContext 包装对象仍存活；弱引用适配后 77 个全部释放，72 项输出保持。该检查只证明包装对象的释放，不是全部 JSC 原生堆、逃逸对象或生产缓存生命周期验收。保存的原生回调仍须使用当前规则的错误接收器和预算，不能把旧登录／网络宿主长期留在库全局。
+
+语法分析器仅在开发实验中评估 [Acorn 8.18.0](https://github.com/acornjs/acorn/tree/d788421b242ddccb28040f1431438ee5cf474208)，MIT；固定 npm 归档 integrity 与 dist/acorn.js SHA-256 `fc3ed7b81e58464715d0291402892f22c3d86ea75302645a330390f85d8015c9`，解析文件 245232 字节。JSC 标准 API 不提供任意子对象的脚本词法绑定／AST，现有 HTML／Foundation 依赖也不提供 JS 声明分析；with 或跨 Realm 复制对象无法单独满足上述原输出。官方元数据与近期提交／10 项 issue／PR 更新已读，存在当日处理的项目及长期未关闭问题，仅说明近期维护活动，不构成安全审计。正式选择仍须验证固定语法差分、有界节点／递归／内存和打包；当前没有新增 Vendor、运行依赖或生产接入。
+
+共享 group 的单次设置不足以累加跨 API 的 CPU：当前 Mac 分段测得第一段约 0.21 秒、第二段约 0.50 秒，合计约 0.71 秒；[WebKit Watchdog 的 enteredVM／startTimer](https://github.com/WebKit/WebKit/blob/main/Source/JavaScriptCore/runtime/Watchdog.cpp) 也显示重新进入会重启计时。独立实验用当前线程 CPU 计算剩余预算后，同 Realm 累加、catch 与先解析后三项分别约 0.503／0.501／0.501 秒并保留 expired；生产 0.5 秒参数不改。该独立实验尚未接通完整共享库、原生宿主与返回转换，不能声称生产累计预算已修复；现代系统／iPhone 仍须验证。
 
 每次规则继续保留 0.5 秒 CPU 限制，原生资源限制必须覆盖跨规则保留的对象；此前库中保存的原生回调不得沿用上一条规则的错误接收器，从而使 catch 隐藏引擎失败。并发调用与递归请求须有明确隔离，不能把当前规则宿主放到库全局后长期遗留。
 

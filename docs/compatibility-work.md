@@ -17,11 +17,11 @@
 
 ## 当前连续实施范围
 
-共享脚本库先固定原行为再接入：已校验原 ScriptBindings、buildScriptBindings、RhinoScriptEngine 与 SharedJsScope 的 SHA-256／Git blob，44 项、85 次规则调用的实际原 Rhino 输出已冻结并通过复核。普通对象／闭包／原型状态共享、密封顶层不可改、规则局部遮蔽及库函数不读取规则绑定分别验证；原标准 java 是包对象。参考只隔离执行作用域方法，不冒充原 Android LruCache／WeakReference／ACache 或生产接入。下一步按 [共享库接入约束](shared-js-scope.md) 设计库实例和新子作用域，先复现当前生产差异，再覆盖动态头／身份／目录／两章、初始化失败、并发隔离、跨规则原生预算和 CPU catch；不能用保留整个带登录宿主 VM 或 JSON 序列化对象代替原语义。
+共享脚本库先固定原行为再接入：已校验原 ScriptBindings、buildScriptBindings、RhinoScriptEngine 与 SharedJsScope 的 SHA-256／Git blob，77 项、127 次规则调用的实际原 Rhino 输出已冻结并通过复核。普通对象／闭包／原型状态共享、密封顶层不可改、规则局部遮蔽及库函数不读取规则绑定分别验证；原标准 java 是包对象。参考只隔离执行作用域方法，不冒充原 Android LruCache／WeakReference／ACache 或生产接入。下一步按 [共享库接入约束](shared-js-scope.md) 设计库实例和新子作用域，先复现当前生产差异，再覆盖动态头／身份／目录／两章、初始化失败、并发隔离、跨规则原生预算和 CPU catch；不能用保留整个带登录宿主 VM 或 JSON 序列化对象代替原语义。
 
 core-36 已补齐原 MatchResult 捕获快照、usePattern 和 Matcher.toString；19 项原版对象状态保留 5 项桌面差异，合计 292 项正则／状态。原型 setter 干扰的同一输入在旧 NSArray 返回桥失败、新 JSObjectMakeArray 桥通过；系统正则返回栈的 SIGSEGV 已按异常／空对象检查修正。本机 102 组完整动态头／身份／目录／两章及 catch 分类通过，7812104 的现代阅读和实际 WebKit 105 PASS、阅友抽样通过。完整设备日志已定位 ICU 的 pkgdata 命令行工具调用 iOS 禁止的 system()，a36669a 已关闭设备工具目录并保留原 Mac 数据打包工具和 iOS 配置指纹；修复后的 [精确构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac7c0ec546ce6236cec9af0) 已全部成功，11 步包括 105 组现代阅读／实际 WebKit、真实阅友、SwiftPM 新 C 模块依赖／manifest、iPhone 交叉编译及设备链接。其余 Java／Android 与 ART／真机保持未验，不发包。
 
-core-37 已修复内联 jsLib 的静态漏报：同样存在共享状态／密封顶层／局部绑定差异时，也保留 review，且不阻止样本阅读、不将空搜索认定为网站失效。本机完整生产 102 PASS／0 FAIL，现代平台仍独立待验。扩展后生产 44 项库夹具的精确输出比较为 16 项一致、28 项不同，包含错误表示差异；临时 JSC 的 36 项一致仅用于接入研究。原 29 项输入与期望不改，生产共享库仍须完成同 Realm、声明、this／原型、生命周期与预算验收。
+core-37 已修复内联 jsLib 的静态漏报：同样存在共享状态／密封顶层／局部绑定差异时，也保留 review，且不阻止样本阅读、不将空搜索认定为网站失效。本机完整生产 102 PASS／0 FAIL。原库夹具已追加至 77 项／127 次调用，原 44 项逐项不改；当前生产精确输出有 36 项一致、41 项不同，含错误表示差异，不能解释为 41 个网站或独立缺口。临时同 Realm 方案 72 项一致，修正顶层 arguments／声明／动态 eval／函数重绑定及回调异常；Swift 上下文释放和线程 CPU 剩余预算各自有独立实验，尚未合入生产。规则预算、缓存、宿主生命周期和完整阅读仍须一起验收，详见共享库文档。core-37 的精确 951c8dc 云端阅读／实际 WebKit 105 PASS；本轮抽查因操作者填写的同名源选择器不唯一停止，设备步骤未运行，不能认定书源失效或设备验收通过。
 
 2026-10-08 20:43 core-35 已接通 [固定 Android 正则运行桥](android-regex-runtime.md)：ICU 76.1 私有静态符号、原始 UTF-16、String 的 matches／replaceAll／replaceFirst／完整 split，以及已测 Pattern／Matcher 状态和 Java 替换模板。原 261 项及 154 项输入不改，追加 12 项真正原版状态输出，合计保留 41 项桌面差异；本机 102 组生产阅读、7 个受影响宿主入口、原参考和资源／缓存拒绝路径通过。原 0.5 秒与原预算断言保留，catch 不能隐藏 native 超限；完整许可与源码／构建指纹固定。现代 CI、实际 WebKit、iPhone 交叉编译及 ART／真机继续独立验收；MatchResult、Stream、StringBuilder append、其他 Java／Android 与全源检测仍未完成，不推送安装包。下一步先完成本批云端验收，再逐项核对原版未接入 API，不能以样本成功判断站点失效。
 
