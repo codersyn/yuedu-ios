@@ -66,7 +66,7 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 固定 [JsonSmartJsonProvider](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/spi/json/JsonSmartJsonProvider.java) 默认使用 DEFAULT_ORDERED；已核对所运行 JAR 的字节码，JSON 文本及 createMap 保留插入顺序，不能套入 HashMap 桶顺序。AnalyzeByJSonPath.getString 仅对外层 List 连接换行；getStringList 将各项各自 toString，null 为 null，Map 是键值表示，JSONArray 是 JSON，keys 返回的 Set 是集合表示。getList 仅接受 ArrayList；getObject 保留整个结果。原组合跳过空分支，%% 的长度取首个非空列表，getList 交错时跳过 null 项。完整 Java 数值文本和任意原宿主类型另行验收。
 
-远程 jsLib 以 SharedJsScope.kt 的 JSON 名称到 URL 映射为依据，保持声明顺序、逐库执行；单个 HTTP URL 字符串不按远程库格式改写。下载与代码缓存仅限当前书源会话，无源请求头或 Cookie，失败不退化为空库；最多 8 项、每个阅读器 8 次下载尝试、每次最多 10 秒、一次解析下载窗口 30 秒、缓存代码合计 256 KiB。默认下载器对声明和流式大小提前取消。原 ScriptBindings／密封库／子作用域的 93 项、143 次原规则输出已固定，对象／闭包与局部变量语义见 [共享脚本库](shared-js-scope.md)；当前每次规则仍创建 VM，生产共享作用域未接入。动态 header 可在网络宿主建立前加载库；不以下载能力冒充完整 Rhino 实现。
+远程 jsLib 以 SharedJsScope.kt 的 JSON 名称到 URL 映射为依据，保持声明顺序、逐库执行；单个 HTTP URL 字符串不按远程库格式改写。下载与代码缓存仅限当前书源会话，无源请求头或 Cookie，失败不退化为空库；最多 8 项、每个阅读器 8 次下载尝试、每次最多 10 秒、一次解析下载窗口 30 秒、缓存代码合计 256 KiB。默认下载器对声明和流式大小提前取消。原 ScriptBindings／密封库／子作用域的 100 项、151 次原规则输出已固定，对象／闭包、局部变量和语法错误语义见 [共享脚本库](shared-js-scope.md)；当前每次规则仍创建 VM，生产共享作用域未接入。动态 header 可在网络宿主建立前加载库；不以下载能力冒充完整 Rhino 实现。
 
 性能优化只缓存不可变 JSONPath 语法（每阅读器最多 128 项／256 KiB 路径文本），不缓存响应或过滤结果；检测页预计算规则指纹和静态问题，取消旧后台任务，规则变更仍使报告过期。验收检查缓存开关输出一致、变化响应不复用旧值、容量淘汰、源会话隔离及取消。实际验证与交付状态以 ROADMAP.md 为准。
 

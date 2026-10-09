@@ -17,13 +17,15 @@
 
 ## 当前连续实施范围
 
+2026-10-10 core-39 预算检查点已通过本机完整验证：生产旧代码的库／主脚本及主脚本／JSON 分别约 0.588／0.577 秒仍成功；修复后将当前线程 CPU 剩余时间用于每次 JSC API 入口，并在返回和导出后核对累计时间。保留 0.5 秒、原输入／878 类型／35 预算／218 数组和错误分类；同步等待网页／网络不按墙钟计入 CPU。实际 JS 与原生阶段、catch、普通错误与下一 VM 恢复、低于限额／等待成功及完整生产 105 PASS／0 FAIL、247.3 秒。新增响应检查初始走对象键访问，没有执行耗时回调，明确传文本后保留两次实际调用断言；原检查不改。现代系统／WebKit／iPhone 独立待验，共享库、完整 Java／Android 和真机仍未完成。
+
 2026-10-09 本轮返回转换修复：先追加原 Rhino 实际生成的 4 项返回输出，保留原 77 项；复现书源覆盖 Array／Object 方法或声明 `__value` 时的生产差异，再将内部归一化和 JSON 树遍历改为私有、预先捕获的操作。不修改书源自己的内置对象，也不改变既有大小、节点、深度和 CPU 限额。验收覆盖原输出、元素／响应转换、普通异常和超限，以及完整搜索／详情／目录／不同两章；共享库整体、现代工具链与 iPhone 继续独立验收。
 
-共享脚本库先固定原行为再接入：已校验原 ScriptBindings、buildScriptBindings、RhinoScriptEngine 与 SharedJsScope 的 SHA-256／Git blob，93 项、143 次规则调用的实际原 Rhino 输出已冻结并通过复核。普通对象／闭包／原型状态共享、密封顶层不可改、规则局部遮蔽及库函数不读取规则绑定分别验证；原标准 java 是包对象。参考只隔离执行作用域方法，不冒充原 Android LruCache／WeakReference／ACache 或生产接入。下一步按 [共享库接入约束](shared-js-scope.md) 设计库实例和新子作用域，先复现当前生产差异，再覆盖动态头／身份／目录／两章、初始化失败、并发隔离、跨规则原生预算和 CPU catch；不能用保留整个带登录宿主 VM 或 JSON 序列化对象代替原语义。
+共享脚本库先固定原行为再接入：已校验原 ScriptBindings、buildScriptBindings、RhinoScriptEngine 与 SharedJsScope 的 SHA-256／Git blob，100 项、151 次规则调用的实际原 Rhino 输出已冻结并通过复核。普通对象／闭包／原型状态共享、密封顶层不可改、规则局部遮蔽、库函数不读取规则绑定以及编译／动态 eval 错误分别验证；原标准 java 是包对象。参考只隔离执行作用域方法，不冒充原 Android LruCache／WeakReference／ACache 或生产接入。下一步按 [共享库接入约束](shared-js-scope.md) 设计库实例和新子作用域，先复现当前生产差异，再覆盖动态头／身份／目录／两章、初始化失败、并发隔离、跨规则原生预算和 CPU catch；不能用保留整个带登录宿主 VM 或 JSON 序列化对象代替原语义。
 
 core-36 已补齐原 MatchResult 捕获快照、usePattern 和 Matcher.toString；19 项原版对象状态保留 5 项桌面差异，合计 292 项正则／状态。原型 setter 干扰的同一输入在旧 NSArray 返回桥失败、新 JSObjectMakeArray 桥通过；系统正则返回栈的 SIGSEGV 已按异常／空对象检查修正。本机 102 组完整动态头／身份／目录／两章及 catch 分类通过，7812104 的现代阅读和实际 WebKit 105 PASS、阅友抽样通过。完整设备日志已定位 ICU 的 pkgdata 命令行工具调用 iOS 禁止的 system()，a36669a 已关闭设备工具目录并保留原 Mac 数据打包工具和 iOS 配置指纹；修复后的 [精确构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac7c0ec546ce6236cec9af0) 已全部成功，11 步包括 105 组现代阅读／实际 WebKit、真实阅友、SwiftPM 新 C 模块依赖／manifest、iPhone 交叉编译及设备链接。其余 Java／Android 与 ART／真机保持未验，不发包。
 
-core-37 已修复内联 jsLib 的静态漏报，未知共享语义继续保留 review；92132f9 的更正选择器重跑已 11 步 success，完整现代阅读／实际 WebKit 105 PASS、阅友身份一致／779 章／两章不同及 iPhone 构建通过。原 77 项的修复前生产比较为 36 项一致／41 项不同，含错误表示，不能换算网站数或独立缺口。core-38 已消除库修改数组／对象方法与 `__value` 冲突导致的返回误报，4 项原输出和 4 组完整两章、本机整体 104 PASS／0 FAIL；现代平台本轮验证待提交后运行。原输出扩展至 93 项／143 次，既有 77 项不改；临时共享作用域 89 项一致、4 项差异，预算／上下文与描述符结果明确记录，未合入生产。其余平台兼容和 iOS 27 真机仍未完成，不发包。
+core-37 已修复内联 jsLib 的静态漏报，未知共享语义继续保留 review；92132f9 的更正选择器重跑已 11 步 success，完整现代阅读／实际 WebKit 105 PASS、阅友身份一致／779 章／两章不同及 iPhone 构建通过。原 77 项的修复前生产比较为 36 项一致／41 项不同，含错误表示，不能换算网站数或独立缺口。core-38 已消除库修改数组／对象方法与 `__value` 冲突导致的返回误报，4 项原输出和 4 组完整两章、本机整体 104 PASS／0 FAIL；精确 a496ceb 的 Codemagic 构建已提交一次并保持 queued。core-39 在此基础上补累计 CPU，本机 105 PASS／0 FAIL；当前正式原输出为 100 项／151 次，临时共享作用域 97 项一致、3 项真实 Java 包差异，预算／上下文与描述符结果明确记录，未合入生产。其余平台兼容和 iOS 27 真机仍未完成，不发包。
 
 2026-10-08 20:43 core-35 已接通 [固定 Android 正则运行桥](android-regex-runtime.md)：ICU 76.1 私有静态符号、原始 UTF-16、String 的 matches／replaceAll／replaceFirst／完整 split，以及已测 Pattern／Matcher 状态和 Java 替换模板。原 261 项及 154 项输入不改，追加 12 项真正原版状态输出，合计保留 41 项桌面差异；本机 102 组生产阅读、7 个受影响宿主入口、原参考和资源／缓存拒绝路径通过。原 0.5 秒与原预算断言保留，catch 不能隐藏 native 超限；完整许可与源码／构建指纹固定。现代 CI、实际 WebKit、iPhone 交叉编译及 ART／真机继续独立验收；MatchResult、Stream、StringBuilder append、其他 Java／Android 与全源检测仍未完成，不推送安装包。下一步先完成本批云端验收，再逐项核对原版未接入 API，不能以样本成功判断站点失效。
 

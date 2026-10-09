@@ -1,4 +1,5 @@
 import Foundation
+import Darwin
 
 extension ReaderTests {
     static func executionBudgets() throws {
@@ -30,5 +31,51 @@ extension ReaderTests {
         }
         try check(ScriptRuntime.evaluate("try{throw new Error('JavaScript execution terminated.')}catch(e){'recovered'}") as? String == "recovered", "Ordinary caught errors remain recoverable")
         print("PASS actual JS CPU callbacks across main/library/result/response/catch, ordinary same-text errors and fresh VM isolation")
+    }
+
+    static func cumulativeExecutionBudgets() throws {
+        func cpu() throws -> Double {
+            var value = timespec()
+            guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) == 0 else { throw NSError(domain: "Thread CPU unavailable in budget regression", code: 1) }
+            return Double(value.tv_sec) + Double(value.tv_nsec) / 1_000_000_000
+        }
+        func burn(_ seconds: Double) throws -> String {
+            let end = try cpu() + seconds
+            while try cpu() < end { }
+            return "burned"
+        }
+        let response: [String: Any] = ["url": "https://cpu.invalid/", "body": "fixture", "code": 200, "headers": [String: String]()]
+        let cases: [(String, String, String, Bool)] = [
+            ("library-main", "java.getString('burn');", "java.getString('burn');'accepted'", false),
+            ("normalization", "", "java.getString('burn');var reads=0;({get __html(){if(reads++===0)java.getString('burn');return 'accepted';}})", false),
+            ("stringify", "", "java.getString('burn');({toJSON:function(){java.getString('burn');return 'accepted';}})", false),
+            ("response", "", "java.getString('burn','fixture');({toJSON:function(){java.getString('burn','fixture');return {body:'accepted'};}})", true),
+            ("caught-main", "java.getString('burn');", "try{java.getString('burn')}catch(e){}'accepted'", false)
+        ]
+        for (name, library, code, checkResponse) in cases {
+            var calls = 0
+            do {
+                _ = try ScriptRuntime.evaluate(code, result: checkResponse ? response : "", bindings: ["__checkResponse": checkResponse],
+                    library: library, extract: { _, _, _, _ in calls += 1; return try burn(0.28) })
+                throw NSError(domain: "Cumulative CPU accepted: " + name, code: 1)
+            } catch ScriptRuntime.ScriptError.executionLimit {
+                try check(calls == 2, "Both individually bounded stages executed: " + name)
+                try check(ReaderFailure.classify(ScriptRuntime.ScriptError.executionLimit) == .engine, "Cumulative CPU is engine evidence")
+            }
+            try check(ScriptRuntime.evaluate("1+2") as? Int == 3, "Cumulative expiry never poisons the next VM")
+        }
+        let spin = "var end=Number(java.getString('clock'))+0.28;while(Number(java.getString('clock'))<end){};"
+        do {
+            _ = try ScriptRuntime.evaluate(spin + "'accepted'", library: spin, extract: { _, _, _, _ in String(try cpu()) })
+            throw NSError(domain: "Separate JS entries obtained fresh CPU budgets", code: 1)
+        } catch ScriptRuntime.ScriptError.executionLimit { }
+        try check(ScriptRuntime.evaluate("java.getString('burn');'accepted'", library: "java.getString('burn');",
+            extract: { _, _, _, _ in try burn(0.08) }) as? String == "accepted", "Work below the cumulative limit succeeds")
+        let start = Date()
+        try check(ScriptRuntime.evaluate("java.getString('wait');'accepted'", library: "java.getString('wait');",
+            extract: { _, _, _, _ in Thread.sleep(forTimeInterval: 0.3); return "waited" }) as? String == "accepted",
+                  "Host waiting is excluded from thread CPU")
+        try check(Date().timeIntervalSince(start) >= 0.6, "The successful wait actually exceeds the CPU limit in wall time")
+        print("PASS cumulative JS/native CPU across library, main, normalization, JSON and response, catch isolation and waiting")
     }
 }

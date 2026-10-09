@@ -12,7 +12,7 @@ enum ScriptRuntime {
         case unavailable, tooLarge, executionLimit, failed(String), unsupported(String)
         var errorDescription: String? {
             switch self {
-            case .unavailable: return "当前系统没有可用的脚本终止接口，无法安全执行此 JS 规则。"
+            case .unavailable: return "当前系统没有可用的脚本终止／CPU 计时接口，无法安全执行此 JS 规则。"
             case .tooLarge: return "JS 规则或返回数据超过执行限制。"
             case .executionLimit: return "JS 运行超过 0.5 秒 CPU 执行限制；本次未证明书源网站失效。"
             case .failed(let message): return "JS 执行失败：\(message)"
@@ -24,8 +24,21 @@ enum ScriptRuntime {
         (@convention(c) (JSContextRef?, UnsafeMutableRawPointer?) -> Bool)?, UnsafeMutableRawPointer?) -> Void
     private typealias ClearLimit = @convention(c) (JSContextGroupRef?) -> Void
     private final class ExecutionBudget {
+        private let started: Double
         var expired = false
-        func check() throws { if expired { throw ScriptError.executionLimit } }
+        init() throws { started = try Self.cpuTime() }
+        private static func cpuTime() throws -> Double {
+            var time = timespec()
+            guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) == 0 else { throw ScriptError.unavailable }
+            return Double(time.tv_sec) + Double(time.tv_nsec) / 1_000_000_000
+        }
+        func remaining() throws -> Double {
+            guard !expired else { throw ScriptError.executionLimit }
+            let value = 0.5 - (try Self.cpuTime() - started)
+            guard value > 0 else { expired = true; throw ScriptError.executionLimit }
+            return value
+        }
+        func check() throws { _ = try remaining() }
     }
     private static let shouldTerminate: @convention(c) (JSContextRef?, UnsafeMutableRawPointer?) -> Bool = { _, pointer in
         if let pointer { Unmanaged<ExecutionBudget>.fromOpaque(pointer).takeUnretainedValue().expired = true }
@@ -54,17 +67,32 @@ enum ScriptRuntime {
               let context = JSContext(virtualMachine: JSVirtualMachine()) else { throw ScriptError.unavailable }
         let setLimit = unsafeBitCast(symbol, to: SetLimit.self)
         let clearLimit = unsafeBitCast(clearSymbol, to: ClearLimit.self), group = JSContextGetGroup(context.jsGlobalContextRef)
-        let budget = ExecutionBudget(), retainedBudget = Unmanaged.passRetained(budget)
+        let budget = try ExecutionBudget(), retainedBudget = Unmanaged.passRetained(budget)
         defer { clearLimit(group); retainedBudget.release() }
-        setLimit(group, 0.5, shouldTerminate, retainedBudget.toOpaque())
+        func enter() throws {
+            setLimit(group, try budget.remaining(), shouldTerminate, retainedBudget.toOpaque())
+        }
+        @discardableResult func evaluateScript(_ script: String) throws -> JSValue? {
+            try enter()
+            let value = context.evaluateScript(script)
+            try budget.check()
+            return value
+        }
+        func call(_ function: JSValue, _ arguments: [Any]) throws -> JSValue? {
+            try enter()
+            let value = function.call(withArguments: arguments)
+            try budget.check()
+            return value
+        }
+        try enter()
         // Capture conversion operations before source libraries can replace globals.
         let jsonObject = context.objectForKeyedSubscript("JSON")!
         let stringify = jsonObject.objectForKeyedSubscript("stringify")!
         let parse = jsonObject.objectForKeyedSubscript("parse")!
-        let responseValue = context.evaluateScript("""
+        let responseValue = try evaluateScript("""
         (function(value){return value && typeof value.toJSON==='function' ? value.toJSON() : value;})
         """)!
-        let normalizeValue = context.evaluateScript("""
+        let normalizeValue = try evaluateScript("""
         (function(isArray,define){return function(value){
           function element(item){return item && item.__html!==undefined ? item.__html : item;}
           if(!isArray(value))return element(value);
@@ -75,7 +103,7 @@ enum ScriptRuntime {
           return output;
         };})(Array.isArray,Object.defineProperty)
         """)!
-        let validateTree = context.evaluateScript("""
+        let validateTree = try evaluateScript("""
         (function(keys,isArray,create){return function(root){
           var stack=create(null),pending=1,count=0;
           stack[0]={value:root,depth:0};
@@ -454,7 +482,7 @@ enum ScriptRuntime {
         context.setObject(elementsBlock, forKeyedSubscript: "__elements" as NSString)
         context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
         context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
-        context.evaluateScript("""
+        try evaluateScript("""
         var __parseContent=src, __parseBase=baseUrl;
         function __parseInput(content) {
           if(content===undefined || content===null)content=__parseContent;
@@ -637,36 +665,36 @@ enum ScriptRuntime {
         """)
         try budget.check()
         guard context.exception == nil else { throw ScriptError.failed(context.exception.toString() ?? "初始化失败") }
-        context.evaluateScript(ScriptMaps.javascript)
-        if bindings["__loginForm"] as? Bool == true { context.evaluateScript("result=__map(result);") }
-        context.evaluateScript(ScriptCryptoSession.javascript)
+        try evaluateScript(ScriptMaps.javascript)
+        if bindings["__loginForm"] as? Bool == true { try evaluateScript("result=__map(result);") }
+        try evaluateScript(ScriptCryptoSession.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("加密宿主初始化失败") }
-        context.evaluateScript(ScriptJavaTypes.javascript)
+        try evaluateScript(ScriptJavaTypes.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("Java 类型宿主初始化失败") }
-        context.evaluateScript(ReaderChapterNumber.javascript)
+        try evaluateScript(ReaderChapterNumber.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("章节数字宿主初始化失败") }
-        context.evaluateScript(ReaderHTMLFormat.javascript)
+        try evaluateScript(ReaderHTMLFormat.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("HTML 格式化宿主初始化失败") }
-        context.evaluateScript(ReaderChinese.javascript)
+        try evaluateScript(ReaderChinese.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("繁简转换宿主初始化失败") }
-        context.evaluateScript(ReaderSourceURL.javascript)
+        try evaluateScript(ReaderSourceURL.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("URL 宿主初始化失败") }
-        context.evaluateScript(ScriptFontHost.javascript)
+        try evaluateScript(ScriptFontHost.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("字体宿主初始化失败") }
-        context.evaluateScript(ScriptResponse.javascript + """
+        try evaluateScript(ScriptResponse.javascript + """
         java.getStrResponse=function(js,regex){return __wrapResponse(JSON.parse(__reloadResponse(JSON.stringify([js===undefined?null:js,regex===undefined?null:regex]))));};
         """)
-        if bindings["__checkResponse"] as? Bool == true { context.evaluateScript("result=__wrapResponse(result);") }
+        if bindings["__checkResponse"] as? Bool == true { try evaluateScript("result=__wrapResponse(result);") }
         let missing = ScriptCapabilities.unavailable.mapValues { Array($0).sorted() }
         let inventory = String(decoding: try JSONSerialization.data(withJSONObject: missing, options: [.sortedKeys]), as: UTF8.self)
-        context.evaluateScript("""
+        try evaluateScript("""
         Object.entries(\(inventory)).forEach(function(entry){
           var owner=entry[0], target=globalThis[owner];
           if(target===undefined && owner==='cache') target=globalThis.cache={};
@@ -675,9 +703,9 @@ enum ScriptRuntime {
         });
         """)
         let inherited = String(decoding: try JSONSerialization.data(withJSONObject: ScriptCapabilities.extensionSupported.sorted()), as: UTF8.self)
-        context.evaluateScript("if(typeof source==='object' && source!==null)\(inherited).forEach(function(method){source[method]=java[method];});")
+        try evaluateScript("if(typeof source==='object' && source!==null)\(inherited).forEach(function(method){source[method]=java[method];});")
         for libraryCode in libraries {
-            context.evaluateScript(libraryCode)
+            try evaluateScript(libraryCode)
             if let hostBoundaryError { throw hostBoundaryError }
             try budget.check()
             if let exception = context.exception {
@@ -685,7 +713,7 @@ enum ScriptRuntime {
                 throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败")
             }
         }
-        let value = context.evaluateScript(code)
+        let value = try evaluateScript(code)
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()
         if let exception = context.exception {
@@ -696,33 +724,35 @@ enum ScriptRuntime {
         // Normalize JS element wrappers so list rules can feed the native pipeline.
         var converted = value
         if bindings["__checkResponse"] as? Bool == true {
-            let response = responseValue.call(withArguments: [converted])
+            let response = try call(responseValue, [converted])
             if let hostBoundaryError { throw hostBoundaryError }
             try budget.check()
             if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "登录响应转换失败") }
             guard let response else { throw ScriptError.failed("登录响应转换失败") }
             converted = response
         }
-        let normalized = normalizeValue.call(withArguments: [converted])
+        let normalized = try call(normalizeValue, [converted])
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "结果转换失败") }
         guard let normalized else { throw ScriptError.failed("结果转换失败") }
-        let encoded = stringify.call(withArguments: [normalized])
+        let encoded = try call(stringify, [normalized])
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "JSON 转换失败") }
         guard let encoded, let json = encoded.toString(), json.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
         // Foundation's JSON readers strip U+FEFF at the start of strings, even when escaped.
         // Reparse the bounded JSON with JSC, then bridge a checked plain-data tree.
-        let tree = parse.call(withArguments: [encoded])
+        let tree = try call(parse, [encoded])
         try budget.check()
         if let exception = context.exception { throw ScriptError.failed(exception.toString() ?? "JSON 解析失败") }
         guard let tree else { throw ScriptError.failed("JSON 解析失败") }
-        _ = validateTree.call(withArguments: [tree])
+        _ = try call(validateTree, [tree])
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()
         if context.exception != nil { throw ScriptError.tooLarge }
-        return tree.toObject()
+        let output = tree.toObject()
+        try budget.check()
+        return output
     }
 }

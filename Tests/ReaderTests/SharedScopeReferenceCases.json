@@ -91,5 +91,12 @@
   {"id":"sealed-library-define-existing-empty-descriptor","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'marker',{});root.marker"}],"expected":["error:EcmaError:TypeError"]},
   {"id":"ordinary-define-nonconfigurable-enumerable","library":"var marker=1;var root=this;","rules":[{"code":"var own={};Object.defineProperty(own,'marker',{value:1,writable:true,enumerable:true});Object.defineProperty(own,'marker',{value:2});own.marker"}],"expected":["error:EcmaError:TypeError"]},
   {"id":"ordinary-define-nonconfigurable-nonenumerable","library":"var marker=1;var root=this;","rules":[{"code":"var own={};Object.defineProperty(own,'marker',{value:1,writable:true});Object.defineProperty(own,'marker',{value:2});own.marker"}],"expected":[2]},
-  {"id":"sealed-library-define-new-then-assignment","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'added',{value:2,writable:true});root.added=3;root.added"}],"expected":["error:EvaluatorException"]}
+  {"id":"sealed-library-define-new-then-assignment","library":"var marker=1;var root=this;","rules":[{"code":"Object.defineProperty(root,'added',{value:2,writable:true});root.added=3;root.added"}],"expected":["error:EvaluatorException"]},
+  {"id":"root-invalid-syntax","library":"var marker=1;","rules":[{"code":"var ="}],"expected":["error:EvaluatorException"]},
+  {"id":"dynamic-eval-invalid-syntax","library":"var marker=1;","rules":[{"code":"eval('var =')"}],"expected":["error:EcmaError:SyntaxError"]},
+  {"id":"library-invalid-syntax","library":"var =","rules":[{"code":"1"}],"expected":"init:error:EvaluatorException"},
+  {"id":"nested-eval-invalid-syntax","library":"var marker=1;","rules":[{"code":"(function(){return eval('var =');})()"}],"expected":["error:EcmaError:SyntaxError"]},
+  {"id":"saved-indirect-eval-invalid-syntax","library":"var state={};","rules":[{"code":"var e=eval;state.run=function(){return e('var =');};'saved'"},{"code":"state.run()"}],"expected":["saved","error:EcmaError:SyntaxError"]},
+  {"id":"caught-dynamic-eval-syntax-name","library":"var marker=1;","rules":[{"code":"try{eval('var =')}catch(e){e.name}"}],"expected":["SyntaxError"]},
+  {"id":"unexecuted-invalid-eval","library":"var marker=1;","rules":[{"code":"if(false)eval('var =');7"}],"expected":[7]}
 ]

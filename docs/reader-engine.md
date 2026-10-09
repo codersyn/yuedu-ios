@@ -58,7 +58,7 @@ jsLib 的原格式是内联代码或 JSON 名称到 URL 映射，映射按声明
 
 已接入 `@js:`／`<js>`、动态 header、URL 内表达式、静态 HTML 的 getString／getElements 桥、Base64 和内联 jsLib，并通过云端固定样本回归。已登记的未实现宿主方法按明确兼容错误报告；未知宿主／脚本错误保持待确认。
 
-执行器使用独立 JavaScriptCore VM，并通过运行时解析 WebKit 的 `JSContextGroupSetExecutionTimeLimit` 终止超时脚本。按 [原 SPI 回调／清理约定](https://raw.githubusercontent.com/WebKit/WebKit/main/Source/JavaScriptCore/API/JSContextRefPrivate.h) 记录真正的 CPU 截止，在库、主脚本、返回转换／JSON 之后检查，完成时先 clear 再释放回调数据。专用 executionLimit 为引擎执行边界；普通脚本抛出同样的文字仍为待确认错误，不能靠文字判断。该接口属于非公开 SPI，仅用于既定自用包；任一必要接口不可用时拒绝执行，不退化为无超时线程。脚本与内联库共限 256 KiB、CPU 预算保持 0.5 秒、导出 JSON 限 8 MiB、嵌套解析最多 8 层。并未提供 JS 堆内存硬上限；iOS 27 的 SPI 可用性仍需真机验证。
+执行器使用独立 JavaScriptCore VM，并通过运行时解析 WebKit 的 `JSContextGroupSetExecutionTimeLimit` 终止超时脚本。按 [原 SPI 回调／清理约定](https://raw.githubusercontent.com/WebKit/WebKit/main/Source/JavaScriptCore/API/JSContextRefPrivate.h) 记录真正的 CPU 截止；创建规则预算后，用当前线程 CPU 的剩余时间重新设置每个执行／转换入口，API 返回及普通数据导出后核对累计时间，完成时先 clear 再释放回调数据。同步宿主的 CPU 计入，人工／网络休眠不按墙钟计入。专用 executionLimit 为引擎执行边界；普通脚本抛出同样的文字仍为待确认错误，不能靠文字判断。该接口属于非公开 SPI，仅用于既定自用包；任一终止／线程计时接口不可用时拒绝执行，不退化为无超时线程。脚本与内联库共限 256 KiB、CPU 预算保持 0.5 秒、导出 JSON 限 8 MiB、嵌套解析最多 8 层。并未提供 JS 堆内存硬上限；iOS 27 的 SPI 可用性仍需真机验证。
 
 不提供文件或进程宿主；脚本 HTTP、系统 XPath、常用 JSONPath 过滤、有界远程 jsLib 与人工网页验证已按本文边界接入。JSONPath 其余语法、共享 Rhino 库作用域、Android 登录宿主和完整 WebView 请求规则仍有缺口；遇到未支持语法必须报错，不静默使用错误结果。此阶段不代表全面兼容 AOAOSTAR 书源，也没有 Android 差分验证证据。
 

@@ -12,10 +12,7 @@
 
 ## 进行中
 
-- 2026-10-09 22:30：共享库原版扩展至 93 项／143 次调用，原 87 项不改；临时同 Realm 89 项精确一致／4 项不同，Java 包与语法错误标签保留。新增原输出及原 Rhino 源码确认缺省 enumerable 的描述符判定不同，显式 true 可以修改库属性；临时判定尚未覆盖 getter 顺序／defineProperties。93 个 Swift 上下文包装对象释放、累计 CPU 剩余预算及 6 项执行器边界通过；库初始化累计预算、完整宿主、缓存与生产接入未完成。core-38 返回转换本机 104 PASS／0 FAIL，a406e81 普通推送后只读核对远端一致；Codemagic 新表单因 app／branches 请求断开而关闭，新代码尚未开始云端。详见 [共享脚本库](docs/shared-js-scope.md)。
-
-- 2026-10-09 22:00：core-37 的同名选择器错误已更正为 `阅友小说@sma.yueyouxs.com`／三国争锋。[92132f9 重跑](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac8e360546ce6236cecea3e) 的实际 MCP 完整 GET 200 已核对：11 步 success、105 PASS／实际 WebKit、阅友身份／779 章／两章不同、现代 manifest／iPhone 构建。core-38 的新返回转换仍须独立 CI，不以旧构建代替新验证；全源／Android／真机继续进行中。
-
+- 2026-10-10 00:30：共享库正式原版为 100 项／151 次调用，原 93 项不改；临时同 Realm 97 项精确一致／3 项真实 Java 包不同，编译与动态 eval 的错误标签已区分。100 个 Swift 上下文包装对象释放、累计 CPU 剩余预算及 6 项实验边界通过；描述符 getter 顺序／defineProperties、临时库初始化预算、完整宿主、缓存与生产接入仍未完成。core-39 修复生产 API 重入的 CPU 累计漏洞，本机完整 105 PASS／0 FAIL；现代平台／设备待本轮提交构建。此前精确 a496ceb 的 [core-38 构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac90a52546ce6236cecf7ed) 已提交一次，M2／SSH 关闭，实际 MCP GET 200 仍 queued，未有新设备结果。详见 [共享脚本库](docs/shared-js-scope.md)。
 
 - 2026-10-07 22:18：字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter，以及后续未配对字符输入已通过当前完整现代生产／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。HTML 格式化、繁简和 URL 的已测范围继续保留各自平台缺口。
 
@@ -38,6 +35,10 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新内部构建为 [Codemagic core-37／92132f9](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac8e360546ce6236cecea3e) 的 `Yuedu-unsigned.ipa`，未下载／发送；先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。固定样本、实际 macOS WebKit、原 Android 正则已测范围及已测阅友链路通过当前云端检查，不能代替全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-10 00:30：core-39 将生产规则 VM 的执行／响应／归一化／JSON 和最终导出共用当前线程剩余 CPU 预算，修复重新进入 JSC 后各获 0.5 秒的问题；同步原生 CPU 计入，休眠不计墙钟。新增实际 JS／原生阶段、catch、下一 VM、低于限额和等待检查，本机完整通过；原 0.5 秒／878 类型／35 预算／218 数组不改。现代系统、iPhone 和共享库完整接入继续待验。
+
+- 2026-10-10 00:12：正式共享作用域参考追加 7 项真实 Rhino 语法输出，100 项／151 次调用通过；原 93 项输入和期望逐项不改。临时 JSC 区分编译／动态 eval／未执行代码，同输入 97 项精确一致，真实 Java 包 3 项保留，不加占位对象；未接入生产，不换算为全源进度。
 
 - 2026-10-09 22:00：core-38 修复返回转换受库原型方法覆盖和全局 `__value` 冲突影响的问题，保持书源自己的方法及原输出；新增原版结果、稀疏元素、响应／异常／深度及 4 组完整搜索至不同两章回归，本机通过。追加 16 项实际 Rhino 输出，合计 93 项／143 次；原 77 项不改，描述符差异按省略／显式 enumerable 区分。现代工具链／设备待本轮验证，共享库整体未完成，不发包。
 
@@ -75,11 +76,11 @@
 
 - 2026-10-05 01:17：固定 AOSP String.replace 原方法体参考接入真实 Rhino 重载，保留桌面输出并冻结 2 项 Android 身份差异；83 项新增 String 输入覆盖 BOM／NBSP、代理对、数值与包装 Integer、null／小数／空目标／身份和生产头／正文。已测方法在本机生产请求／两章通过，原生存储与 char doReplace 为开发 JDK 绑定，ART／完整平台与现代设备仍未验收。
 
-- 2026-10-05 00:14：接入固定 AOSP URL 纯解析开发参考，9 个原文件校验并保留完整构造／解析，网络／文件连接禁止执行；185／38 个输入同时保留桌面与 Android 输出。已验证 Android 的 42／4 项实际差异，未将开发 JVM 的 Character／URLDecoder 绑定当作完整 Android 系统。
-
-- 2026-10-04 16:14：0.14.0-core-24 原繁简词典、UTF-16 最长匹配、阅读保留词和 Java String 返回值通过完整生产搜索／详情／目录／两章与 catch 分类；482 项 Kotlin／22 项 Rhino、全部 62804 词典键、实际 WebKit／阅友及 iPhone 资源构建通过。错误手写书名预期已按原输出修正，产品及数据不变；其他兼容／真机未完成，IPA 未下载或发送。
-
 ## 最近验证
+
+- 2026-10-10 00:30：最终 core-39 源码以本机 -O／WMO 编译，完整生产入口退出 0，105 PASS／0 FAIL、247.3 秒；新增跨库／主脚本／响应／归一化／JSON 的累计超限、不可 catch 绕过、后续 VM 和等待成功均通过。原 executionBudgets 方法、Java／数组检查与原参考输入逐字相同。首次新增响应检查未传显式文本，走对象键访问而没有执行耗时回调；改为明确文本并保留两个阶段实际调用断言后完整重跑通过。原资源断言与产品限额不改；本机两组 macOS 13 XPath、现代原依赖／实际 WebKit／iPhone 未验。
+
+- 2026-10-10 00:12：固定原 ScriptBindings／Rhino 正式入口退出 0，100 项／151 次逐项复核；原 93 项不改，新增 7 项与先前真实原执行器冻结结果相同。原 Factory 的 ES6／解释模式／Java Map 覆盖已核对，其余 super 行为保持；完整 Android WrapFactory／ClassShutter／中断仍未运行。core-38 生产诊断确认库／主脚本与主脚本／JSON 两条分别约 0.588／0.577 秒 CPU 仍成功，core-39 修复后的完整结果待验。
 
 - 2026-10-09 22:00：core-38 最终生产／全部原测试以本机 -O／WMO 编译并退出 0，104 PASS／0 FAIL、226.8 秒，含原 CPU／878 类型／35 预算／218 数组及新返回转换／两章。首次新增响应测试遗漏合法 headers 输入导致失败，补齐该输入后完整重跑通过；产品和原断言不改。本机临时 Swift 5.7 依赖，两组 macOS 13 XPath与现代平台仍未验。固定原 ScriptBindings／Rhino 正式入口先 87 项／137 次、再 93 项／143 次均退出 0，原 77 项逐项不改。
 
@@ -116,7 +117,3 @@
 - 2026-10-07 11:44：当前私有 API 核对 Codemagic Check 112258006534／精确 e01092b，新构建于 2026-10-06 20:01 北京时间结束，阅读 133，导入／保存通过，后续步骤未执行；检查摘要不包含异常用例日志，原因保持待定位。新工具会话实际 Chrome DevTools MCP initialize 成功，list_pages 报缺少 DevToolsActivePort；官方 Chrome 插件也返回 extension unavailable，没有读取浏览器凭据、改设置或以摘要替代完整日志，恢复连接期间继续独立原正则参考。
 
 - 2026-10-06 19:54：实际 MCP 点击原手动构建流程并读新构建 6ac4dec07394575b200b9e1a 页面／构建 GET 响应：提交为远端核对的 e01092b57e0cc7b9b6dcd3f8563113a8e05c8f32，机器 mac_mini_m2，workflow native-ios-checks，阅友原输入已填、SSH 未启用；仍 queued、startedAt=null、11 步均未开始，未修改账单／签名／CI 配置或重复触发。正常系统服务权限下原编译程序退出 0，100 组通过；原 RSA 在工具沙箱稳定报 Security -50，完全相同 API 在正常权限通过，不据环境失败修改产品。Java 类型原 878／35 输入、CPU／catch／原请求身份／两章均保持通过；现代原依赖、两组 macOS 13 XPath及实际 WebKit／iPhone／ART／真机保持未验。
-
-- 2026-10-06 19:37：最新原生产及原测试以 -O 在当前 Mac 的临时等价依赖副本编译成功，仅原 11 处警告；本轮全量回归 35 组通过后，cryptography 抛 ScriptCryptoError.failed，退出 132，尚未定位具体调用，不能算通过。没有改原密码测试或生产实现；两组 macOS 13 XPath、现代原依赖、实际 WebKit／iPhone／ART／真机未验收。私有 API 只读确认远端 main 与当前本地均为 528c98e。
-
-- 2026-10-06 19:27：实际 Chrome DevTools MCP 已连接既有 Chrome，并在新任务标签读取精确 528c98e 构建页面及完整阅读步骤网络响应：JavaTypesChecks 的 executionLimit 导致 133，原 XPath／密码学等前序检查通过；后续 WebKit／iPhone 未执行。相同生产运行时／原 JSC 传输的 878 类型及 35 预算输入在本机 -O 全部通过，临时逐用例 CPU 测量不能代替云端结果。移除新增异常日志包装后，JavaTypesChecks 与 HEAD 逐字一致，全部输入／顺序／断言保留；Chrome AppleEvents 固定数字表达式明确返回功能关闭错误码 12，未读取页面或凭据。
