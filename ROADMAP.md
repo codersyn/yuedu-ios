@@ -12,7 +12,7 @@
 
 ## 进行中
 
-- 2026-10-10 00:30：共享库正式原版为 100 项／151 次调用，原 93 项不改；临时同 Realm 97 项精确一致／3 项真实 Java 包不同，编译与动态 eval 的错误标签已区分。100 个 Swift 上下文包装对象释放、累计 CPU 剩余预算及 6 项实验边界通过；描述符 getter 顺序／defineProperties、临时库初始化预算、完整宿主、缓存与生产接入仍未完成。core-39 修复生产 API 重入的 CPU 累计漏洞，本机完整 105 PASS／0 FAIL；现代平台／设备待本轮提交构建。此前精确 a496ceb 的 [core-38 构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac90a52546ce6236cecf7ed) 已提交一次，M2／SSH 关闭，实际 MCP GET 200 仍 queued，未有新设备结果。详见 [共享脚本库](docs/shared-js-scope.md)。
+- 2026-10-10 01:18：共享库正式原版为 100 项／151 次调用，原 93 项不改；临时同 Realm 保持 97 项精确一致／3 项真实 Java 包不同。独立初始化／解析新增 7 项边界通过，107 个 Swift 上下文包装对象释放；独立库构建帧和规则帧已限 CPU，冷启动总预算／跨规则原生对象、描述符 getter／defineProperties、宿主／缓存和生产接入仍未完成。core-39 本机完整 105 PASS／0 FAIL，精确 e28510d 已私有快进同步；[本轮构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac91caa546ce6236cecfe28) 已提交一次，实际 MCP GET 200 为同一 SHA／M2／SSH 关闭、queued，未有现代平台／设备结果。旧 core-38 已确认 canceled、始终未开始。详见 [共享脚本库](docs/shared-js-scope.md)。
 
 - 2026-10-07 22:18：字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter，以及后续未配对字符输入已通过当前完整现代生产／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。HTML 格式化、繁简和 URL 的已测范围继续保留各自平台缺口。
 
@@ -35,6 +35,8 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新内部构建为 [Codemagic core-37／92132f9](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac8e360546ce6236cecea3e) 的 `Yuedu-unsigned.ipa`，未下载／发送；先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。固定样本、实际 macOS WebKit、原 Android 正则已测范围及已测阅友链路通过当前云端检查，不能代替全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-10 01:18：临时共享库补独立初始化 CPU／连续库累加和根解析前输入检查，并通过实际 Acorn 子类在节点创建前限制 16384 个节点、实际 parse 方法深度 512；原文件不改、不加生产依赖。7 项初始化／解析引擎边界全部通过，原 100 项仍 97 项一致／3 项 Java 包不同；独立帧不代替正式冷启动总预算、原生宿主或缓存接入。
 
 - 2026-10-10 00:30：core-39 将生产规则 VM 的执行／响应／归一化／JSON 和最终导出共用当前线程剩余 CPU 预算，修复重新进入 JSC 后各获 0.5 秒的问题；同步原生 CPU 计入，休眠不计墙钟。新增实际 JS／原生阶段、catch、下一 VM、低于限额和等待检查，本机完整通过；原 0.5 秒／878 类型／35 预算／218 数组不改。现代系统、iPhone 和共享库完整接入继续待验。
 
@@ -74,9 +76,9 @@
 
 - 2026-10-05 01:52：新增 56 项原 String 字符边界／UTF-16 比较及参数输出，补齐 codePointAt／Before／Count、offsetByCodePoints 和 compareTo；代理对／未配对字符、空值、负偏移、Java Object 桥重载差异和普通原异常通过原生／实际 JSC。生产表情前缀书籍地址、正文负向截取、请求头、身份两章及 catch 分类本机通过，完整平台验收仍未完成。
 
-- 2026-10-05 01:17：固定 AOSP String.replace 原方法体参考接入真实 Rhino 重载，保留桌面输出并冻结 2 项 Android 身份差异；83 项新增 String 输入覆盖 BOM／NBSP、代理对、数值与包装 Integer、null／小数／空目标／身份和生产头／正文。已测方法在本机生产请求／两章通过，原生存储与 char doReplace 为开发 JDK 绑定，ART／完整平台与现代设备仍未验收。
-
 ## 最近验证
+
+- 2026-10-10 01:18：实际 JSC 临时初始化／有界解析执行器退出 0，100 项原输出保持 97 项精确一致，7 项单独标识的引擎边界全部通过，107／107 个 Swift 包装上下文释放。包含库死循环 catch、多库累计、库／根输入、节点／解析深度及动态 eval catch；未证明整个原生堆或缓存寿命。MCP 核对 e28510d／6ac91caa 的实际 GET 200 为 queued、全部 11 步未开始；可见的本项目历史作业只有最新排队，其余均终态，不据此推断整个账号并发或排队原因。旧 6ac90a52 已 canceled、startedAt 为 null；[官方状态页](https://status.codemagic.io/) 显示 macOS operational，不能解释本次排队。
 
 - 2026-10-10 00:30：最终 core-39 源码以本机 -O／WMO 编译，完整生产入口退出 0，105 PASS／0 FAIL、247.3 秒；新增跨库／主脚本／响应／归一化／JSON 的累计超限、不可 catch 绕过、后续 VM 和等待成功均通过。原 executionBudgets 方法、Java／数组检查与原参考输入逐字相同。首次新增响应检查未传显式文本，走对象键访问而没有执行耗时回调；改为明确文本并保留两个阶段实际调用断言后完整重跑通过。原资源断言与产品限额不改；本机两组 macOS 13 XPath、现代原依赖／实际 WebKit／iPhone 未验。
 
@@ -115,5 +117,3 @@
 - 2026-10-07 12:21：新正式参考入口退出 0：29 个原 Java／JNI／头文件通过 SHA-256／Git blob，ICU 官方归档大小／SHA 和全部 118 MB 原文件／Unicode 数据逐一一致，15 个 AOSP 正则源文件另核对 Git blob；原方法仅包名迁移可还原，javac／JNI -Xcheck:jni 通过。261 项新正则和 154 项既有拆分的桌面／Android 输出分别全部一致，38 项差异保留；878 项既有类参考及原独立 154 项拆分通过。新 JSON／Python／唯一编号／diff 检查通过；生产没有新增依赖或兼容声明，ART／iOS／云端错误原因继续待验。
 
 - 2026-10-07 11:44：当前私有 API 核对 Codemagic Check 112258006534／精确 e01092b，新构建于 2026-10-06 20:01 北京时间结束，阅读 133，导入／保存通过，后续步骤未执行；检查摘要不包含异常用例日志，原因保持待定位。新工具会话实际 Chrome DevTools MCP initialize 成功，list_pages 报缺少 DevToolsActivePort；官方 Chrome 插件也返回 extension unavailable，没有读取浏览器凭据、改设置或以摘要替代完整日志，恢复连接期间继续独立原正则参考。
-
-- 2026-10-06 19:54：实际 MCP 点击原手动构建流程并读新构建 6ac4dec07394575b200b9e1a 页面／构建 GET 响应：提交为远端核对的 e01092b57e0cc7b9b6dcd3f8563113a8e05c8f32，机器 mac_mini_m2，workflow native-ios-checks，阅友原输入已填、SSH 未启用；仍 queued、startedAt=null、11 步均未开始，未修改账单／签名／CI 配置或重复触发。正常系统服务权限下原编译程序退出 0，100 组通过；原 RSA 在工具沙箱稳定报 Security -50，完全相同 API 在正常权限通过，不据环境失败修改产品。Java 类型原 878／35 输入、CPU／catch／原请求身份／两章均保持通过；现代原依赖、两组 macOS 13 XPath及实际 WebKit／iPhone／ART／真机保持未验。
