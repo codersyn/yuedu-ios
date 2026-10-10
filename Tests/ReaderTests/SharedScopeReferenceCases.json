@@ -98,5 +98,289 @@
   {"id":"nested-eval-invalid-syntax","library":"var marker=1;","rules":[{"code":"(function(){return eval('var =');})()"}],"expected":["error:EcmaError:SyntaxError"]},
   {"id":"saved-indirect-eval-invalid-syntax","library":"var state={};","rules":[{"code":"var e=eval;state.run=function(){return e('var =');};'saved'"},{"code":"state.run()"}],"expected":["saved","error:EcmaError:SyntaxError"]},
   {"id":"caught-dynamic-eval-syntax-name","library":"var marker=1;","rules":[{"code":"try{eval('var =')}catch(e){e.name}"}],"expected":["SyntaxError"]},
-  {"id":"unexecuted-invalid-eval","library":"var marker=1;","rules":[{"code":"if(false)eval('var =');7"}],"expected":[7]}
+  {"id":"unexecuted-invalid-eval","library":"var marker=1;","rules":[{"code":"if(false)eval('var =');7"}],"expected":[7]},
+  {
+    "id": "invocation-bind-overridden",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.bind=function(){return function(){return 'source-bind';};};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      },
+      {
+        "code": "sum(4,5);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5,
+      9
+    ]
+  },
+  {
+    "id": "invocation-apply-overridden",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.apply=function(){return 'source-apply';};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      },
+      {
+        "code": "sum(4,5);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5,
+      9
+    ]
+  },
+  {
+    "id": "invocation-call-overridden",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.call=function(){return 'source-call';};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      },
+      {
+        "code": "sum(4,5);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5,
+      9
+    ]
+  },
+  {
+    "id": "invocation-slice-overridden",
+    "library": "function sum(a,b){return a+b;}var state={};Array.prototype.slice=function(){return [];};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      },
+      {
+        "code": "sum(4,5);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5,
+      9
+    ]
+  },
+  {
+    "id": "invocation-bind-throws",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.bind=function(){throw 'source-bind';};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5
+    ]
+  },
+  {
+    "id": "invocation-apply-throws",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.apply=function(){throw 'source-apply';};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5
+    ]
+  },
+  {
+    "id": "invocation-call-throws",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.call=function(){throw 'source-call';};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5
+    ]
+  },
+  {
+    "id": "invocation-slice-throws",
+    "library": "function sum(a,b){return a+b;}var state={};Array.prototype.slice=function(){throw 'source-slice';};",
+    "rules": [
+      {
+        "code": "sum(2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5
+    ]
+  },
+  {
+    "id": "invocation-explicit-source-bind",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.bind=function(){return function(){return 'source-bind';};};",
+    "rules": [
+      {
+        "code": "sum.bind(null,2)(3);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      "source-bind"
+    ]
+  },
+  {
+    "id": "invocation-explicit-source-apply",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.apply=function(){return 'source-apply';};",
+    "rules": [
+      {
+        "code": "sum.apply(null,[2,3]);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      "source-apply"
+    ]
+  },
+  {
+    "id": "invocation-explicit-source-call",
+    "library": "function sum(a,b){return a+b;}var state={};Function.prototype.call=function(){return 'source-call';};",
+    "rules": [
+      {
+        "code": "sum.call(null,2,3);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      "source-call"
+    ]
+  },
+  {
+    "id": "invocation-explicit-source-slice",
+    "library": "function sum(a,b){return a+b;}var state={};Array.prototype.slice=function(){return ['source-slice'];};",
+    "rules": [
+      {
+        "code": "[1,2].slice(0);",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      [
+        "source-slice"
+      ]
+    ]
+  },
+  {
+    "id": "invocation-saved-function-after-prototype-mutation",
+    "library": "var state={};",
+    "rules": [
+      {
+        "code": "state.saved=function(a){return result+':'+a;};Function.prototype.apply=function(){return 'source-apply';};'saved';",
+        "bindings": {
+          "result": "rule"
+        }
+      },
+      {
+        "code": "state.saved('x');",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      "saved",
+      "rule:x"
+    ]
+  },
+  {
+    "id": "invocation-dynamic-eval-after-mutation",
+    "library": "var state={};",
+    "rules": [
+      {
+        "code": "Function.prototype.bind=function(){throw 'source-bind';};eval('var value=3;value+2');",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      5
+    ]
+  },
+  {
+    "id": "invocation-helper-name-collision",
+    "library": "",
+    "rules": [
+      {
+        "code": "var $yueduProbe1$function1='source';function read(){return $yueduProbe1$function1;}read();",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      "source"
+    ]
+  },
+  {
+    "id": "invocation-strict-function-receiver",
+    "library": "",
+    "rules": [
+      {
+        "code": "function read(){'use strict';return typeof this;}read();",
+        "bindings": {
+          "result": "rule"
+        }
+      },
+      {
+        "code": "function read(){'use strict';return this===globalThis;}read();",
+        "bindings": {
+          "result": "rule"
+        }
+      }
+    ],
+    "expected": [
+      "object",
+      false
+    ]
+  }
 ]

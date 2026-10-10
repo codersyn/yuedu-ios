@@ -4,6 +4,8 @@ import Foundation
 final class ScriptJavaTypesSession {
     private var calls = 0
     private var bytes = 0
+    // Codec work belongs to the current rule, independently of a retained library.
+    func beginEvaluation() { calls = 0; bytes = 0 }
     func call(_ method: String, _ payload: String) throws -> String {
         guard payload.utf8.count <= 8 * 1024 * 1024, calls < 128,
               bytes + payload.utf8.count <= 16 * 1024 * 1024 else {

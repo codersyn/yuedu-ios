@@ -165,6 +165,8 @@ final class ScriptCryptoSession {
     private var signatureHandles: [Int: Int] = [:]
     private var calls = 0
     private var bytes = 0
+    // A shared library keeps handles and messages; only trusted rule entry resets work.
+    func beginEvaluation() { calls = 0; bytes = 0 }
     static func data(_ value: Any, charset: String = "utf-8", ciphertext: Bool = false) throws -> Data {
         if let text = value as? String {
             guard text.utf8.count <= 2 * 1024 * 1024 else { throw ReaderError.unsupported("加密文本超过限制") }

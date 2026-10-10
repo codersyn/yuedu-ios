@@ -23,7 +23,7 @@
 python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jdk-17 --download
 ```
 
-100 个自产用例覆盖 151 次规则调用。whole ScriptBindings／buildScriptBindings 和 getRuntimeScope 方法体来自已校验原源码；getRuntimeScope 仅移除 override 并置于独立参考对象。实际 Rhino 1.8.1 使用原 ES6／解释执行／Java Map 特性；每条库和规则使用 evaluateReader。sealObject 由原 Rhino 执行，输出冻结后逐项核对，错误类型保留而不按系统语言固定提示文字。已核对原 ContextFactory 只覆盖 Java Map 特性，其余使用 super；独立参考使用同样配置，不将临时动态作用域选项当作原版行为。
+116 个自产用例覆盖 173 次规则调用。whole ScriptBindings／buildScriptBindings 和 getRuntimeScope 方法体来自已校验原源码；getRuntimeScope 仅移除 override 并置于独立参考对象。实际 Rhino 1.8.1 使用原 ES6／解释执行／Java Map 特性；每条库和规则使用 evaluateReader。sealObject 由原 Rhino 执行，输出冻结后逐项核对，错误类型保留而不按系统语言固定提示文字。已核对原 ContextFactory 只覆盖 Java Map 特性，其余使用 super；独立参考使用同样配置，不将临时动态作用域选项当作原版行为。
 
 新增 15 项实际原输出补充约束：全局 var／函数／let 是当前子绑定的属性，动态 eval 声明按执行位置绑定；保存到库对象的规则函数继续读取定义时的 result，私有闭包状态持续；普通对象／数组／包装字符串的原型身份与共享标准对象一致；库自定义 eval 和规则局部遮蔽不能被执行器绕过。原 29 项代码、规则绑定与期望逐项不改，扩展输出先由原执行器生成，再冻结并重复复核。
 
@@ -66,3 +66,7 @@ python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jd
 2026-10-10 01:18 临时初始化与解析检查点：库构建帧覆盖可信解析器启动和连续库执行，主规则的根解析先检查 256 KiB 输入并纳入该规则 CPU 帧；Acorn 的原文件保持不变，仅使用子类在 startNode／startNodeAt 分配前限 16384 个节点，并包住真实 parse 方法限制 512 层。可信解析器的资源错误单独记录为引擎边界，不伪装成原 SyntaxError，动态 eval 即使 catch 也不能清除该记录。
 
 新增的 7 项自产引擎边界与原版输出分开标识：库初始化死循环 catch、多库累计 CPU、过长库、根解析前超长输入、节点限制、解析深度及动态 eval catch 全部通过；原 100 项仍 97 项精确一致／3 项真实 Java 包差异，107 个 Swift JSContext 包装对象全部释放。库构建与规则使用独立 0.5 秒帧，这不证明生产共享库冷启动的总体剩余预算已经合并；持久原生对象／宿主错误接收器、完整 AST 语义、描述符及缓存仍未完成，也不是整个 JSC 堆的寿命证明。实验不进入应用，不将比例换算为书源通过率。
+
+2026-10-10 20:22 追加 16 项真实原调用输出，正式入口为 116 项／173 次调用，原 100 项输入与期望不改。库覆盖 Function.bind／apply／call、Array.slice／concat，或与临时函数名称冲突时，旧实验新增 10 项差异；使用初始化前捕获的私有调用包和 JSObjectCallAsFunction，并避免已存在的标识符前缀后，临时执行器为 113 项精确一致／3 项真实 Java 包不同。书源自身调用覆盖后的方法仍保持原输出。7 项独立引擎边界通过，123 个 Swift 包装上下文释放；不证明完整原生堆、全部描述符、缓存或生产接入。
+
+core-40 为真实密码／类型编码会话增加仅可信 Swift 可调用的规则开始入口；它只重置每规则的调用与参数字节计数，保留跨规则对象编号、消息、密钥及 32 对象容量。128 次调用、16 MiB 参数和跨重置对象上限有实际生产模块检查。当前新 VM 运行路径不使用该入口，持久宿主／共享缓存接入仍未完成；不能将接口准备认定为已支持跨规则 Java 对象。

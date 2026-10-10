@@ -47,7 +47,17 @@ OAEP 的参数编码／默认值按固定 JDK 源码和 [OAEPParameterSpec](http
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 878 项自产脚本和真实参考输出，包括 83 项 String 方法、UTF-16 索引、空／异常／小数转换、引用身份及生产请求／正文脚本，以及 56 项字符边界／比较／转换与生产地址／倒序正文截取；桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected。另有 100 项 Integer 类型／数值／转换／进制／位运算及边界（1 项反射仍须明确报告引擎缺口），以及 Integer 导入和包装字符串字符集的互操作。既有 637 项覆盖导入作用域、Java String、两种 Base64 成功与损坏数据、四种算法的分段密码／重置、密钥工厂／弱密钥、摘要／Mac 的二进制／克隆／输出缓冲区、GCM AAD、输出估算及错误后重试。签名类另含 54 项 ECDSA 参考交叉验签／自产签名、RSA 类状态与 18 项确定性 RSA 签名，以及坏签名／不匹配密钥和类 typeof。新增 115 项 Cipher 输出缓冲区对照，覆盖七种算法／模式、分段、同数组、短容量与坏范围重试；生产两章写入同一偏移数组。新增 49 项密钥封装／解封对照覆盖七种变体、三类密钥、状态／参数／重复操作；原 JDK 封装密钥进入生产两章解密，坏密文与未知密钥工厂分别保持待确认与兼容失败。另有 80 项标准 Charset 元数据、字符串往返、BOM 和坏字节／代理对；期望用 JSC 解析，避免当前 Foundation 去掉期望字符串开头的 BOM。完整阅读回归复用同一组脚本，并增加 Java 类与 Charset 签名头贯穿搜索／详情／目录／两章、实际 JavaImporter 解密两章、未知类在正文阶段的兼容失败。原生调用／混合对象超限另行验证，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 884 项自产脚本和真实参考输出，原 878 项逐项不改；新增六项验证书源覆盖 JS 内置调用方法时的 JavaImporter。既有输入包括 String／UTF-16／Integer、密码／密钥／签名、Base64、Charset 和异常／身份。桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected；普通 JVM 参考不包含原阅读的 ClassShutter／WrapFactory。完整阅读回归复用这组脚本，另验证 Java／Charset 签名头、JavaImporter 解密两章、未知类在正文阶段的兼容失败和原生预算，不能被 JS catch 吞掉。
+
+core-40 的 JavaImporter 直接调用使用库加载前捕获的 Reflect.construct，内部不读取书源已经覆盖的 bind／apply／call／slice／concat。六项真实 Rhino 输出保持不变，同输入修复前五项失败、修复后六项一致；六组动态头／搜索／详情身份／目录／不同两章使用真实生产运行时验证。书源自身修改后的 Reflect.construct 仍对书源可见，未回写标准原型。
+
+### 原阅读访问与对象包装
+
+`scripts/check-java-access-reference.py` 使用固定提交的完整 RhinoClassShutter、RhinoWrapFactory、ProtectedNativeJavaClass、ClassNameMatcher、JavaObjectWrapFactory 和 CollectionExtensions；六个文件由 JavaAccessReference.lock.json 同时校验 SHA-256／Git blob，开发缓存不进入应用。20 项 JavaAccessReferenceCases.json 输出由真正 Rhino／JDK 加原包装层生成并冻结，六项 JavaImporter 内置覆盖检查在该包装层下仍与默认参考一致。
+
+原包装层把被禁止的 Java 返回对象变成 null：当前已测 String／Integer／Charset／三种数组的 getClass 与 Integer.TYPE 均返回 null。被屏蔽的 Class／File 路径表现为 JavaPackage，构造抛可捕获 TypeError；ProtectedNativeJavaClass.unwrap 返回类文本，还影响 getParameterSpec 的 Class 参数转换。这些结果与普通 JVM 默认包装不同；生产尚未校准的输入继续保留缺口，不以默认 JVM 成功掩盖差异。
+
+该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 
 String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。toUpperCase／toLowerCase 的完整 Unicode／Locale、int[]／StringBuilder 构造、valueOf 其他重载、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。
 

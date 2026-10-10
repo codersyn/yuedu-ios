@@ -82,7 +82,9 @@ String matches／replaceAll／replaceFirst 和 split 使用固定 Android ICU �
 
 原 Android String／Pattern／Matcher 正则开发对照使用 `python3 scripts/check-string-regex-android-reference.py --download --java-home /absolute/path/to/jdk`。入口校验固定原 Java／JNI、ICU 76.1 全部源码与 Unicode 数据，运行 261 项正则、12 项状态、19 项对象状态和 154 项拆分的真实 Rhino 输出；桌面与 Android 输出分别保存。开发绑定范围与使用要求见 [Java／Android 类桥](docs/java-types.md)。
 
-原脚本库作用域开发对照使用 `python3 scripts/check-shared-scope-reference.py --download --java-home /absolute/path/to/jdk-17`，校验固定原 ScriptBindings／getRuntimeScope，并运行 100 个自产用例、151 次规则调用的原 Rhino 密封／原型／状态／声明／eval 和语法错误输出。参考不运行真实书源或 Android 缓存服务，说明见 [共享脚本库](docs/shared-js-scope.md)。
+原脚本库作用域开发对照使用 `python3 scripts/check-shared-scope-reference.py --download --java-home /absolute/path/to/jdk-17`，校验固定原 ScriptBindings／getRuntimeScope，并运行 116 个自产用例、173 次规则调用的原 Rhino 密封／原型／状态／声明／eval、语法错误和函数调用输出。参考不运行真实书源或 Android 缓存服务，说明见 [共享脚本库](docs/shared-js-scope.md)。
+
+原阅读的 ClassShutter／WrapFactory 开发对照使用 `python3 scripts/check-java-access-reference.py --download --java-home /absolute/path/to/jdk-17`，逐字节校验固定的六个原文件，复核 20 项真实 JDK 对象输出。Android／Okio 仅绑定类名元数据，不能代替 ART 或完整阅读宿主；普通 JVM 输出与原阅读包装行为分别保留，说明见 [Java／Android 类桥](docs/java-types.md)。
 
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 

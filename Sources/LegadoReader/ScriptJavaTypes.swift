@@ -9,7 +9,7 @@ enum ScriptJavaTypes {
     }
     static let javascript = #"""
     (function(){
-      var NativeString=String,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
+      var NativeString=String,construct=Reflect.construct,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
       var signatureObjects=new Map(),signatureIDs=new WeakMap(),integers=new WeakMap(),integerCache=Object.create(null),integerObjects=0;
       var cipherObjects=new Map(),cipherModes=new WeakMap(),algorithmParameters=new WeakMap();
       var mgfSpecs=new WeakMap(),pSources=new WeakMap(),oaepSpecs=new WeakMap(),parameterMGF=new WeakMap();
@@ -463,7 +463,7 @@ enum ScriptJavaTypes {
           unsupported('Packages.'+full);
         }});
       }
-      function JavaImporter(){if(!(this instanceof JavaImporter))return new (Function.prototype.bind.apply(JavaImporter,[null].concat(Array.prototype.slice.call(arguments))))();
+      function JavaImporter(){if(!(this instanceof JavaImporter))return construct(JavaImporter,arguments);
         var target=this,imports=[];
         function lookup(name,strict){if(name in target)return target[name];var value;for(var i=0;i<imports.length;i++){var candidate=classes[imports[i]+'.'+name];if(candidate){if(strict&&value&&value!==candidate)throw new Error('Java 类导入歧义：'+name);value=candidate;}}if(value&&!strict)target[name]=value;return value;}
         this.importPackage=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||typeof value.__javaPackage!=='string')throw new Error('JavaImporter.importPackage 需要包');if(imports.indexOf(value.__javaPackage)<0)imports.push(value.__javaPackage);}};
