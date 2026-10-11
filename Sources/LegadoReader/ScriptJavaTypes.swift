@@ -19,6 +19,7 @@ enum ScriptJavaTypes {
       var javaMethodCache=Object.create(null),javaPrototype=Object.getPrototypeOf,javaDefine=Object.defineProperty,JavaError=Error;
       var factoryOwners=new WeakMap(),factoryOwnerGet=WeakMap.prototype.get.bind(factoryOwners),factoryOwnerSet=WeakMap.prototype.set.bind(factoryOwners);
       var parameterObjectHas=WeakMap.prototype.has.bind(algorithmParameters),classMethodCache=Object.create(null);
+      var readerKeyHas=WeakMap.prototype.has.bind(keys),readerArrayIsArray=Array.isArray;
       function javaAccessError(){var error=new JavaError('Java 对象方法参数、接收者或赋值无效');javaDefine(error,'name',{value:'InternalError',writable:true,configurable:true});throw error;}
       function javaGetClass(owner){if(javaMethodCache[owner])return javaMethodCache[owner];return javaMethodCache[owner]=function(){'use strict';
         if(new.target||arguments.length)javaAccessError();var receiver=this;
@@ -26,9 +27,11 @@ enum ScriptJavaTypes {
         javaAccessError();
       };}
       function javaObject(object,owner){if(javaObjectHas(object))return object;javaObjectAdd(object);javaDefine(object,'getClass',{get:function(){return javaGetClass(owner);},set:javaAccessError});return object;}
-      function readerClassArgument(value,method,arity,expectedArity){
+      function readerClassArgument(value,method,arity,expectedArity,key,receiver,owner){
         if(arity!==expectedArity)javaAccessError();
         if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();
+        if(expectedArity===2&&key!==null&&!readerKeyHas(key)&&(typeof key!=='object'||javaObjectHas(key)||readerArrayIsArray(key)))javaAccessError();
+        classMethodReceiver(receiver,owner);
         var error=new JavaError(method+' 的 Class 参数按原阅读包装无法转换');
         javaDefine(error,'name',{value:'JavaException',writable:true,configurable:true});throw error;
       }
@@ -42,8 +45,8 @@ enum ScriptJavaTypes {
       function classArgumentMethod(object,owner,method,arity){
         var fn=classMethodCache[owner];
         if(!fn){fn=function(){'use strict';
-          if(new.target)javaAccessError();classMethodReceiver(this,owner);
-          readerClassArgument(arguments[arity-1],owner+'.'+method,arguments.length,arity);
+          if(new.target)javaAccessError();
+          readerClassArgument(arguments[arity-1],owner+'.'+method,arguments.length,arity,arguments[0],this,owner);
         };javaDefine(fn,'name',{value:method,writable:false,enumerable:false,configurable:true});classMethodCache[owner]=fn;}
         javaDefine(object,method,{get:function(){return fn;},set:javaAccessError,enumerable:true,configurable:false});
       }

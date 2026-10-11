@@ -205,6 +205,31 @@ extension ReaderTests {
         let receiverParameters = await SourceValidator.check(receiverParametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(receiverParameters.outcome == .samplePassed && receiverParameters.observations.count == 5,
                   "original method identity, assignment, deletion and receiver failures preserve snapshots and two distinct production chapters")
+        fields["ruleContent"] = ["content":"@js:Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec(1,Packages.javax.crypto.spec.IvParameterSpec)"]
+        let badKeySource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let badKeyReport = await SourceValidator.check(badKeySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(badKeyReport.outcome == .uncertain && badKeyReport.stage.contains("正文") && badKeyReport.detail.contains("InternalError"),
+                  "original invalid Key error remains uncertain at the actual content stage without invalidating the source")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        var F=Packages.java.security.KeyFactory,K=Packages.javax.crypto.SecretKeyFactory,factory=F.getInstance('RSA'),secret=K.getInstance('DES'),calls=0;
+        var receiver=new Proxy({},{getPrototypeOf:function(){calls++;return factory;}}),wrongClass,wrongKey,wrongSpec,validKey;
+        try{factory.getKeySpec.call(receiver,null,'x');}catch(e){wrongClass=e.name;}
+        try{factory.getKeySpec.call(receiver,1,I);}catch(e){wrongKey=e.name;}
+        try{secret.getKeySpec(I(java.strToBytes('abcdef0123456789')),I);}catch(e){wrongSpec=e.name;}
+        try{factory.getKeySpec(key,I);}catch(e){validKey=e.name;}
+        if(calls!==0||wrongClass!=='InternalError'||wrongKey!=='InternalError'||wrongSpec!=='InternalError'||validKey!=='JavaException')throw new Error('Key 转换或重载检查顺序不符');
+        if(!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('参数快照被改写');
+        c.init(2,key,copy);
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let keyParametersSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let keyParameters = await SourceValidator.check(keyParametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(keyParameters.outcome == .samplePassed && keyParameters.observations.count == 5,
+                  "original Key conversion and overload selection preserve parameter snapshots and two distinct production chapters")
         fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));

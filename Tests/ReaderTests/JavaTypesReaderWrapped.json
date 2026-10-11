@@ -29399,5 +29399,413 @@
         true
       ]
     }
+  },
+  {
+    "id": "key-factory-key-null",
+    "codeUTF16LE_SHA256": "d90452e21159e793d08e718dc005784fcbafc42b25140654e2ffe90bd6234e51",
+    "output": {
+      "accepted": true,
+      "value": "JavaException"
+    }
+  },
+  {
+    "id": "key-factory-key-undefined",
+    "codeUTF16LE_SHA256": "ac7ad4a9fb2d225d7dd17041abf98b4651dc65e86df109dc1bb1e97e64cefd80",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-number",
+    "codeUTF16LE_SHA256": "1fec31f25cf00df7edc8f09e7ea2e1e45479df602c1205b5c74c020c20d760a3",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-bool",
+    "codeUTF16LE_SHA256": "22ae1e9cdca240ed26a6d2cb0e87e12032c58cd9407942b052b1535eb2aaa0d2",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-text",
+    "codeUTF16LE_SHA256": "bc3577645b94425297c99c17c9cabd37dbcca89801613478e03dbc458b896d7e",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-object",
+    "codeUTF16LE_SHA256": "8d765252586e0d04a93edaec01df45beba53ef831b0be7ec6a1556d5a6cbac0b",
+    "output": {
+      "accepted": true,
+      "value": "JavaException"
+    }
+  },
+  {
+    "id": "key-factory-key-function",
+    "codeUTF16LE_SHA256": "310c9e71677335283e131502348db3e02e8f17e610761942e5ddcb9790f62436",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-boxed-text",
+    "codeUTF16LE_SHA256": "bb176d4778cd73ee52a7e19d190e1c4b1c2c2efb35ddd5f10c7522f47339af4c",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-boxed-integer",
+    "codeUTF16LE_SHA256": "1cc46de38940ee86bed85f1f46b3a05321d582a9e39e039445dd96502cb476af",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-spec",
+    "codeUTF16LE_SHA256": "558bc6cd5b5732d32f90b4d4ccd7771e6bbe3c1e13b73eb60a755e0e00f99b64",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-class",
+    "codeUTF16LE_SHA256": "0821b85e66a918eec846723a7d5485af8953c060ccc57bb9aa664a393176931c",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-secret-key",
+    "codeUTF16LE_SHA256": "4a84c44551468ee28f53da20b6eb431b0828e81329bed7562550aef2d8eaf519",
+    "output": {
+      "accepted": true,
+      "value": "JavaException"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-null",
+    "codeUTF16LE_SHA256": "c411348f63dcadc2f9eac06153bcfb5b11d39ca49d923fadfbae787be0e34c3e",
+    "output": {
+      "accepted": true,
+      "value": "JavaException"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-undefined",
+    "codeUTF16LE_SHA256": "fead5ce7a8298074e0a3d958e66578d545d84cdb2a59a9cc97ce8807b9bd61d5",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-number",
+    "codeUTF16LE_SHA256": "8f223b51c4c8d4fafadd5ba213de4ce3bfa27dd461b8e7142dadce8c06e28311",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-bool",
+    "codeUTF16LE_SHA256": "a699fabe373f10768bb737c949348a942f8d6812a7e599f6f6493c3561c20693",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-text",
+    "codeUTF16LE_SHA256": "b99d7a61cc6822b0b3e28b0c5e975fc583a76dbf2e88f831082dcfe1b3f482b7",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-object",
+    "codeUTF16LE_SHA256": "fd032f23787d59cfdec227a959eee81bc88a7e06ac13702f3a7caa0ebb8e12fd",
+    "output": {
+      "accepted": true,
+      "value": "JavaException"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-function",
+    "codeUTF16LE_SHA256": "fcf4894d56b5394f7a7b4d333bfcb2898a84a5d8aa02cd0a2923aaaae0053234",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-boxed-text",
+    "codeUTF16LE_SHA256": "9efed2910027363b1b1ea1df2e9de391f0815d580c322886b48cbad393196495",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-boxed-integer",
+    "codeUTF16LE_SHA256": "741f677b8612141a17df948c5fd03e3426a706403eafbad955b01714dcba0fe8",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-spec",
+    "codeUTF16LE_SHA256": "949d817091a2d5a6c24262b1d5535e87680c6687cb242baa75a9d5863413c7bf",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-class",
+    "codeUTF16LE_SHA256": "08d5ff6ea463ddbc94fec2ce937f9706cadfe89add4c74fe28ad1dcc64c606bc",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-secret-key",
+    "codeUTF16LE_SHA256": "2150fe67a56e1d1a82c719823f3a015e2fe38664a00c171bd11e0a9bf5877f95",
+    "output": {
+      "accepted": true,
+      "value": "JavaException"
+    }
+  },
+  {
+    "id": "key-factory-key-array",
+    "codeUTF16LE_SHA256": "9ab5e8c65ea277146676b054bc6315b43c2d655b0cd1cfe659e88e0e661bf9fe",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-native-char-array",
+    "codeUTF16LE_SHA256": "4de40b9b34edc6143add3657050a4d44a167026b43814acc84d3ad03ad9e8916",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "key-factory-key-native-byte-array",
+    "codeUTF16LE_SHA256": "02d74aa756e55e81cf99d843d070a42a1955140a5c6e348307bc97e1ae9fc96a",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-array",
+    "codeUTF16LE_SHA256": "2ffd9385ebf299c7e664b2caf84c073149e1c9383294d49f1ec66994f203c39a",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-native-char-array",
+    "codeUTF16LE_SHA256": "96230e38c35fd9f11b2f4d7b684917c94df21e41c14c4e51f74d19eb45b36faa",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "secret-key-factory-key-native-byte-array",
+    "codeUTF16LE_SHA256": "b7f4ddd35f0d0f4aff59b045a8740e1510632d6b8b473b51d6383d4e9e7842a0",
+    "output": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "parameters-receiver-resolution-valid",
+    "codeUTF16LE_SHA256": "c4e652c1d864e69c1d335130e50e01fd4f2b0f90faedfdd751349548d7328cbb",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        1
+      ]
+    }
+  },
+  {
+    "id": "parameters-receiver-resolution-invalid-class",
+    "codeUTF16LE_SHA256": "56034eb434dacabc878f89f75f1820483fe4e016bcbf6eb3d766f3d84b0e77e1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "parameters-receiver-resolution-invalid-arity",
+    "codeUTF16LE_SHA256": "615aedb95aec605c629769cd4447c597e19aec32df26b0c30bb8253b7bf43715",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "parameters-receiver-resolution-invalid-key",
+    "codeUTF16LE_SHA256": "8ec327bec9fd48b8728a53895921ac8204215db54140b6bd77006954abb5cc60",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "parameters-receiver-captured-intrinsics",
+    "codeUTF16LE_SHA256": "5c1c16d9113feaf699c55eb9b4219d6b4ac026728f4fabe01fd9892032cce3d6",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        "InternalError",
+        true
+      ]
+    }
+  },
+  {
+    "id": "key-factory-receiver-resolution-valid",
+    "codeUTF16LE_SHA256": "7b3e4abf3e2bbf6ce4a748595baa32cba339170e706102426b0ae7586ade11c8",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        1
+      ]
+    }
+  },
+  {
+    "id": "key-factory-receiver-resolution-invalid-class",
+    "codeUTF16LE_SHA256": "08a0a3e1b658d43333ae9e131d14d0d246c42b469ec06141b7c63caf264974a5",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-factory-receiver-resolution-invalid-arity",
+    "codeUTF16LE_SHA256": "54c4fde01e3f30bf27bd521c64827c019fe66f6b8afcc665407b8caa820417dc",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-factory-receiver-resolution-invalid-key",
+    "codeUTF16LE_SHA256": "213c083d67c0a699bd5882ad4b17e03f98f7da4b07d13f833eec34712e47eb75",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-factory-receiver-captured-intrinsics",
+    "codeUTF16LE_SHA256": "d6ab76703dd886eeb2fb933ec85190e7db10db1b54515866e839ac15baa89146",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        "InternalError",
+        true
+      ]
+    }
+  },
+  {
+    "id": "secret-key-factory-receiver-resolution-valid",
+    "codeUTF16LE_SHA256": "929644345d485387ef4487d03595c70e20e7c55e8316f6e36dedc6ae370e1578",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        1
+      ]
+    }
+  },
+  {
+    "id": "secret-key-factory-receiver-resolution-invalid-class",
+    "codeUTF16LE_SHA256": "3e061505259ff0b9c8147bc914d3b76608d8e43a35023fd7004846c29739a3b1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "secret-key-factory-receiver-resolution-invalid-arity",
+    "codeUTF16LE_SHA256": "03171ecf0baa2b0dd614b22550f6684e34c653f32740afdec3d4f6a9c1d22da5",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "secret-key-factory-receiver-resolution-invalid-key",
+    "codeUTF16LE_SHA256": "e810bd291d0432b6b26c762ee70bf103c89b4863c025aa570a7b4f4984f9e72a",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "secret-key-factory-receiver-captured-intrinsics",
+    "codeUTF16LE_SHA256": "daf1bdcbce90ca2113618a9b543ce15ee58513ad733a1faea5dc36524ff54f3c",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        "InternalError",
+        true
+      ]
+    }
   }
 ]
