@@ -1,0 +1,1531 @@
+[
+  {
+    "id": "key-factory-zero",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-new-zero",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-null",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-undefined",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-number",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-string",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-plain",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-class",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-class-inherited",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-array",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-foreign-java",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-new-null",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-forged",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;try{C({__javaClass:'java.security.KeyFactory',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-getter",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-instanceof-ordinary",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-cast",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');try{return C(object)===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-inherited",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');try{return C(Object.create(object))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-inherited-twice",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');try{return C(Object.create(Object.create(object)))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-new-instance",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');try{new C(object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-two-arguments",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');try{C(object,object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-instanceof",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');return [object instanceof C,Object.create(object) instanceof C,{} instanceof C,C instanceof C];})()",
+    "expected": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-proxy",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{return [C(p)===object,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      true,
+      1
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-new-proxy",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{new C(p);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-two-proxy",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{C(p,object);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-instanceof-proxy",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var reads=0;try{var p=new Proxy(object, {get:function(){reads++;throw new Error('property');},getPrototypeOf:function(){reads++;throw new Error('prototype');}});return [p instanceof C,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "TypeError",
+      0
+    ],
+    "productionImplemented": false
+  },
+  {
+    "id": "key-factory-intrinsics",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var inherited=Object.create(object);WeakMap.prototype.get=WeakMap.prototype.set=Object.getPrototypeOf=Object.defineProperty=function(){throw new Error('modified');};try{return [C(object)===object,C(inherited)===object,object instanceof C,inherited instanceof C];}catch(e){return e.name;}})()",
+    "expected": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-foreign-secret-key-factory",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var other=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-foreign-cipher",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var other=Packages.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-foreign-mac",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var other=Packages.javax.crypto.Mac.getInstance('HmacSHA256');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-factory-foreign-parameters",
+    "code": "(function(){var C=Packages.java.security.KeyFactory;var object=C.getInstance('RSA');var other=Packages.java.security.AlgorithmParameters.getInstance('AES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-zero",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-new-zero",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-null",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-undefined",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-number",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-string",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-plain",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-class",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-class-inherited",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-array",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-foreign-java",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-new-null",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-forged",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;try{C({__javaClass:'javax.crypto.SecretKeyFactory',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-getter",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-instanceof-ordinary",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-cast",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');try{return C(object)===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-inherited",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');try{return C(Object.create(object))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-inherited-twice",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');try{return C(Object.create(Object.create(object)))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-new-instance",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');try{new C(object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-two-arguments",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');try{C(object,object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-instanceof",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');return [object instanceof C,Object.create(object) instanceof C,{} instanceof C,C instanceof C];})()",
+    "expected": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{return [C(p)===object,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      true,
+      1
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-new-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{new C(p);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-two-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{C(p,object);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-instanceof-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var reads=0;try{var p=new Proxy(object, {get:function(){reads++;throw new Error('property');},getPrototypeOf:function(){reads++;throw new Error('prototype');}});return [p instanceof C,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "TypeError",
+      0
+    ],
+    "productionImplemented": false
+  },
+  {
+    "id": "secret-key-factory-intrinsics",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var inherited=Object.create(object);WeakMap.prototype.get=WeakMap.prototype.set=Object.getPrototypeOf=Object.defineProperty=function(){throw new Error('modified');};try{return [C(object)===object,C(inherited)===object,object instanceof C,inherited instanceof C];}catch(e){return e.name;}})()",
+    "expected": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-foreign-key-factory",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var other=Packages.java.security.KeyFactory.getInstance('RSA');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-foreign-cipher",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var other=Packages.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-foreign-mac",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var other=Packages.javax.crypto.Mac.getInstance('HmacSHA256');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "secret-key-factory-foreign-parameters",
+    "code": "(function(){var C=Packages.javax.crypto.SecretKeyFactory;var object=C.getInstance('DES');var other=Packages.java.security.AlgorithmParameters.getInstance('AES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-zero",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-new-zero",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-null",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-undefined",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-number",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-string",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-plain",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-class",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-class-inherited",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-array",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-foreign-java",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-new-null",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-forged",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;try{C({__javaClass:'javax.crypto.Cipher',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-getter",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-instanceof-ordinary",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-cast",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');try{return C(object)===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-inherited",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');try{return C(Object.create(object))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-inherited-twice",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');try{return C(Object.create(Object.create(object)))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-new-instance",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');try{new C(object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-two-arguments",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');try{C(object,object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-instanceof",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');return [object instanceof C,Object.create(object) instanceof C,{} instanceof C,C instanceof C];})()",
+    "expected": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{return [C(p)===object,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      true,
+      1
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-new-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{new C(p);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-two-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{C(p,object);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-instanceof-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var reads=0;try{var p=new Proxy(object, {get:function(){reads++;throw new Error('property');},getPrototypeOf:function(){reads++;throw new Error('prototype');}});return [p instanceof C,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "TypeError",
+      0
+    ],
+    "productionImplemented": false
+  },
+  {
+    "id": "cipher-intrinsics",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var inherited=Object.create(object);WeakMap.prototype.get=WeakMap.prototype.set=Object.getPrototypeOf=Object.defineProperty=function(){throw new Error('modified');};try{return [C(object)===object,C(inherited)===object,object instanceof C,inherited instanceof C];}catch(e){return e.name;}})()",
+    "expected": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-foreign-key-factory",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var other=Packages.java.security.KeyFactory.getInstance('RSA');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-foreign-secret-key-factory",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var other=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-foreign-mac",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var other=Packages.javax.crypto.Mac.getInstance('HmacSHA256');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "cipher-foreign-parameters",
+    "code": "(function(){var C=Packages.javax.crypto.Cipher;var object=C.getInstance('AES/CBC/PKCS5Padding');var other=Packages.java.security.AlgorithmParameters.getInstance('AES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-zero",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-new-zero",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-null",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-undefined",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-number",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-string",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-plain",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-class",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-class-inherited",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-array",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-foreign-java",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-new-null",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-forged",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;try{C({__javaClass:'javax.crypto.Mac',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-getter",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-instanceof-ordinary",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-cast",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');try{return C(object)===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-inherited",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');try{return C(Object.create(object))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-inherited-twice",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');try{return C(Object.create(Object.create(object)))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-new-instance",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');try{new C(object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-two-arguments",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');try{C(object,object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-instanceof",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');return [object instanceof C,Object.create(object) instanceof C,{} instanceof C,C instanceof C];})()",
+    "expected": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{return [C(p)===object,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      true,
+      1
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-new-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{new C(p);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-two-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{C(p,object);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-instanceof-proxy",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var reads=0;try{var p=new Proxy(object, {get:function(){reads++;throw new Error('property');},getPrototypeOf:function(){reads++;throw new Error('prototype');}});return [p instanceof C,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "TypeError",
+      0
+    ],
+    "productionImplemented": false
+  },
+  {
+    "id": "mac-intrinsics",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var inherited=Object.create(object);WeakMap.prototype.get=WeakMap.prototype.set=Object.getPrototypeOf=Object.defineProperty=function(){throw new Error('modified');};try{return [C(object)===object,C(inherited)===object,object instanceof C,inherited instanceof C];}catch(e){return e.name;}})()",
+    "expected": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-foreign-key-factory",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var other=Packages.java.security.KeyFactory.getInstance('RSA');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-foreign-secret-key-factory",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var other=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-foreign-cipher",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var other=Packages.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "mac-foreign-parameters",
+    "code": "(function(){var C=Packages.javax.crypto.Mac;var object=C.getInstance('HmacSHA256');var other=Packages.java.security.AlgorithmParameters.getInstance('AES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-zero",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-new-zero",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-null",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-undefined",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-number",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-string",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-plain",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-class",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-class-inherited",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-array",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-foreign-java",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-new-null",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-forged",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;try{C({__javaClass:'java.security.AlgorithmParameters',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-getter",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-instanceof-ordinary",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-cast",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');try{return C(object)===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-inherited",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');try{return C(Object.create(object))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-inherited-twice",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');try{return C(Object.create(Object.create(object)))===object;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-new-instance",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');try{new C(object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-two-arguments",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');try{C(object,object);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-instanceof",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');return [object instanceof C,Object.create(object) instanceof C,{} instanceof C,C instanceof C];})()",
+    "expected": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-proxy",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{return [C(p)===object,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      true,
+      1
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-new-proxy",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{new C(p);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-two-proxy",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var reads=0,p=new Proxy({}, {getPrototypeOf:function(){reads++;return object;}});try{C(p,object);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-instanceof-proxy",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var reads=0;try{var p=new Proxy(object, {get:function(){reads++;throw new Error('property');},getPrototypeOf:function(){reads++;throw new Error('prototype');}});return [p instanceof C,reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "TypeError",
+      0
+    ],
+    "productionImplemented": false
+  },
+  {
+    "id": "parameters-intrinsics",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var inherited=Object.create(object);WeakMap.prototype.get=WeakMap.prototype.set=Object.getPrototypeOf=Object.defineProperty=function(){throw new Error('modified');};try{return [C(object)===object,C(inherited)===object,object instanceof C,inherited instanceof C];}catch(e){return e.name;}})()",
+    "expected": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-foreign-key-factory",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var other=Packages.java.security.KeyFactory.getInstance('RSA');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-foreign-secret-key-factory",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var other=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-foreign-cipher",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var other=Packages.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "parameters-foreign-mac",
+    "code": "(function(){var C=Packages.java.security.AlgorithmParameters;var object=C.getInstance('AES');var other=Packages.javax.crypto.Mac.getInstance('HmacSHA256');try{C(other);return ['accepted',other instanceof C];}catch(e){return [e.name,other instanceof C];}})()",
+    "expected": [
+      "InternalError",
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-zero",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-new-zero",
+    "code": "(function(){var C=Packages.java.util.Base64;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-null",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-undefined",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-number",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-string",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-plain",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-class",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-class-inherited",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-array",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-foreign-java",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-new-null",
+    "code": "(function(){var C=Packages.java.util.Base64;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-forged",
+    "code": "(function(){var C=Packages.java.util.Base64;try{C({__javaClass:'java.util.Base64',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-getter",
+    "code": "(function(){var C=Packages.java.util.Base64;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "base64-instanceof-ordinary",
+    "code": "(function(){var C=Packages.java.util.Base64;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-zero",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-new-zero",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-null",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-undefined",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-number",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-string",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-plain",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-class",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-class-inherited",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-array",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-foreign-java",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-new-null",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-forged",
+    "code": "(function(){var C=Packages.java.util.Arrays;try{C({__javaClass:'java.util.Arrays',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-getter",
+    "code": "(function(){var C=Packages.java.util.Arrays;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "arrays-instanceof-ordinary",
+    "code": "(function(){var C=Packages.java.util.Arrays;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-zero",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-new-zero",
+    "code": "(function(){var C=Packages.android.util.Base64;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-null",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-undefined",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-number",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-string",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-plain",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-class",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-class-inherited",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-array",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-foreign-java",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-new-null",
+    "code": "(function(){var C=Packages.android.util.Base64;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-forged",
+    "code": "(function(){var C=Packages.android.util.Base64;try{C({__javaClass:'android.util.Base64',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-getter",
+    "code": "(function(){var C=Packages.android.util.Base64;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "android-base64-instanceof-ordinary",
+    "code": "(function(){var C=Packages.android.util.Base64;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-zero",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-new-zero",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{new C();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-null",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-undefined",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C(undefined);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-number",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C(1);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-string",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C('x');return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-plain",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C({});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-class",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C(C);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-class-inherited",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C(Object.create(C));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-array",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C([]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-foreign-java",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C(Packages.java.lang.String('x'));return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-new-null",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{new C(null);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-forged",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;try{C({__javaClass:'java.nio.charset.StandardCharsets',getClass:function(){return C;}});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-getter",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;var reads=0,o={get __javaClass(){reads++;throw new Error('class');},get getClass(){reads++;throw new Error('method');}};try{C(o);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "standard-charsets-instanceof-ordinary",
+    "code": "(function(){var C=Packages.java.nio.charset.StandardCharsets;return [null,0,'x',{},Object.create(null),C,Object.create(C)].map(function(v){return v instanceof C;});})()",
+    "expected": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "productionImplemented": true
+  }
+]

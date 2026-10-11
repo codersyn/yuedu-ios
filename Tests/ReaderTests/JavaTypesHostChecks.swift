@@ -57,6 +57,7 @@ import JavaScriptCore
         try JavaAccessChecks.run { try evaluate($0) }
         try JavaTypesChecks.run { try evaluate($0) }
         try KeyObjectChecks.run { try evaluate($0) }
+        try ClassObjectChecks.run { try evaluate($0) }
         try StringCaseChecks.run { try evaluate($0) }
         try StringSpaceChecks.run { try evaluate($0) }
         print("PASS native/JSC AOSP String whitespace/repeat and exhaustive all-codepoint whitespace")

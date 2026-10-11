@@ -71,6 +71,10 @@ core-46 的 KeyObjectCases.json／KeyReaderWrapped.json 单独保存 208 项默�
 
 检查使用库运行前捕获的只读内置槽操作，识别已测 Date／RegExp／String／Number／Boolean／Symbol 包装值、Map／Set／WeakMap／WeakSet、ArrayBuffer／DataView／typed array。原型本身与普通继承对象有不同原输出：已测 Date／包装值／集合及 Error 原型被拒绝，Symbol／缓冲区／Promise／typed array 原型允许继续 Class 转换；Object.create 的普通对象不因原型名称被拒绝。不读取用户 toStringTag／Key getter、不消费 Promise 或迭代器。实际原包装在 Class 转换失败前不触发两个 Key getter，默认 JVM 的调用次数及异常不同，期望独立保留。完整阅读验证 getter 零调用、集合及字节不变、参数编码快照和不同两章恢复；完整 Java 类型、其他原生对象／Proxy 与 Android 平台仍须对照，不能换算书源兼容百分比。
 
+core-47 的 ClassObjectCases.json／ClassReaderWrapped.json 独立保存 210 项原默认／包装输出和输入摘要；生产实际 JSC 复用 205 项，修复前 9 项一致、修复后全部一致，既有 995 类型／208 Key 输入和期望不改。已测无公开构造函数的九个具体／工具类为 KeyFactory、SecretKeyFactory、Cipher、Mac、AlgorithmParameters、java.util.Base64、Arrays、android.util.Base64、StandardCharsets。前五类的单个真实实例或其原型继承对象可用于类调用，返回原型链中的原包装实例；new、非法数量／类型、其他类对象及伪造 getClass／__javaClass 属性抛普通 InternalError。instanceof 仅接受直接登记的真实实例，继承对象或类本身为 false；工具类没有可接受的实例。
+
+所属类登记、弱引用读取／写入、原型操作和属性定义保持私有并在库之前捕获；不读取用户类型 getter。已测 Proxy 原型回调在合法转换时执行一次，new 或多参数路径不执行；内置方法改写后已创建实例仍可转换。完整阅读验证原构造错误保留 uncertain／正文阶段、五类身份、参数编码快照及不同两章解密，后续原生对象容量不能被普通错误 catch 隐藏。另五项真实原 Java 对象不能用作 Proxy 目标的行为明确 productionImplemented=false；不据此声明所有 Proxy／抽象类／接口、完整类属性／原型或 Android 运行已兼容。
+
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 
 String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。toUpperCase／toLowerCase 的完整 Unicode／Locale、int[]／StringBuilder 构造、valueOf 其他重载、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。

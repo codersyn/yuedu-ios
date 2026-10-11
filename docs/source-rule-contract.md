@@ -124,6 +124,8 @@ Cipher.getParameters／AlgorithmParameters 的 64 项原 JDK 对照约束 AES／
 
 三个 Class 参数方法的原 NativeJavaMethod 具有同类跨对象的稳定身份、零 length 及固定方法 name；赋值抛 InternalError，删除失败且身份不变。实际接收者允许对应 Java 对象的原型继承者，普通对象或 null 被拒绝；合法接收者仍执行原 Class 参数异常语义。这些原输出与默认 JVM／包装参考均独立保存，不能将合法对象的原异常归为网站失效；Key 的已测非 null 原始值／函数／数组及其他 Java 对象不能冒充密钥，数量和类型选择须先于接收者原型访问；合法密钥及普通对象仍保留原 Class 异常。已测 Date／包装值／集合／缓冲区按真实内置类型选择重载，内置原型与 Object.create 的普通继承对象须分别对照；不读用户 Symbol.toStringTag／Key getter，不改变集合或字节。原包装与默认 JVM 的 getter 效果独立保存；Error／Promise 实例、Proxy 及其余对象方法继续待验。
 
+固定 [Rhino 1.8.1 NativeJavaClass](https://github.com/mozilla/rhino/blob/Rhino1_8_1_Release/rhino/src/main/java/org/mozilla/javascript/NativeJavaClass.java) 的类调用与 new 不同：单个脚本对象可沿原型查找对应 Java 实例并返回找到的包装对象；instanceof 只检查当前对象本身，不沿原型接受普通继承者。已测无公开构造函数的具体类／工具类新建或参数不匹配抛可捕获 InternalError，不能据 getClass／__javaClass 等可伪造属性接受对象。合法 Proxy 原型回调和 new／非法数量的零回调分别冻结；真实 Java 对象作为 Proxy 目标的拒绝行为及抽象类／接口适配仍保留缺口，范围见 [Java 类型桥](java-types.md)。
+
 Cipher.update／doFinal 的 byte[] 输出缓冲区范围以原 JDK 方法签名及实际 CipherCore 为依据；115 项新增输入固定写入长度、偏移、同数组复制、短缓冲区不消耗状态、分段和空输入行为。解密 getOutputSize 是上界，容量小于上界时仍按实际去填充结果判断，不直接拒绝；预览不改变当前对象。所有期望在实现前固定，Java／Android 提供器和 ByteBuffer 另行验收。
 
 MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再执行 RSA type-1 签名；不能只对原 MD5 字节执行 NONEwithRSA。新增 32 项原 Rhino／Hutool／JDK 输出约束确定性签名、空消息／六种 Charset、分段、共享／替换对象、跨算法验证和实际请求头；原版输出固定后才实现。

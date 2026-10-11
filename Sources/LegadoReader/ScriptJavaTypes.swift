@@ -16,6 +16,7 @@ enum ScriptJavaTypes {
       var charsets=new WeakMap(),charsetNames=Object.create(null),charsetObjects=Object.create(null);
       var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
       var javaObjectSet=new WeakSet(),javaObjectHas=WeakSet.prototype.has.bind(javaObjectSet),javaObjectAdd=WeakSet.prototype.add.bind(javaObjectSet);
+      var javaOwners=new WeakMap(),javaOwnerGet=WeakMap.prototype.get.bind(javaOwners),javaOwnerSet=WeakMap.prototype.set.bind(javaOwners);
       var javaMethodCache=Object.create(null),javaPrototype=Object.getPrototypeOf,javaDefine=Object.defineProperty,JavaError=Error;
       var factoryOwners=new WeakMap(),factoryOwnerGet=WeakMap.prototype.get.bind(factoryOwners),factoryOwnerSet=WeakMap.prototype.set.bind(factoryOwners);
       var parameterObjectHas=WeakMap.prototype.has.bind(algorithmParameters),classMethodCache=Object.create(null);
@@ -39,7 +40,7 @@ enum ScriptJavaTypes {
         while(receiver!==null&&(typeof receiver==='object'||typeof receiver==='function')){if(javaObjectHas(receiver))return null;receiver=javaPrototype(receiver);}
         javaAccessError();
       };}
-      function javaObject(object,owner){if(javaObjectHas(object))return object;javaObjectAdd(object);javaDefine(object,'getClass',{get:function(){return javaGetClass(owner);},set:javaAccessError});return object;}
+      function javaObject(object,owner){if(javaObjectHas(object))return object;javaObjectAdd(object);javaOwnerSet(object,owner);javaDefine(object,'getClass',{get:function(){return javaGetClass(owner);},set:javaAccessError});return object;}
       function readerClassArgument(value,method,arity,expectedArity,key,receiver,owner){
         if(arity!==expectedArity)javaAccessError();
         if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();
@@ -481,7 +482,21 @@ enum ScriptJavaTypes {
         equals:function(a,b){return a===b||(a!==null&&b!==null&&a.length===b.length&&a.every(function(v,i){return (v&255)===(b[i]&255);}));},
         fill:function(value,a,b,c){value=bytes(value);var n=integer(arguments.length===2?a:c);if(n<-128||n>127)throw new Error('Java byte 参数越界');if(arguments.length===2){for(var i=0;i<value.length;i++)value[i]=n;}else if(arguments.length===4){a=integer(a);b=integer(b);if(a<0||b<a||b>value.length)throw new Error('数组范围无效');for(var i=a;i<b;i++)value[i]=n;}else unsupported('Arrays.fill 重载');},
         toString:function(value){if(value===null)throw new Error('Arrays.toString(null) 重载不明确');return '['+bytes(value).map(function(v){return (v<<24)>>24;}).join(', ')+']';}};
-      function add(name,value){if(typeof value!=='function'){var methods=value;value=function(){throw new Error('Java 类没有可调用的公开构造函数：'+name);};Object.assign(value,methods);}classes[name]=value;javaObjectAdd(value);Object.defineProperty(value,'__javaClass',{value:name});}
+      var readerStaticOwners={'java.security.KeyFactory':'KeyFactory','javax.crypto.SecretKeyFactory':'SecretKeyFactory',
+        'javax.crypto.Cipher':'Cipher','javax.crypto.Mac':'Mac','java.security.AlgorithmParameters':'AlgorithmParameters',
+        'java.util.Base64':'','java.util.Arrays':'','android.util.Base64':'','java.nio.charset.StandardCharsets':''};
+      function add(name,value){if(typeof value!=='function'){var methods=value,owner=readerStaticOwners[name];
+        if(owner!==undefined){value=function(){
+          if(!new.target&&arguments.length===1){var object=arguments[0];
+            while(object!==null&&(typeof object==='object'||typeof object==='function')){
+              if(owner&&javaOwnerGet(object)===owner)return object;object=javaPrototype(object);
+            }
+          }
+          javaAccessError();
+        };javaDefine(value,Symbol.hasInstance,{value:function(object){return !!owner&&javaOwnerGet(object)===owner;}});
+        }else value=function(){throw new Error('Java 类没有可调用的公开构造函数：'+name);};
+        Object.assign(value,methods);
+      }classes[name]=value;javaObjectAdd(value);Object.defineProperty(value,'__javaClass',{value:name});}
       var nativeBytes=__bytes;__bytes=function(value){return javaObject(nativeBytes(value),'byte[]');};
       add('java.lang.String',JavaString);add('java.lang.Integer',JavaInteger);add('javax.crypto.Cipher',Cipher);add('javax.crypto.spec.SecretKeySpec',SecretKeySpec);
       add('cn.hutool.crypto.CipherMode',CipherMode);

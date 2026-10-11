@@ -251,6 +251,38 @@ extension ReaderTests {
         let nativeKeyReport = await SourceValidator.check(nativeKeySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(nativeKeyReport.outcome == .samplePassed && nativeKeyReport.observations.count == 5,
                   "native Key checks preserve custom getter counts, collection data, parameter snapshots and two distinct production chapters")
+        fields["ruleContent"] = ["content":"$.cipher@js:new Packages.javax.crypto.Cipher();"]
+        let classErrorSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let classErrorReport = await SourceValidator.check(classErrorSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(classErrorReport.outcome == .uncertain && classErrorReport.stage.contains("正文") &&
+                  classErrorReport.detail.contains("InternalError"),
+                  "original unavailable class constructor is ordinary content uncertainty, not source expiry")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        var K=Packages.java.security.KeyFactory,F=Packages.javax.crypto.SecretKeyFactory,M=Packages.javax.crypto.Mac;
+        var classes=[C,A,K,F,M],objects=[c,original,K.getInstance('RSA'),F.getInstance('DES'),M.getInstance('HmacSHA256')];
+        for(var i=0;i<objects.length;i++){
+          var inherited=Object.create(objects[i]);
+          if(classes[i](objects[i])!==objects[i]||classes[i](inherited)!==objects[i]||!(objects[i] instanceof classes[i])||inherited instanceof classes[i])throw new Error('Java 类转换或身份不符');
+          try{new classes[i](objects[i]);throw new Error('非法构造被接受');}catch(e){if(e.name!=='InternalError')throw e;}
+        }
+        var reads=0,proxy=new Proxy({}, {getPrototypeOf:function(){reads++;return c;}});
+        if(C(proxy)!==c||reads!==1)throw new Error('类转换原型回调不符');reads=0;
+        try{C(proxy,c);}catch(e){if(e.name!=='InternalError')throw e;}
+        try{new C(proxy);}catch(e){if(e.name!=='InternalError')throw e;}
+        var forged={get __javaClass(){reads++;throw new Error('class getter');},get getClass(){reads++;throw new Error('method getter');}};
+        try{C(forged);}catch(e){if(e.name!=='InternalError')throw e;}
+        if(reads!==0||!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('类转换触发 getter 或改写参数');
+        c=C(Object.create(c));c.init(2,key,A(Object.create(copy)));
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let classCastSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let classCastReport = await SourceValidator.check(classCastSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(classCastReport.outcome == .samplePassed && classCastReport.observations.count == 5,
+                  "original concrete Java casts preserve instances, receiver effects, parameter snapshots and two distinct production chapters")
         fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
@@ -390,6 +422,7 @@ extension ReaderTests {
             catch ScriptRuntime.ScriptError.unsupported(let detail) { throw ReaderError.unsupported(detail) }
         }
         try KeyObjectChecks.run { try ScriptRuntime.evaluate($0) }
+        try ClassObjectChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringCaseChecks")
         try StringCaseChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringSpaceChecks")

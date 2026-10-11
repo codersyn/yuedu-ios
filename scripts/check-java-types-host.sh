@@ -12,5 +12,5 @@ xcrun swiftc -swift-version 5 -parse-as-library -D JAVA_TYPES_HOST_CHECK \
     Sources/LegadoReader/ScriptStringCase.swift Sources/LegadoReader/ScriptStringWhitespace.swift Sources/LegadoReader/ScriptStringArrays.swift "${regex_flags[@]}" Sources/LegadoReader/ScriptAndroidRegex.swift Sources/LegadoReader/ScriptJavaTypes.swift Sources/LegadoReader/ScriptJavaTypesSession.swift \
     Sources/LegadoReader/ScriptRSA.swift Sources/LegadoReader/ScriptECSign.swift \
     Tests/ReaderTests/CryptoHostChecks.swift Tests/ReaderTests/JavaTypesChecks.swift Tests/ReaderTests/StringCaseChecks.swift Tests/ReaderTests/StringSpaceChecks.swift Tests/ReaderTests/StringArrayChecks.swift Tests/ReaderTests/StringSplitChecks.swift Tests/ReaderTests/StringRegexChecks.swift \
-    Tests/ReaderTests/JavaAccessChecks.swift Tests/ReaderTests/KeyObjectChecks.swift Tests/ReaderTests/JavaTypesHostChecks.swift -o "$output/java-types-host-checks"
+    Tests/ReaderTests/JavaAccessChecks.swift Tests/ReaderTests/KeyObjectChecks.swift Tests/ReaderTests/ClassObjectChecks.swift Tests/ReaderTests/JavaTypesHostChecks.swift -o "$output/java-types-host-checks"
 "$output/java-types-host-checks" "$output/native-oaep-cases.json"

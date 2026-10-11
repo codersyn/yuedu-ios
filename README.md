@@ -84,7 +84,7 @@ String matches／replaceAll／replaceFirst 和 split 使用固定 Android ICU �
 
 原脚本库作用域开发对照使用 `python3 scripts/check-shared-scope-reference.py --download --java-home /absolute/path/to/jdk-17`，校验固定原 ScriptBindings／getRuntimeScope，并运行 116 个自产用例、173 次规则调用的原 Rhino 密封／原型／状态／声明／eval、语法错误和函数调用输出。参考不运行真实书源或 Android 缓存服务，说明见 [共享脚本库](docs/shared-js-scope.md)。
 
-原阅读的 ClassShutter／WrapFactory 开发对照使用 `python3 scripts/check-java-access-reference.py --download --java-home /absolute/path/to/jdk-17`，逐字节校验固定的六个原文件，复核 62 项真实 JDK 对象输出。生产桥对照其中 57 项已实现输入，五项包解析差异保留。`python3 scripts/check-java-types-reference.py --reader-wrapper --java-home /absolute/path/to/jdk-17` 复核 995 项类型输入的独立原包装输出；参数／签名／对称／Key 对象分别追加 `--parameters-objects`／`--signature-objects`／`--symmetric-objects`／`--key-objects`。Key 参考保存 208 项原输出，生产检查其中 202 项；默认 JVM 与原包装的 getter 调用差异独立保存。Class 参数的原异常可以由规则捕获；三个参数方法保留同类方法身份、继承接收者及赋值／删除行为，已测原生 Key 类型检查不读取用户属性或改变集合数据。Android／Okio 元数据不能代替 ART 或完整阅读宿主。说明见 [Java／Android 类桥](docs/java-types.md)。
+原阅读的 ClassShutter／WrapFactory 开发对照使用 `python3 scripts/check-java-access-reference.py --download --java-home /absolute/path/to/jdk-17`，逐字节校验固定的六个原文件，复核 62 项真实 JDK 对象输出。生产桥对照其中 57 项已实现输入，五项包解析差异保留。`python3 scripts/check-java-types-reference.py --reader-wrapper --java-home /absolute/path/to/jdk-17` 复核 995 项类型输入的独立原包装输出；参数／签名／对称／Key／类调用分别追加 `--parameters-objects`／`--signature-objects`／`--symmetric-objects`／`--key-objects`／`--class-objects`。Key 参考保存 208 项原输出，生产检查其中 202 项；默认 JVM 与原包装的 getter 调用差异独立保存。类调用参考保存 210 项原输出，生产检查其中 205 项；已测具体类转换返回原包装实例，instanceof 仅接受真实实例。Class 参数的原异常可以由规则捕获；三个参数方法保留同类方法身份、继承接收者及赋值／删除行为，已测原生 Key 类型检查不读取用户属性或改变集合数据。Android／Okio 元数据不能代替 ART 或完整阅读宿主。说明见 [Java／Android 类桥](docs/java-types.md)。
 
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
