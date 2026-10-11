@@ -15,12 +15,13 @@ parser.add_argument('--download', action='store_true')
 parser.add_argument('--signature-objects', action='store_true', help='Check Hutool/Java Signature object interoperability fixtures')
 parser.add_argument('--symmetric-objects', action='store_true', help='Check Hutool/Java Cipher shared-state fixtures')
 parser.add_argument('--parameters-objects', action='store_true', help='Check JDK AlgorithmParameters/Cipher fixtures')
+parser.add_argument('--key-objects', action='store_true', help='Check Key interface conversion, native JS objects, prototypes and getter effects')
 parser.add_argument('--reader-wrapper', action='store_true', help='Use the fixed original reader wrappers; compare a separate frozen profile')
 parser.add_argument('--native-oaep', type=Path, help='Reverse-check six native OAEP ciphertexts with the actual JDK')
 args = parser.parse_args()
-if sum([args.signature_objects, args.symmetric_objects, args.parameters_objects]) > 1:
+if sum([args.signature_objects, args.symmetric_objects, args.parameters_objects, args.key_objects]) > 1:
     parser.error('Select one object fixture family')
-if args.native_oaep and any([args.signature_objects, args.symmetric_objects, args.parameters_objects]):
+if args.native_oaep and any([args.signature_objects, args.symmetric_objects, args.parameters_objects, args.key_objects]):
     parser.error('Native OAEP reciprocal checking is a separate reference family')
 if args.native_oaep and args.reader_wrapper:
     parser.error('Native OAEP reciprocal checking requires the default JDK class-argument profile')
@@ -66,7 +67,7 @@ subprocess.run([str(args.java_home / 'bin/javac'), '--release', '17', '-encoding
                 '-cp', str(jar), '-d', str(classes), *stubs, str(output / 'Base64.java'),
                 str(root / 'Tests/ReaderTests/JavaTypesReference.java'),
                 *([str(root / 'Tests/ReaderTests/JavaTypesWrappedReference.java')] if args.reader_wrapper else [])], check=True, timeout=60)
-family = 'Signature' if args.signature_objects else 'Symmetric' if args.symmetric_objects else 'Parameters' if args.parameters_objects else None
+family = 'Signature' if args.signature_objects else 'Symmetric' if args.symmetric_objects else 'Parameters' if args.parameters_objects else 'Key' if args.key_objects else None
 fixture = root / 'Tests/ReaderTests' / (family + 'ObjectCases.json' if family else 'JavaTypesReferenceCases.json')
 if args.native_oaep:
     fixture = args.native_oaep
@@ -98,7 +99,7 @@ if args.reader_wrapper:
     raise SystemExit(0)
 if values != expected:
     raise SystemExit('Original Java type output differs; inspect ' + str(actual.relative_to(root)))
-reference = 'AlgorithmParameters' if args.parameters_objects else 'Hutool 5.8.22 ' + family + ' objects' if family else 'Android 15 Base64'
+reference = 'AlgorithmParameters' if args.parameters_objects else 'Java Key interface' if args.key_objects else 'Hutool 5.8.22 ' + family + ' objects' if family else 'Android 15 Base64'
 if args.native_oaep:
     reference = 'native OAEP encryption / JDK decryption'
 print('PASS original Rhino 1.8.1 / JDK 17 / ' + reference + ': ' + str(len(values)) + ' synthetic cases')

@@ -47,7 +47,7 @@ OAEP 的参数编码／默认值按固定 JDK 源码和 [OAEPParameterSpec](http
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 929 项自产脚本和真实参考输出，原 884 项代码／expected／Android 差异逐项不改；追加 45 项原 Class／null／undefined／普通值／参数数量及导入冲突。既有输入包括 String／UTF-16／Integer、密码／密钥／签名、Base64、Charset 和异常／身份。桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected；普通 JVM 参考不包含原阅读的 ClassShutter／WrapFactory。完整阅读回归复用独立原包装输出，另验证 Java／Charset 签名头、JavaImporter 解密两章、未知类在正文阶段的兼容失败和原生预算，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 995 项自产脚本和真实参考输出，原 884 项代码／expected／Android 差异逐项不改；后续追加 Class／参数／导入冲突、接收者／方法及基础 Key 转换输入。既有输入包括 String／UTF-16／Integer、密码／密钥／签名、Base64、Charset 和异常／身份。桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected；普通 JVM 参考不包含原阅读的 ClassShutter／WrapFactory。完整阅读回归复用独立原包装输出，另验证 Java／Charset 签名头、JavaImporter 解密两章、未知类在正文阶段的兼容失败和原生预算，不能被 JS catch 吞掉。
 
 core-40 的 JavaImporter 直接调用使用库加载前捕获的 Reflect.construct，内部不读取书源已经覆盖的 bind／apply／call／slice／concat。六项真实 Rhino 输出保持不变，同输入修复前五项失败、修复后六项一致；六组动态头／搜索／详情身份／目录／不同两章使用真实生产运行时验证。书源自身修改后的 Reflect.construct 仍对书源可见，未回写标准原型。
 
@@ -65,7 +65,11 @@ ProtectedNativeJavaClass.unwrap 返回类文本，实际反射调用 Class 参�
 
 core-44 追加 21 项实际原接收者及方法输出，既有 929 项输入和默认／包装期望逐项不改，类型参考现为 950 项。getParameterSpec／两个 getKeySpec 只接受对应真实对象或其原型继承对象；普通／null 接收者抛可捕获 InternalError。同类方法跨实例共享，原函数 name、零 length 和 name 描述符保留；赋值抛 InternalError，删除返回 false 且方法身份不变。工厂所属类和参数登记使用私有弱引用，原型、属性定义及弱引用访问在库运行前捕获，不开放任意对象登记。这一批不代表全部 Java 属性描述符、其他方法接收者、Key 接口转换或函数反射已兼容；完整回归及平台状态见 ROADMAP.md。
 
-core-45 再追加 45 项原输出，类型参考现为 995 项，既有 950 项输入和期望逐项不改。两个 getKeySpec 的基础 Key 参数区分 null、私有登记的实际密钥、普通 JS 对象、原生数组、其他已登记 Java 对象及原始值／函数；非法值按原 InternalError。重载数量与类型先于接收者原型检查，非法调用不会触发 Proxy 的 getPrototypeOf 回调；合法调用仍保留原回调及 Class 异常。弱引用和 Array.isArray 在库之前捕获，已创建对象的方法在内置方法改写后仍保持原结果。扩大 Key 参考的 86 项原输入当前由 18 项一致到 52 项一致，另外 34 项 Date／RegExp／Error／包装 JS 值／集合／Promise／缓冲区／Proxy 差异继续记录，不据此声称所有 Key 或 Java 对象转换已完成。
+core-45 再追加 45 项原输出，类型参考现为 995 项，既有 950 项输入和期望逐项不改。两个 getKeySpec 的基础 Key 参数区分 null、私有登记的实际密钥、普通 JS 对象、原生数组、其他已登记 Java 对象及原始值／函数；非法值按原 InternalError。重载数量与类型先于接收者原型检查，非法调用不会触发 Proxy 的 getPrototypeOf 回调；合法调用仍保留原回调及 Class 异常。弱引用和 Array.isArray 在库之前捕获，已创建对象的方法在内置方法改写后仍保持原结果。
+
+core-46 的 KeyObjectCases.json／KeyReaderWrapped.json 单独保存 208 项默认／原包装输出和输入摘要；既有 995 项不改。86 项原生对象及基础参数输入由修复前 52 项一致到 80 项一致；另 122 项覆盖 29 种内置原型及普通继承对象、自定义 Symbol.toStringTag 和 Key getter，修复前 88 项一致、修复后全部一致。实际 JSC 及完整阅读复用 202 项已实现输入；六项 Error／Promise 实例与 Proxy 差异保持 productionImplemented=false，不伪造通过。
+
+检查使用库运行前捕获的只读内置槽操作，识别已测 Date／RegExp／String／Number／Boolean／Symbol 包装值、Map／Set／WeakMap／WeakSet、ArrayBuffer／DataView／typed array。原型本身与普通继承对象有不同原输出：已测 Date／包装值／集合及 Error 原型被拒绝，Symbol／缓冲区／Promise／typed array 原型允许继续 Class 转换；Object.create 的普通对象不因原型名称被拒绝。不读取用户 toStringTag／Key getter、不消费 Promise 或迭代器。实际原包装在 Class 转换失败前不触发两个 Key getter，默认 JVM 的调用次数及异常不同，期望独立保留。完整阅读验证 getter 零调用、集合及字节不变、参数编码快照和不同两章恢复；完整 Java 类型、其他原生对象／Proxy 与 Android 平台仍须对照，不能换算书源兼容百分比。
 
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 

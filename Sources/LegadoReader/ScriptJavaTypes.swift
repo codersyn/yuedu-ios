@@ -20,6 +20,19 @@ enum ScriptJavaTypes {
       var factoryOwners=new WeakMap(),factoryOwnerGet=WeakMap.prototype.get.bind(factoryOwners),factoryOwnerSet=WeakMap.prototype.set.bind(factoryOwners);
       var parameterObjectHas=WeakMap.prototype.has.bind(algorithmParameters),classMethodCache=Object.create(null);
       var readerKeyHas=WeakMap.prototype.has.bind(keys),readerArrayIsArray=Array.isArray;
+      var readerKeyProbe={},readerKeyPrototypes=[Date.prototype,Map.prototype,Set.prototype,WeakMap.prototype,WeakSet.prototype,
+        Error.prototype,TypeError.prototype,RangeError.prototype,SyntaxError.prototype,ReferenceError.prototype,URIError.prototype,EvalError.prototype];
+      function readerKeySlot(fn){return Function.prototype.call.bind(fn);}
+      function readerKeyGetter(prototype,name){return readerKeySlot(Object.getOwnPropertyDescriptor(prototype,name).get);}
+      var readerKeySlots=[readerKeySlot(Date.prototype.getTime),readerKeyGetter(RegExp.prototype,'source'),
+        readerKeySlot(String.prototype.valueOf),readerKeySlot(Number.prototype.valueOf),readerKeySlot(Boolean.prototype.valueOf),readerKeySlot(Symbol.prototype.valueOf),
+        readerKeyGetter(Map.prototype,'size'),readerKeyGetter(Set.prototype,'size'),readerKeySlot(WeakMap.prototype.has),readerKeySlot(WeakSet.prototype.has),
+        readerKeyGetter(ArrayBuffer.prototype,'byteLength'),readerKeyGetter(DataView.prototype,'byteLength'),readerKeyGetter(Object.getPrototypeOf(Uint8Array.prototype),'length')];
+      function readerNativeKeyObject(value){
+        for(var i=0;i<readerKeyPrototypes.length;i++)if(value===readerKeyPrototypes[i])return true;
+        for(var j=0;j<readerKeySlots.length;j++){try{if(readerKeySlots[j](value,readerKeyProbe)!==undefined)return true;}catch(error){}}
+        return false;
+      }
       function javaAccessError(){var error=new JavaError('Java 对象方法参数、接收者或赋值无效');javaDefine(error,'name',{value:'InternalError',writable:true,configurable:true});throw error;}
       function javaGetClass(owner){if(javaMethodCache[owner])return javaMethodCache[owner];return javaMethodCache[owner]=function(){'use strict';
         if(new.target||arguments.length)javaAccessError();var receiver=this;
@@ -30,7 +43,7 @@ enum ScriptJavaTypes {
       function readerClassArgument(value,method,arity,expectedArity,key,receiver,owner){
         if(arity!==expectedArity)javaAccessError();
         if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();
-        if(expectedArity===2&&key!==null&&!readerKeyHas(key)&&(typeof key!=='object'||javaObjectHas(key)||readerArrayIsArray(key)))javaAccessError();
+        if(expectedArity===2&&key!==null&&!readerKeyHas(key)&&(typeof key!=='object'||javaObjectHas(key)||readerArrayIsArray(key)||readerNativeKeyObject(key)))javaAccessError();
         classMethodReceiver(receiver,owner);
         var error=new JavaError(method+' 的 Class 参数按原阅读包装无法转换');
         javaDefine(error,'name',{value:'JavaException',writable:true,configurable:true});throw error;

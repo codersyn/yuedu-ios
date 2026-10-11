@@ -231,6 +231,27 @@ extension ReaderTests {
         try check(keyParameters.outcome == .samplePassed && keyParameters.observations.count == 5,
                   "original Key conversion and overload selection preserve parameter snapshots and two distinct production chapters")
         fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        var factory=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0;
+        var plain=Object.defineProperty({},Symbol.toStringTag,{get:function(){reads++;throw new Error('tag getter');}});
+        var date=Object.defineProperty(new Date(0),Symbol.toStringTag,{get:function(){reads++;throw new Error('tag getter');}});
+        var shaped={get getAlgorithm(){reads++;throw new Error('key getter');}};
+        var map=new Map([['marker','kept']]),bytes=new Uint8Array([7,8]),values=[plain,date,shaped,map,bytes,Object.create(Map.prototype),Map.prototype],names=[];
+        for(var i=0;i<values.length;i++){try{factory.getKeySpec(values[i],I);}catch(e){names.push(e.name);}}
+        if(JSON.stringify(names)!==JSON.stringify(['JavaException','InternalError','JavaException','InternalError','InternalError','JavaException','InternalError']))throw new Error('原生 Key 类型转换不符');
+        if(reads!==0||map.get('marker')!=='kept'||map.size!==1||bytes[0]!==7||bytes[1]!==8)throw new Error('Key 检查触发 getter 或改变数据');
+        if(!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('参数快照被改写');
+        c.init(2,key,copy);
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let nativeKeySource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let nativeKeyReport = await SourceValidator.check(nativeKeySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(nativeKeyReport.outcome == .samplePassed && nativeKeyReport.observations.count == 5,
+                  "native Key checks preserve custom getter counts, collection data, parameter snapshots and two distinct production chapters")
+        fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
         var data=Packages.android.util.Base64.decode(result,2),out=A.copyOf(data,c.getOutputSize(data.length)+6);A.fill(out,77);
@@ -368,6 +389,7 @@ extension ReaderTests {
             do { return try ScriptRuntime.evaluate($0) }
             catch ScriptRuntime.ScriptError.unsupported(let detail) { throw ReaderError.unsupported(detail) }
         }
+        try KeyObjectChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringCaseChecks")
         try StringCaseChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringSpaceChecks")
