@@ -295,7 +295,8 @@
     "androidExpected": {
       "accepted": true,
       "value": "io.legado.app.utils.JsURL"
-    }
+    },
+    "readerExpected": {"accepted": false}
   },
   {
     "id": "url-rhino-bom-input",
@@ -388,7 +389,9 @@
         true,
         "java.lang.String"
       ]
-    }
+    },
+    "readerExpected": {"accepted": false},
+    "readerGap": false
   },
   {
     "id": "url-rhino-ipv6-long-zero",
@@ -448,7 +451,9 @@
         "2",
         "java.lang.String"
       ]
-    }
+    },
+    "readerExpected": {"accepted": false},
+    "readerGap": false
   },
   {
     "id": "url-rhino-ipv6-catch",

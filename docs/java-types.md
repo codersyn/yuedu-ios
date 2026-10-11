@@ -53,9 +53,11 @@ core-40 的 JavaImporter 直接调用使用库加载前捕获的 Reflect.constru
 
 ### 原阅读访问与对象包装
 
-`scripts/check-java-access-reference.py` 使用固定提交的完整 RhinoClassShutter、RhinoWrapFactory、ProtectedNativeJavaClass、ClassNameMatcher、JavaObjectWrapFactory 和 CollectionExtensions；六个文件由 JavaAccessReference.lock.json 同时校验 SHA-256／Git blob，开发缓存不进入应用。20 项 JavaAccessReferenceCases.json 输出由真正 Rhino／JDK 加原包装层生成并冻结，六项 JavaImporter 内置覆盖检查在该包装层下仍与默认参考一致。
+`scripts/check-java-access-reference.py` 使用固定提交的完整 RhinoClassShutter、RhinoWrapFactory、ProtectedNativeJavaClass、ClassNameMatcher、JavaObjectWrapFactory 和 CollectionExtensions；六个文件由 JavaAccessReference.lock.json 同时校验 SHA-256／Git blob，开发缓存不进入应用。62 项 JavaAccessReferenceCases.json 输出由真正 Rhino／JDK 加原包装层生成并冻结，六项 JavaImporter 内置覆盖检查在该包装层下仍与默认参考一致。
 
-原包装层把被禁止的 Java 返回对象变成 null：当前已测 String／Integer／Charset／三种数组的 getClass 与 Integer.TYPE 均返回 null。被屏蔽的 Class／File 路径表现为 JavaPackage，构造抛可捕获 TypeError；ProtectedNativeJavaClass.unwrap 返回类文本，还影响 getParameterSpec 的 Class 参数转换。这些结果与普通 JVM 默认包装不同；生产尚未校准的输入继续保留缺口，不以默认 JVM 成功掩盖差异。
+原包装层把被禁止的 Java 返回对象变成 null：已测 String／Integer／Charset／三种数组的 getClass 与 Integer.TYPE 均返回 null。core-41 已接入这些对象以及已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass；参数、接收者、方法身份、继承接收者和改写错误按真实输出校准。私有弱引用标记和初始化前捕获的操作不向书源开放任意对象注册；重包装 byte[] 保持身份。已接通类以外的域对象和完整 Java 属性／反射仍须另验。
+
+当前固定参考为 62 项，原 20 项代码和输出不改；生产和独立实际 JSC 复用其中 56 项已实现输入，六项包／Class 参数差异保持未实现。被屏蔽的 Class／File 路径表现为 JavaPackage，构造抛可捕获 TypeError；ProtectedNativeJavaClass.unwrap 返回类文本，还影响 getParameterSpec 的 Class 参数转换。普通 JVM 原 expected 不改，已确认的原阅读差异另存 readerExpected；不能用默认 JVM 成功掩盖差异。
 
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 

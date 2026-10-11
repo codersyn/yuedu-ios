@@ -59,12 +59,17 @@ extension ReaderTests {
         let binary = try ScriptRuntime.evaluate("var bytes=Packages.java.util.Base64.getDecoder().decode(data);java.queryTTF(bytes).unicodeToGlyphId.get(Packages.java.lang.Integer(65)).intValue()", bindings: ["data": fonts["cmap-0-loca-0"]!.base64EncodedString()])
         try check(binary as? Int == 1, "Actual Java decoded byte[] reaches the font parser and boxed Map result")
         for script in [
-            #"try{java.queryTTF(data).unicodeToGlyphId.put(65,3);}catch(e){}'cannot hide Map gap';"#,
-            #"try{java.queryTTF(data).getGlyfByUnicode(65).getClass();}catch(e){}'cannot hide reflection gap';"#,
-            #"try{java.queryTTF(data).glyphToUnicode.get('0,0|10,-20|-300,400').getClass();}catch(e){}'cannot hide Integer reflection gap';"#
+            #"try{java.queryTTF(data).unicodeToGlyphId.put(65,3);}catch(e){}'cannot hide Map gap';"#
         ] {
             do { _ = try ScriptRuntime.evaluate(script, bindings: ["data": fonts["cmap-0-loca-0"]!.base64EncodedString()]); throw NSError(domain: "Font object boundary hidden", code: 1) }
             catch let error { try check(ReaderFailure.classify(error) == .engine, "Caught font Map/reflection gaps remain engine evidence") }
+        }
+        for (script, expected) in [
+            (#"try{java.queryTTF(data).getGlyfByUnicode(65).getClass();}catch(e){}'cannot hide reflection gap';"#, "cannot hide reflection gap"),
+            (#"try{java.queryTTF(data).glyphToUnicode.get('0,0|10,-20|-300,400').getClass();}catch(e){}'cannot hide Integer reflection gap';"#, "cannot hide Integer reflection gap")
+        ] {
+            let value = try ScriptRuntime.evaluate(script, bindings: ["data": fonts["cmap-0-loca-0"]!.base64EncodedString()])
+            try check(value as? String == expected, "Original reader protected Class return from real font String and Integer objects")
         }
         print("PASS production boxed font inputs/results, actual decoded byte arrays and preserved caught object boundaries")
         let broken = await SourceValidator.check(source,keyword:"字体测试书",fetch:fetch,hostBytes:{_,_ in Data("<html>blocked</html>".utf8)})

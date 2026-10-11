@@ -40,17 +40,23 @@ extension ReaderTests {
         try check(supportedReport.outcome == .samplePassed, "Original complex split input no longer reports an engine gap")
 
         for code in [
-            #"try{Packages.java.lang.String(result).split(':')[0].getClass();}catch(e){}result;"#,
-            #"try{Packages.java.lang.String(result).split(':').getClass();}catch(e){}result;"#,
             #"try{Packages.java.lang.String(':'.repeat(1048576)).split(':',-1);}catch(e){}result;"#,
             #"try{var s=Packages.java.lang.String('x');for(var i=0;i<4097;i++)s.split(':');}catch(e){}result;"#,
             #"try{var a=Packages.java.lang.String('x').split(':');for(var i=0;i<17;i++)a[0]='x'.repeat(1048576);}catch(e){}result;"#,
-            #"try{var s=Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<33;i++)s.split(':');}catch(e){}result;"#,
-            #"({toJSON:function(){try{Packages.java.lang.String('x').split(':').getClass();}catch(e){}return result}});"#
+            #"try{var s=Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<33;i++)s.split(':');}catch(e){}result;"#
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
             let failure = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "分隔书", fetch: fetch)
             try check(failure.outcome == .compatibility && failure.stage == "正文第 1 章", "Caught regex/reflection gaps and split allocation/object/text/work limits retain actual engine evidence")
+        }
+        for code in [
+            #"try{Packages.java.lang.String(result).split(':')[0].getClass();}catch(e){}result;"#,
+            #"try{Packages.java.lang.String(result).split(':').getClass();}catch(e){}result;"#,
+            #"({toJSON:function(){try{Packages.java.lang.String('x').split(':').getClass();}catch(e){}return result}});"#
+        ] {
+            var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
+            let report = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "分隔书", fetch: fetch)
+            try check(report.outcome == .samplePassed, "Original reader String and array protected Class return, including JSON conversion")
         }
         for code in [
             #"Packages.java.lang.String(result).split('[')"#,

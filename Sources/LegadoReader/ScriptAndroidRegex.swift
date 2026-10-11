@@ -130,7 +130,7 @@ enum ScriptAndroidRegex {
           toString:function(){regexArity(arguments.length,0,0);return JavaString(pattern);},
           matcher:function(input){regexArity(arguments.length,1,1);return regexMatcher(object,input);},
           split:function(input,limit){regexArity(arguments.length,1,2);var original=input;input=regexSequence(input);return stringFastSplit(input,pattern,arguments.length===2?rhinoInt(limit):0,function(a,b){return a===0&&b===input.length&&strings.has(original)?original:stringResult(input.substring(a,b));},object);}};
-        object=regexObject(methods,'Pattern');regexPatterns.set(object,{id:id,text:pattern,flags:flags});return object;
+        javaObject(methods,'Pattern');object=regexObject(methods,'Pattern');javaObjectAdd(object);regexPatterns.set(object,{id:id,text:pattern,flags:flags});return object;
       }
       function regexObject(methods,type){return new Proxy(methods,{get:function(target,key){
         if(key===Symbol.toPrimitive)return function(){return NativeString(target.toString());};
@@ -199,7 +199,7 @@ enum ScriptAndroidRegex {
           reset:function(value){regexArity(arguments.length,0,1);return reset(value,arguments.length===1);},
           replaceAll:function(value){regexArity(arguments.length,1,1);return replacement(value,false);},replaceFirst:function(value){regexArity(arguments.length,1,1);return replacement(value,true);},
           toString:function(){regexArity(arguments.length,0,0);return stringResult('java.util.regex.Matcher[pattern='+p.text+' region='+action(8)+','+action(9)+' lastmatch='+(matched?text.substring(action(4,0),action(5,0)):'')+']');}};
-        object=regexObject(methods,'Matcher');regexMatchers.set(object,function(){AndroidRegex([4,id]);});return object;
+        javaObject(methods,'Matcher');object=regexObject(methods,'Matcher');javaObjectAdd(object);regexMatchers.set(object,function(){AndroidRegex([4,id]);});return object;
       }
       function regexExpand(template,group,count){
         var parts=[],length=0;

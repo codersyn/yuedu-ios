@@ -43,14 +43,17 @@ extension ReaderTests {
             #"try{java.htmlFormat('甲'.repeat(700000));}catch(e){}result;"#,
             #"try{java.htmlFormat('<br>'.repeat(16385));}catch(e){}result;"#,
             #"try{for(var i=0;i<513;i++)source.htmlFormat('正文');}catch(e){}result;"#,
-            #"try{java.htmlFormat(String.fromCharCode(0xd800));}catch(e){}result;"#,
-            #"try{java.htmlFormat(result).getClass();}catch(e){}result;"#
+            #"try{java.htmlFormat(String.fromCharCode(0xd800));}catch(e){}result;"#
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
             let bad = try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0]
             let failed = await SourceValidator.check(bad, keyword: "格式测试书", fetch: fetch)
             try check(failed.outcome == .compatibility && failed.stage == "正文第 1 章", "Caught HTML limits and object/UTF-16 gaps retain engine evidence in the body stage")
         }
+        var protectedClass = fields
+        protectedClass["ruleContent"] = ["content": #"$.body@js:try{java.htmlFormat(result).getClass();}catch(e){}result;"#]
+        let classReport = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: protectedClass)).sources[0], keyword: "格式测试书", fetch: fetch)
+        try check(classReport.outcome == .samplePassed, "Original reader HTML String Class is protected rather than an engine gap")
         // The host's ordinary non-null parameter exception remains catchable, unlike engine limits.
         var caught = fields; caught["ruleContent"] = ["content": #"$.body@js:try{java.htmlFormat(null)}catch(e){java.htmlFormat(result)}"#]
         let recovered = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: caught)).sources[0], keyword: "格式测试书", fetch: fetch)

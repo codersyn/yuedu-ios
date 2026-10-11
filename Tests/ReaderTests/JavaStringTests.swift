@@ -53,7 +53,6 @@ extension ReaderTests {
             #"try{var S=Packages.java.lang.String,s=new S('x'.repeat(1048576));for(var i=0;i<65;i++)s.indexOf('y');}catch(e){}result;"#,
             #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.codePointCount(0,s.length());}catch(e){}result;"#,
             #"try{new Packages.java.lang.String('ab').replace('b','x'.repeat(4194304));}catch(e){}result;"#,
-            #"try{new Packages.java.lang.String(result).getClass();}catch(e){}result;"#,
             #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<63;i++)s.indexOf('y');s.equalsIgnoreCase(s);}catch(e){}result;"#,
             #"try{Packages.java.lang.String.format('未接通');}catch(e){}result;"#,
             #"try{new Packages.java.lang.String('x').repeat(4194305);}catch(e){}result;"#,
@@ -65,13 +64,20 @@ extension ReaderTests {
             #"try{var s=new Packages.java.lang.String('');for(var i=0;i<4097;i++)s.toCharArray();}catch(e){}result;"#,
             #"try{var s=new Packages.java.lang.String('x'.repeat(1048576));for(var i=0;i<17;i++)s.toCharArray();}catch(e){}result;"#,
             #"try{new Packages.java.lang.String('x').getChars(0,1,Array(1048577).fill(0),0);}catch(e){}result;"#,
-            #"try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}result;"#,
             #"try{while(true){}}catch(e){}result;"#,
             #"({toJSON:function(){while(true){}}});"#
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
             let failure = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
             try check(failure.outcome == .compatibility && failure.stage == "正文第 1 章", "Caught String limits and remaining regex/reflection gaps retain engine evidence in the actual body stage")
+        }
+        for code in [
+            #"try{new Packages.java.lang.String(result).getClass();}catch(e){}result;"#,
+            #"try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}result;"#
+        ] {
+            var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
+            let report = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0], keyword: "字符串书", fetch: fetch)
+            try check(report.outcome == .samplePassed, "Original reader protected Class return no longer reports a reflection gap")
         }
         for expression in ["substring(-1)", "contains(null)", "startsWith('x',null)", "replace(-1,98)", "trim(1)", "codePointAt(-1)", "codePointBefore(0)", "codePointCount(3,1)", "offsetByCodePoints(0,-1)", "compareTo([])", "regionMatches(1,0,'x',0,1)", "compareToIgnoreCase(null)", "equalsIgnoreCase()", "repeat(-1)", "repeat(null)", "repeat(1,2)", "strip(1)", "isBlank(1)", "getBytes('UTF-8',1)", "getBytes(null)", "getChars(-1,1,null,0)", "getBytes(0,1,null,0)", "toCharArray(1)", "toCharArray().missingMethod()"] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:new Packages.java.lang.String(result)." + expression]

@@ -110,6 +110,7 @@ struct ReaderTests {
         try await runStage("cumulativeExecutionBudgets") { try cumulativeExecutionBudgets() }
         try await runStage("nativeEvaluationBudgets") { try nativeEvaluationBudgets() }
         try await runStage("javaImporterCalls") { try await javaImporterCalls() }
+        try await runStage("javaAccess") { try javaAccess() }
         try await runStage("scriptResults") { try await scriptResults() }
 
         var dynamic = fields

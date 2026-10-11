@@ -32,8 +32,8 @@ enum URLChecks {
     }
     static func bridge(_ evaluate: (String) throws -> Any?, check: (Bool, String) throws -> Void) throws {
         for row in try rows("URLRhinoCases.json") {
-            let expected = (row["androidExpected"] ?? row["expected"]) as! [String: Any]
-            if row["gap"] as? Bool == true {
+            let expected = (row["readerExpected"] ?? row["androidExpected"] ?? row["expected"]) as! [String: Any]
+            if (row["readerGap"] ?? row["gap"]) as? Bool == true {
                 var rejected = false
                 do { _ = try evaluate(row["code"] as! String) }
                 catch {
@@ -43,7 +43,7 @@ enum URLChecks {
                     rejected = ReaderFailure.classify(error) == .engine
                     #endif
                 }
-                try check(rejected, "Original URL object gap must retain engine evidence")
+                try check(rejected, "Original URL object gap must retain engine evidence: " + (row["id"] as! String))
                 continue
             }
             if expected["accepted"] as! Bool {
@@ -51,7 +51,14 @@ enum URLChecks {
                 try check(NSDictionary(dictionary: ["value": value]).isEqual(to: ["value": expected["value"]!]), "Original Rhino URL result: " + (row["id"] as! String))
             } else {
                 var rejected = false
-                do { _ = try evaluate(row["code"] as! String) } catch { rejected = true }
+                do { _ = try evaluate(row["code"] as! String) } catch {
+                    #if URL_HOST_CHECK
+                    if row["readerExpected"] != nil, case ReaderError.unsupported = error { rejected = false }
+                    else { rejected = true }
+                    #else
+                    rejected = row["readerExpected"] == nil || ReaderFailure.classify(error) != .engine
+                    #endif
+                }
                 try check(rejected, "Original URL argument rejection: " + (row["id"] as! String))
             }
         }

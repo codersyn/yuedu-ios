@@ -9,6 +9,7 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument('--java-home', required=True, type=Path)
 parser.add_argument('--download', action='store_true')
+parser.add_argument('--reader-wrapper', action='store_true', help='Use the fixed reader ClassShutter/WrapFactory on JDK URL objects')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 output = root / '.tmp/url-reference'
@@ -47,6 +48,10 @@ classes.mkdir(exist_ok=True)
 compiler = ':'.join(str(deps / item['file']) for item in rate['artifacts'] if item['file'] != 'kotlinx-coroutines-core-jvm-1.10.2.jar')
 runtime = ':'.join(str(deps / name) for name in ['kotlin-stdlib-2.3.0.jar', 'annotations-13.0.jar', rate['stringFields']['artifact']['file']])
 runtime += ':' + str(root / '.tmp/java-types-reference' / rhino['file'])
+if args.reader_wrapper:
+    subprocess.run(['python3', str(root / 'scripts/check-java-access-reference.py'),
+                    '--java-home', str(args.java_home), *(['--download'] if args.download else [])], check=True, timeout=180)
+    runtime += ':' + str(root / '.tmp/java-access-reference/classes')
 java = args.java_home / 'bin/java'
 subprocess.run([str(java), '-Xmx512m', '-cp', compiler, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
                 '-classpath', runtime, '-d', str(classes), str(output / 'JsURL.kt'), str(keep), str(host), str(root / 'Tests/ReaderTests/URLReference.kt')], check=True, timeout=60)
@@ -54,15 +59,18 @@ subprocess.run([str(args.java_home / 'bin/javac'), '-cp', str(classes) + ':' + r
 unfrozen = False
 for name, reference in [('URLCases.json', 'URLReferenceKt'), ('URLRhinoCases.json', 'URLRhinoReference')]:
     fixture = root / 'Tests/ReaderTests' / name
-    actual = output / name
-    subprocess.run([str(java), '-cp', str(classes) + ':' + runtime, reference, str(fixture), str(actual)], check=True, timeout=30)
+    wrapped = args.reader_wrapper and reference == 'URLRhinoReference'
+    actual = output / ('URLRhinoReaderActual.json' if wrapped else name)
+    subprocess.run([str(java), '-cp', str(classes) + ':' + runtime, reference, str(fixture), str(actual),
+                    *(['reader-wrapper'] if wrapped else [])], check=True, timeout=30)
     cases = json.loads(fixture.read_text())
     if any('expected' not in row for row in cases):
         print('Original URL outputs generated; freeze before native implementation: ' + name)
         unfrozen = True
         continue
-    if json.loads(actual.read_text()) != [row['expected'] for row in cases]:
+    if json.loads(actual.read_text()) != [row.get('readerExpected', row['expected']) if wrapped else row['expected'] for row in cases]:
         raise SystemExit('Original URL output differs: ' + name)
-    print('PASS pinned original URL formatter: ' + str(len(cases)) + ' cases in ' + name)
+    print('PASS pinned original URL formatter' + (' with actual reader wrapper (JDK only)' if wrapped else '')
+          + ': ' + str(len(cases)) + ' cases in ' + name)
 if unfrozen:
     raise SystemExit('Original URL outputs must be frozen before acceptance')

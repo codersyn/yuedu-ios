@@ -39,14 +39,17 @@ extension ReaderTests {
         for code in [
             #"try{java.s2t('龙'.repeat(700000));}catch(e){}result;"#,
             #"try{for(var i=0;i<513;i++)java.t2s('龍');}catch(e){}result;"#,
-            #"try{java.t2s(String.fromCharCode(0xd800));}catch(e){}result;"#,
-            #"try{source.s2t(result).getClass();}catch(e){}result;"#
+            #"try{java.t2s(String.fromCharCode(0xd800));}catch(e){}result;"#
         ] {
             var changed = fields; changed["ruleContent"] = ["content": "$.body@js:" + code]
             let bad = try SourcePack.decode(JSONSerialization.data(withJSONObject: changed)).sources[0]
             let failed = await SourceValidator.check(bad, keyword: "龙门規則", fetch: fetch)
             try check(failed.outcome == .compatibility && failed.stage == "正文第 1 章", "Caught Chinese limits and object/UTF-16 gaps retain engine evidence in body checking")
         }
+        var protectedClass = fields
+        protectedClass["ruleContent"] = ["content": #"$.body@js:try{source.s2t(result).getClass();}catch(e){}result;"#]
+        let classReport = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: protectedClass)).sources[0], keyword: "龙门規則", fetch: fetch)
+        try check(classReport.outcome == .samplePassed, "Original reader Chinese String Class is protected rather than an engine gap")
         var caught = fields; caught["ruleContent"] = ["content": #"$.body@js:try{java.t2s(null)}catch(e){java.t2s(result)}"#]
         let recovered = await SourceValidator.check(try SourcePack.decode(JSONSerialization.data(withJSONObject: caught)).sources[0], keyword: "龙门規則", fetch: fetch)
         try check(recovered.outcome == .samplePassed, "Ordinary Chinese argument failures remain recoverable with valid output")

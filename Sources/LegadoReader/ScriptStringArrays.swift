@@ -53,7 +53,7 @@ enum ScriptStringArrays {
         var methods={equals:function(other){if(arguments.length!==1)throw new Error('char[].equals 需要一个对象');return other===object;},
           toString:function(){if(arguments.length)throw new Error('char[].toString 无参数');return JavaString('[C@'+identity.toString(16));},
           hashCode:function(){if(arguments.length)throw new Error('char[].hashCode 无参数');return identity;},
-          getClass:function(){unsupported('char[].getClass／反射');},
+          getClass:javaGetClass('char[]'),
           wait:function(){unsupported('char[].wait／Java 线程');},notify:function(){unsupported('char[].notify／Java 线程');},notifyAll:function(){unsupported('char[].notifyAll／Java 线程');},
           toJSON:function(){stringCost(data.length);return Array.from(data,function(n){return String.fromCharCode(n);});}};
         object=new Proxy(target,{
@@ -72,7 +72,7 @@ enum ScriptStringArrays {
           deleteProperty:function(){return true;},
           defineProperty:function(){throw new Error('char[] 不能定义成员');},
           setPrototypeOf:function(){throw new Error('char[] 不能修改原型');}
-        });characterArrays.set(object,data);return object;
+        });characterArrays.set(object,data);javaObjectAdd(object);return object;
       }
       var emptyStringArray,stringArrays=new WeakSet();
       function stringArray(data){
@@ -81,7 +81,7 @@ enum ScriptStringArrays {
         var methods={equals:function(other){if(arguments.length!==1)throw new Error('String[].equals 需要一个对象');return other===object;},
           toString:function(){if(arguments.length)throw new Error('String[].toString 无参数');return JavaString('[Ljava.lang.String;@'+identity.toString(16));},
           hashCode:function(){if(arguments.length)throw new Error('String[].hashCode 无参数');return identity;},
-          getClass:function(){unsupported('String[].getClass／反射');},
+          getClass:javaGetClass('String[]'),
           wait:function(){unsupported('String[].wait／Java 线程');},notify:function(){unsupported('String[].notify／Java 线程');},notifyAll:function(){unsupported('String[].notifyAll／Java 线程');},
           toJSON:values};
         object=new Proxy(target,{
@@ -103,7 +103,7 @@ enum ScriptStringArrays {
           deleteProperty:function(){return true;},
           defineProperty:function(){throw new Error('String[] 不能定义成员');},
           setPrototypeOf:function(){throw new Error('String[] 不能修改原型');}
-        });stringArrays.add(object);return object;
+        });stringArrays.add(object);javaObjectAdd(object);return object;
       }
       function stringFastSplit(value,regex,limit,range,compiled){
         regex=regexText(regex);limit=rhinoInt(limit);stringCost(value.length+regex.length);

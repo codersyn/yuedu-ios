@@ -17,6 +17,10 @@
 
 ## 当前连续实施范围
 
+2026-10-10 22:17 core-41 已按原包装层补 String／Integer／Charset／数组、已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass／Integer.TYPE；62 项原参考和其中 56 项生产输出、普通错误／继承接收者／方法身份通过，六项包及 Class 参数差异保留。默认 884 项输入／expected 不改，仅一个已校准输入增加 readerExpected；原 35 条边界输入不改，其中已支持 char[] 的 getClass 改为验证真实成功，其余资源拒绝不改。URL 原 185／38 输入与桌面／Android输出不改；实际包装的 38 项及两个 String 字段失败分类通过。最终本机 -O／WMO 完整 108 PASS／0 FAIL、237.7 秒，独立 Java／URL 检查通过；现代 core-41、两组 macOS 13 XPath及完整平台未验，共享库未接入，不发包。
+
+2026-10-10 20:34 下一包装校准范围：先以固定原 ClassShutter／WrapFactory 的真实输出补 getClass 参数、方法身份、借用接收者及受保护 Integer.TYPE。实现限定已接通的真实 Java 对象，使用私有弱引用标记和初始化前捕获的调用／原型操作；合法对象只返回原版 null，错误参数、接收者、构造和方法改写保留可捕获 InternalError。未知类、资源预算、Provider 和 Class 参数差异不伪装成功。验证先比较修复前后同输入，再完整生产阅读、故障分类和现代平台；原 JVM expected 保持不变，原阅读包装输出单独保存。
+
 2026-10-10 20:22 当前检查点：正式共享参考已扩为 116 项／173 次调用，原 100 项不改；可信函数调用临时执行器为 113 项一致／3 项真实 Java 包不同，7 项引擎边界和 123 个 Swift 包装上下文释放通过。core-40 修复真实生产 JavaImporter 受内置方法修改影响，六项默认 Rhino 与原阅读包装层输出一致，六组生产身份／目录／不同两章通过；仅可信 Swift 的规则开始入口重置原生工作计数，32 对象上限与保留消息不变。新固定原 ClassShutter／WrapFactory 参考已通过 20 项 JDK 对象输出，确认默认 JVM 与原阅读对象包装存在差异；生产 getClass／Class 参数校准、持久宿主／AST／描述符／缓存及完整 Android 仍未完成。最终本机生产 -O／WMO 完整退出 0，107 PASS／0 FAIL、186.8 秒；临时 Swift 5.7 依赖与两组 macOS 13 XPath 的平台边界保留，现代 core-40／实际 WebKit／iPhone 未验，不发包。
 
 2026-10-10 19:02 后续共享库接入检查点：继续扩大原 Rhino 的内置方法修改与调用绑定差分，先冻结库覆盖 Function.bind／apply／call、Array.slice 及声明临时名称的真实输出，再检验同 Realm 执行器。内部调用须使用库初始化前捕获的可信操作，不能在书源覆盖方法后重新从原型读取；保留源码自身修改和原输出，不添加假 Java 对象。验证仍分别包括原输出、CPU／输入边界和逃逸回调寿命，未正式接入的实现保持实验状态。

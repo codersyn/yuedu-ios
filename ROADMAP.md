@@ -12,7 +12,8 @@
 
 ## 进行中
 
-- 2026-10-10 20:27：共享库正式原版为 116 项／173 次调用，原 100 项不改；可信函数调用临时执行器为 113 项精确一致／3 项真实 Java 包不同，7 项独立引擎边界通过、123 个 Swift 包装上下文释放。core-40 的生产 JavaImporter 修复、每规则原生计数接口与六组完整流程已独立通过，最终本机 -O／WMO 完整 107 PASS／0 FAIL、186.8 秒；持久宿主／冷启动总预算、完整 AST／描述符、缓存和生产共享接入仍未完成。新增原 ClassShutter／WrapFactory 20 项参考已通过，getClass／Class 参数校准继续实施。core-39 的 [精确构建](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac91caa546ce6236cecfe28) 已全部成功、108 PASS／0 FAIL，core-40 现代平台／设备未验；旧 core-38 canceled、始终未开始。详见 [共享脚本库](docs/shared-js-scope.md)。
+- 2026-10-11 13:43：core-41 生产原包装校准已完成本机完整 108 PASS／0 FAIL、237.7 秒；62 项原参考／56 项已接入 Java 对象与 38 项包装 URL 已复核，六项包／Class 参数、JsURL 等域对象、持久宿主和共享库仍未完成。core-40 精确 dfaefdb 已私有快进同步；浏览器一次构建请求实际 POST 202 返回 6aca3a42546ce6236ced3c1f、main／native-ios-checks／SSH 关闭／正确样本参数，页面仍停留加载，未重复提交；实际 GET 200 确认为 finished、精确 dfaefdb／M2、22:08:23 开始、22:17:55 结束；全部 11 步 success，详细阅读／样本／设备日志待读取。正式共享参考 116 项／173 次调用，临时执行器 113 项一致／3 项 Java 包差异、7 项引擎边界通过、123 个 Swift 包装上下文释放；完整 AST／描述符、缓存、持久宿主／冷启动总预算和生产共享接入仍未完成。core-41 现代平台未验，全部兼容仍进行中。
+
 
 - 2026-10-07 22:18：字体 String／Integer 返回类型、包装 Map 读取和 toNumChapter，以及后续未配对字符输入已通过当前完整现代生产／目录／两章及 iPhone CI；公开 Map 修改／遍历、其余类方法与 Android／真机未完成，字体整体保持进行中。HTML 格式化、繁简和 URL 的已测范围继续保留各自平台缺口。
 
@@ -32,9 +33,11 @@
 - 首次运行前用户确认账单显示 `0 min used / 2,000 min included`；首次作业约 18 秒。用户继续指示推进应用，第二次标准 runner 作业约 60 秒，已构建设备包，云端产物仅在私有仓库保留 1 天，本地副本位于 `build/ios/`；未修改付费设置。
 - 当前 SwiftPM 无法加载 `PackageDescription`，XCTest 也不可用。已用 `swiftc` 直接编译导入模块和独立检查程序，未修改系统工具链。
 - 真机签名与安装环境尚未确定；不擅自修改系统、证书或外部构建配置。
-- 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新内部构建为 [Codemagic core-39／e28510d](https://codemagic.io/app/6ac379190c739db2611bd261/build/6ac91caa546ce6236cecfe28) 的 `Yuedu-unsigned.ipa`，未下载／发送；先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。固定样本、实际 macOS WebKit、原 Android 正则已测范围及已测阅友链路通过该轮云端检查，不能代替 core-40、全部兼容、签名安装和真机验收。
+- 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新内部构建为 [Codemagic core-40／dfaefdb](https://codemagic.io/app/6ac379190c739db2611bd261/build/6aca3a42546ce6236ced3c1f) 的 `Yuedu-unsigned.ipa`，未下载／发送；先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。固定样本、实际 macOS WebKit、原 Android 正则已测范围及已测阅友链路在 core-39 完整日志已核验，core-40 全部步骤 success 的详细日志继续核对；不能代替 core-41、全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-10 22:17：core-41 按原阅读包装行为接通已测 Java 对象的 getClass／Integer.TYPE，并固定参数／接收者／方法身份与普通错误；新增 42 项真实输出，合计 62 项。字符串、数组、字体返回值、HTML 与繁简宿主的原合法输入通过完整阅读检测；URL 字符串字段的原异常与兼容缺口分别验证。原 884／35／218 输入及 JVM／Android expected 保留，已实现行为的旧误报断言定向校准；包及 Class 参数六项差异不隐藏。
 
 - 2026-10-10 20:22：追加 16 项真实原共享调用输出并修正临时可信调用／名称冲突，原 100 项不改；生产 JavaImporter 改为预先捕获的构造操作，六项原输出与六组完整两章通过。原生规则开始接口仅重置工作计数，保留 32 对象容量与消息；完整共享作用域仍未接入。
 
@@ -74,9 +77,11 @@
 
 - 2026-10-05 16:51：以现有 JSC SPI 超时回调记录真正 CPU 截止，库、主脚本和响应／JSON 转换不能 catch 后伪装成功；结束时清理回调，普通同名脚本错误仍为待确认且可恢复，新 VM 独立。原 0.5 秒限额未放宽，模板／频率死循环断言仅改为专用类型；生产实际正文阶段及扩大回归通过。
 
-- 2026-10-05 08:55：补齐五种 String 空白／重复方法，81 项真实 AOSP／Rhino 输出保留 3 项桌面差异，全部 1114112 个码点按原 Character 判定为 26 个空白字符；重复分配前检查输出、累计文本／对象／工作预算。原空白／引用身份、参数异常与预算、生产动态头／书籍身份／两章及失败恢复本机通过；现代工具链／ART／设备仍未验收。
-
 ## 最近验证
+
+- 2026-10-11 13:45：实际 Chrome DevTools MCP 的 core-40／dfaefdb／6aca3a42 状态 GET 200，11 步 success、M2／SSH 关闭；2026-10-10 22:08:23 开始、22:17:55 结束。阅读／实际 WebKit、真实样本、iPhone 编译及内部打包步骤均 success，详细日志继续核对；未下载／发送 IPA，不能代替 core-41 或完整兼容。
+
+- 2026-10-10 22:17：当前 core-41 源码 -O／WMO 完整退出 0，108 PASS／0 FAIL、237.7 秒；56 项实际生产 Java 访问检查、全部独立 Java／编码／数组／正则／预算和独立 URL 通过。原包装参考 62 项、原 URL 185 项和加真实包装的 38 项通过，默认 884 项复验通过。首次全量在 sourceURLs 发现旧纯 JVM 的 String 反射误报，真实包装对照确认原异常，保存失败日志并按独立 readerExpected 校准后完整重跑；原代码／期望不改。两组 macOS 13 XPath、现代依赖／WebKit／iPhone 仍未验，不能代替完整兼容。
 
 - 2026-10-10 20:27：原共享正式入口 116 项／173 次、默认 Rhino／JDK 类型 884 项、实际原包装层 20 项均退出 0；既有 100／878 输入与期望不改。临时共享同输入为 113 项一致／3 项 Java 包不同，7 项引擎边界及 123／123 Swift 包装上下文释放通过；真实生产 JavaImporter 同输入修复前 5／6 失败、修复后 6／6 一致，六组注入网络的完整两章通过，原生计数／对象／消息边界通过。最终本机生产 -O／WMO 完整退出 0，107 PASS／0 FAIL、186.8 秒；临时 Swift 5.7 依赖副本的两组 macOS 13 XPath 未验，core-40 现代原依赖／实际 WebKit／iPhone 未验。
 
@@ -113,7 +118,3 @@
 - 2026-10-07 22:18：真实 Chrome DevTools MCP 读取 dc75cd3 精确构建页、完整阅读／工具链／书源／iPhone 日志及带时间的只读后端状态：11 步全部 success，2026-10-07 22:03 北京时间结束、12 分 16 秒。macOS 26.5.1／Xcode 26.6／Swift 6.3.3／iPhone SDK 26.5；阅读含两组有界 XPath 共 102 组，加实际 WebKit 合计 103 PASS、无 FAIL。原 878／35／218、原生分配拒绝／隐藏宿主／正向容量上限均执行，阅友搜索 5 本／目录 779 章／两章 3299 与 2295 非空白字符且不同、身份一致，运行指纹 core-34；设备编译和非空无签名 IPA 成功。实际书源仅样本通过，全源 2595 条仍非运行验收；IPA 未下载／发送，完整正则／ART／签名安装／真机仍未验证。
 
 - 2026-10-07 21:23：core-34 原生 JSC UTF-16 复制由当前最终源码在本机 -O／WMO 编译并退出 0，100 组生产检查通过，含原 878／35／218、全部 BMP、原容量拒绝／正向上限、原生分配前拒绝、私有接口隔离和动态头／身份两章。7 个受影响独立 JSC 宿主入口通过；JavaTypesChecks 和两份原 JSON 与 84a22ff 逐字一致。当前 Mac 仅使用临时 Swift 5.7 依赖副本，两组 macOS 13 XPath、现代原依赖／WebKit／iPhone／ART／真机仍未验证。真实 MCP 页面核对 84a22ff 云端失败仍为 host-budget-31，并确认 macOS 26.5.1／Swift 6.3.3／Xcode 26.6；不放宽 CPU 或替换断言，不发 IPA。
-
-- 2026-10-07 19:47：真实 Chrome MCP 读取精确 e01092b 的构建页和完整步骤 GET 200 响应，明确 `FAIL JavaTypesChecks host-budget-31`，不是先前字体用例。原生产代码以 -O 在当前 Mac 的临时等价依赖副本编译、正常 Security 服务权限下退出 0，100 组通过，含原 878 类型／35 预算／218 数组、容量上限快照、JSON／枚举、全部 BMP／UTF-16／catch 分类和生产请求／身份两章。两个原 JSON 及整个 JavaTypesChecks 与 HEAD 逐字一致。当前 Mac 的两组 macOS 13 XPath、现代原依赖、实际 WebKit／iPhone／ART／真机仍未验收；私有 API 核对 main 与本地改动基线均为 5366b89，未用本机结果替代云端结论。
-
-- 2026-10-07 18:59：只读 AppleEvents 核对当前 Chrome 精确版本，刷新 inspect 任务页后原生 AX 确认目标复选框可用；MCP list_pages 仍报缺少 DevToolsActivePort，开启请求被自动审批拒绝，未执行安全设置变更。隔离 `.tmp/codemagic-fix-20261007/worktree` 的生产 Swift 字节、878 条参考 JSON 和 35 条预算脚本顺序与 main 完全一致；原生产运行时／0.5 秒 watchdog 在正常 Security 服务权限下全部断言通过，5 类无效参数／范围拒绝和 shell 语法检查通过。当前 Mac 使用临时等价 SwiftSoup 依赖，现代云端、完整 WebKit／iPhone／ART／真机及 133 根因仍未验收；没有提交、推送、改 CI、创建 webhook 或启动新构建。

@@ -54,6 +54,7 @@ import JavaScriptCore
         print("PASS native/JSC fixed Android regex 261/state 12/objects 19 and caught budgets")
         print("PASS native/JSC original Android String fastSplit and typed String[]")
         print("PASS native/JSC original String typed char arrays, copy and encoding overloads")
+        try JavaAccessChecks.run { try evaluate($0) }
         try JavaTypesChecks.run { try evaluate($0) }
         try StringCaseChecks.run { try evaluate($0) }
         try StringSpaceChecks.run { try evaluate($0) }

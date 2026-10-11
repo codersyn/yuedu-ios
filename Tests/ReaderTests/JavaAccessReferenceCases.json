@@ -2,37 +2,44 @@
   {
     "id": "string-getClass",
     "code": "new Packages.java.lang.String('text').getClass()===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "integer-getClass",
     "code": "new Packages.java.lang.Integer(1).getClass()===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "integer-class-field",
     "code": "Packages.java.lang.Integer.TYPE===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "string-array-getClass",
     "code": "new Packages.java.lang.String('ab').split('b').getClass()===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "char-array-getClass",
     "code": "new Packages.java.lang.String('ab').toCharArray().getClass()===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "byte-array-getClass",
     "code": "new Packages.java.lang.String('ab').getBytes().getClass()===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "charset-getClass",
     "code": "Packages.java.nio.charset.StandardCharsets.UTF_8.getClass()===null",
-    "expected": true
+    "expected": true,
+    "productionImplemented": true
   },
   {
     "id": "unknown-package-identity",
@@ -41,7 +48,8 @@
       true,
       "object",
       "[JavaPackage java.ajax]"
-    ]
+    ],
+    "productionImplemented": false
   },
   {
     "id": "class-field-name",
@@ -49,7 +57,8 @@
     "expected": [
       "object",
       "[JavaPackage java.lang.Class]"
-    ]
+    ],
+    "productionImplemented": false
   },
   {
     "id": "file-field-name",
@@ -57,27 +66,32 @@
     "expected": [
       "object",
       "[JavaPackage java.io.File]"
-    ]
+    ],
+    "productionImplemented": false
   },
   {
     "id": "class-constructor-caught",
     "code": "try{new Packages.java.lang.Class()}catch(e){e.name}",
-    "expected": "TypeError"
+    "expected": "TypeError",
+    "productionImplemented": false
   },
   {
     "id": "file-constructor-caught",
     "code": "try{new Packages.java.io.File('unused')}catch(e){e.name}",
-    "expected": "TypeError"
+    "expected": "TypeError",
+    "productionImplemented": false
   },
   {
     "id": "class-getClass-after-return",
     "code": "try{new Packages.java.lang.String('text').getClass().getName()}catch(e){e.name}",
-    "expected": "TypeError"
+    "expected": "TypeError",
+    "productionImplemented": true
   },
   {
     "id": "class-parameter-coercion",
     "code": "(function(){var P=Packages,C=P.javax.crypto.Cipher,K=P.javax.crypto.spec.SecretKeySpec,I=P.javax.crypto.spec.IvParameterSpec,S=P.java.lang.String,c=C.getInstance('AES/CBC/PKCS5Padding');c.init(1,new K(new S('0123456789abcdef').getBytes(),'AES'),new I(new S('0123456789abcdef').getBytes()));try{return c.getParameters().getParameterSpec(I).getIV().length}catch(e){return e.name;}})()",
-    "expected": "JavaException"
+    "expected": "JavaException",
+    "productionImplemented": false
   },
   {
     "id": "importer-trusted-bind",
@@ -88,7 +102,8 @@
       102,
       "function",
       "function"
-    ]
+    ],
+    "productionImplemented": true
   },
   {
     "id": "importer-trusted-apply",
@@ -99,7 +114,8 @@
       102,
       "function",
       "function"
-    ]
+    ],
+    "productionImplemented": true
   },
   {
     "id": "importer-trusted-call",
@@ -110,7 +126,8 @@
       102,
       "function",
       "function"
-    ]
+    ],
+    "productionImplemented": true
   },
   {
     "id": "importer-trusted-slice",
@@ -121,7 +138,8 @@
       102,
       "function",
       "function"
-    ]
+    ],
+    "productionImplemented": true
   },
   {
     "id": "importer-trusted-concat",
@@ -132,7 +150,8 @@
       102,
       "function",
       "function"
-    ]
+    ],
+    "productionImplemented": true
   },
   {
     "id": "importer-trusted-construct",
@@ -143,6 +162,259 @@
       102,
       "function",
       "function"
-    ]
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-read-method",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return typeof s.getClass;}catch(e){return e.name;}})()",
+    "expected": "function",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-normal",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return s.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-extra-number",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return s.getClass(1);}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-extra-null",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return s.getClass(null);}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-extra-undefined",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return s.getClass(undefined);}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-detached",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f();}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-null",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call(null);}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-plain",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call({});}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-string-primitive",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call('plain');}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-other-string",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call(new S('other'));}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-integer",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call(new Packages.java.lang.Integer(3));}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-object-inheriting",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call(Object.create(s));}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-array",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return f.call(s.getBytes());}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-construct-method",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return new f();}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-method-identity",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return s.getClass===s.getClass;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-method-other-identity",
+    "code": "(function(){try{var S=Packages.java.lang.String,s=new S('text'),f=s.getClass;return s.getClass===new S('other').getClass;}catch(e){return e.name;}})()",
+    "expected": true,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-secret-key",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=new P.javax.crypto.spec.SecretKeySpec(new S('0123456789abcdef').getBytes(),'AES');return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-iv",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=new P.javax.crypto.spec.IvParameterSpec(new S('0123456789abcdef').getBytes());return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-gcm",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=new P.javax.crypto.spec.GCMParameterSpec(128,new S('0123456789abcdef').getBytes());return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-cipher",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.javax.crypto.Cipher.getInstance('AES/CBC/PKCS5Padding');return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-digest",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.java.security.MessageDigest.getInstance('SHA-256');return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-mac",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.javax.crypto.Mac.getInstance('HmacSHA256');return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-parameters",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.java.security.AlgorithmParameters.getInstance('AES');return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-mgf",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.java.security.spec.MGF1ParameterSpec.SHA1;return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-p-source",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.javax.crypto.spec.PSource.PSpecified.DEFAULT;return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-oaep",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.javax.crypto.spec.OAEPParameterSpec.DEFAULT;return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-base64-encoder",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.java.util.Base64.getEncoder();return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-base64-decoder",
+    "code": "(function(){try{var P=Packages,S=P.java.lang.String,o=P.java.util.Base64.getDecoder();return o.getClass();}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-cross-class-identity",
+    "code": "(function(){try{var S=Packages.java.lang.String,I=Packages.java.lang.Integer;return new S('x').getClass===new I(1).getClass;}catch(e){return e.name;}})()",
+    "expected": false,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-java-class",
+    "code": "(function(){try{var S=Packages.java.lang.String;return new S('x').getClass.call(S);}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-call-inherited-plain",
+    "code": "(function(){try{var s=new Packages.java.lang.String('x'),o=Object.create(Object.create(s));return s.getClass.call(o);}catch(e){return e.name;}})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "integer-TYPE-mutation",
+    "code": "(function(){try{Packages.java.lang.Integer.TYPE=1;return Packages.java.lang.Integer.TYPE;}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-shadow-method",
+    "code": "(function(){try{var s=new Packages.java.lang.String('x');s.getClass=function(){return 7;};return s.getClass();}catch(e){return e.name;}})()",
+    "expected": "InternalError",
+    "productionImplemented": true
+  },
+  {
+    "id": "reader-integer-instance-overload-2",
+    "code": "(function(){var I=Packages.java.lang.Integer;try{return \"\"+I(1).getClass().getName();}catch(e){return \"invalid\";}})()",
+    "expected": "invalid",
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-des-spec",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=new P.javax.crypto.spec.DESKeySpec(new S('01234567').getBytes());return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-desede-spec",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=new P.javax.crypto.spec.DESedeKeySpec(new S('012345678901234567890123').getBytes());return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-secret-key-factory",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=P.javax.crypto.SecretKeyFactory.getInstance('DES');return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-key-factory",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=P.java.security.KeyFactory.getInstance('RSA');return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-pkcs8-spec",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=new P.java.security.spec.PKCS8EncodedKeySpec(new S('x').getBytes());return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-x509-spec",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=new P.java.security.spec.X509EncodedKeySpec(new S('x').getBytes());return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-pattern",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=P.java.util.regex.Pattern.compile('a');return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
+  },
+  {
+    "id": "getClass-matcher",
+    "code": "(function(){var P=Packages,S=P.java.lang.String,o=P.java.util.regex.Pattern.compile('a').matcher('a');return o.getClass();})()",
+    "expected": null,
+    "productionImplemented": true
   }
 ]

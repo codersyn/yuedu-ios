@@ -26811,7 +26811,8 @@
   {
     "id": "integer-instance-overload-2",
     "code": "(function(){var I=Packages.java.lang.Integer;try{return \"\"+I(1).getClass().getName();}catch(e){return \"invalid\";}})()",
-    "gap": true,
+    "gap": false,
+    "readerExpected": "invalid",
     "expected": "java.lang.Integer"
   },
   {

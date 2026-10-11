@@ -25,7 +25,7 @@ enum JavaTypesChecks {
             }
             let value = try evaluateCase(item["code"] as! String, id: item["id"] as! String)
             let actual = try JSONSerialization.data(withJSONObject: value ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
-            let expected = try JSONSerialization.data(withJSONObject: item["androidExpected"] ?? item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
+            let expected = try JSONSerialization.data(withJSONObject: item["readerExpected"] ?? item["androidExpected"] ?? item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
             guard actual == expected else {
                 throw NSError(domain: "JavaTypesChecks: " + (item["id"] as! String) + "\nactual: " + String(decoding: actual, as: UTF8.self) + "\nexpected: " + String(decoding: expected, as: UTF8.self), code: 1)
             }
@@ -67,6 +67,11 @@ enum JavaTypesChecks {
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});"
         ].enumerated() {
+            if code == "try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}'cannot hide array reflection gap';" {
+                let value = try evaluateCase(code, id: "host-budget-\(index + 1)")
+                guard value as? String == "cannot hide array reflection gap" else { throw NSError(domain: "Original reader getClass null return", code: 1) }
+                continue
+            }
             do { _ = try evaluateCase(code, id: "host-budget-\(index + 1)", expectsUnsupported: true); throw NSError(domain:"JavaTypesChecks: host budget accepted at case \(index + 1)",code:1) }
             catch ReaderError.unsupported { }
         }

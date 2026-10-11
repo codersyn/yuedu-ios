@@ -16,6 +16,8 @@ query 不存在时 searchParams 为 null；存在时按原 split 分项，缺等
 
 61 个原字段输入和最初 16 个 Rhino 输出在实现前固定；后续共 185 个字段／38 个 Rhino 输入，同时保留原桌面 expected 与独立 Android androidExpected，确认 42／4 个桌面差异。原生／实际 JSC 已按 Android 输出通过。BOM 原失败曾稳定复现 JSON 参数桥删除前缀，改为原始参数后同输入通过；组合字符分隔和路径清理也实际重现并修复。完整生产和设备的当前验证状态见 ROADMAP.md，不用桌面参考代替设备验收。
 
+core-41 另用真正原 ClassShutter／WrapFactory 执行相同 38 项 JDK URL 输入。三个 getClass().getName() 输入在原阅读包装下失败，原 JVM／Android 纯解析 expected 不改，另存 readerExpected；两个 String 返回字段的实际失败现在必须是普通异常，不能误报缺少反射。JsURL 域对象自身的 getClass 与数值 Map 修改继续保持缺口。可复验 `python3 scripts/check-url-reference.py --reader-wrapper --java-home /absolute/path/to/jdk17`；六个包装文件由 Java 访问参考逐字节校验，仍不是 ART 或全部 Android 解析差分。
+
 ```bash
 bash scripts/check-url-host.sh
 python3 scripts/check-url-reference.py --java-home /absolute/path/to/jdk17
