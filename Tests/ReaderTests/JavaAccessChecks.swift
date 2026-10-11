@@ -5,7 +5,7 @@ enum JavaAccessChecks {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("JavaAccessReferenceCases.json")
         let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [[String: Any]]
         let implemented = rows.filter { $0["productionImplemented"] as? Bool == true }
-        guard rows.count == 62, implemented.count == 56 else { throw NSError(domain: "Java access fixture coverage changed", code: 1) }
+        guard rows.count == 62, implemented.count == 57 else { throw NSError(domain: "Java access fixture coverage changed", code: 1) }
         for row in implemented {
             do {
                 let actual = try JSONSerialization.data(withJSONObject: evaluate(row["code"] as! String) ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
@@ -16,7 +16,7 @@ enum JavaAccessChecks {
                 throw error
             }
         }
-        print("PASS 56 original reader Java object access outputs; 6 package/Class-parameter differences remain unimplemented")
+        print("PASS 57 original reader Java object access outputs; 5 package differences remain unimplemented")
     }
 }
 

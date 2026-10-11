@@ -24,6 +24,13 @@ enum ScriptJavaTypes {
         javaAccessError();
       };}
       function javaObject(object,owner){if(javaObjectHas(object))return object;javaObjectAdd(object);javaDefine(object,'getClass',{get:function(){return javaGetClass(owner);},set:javaAccessError});return object;}
+      function readerClassArgument(value,method,arity,expectedArity){
+        if(arity!==expectedArity)javaAccessError();
+        if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();
+        var error=new JavaError(method+' 的 Class 参数按原阅读包装无法转换');
+        javaDefine(error,'name',{value:'JavaException',writable:true,configurable:true});throw error;
+      }
+      function javaImportError(name){var error=new JavaError('Java 类导入歧义：'+name);javaDefine(error,'name',{value:'InternalError',writable:true,configurable:true});throw error;}
       \#(ScriptStringCase.javascript)
       \#(ScriptStringWhitespace.javascript)
       \#(ScriptStringArrays.javascript)
@@ -265,7 +272,7 @@ enum ScriptJavaTypes {
       var SecretKeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('SecretKeyFactory Provider 重载');algorithm=NativeString(algorithm);if(!/^DES(?:ede)?$/i.test(algorithm))unsupported('SecretKeyFactory '+algorithm);
         function generate(spec){var value=keySpecs.get(spec);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory KeySpec 不匹配');return SecretKeySpec(__bytes(call('secretKey',[value.data,algorithm],true)),algorithm);}
         return javaObject({getAlgorithm:function(){return algorithm;},generateSecret:generate,getProvider:function(){unsupported('SecretKeyFactory.getProvider');},
-          getKeySpec:function(key,type){var value=keys.get(key);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory Key 不匹配');if(type!==(algorithm.toUpperCase()==='DES'?DESKeySpec:DESedeKeySpec))unsupported('SecretKeyFactory.getKeySpec 类型');return type(__bytes(value.data));},
+          getKeySpec:function(key,type){readerClassArgument(type,'SecretKeyFactory.getKeySpec',arguments.length,2);},
           translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory Key 不匹配');return generate((algorithm.toUpperCase()==='DES'?DESKeySpec:DESedeKeySpec)(__bytes(value.data)));}},'SecretKeyFactory');
       }};
       function digestObject(algorithm,keyed,id){
@@ -287,7 +294,7 @@ enum ScriptJavaTypes {
       var KeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('KeyFactory.getInstance Provider 重载');algorithm=NativeString(algorithm);var name=algorithm.toUpperCase();if(name!=='RSA'&&name!=='EC')unsupported('KeyFactory '+algorithm);
         function generate(spec,privateKey){var value=encodedSpecs.get(spec);if(!value||value.privateKey!==privateKey)throw new Error('KeyFactory KeySpec 不匹配');return keyObject(call('javaKey',[name,value.data,privateKey]),name,privateKey);}
         return javaObject({getAlgorithm:function(){return algorithm;},generatePrivate:function(spec){return generate(spec,true);},generatePublic:function(spec){return generate(spec,false);},getProvider:function(){unsupported('KeyFactory.getProvider');},
-          getKeySpec:function(key,type){var value=keys.get(key);if(!value||value.algorithm!==name)throw new Error('KeyFactory Key 不匹配');if(type!==(value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec))unsupported('KeyFactory.getKeySpec 类型');return type(__bytes(value.data));},
+          getKeySpec:function(key,type){readerClassArgument(type,'KeyFactory.getKeySpec',arguments.length,2);},
           translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm!==name||typeof value.privateKey!=='boolean')throw new Error('KeyFactory Key 不匹配');return generate((value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec)(__bytes(value.data)),value.privateKey);}},'KeyFactory');
       }};
       function signatureObject(algorithm,id){
@@ -344,10 +351,7 @@ enum ScriptJavaTypes {
           if(format!=null&&typeof format!=='string'&&!strings.has(format))throw new Error('AlgorithmParameters 格式类型无效');
           return __bytes(call('parameters.encoded',[id,format==null?null:NativeString(format)]));
         },getParameterSpec:function(type){
-          if(type!==IvParameterSpec&&type!==GCMParameterSpec&&type!==OAEPParameterSpec){if(type&&type.__javaClass)throw new Error('AlgorithmParameterSpec 类不匹配');unsupported('AlgorithmParameters.getParameterSpec 类型');}
-          var spec=call('parameters.spec',[id,type===OAEPParameterSpec?'OAEP':type===GCMParameterSpec?'GCM':'IV']);
-          if(type===OAEPParameterSpec)return OAEPParameterSpec(spec.digest,spec.mgf,parameterMGF.get(object)||mgfDefaults[spec.maskDigest]||MGF1ParameterSpec(spec.maskDigest),PSpecified(__bytes(spec.label)));
-          return type===GCMParameterSpec?GCMParameterSpec(spec.tag,__bytes(spec.iv)):IvParameterSpec(__bytes(spec.iv));
+          readerClassArgument(type,'AlgorithmParameters.getParameterSpec',arguments.length,1);
         },getProvider:function(){unsupported('AlgorithmParameters.getProvider');},getClass:function(){unsupported('AlgorithmParameters.getClass');},toString:function(){unsupported('AlgorithmParameters.toString');}};
         algorithmParameters.set(object,id);if(mgf)parameterMGF.set(object,mgf);return javaObject(object,'AlgorithmParameters');
       }
@@ -463,6 +467,7 @@ enum ScriptJavaTypes {
         if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;
         unsupported(name+'.'+key);
       },set:function(){unsupported(name+' 静态字段修改');}});});
+      javaObjectAdd(classes['java.util.regex.Pattern']);javaObjectAdd(classes['java.util.regex.Matcher']);
       function namespace(name){if(packages[name])return packages[name];var target=Object.create(null);
         Object.defineProperty(target,'__javaPackage',{value:name});
         var prefix=name?name+'.':'';
@@ -477,9 +482,9 @@ enum ScriptJavaTypes {
       }
       function JavaImporter(){if(!(this instanceof JavaImporter))return construct(JavaImporter,arguments);
         var target=this,imports=[];
-        function lookup(name,strict){if(name in target)return target[name];var value;for(var i=0;i<imports.length;i++){var candidate=classes[imports[i]+'.'+name];if(candidate){if(strict&&value&&value!==candidate)throw new Error('Java 类导入歧义：'+name);value=candidate;}}if(value&&!strict)target[name]=value;return value;}
+        function lookup(name,strict){if(name in target)return target[name];var value;for(var i=0;i<imports.length;i++){var candidate=classes[imports[i]+'.'+name];if(candidate){if(value&&value!==candidate)javaImportError(name);value=candidate;}}if(value&&!strict)target[name]=value;return value;}
         this.importPackage=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||typeof value.__javaPackage!=='string')throw new Error('JavaImporter.importPackage 需要包');if(imports.indexOf(value.__javaPackage)<0)imports.push(value.__javaPackage);}};
-        this.importClass=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||!value.__javaClass)throw new Error('JavaImporter.importClass 需要类');var name=value.__javaClass.split('.').pop(),current=lookup(name,true);if(current&&current!==value)throw new Error('Java 类导入歧义：'+name);target[name]=value;}};
+        this.importClass=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||!value.__javaClass)throw new Error('JavaImporter.importClass 需要类');var name=value.__javaClass.split('.').pop(),current=lookup(name,true);if(current&&current!==value)javaImportError(name);target[name]=value;}};
         for(var i=0;i<arguments.length;i++){var value=arguments[i];if(value&&value.__javaPackage)this.importPackage(value);else this.importClass(value);}
         return new Proxy(target,{has:function(object,key){return typeof key==='string'&&lookup(key)!==undefined;},get:function(object,key){return typeof key==='string'?lookup(key):undefined;}});
       }

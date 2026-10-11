@@ -163,8 +163,24 @@ extension ReaderTests {
         """]
         let parametersSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let parametersPassed = await SourceValidator.check(parametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
-        try check(parametersPassed.outcome == .samplePassed && parametersPassed.observations.count == 5,
-                  "Cipher parameter snapshots and ASN.1 parameter reuse decrypt two distinct production chapters")
+        try check(parametersPassed.outcome == .uncertain && parametersPassed.stage.contains("正文") && parametersPassed.detail.contains("JavaException"),
+                  "original reader rejects Class parameter conversion at the actual content stage without invalidating the source")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        c.init(2,key,I(java.strToBytes('0000000000000000')));
+        var errorName;try{original.getParameterSpec(I);}catch(e){errorName=e.name;}
+        if(errorName!=='JavaException')throw new Error('原 Class 参数错误未保留');
+        if(!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('参数快照被改写');
+        c.init(2,key,copy);
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let recoveredParametersSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let recoveredParameters = await SourceValidator.check(recoveredParametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(recoveredParameters.outcome == .samplePassed && recoveredParameters.observations.count == 5,
+                  "caught original Class error preserves encoded snapshots and decrypts two distinct chapters through the complete production flow")
         fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));

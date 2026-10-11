@@ -1,0 +1,1613 @@
+[
+  {
+    "id": "identity-and-uninitialized",
+    "codeUTF16LE_SHA256": "e2583eafc8973a825c20ecc99aecb751a836a3d7403240add5fcab3c96c84f26",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        null,
+        16,
+        "AES",
+        "AES",
+        "RAW"
+      ]
+    }
+  },
+  {
+    "id": "key-snapshot-and-java-init",
+    "codeUTF16LE_SHA256": "28a7a4c707b4aa48d25b315e92b3ad95bd67a997d8ab6be614a70521bbf9a7b1",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "outer-encrypt-leaves-live-state",
+    "codeUTF16LE_SHA256": "7c00e46cd17657e189898f3afb53f25deb2145a6b328e19c5b1046644255ff89",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        16
+      ]
+    }
+  },
+  {
+    "id": "outer-decrypt-leaves-live-state",
+    "codeUTF16LE_SHA256": "f780c9f6011819c526a56e2aad6465c59f038ddb72af404aa83b7c23de0db9d1",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "outer-resets-manual-message",
+    "codeUTF16LE_SHA256": "61872c5b859ddab69ea8ac9dcff5f419f078a36663e32a0988f66b6daa922a38",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ]
+      ]
+    }
+  },
+  {
+    "id": "outer-update-shares-raw-state",
+    "codeUTF16LE_SHA256": "d411126cfb3c36e721cb0f565e2f3aae46a5ddb8982c91194d22eadab3176532",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73
+        ],
+        [
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ]
+      ]
+    }
+  },
+  {
+    "id": "updatehex-and-empty",
+    "codeUTF16LE_SHA256": "03ba77564542e4e41fe5fd0f7111cd1736b06819da8a7de753abe611f7ca019f",
+    "output": {
+      "accepted": true,
+      "value": [
+        "a07999f0e2bfbe16f99593e984a449b7",
+        true,
+        [
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ]
+      ]
+    }
+  },
+  {
+    "id": "update-uninitialized",
+    "codeUTF16LE_SHA256": "7d16190f2fbc266799bdd0e674df8a2c6568aa001f55d9406af791b595736996",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "enum-values",
+    "codeUTF16LE_SHA256": "c74fe2f879cc0d72de53ca3cb0544df4bd2c576fe888626a1464b50f5fa1eb54",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          "encrypt",
+          0,
+          1,
+          "encrypt",
+          true
+        ],
+        [
+          "decrypt",
+          1,
+          2,
+          "decrypt",
+          true
+        ],
+        [
+          "wrap",
+          2,
+          3,
+          "wrap",
+          true
+        ],
+        [
+          "unwrap",
+          3,
+          4,
+          "unwrap",
+          true
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mode-overload-invalid",
+    "codeUTF16LE_SHA256": "a944ff868d6c6a4a6001d675e9a5ef8f87c066156681d142cb329ebd2b87b205",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "params-do-not-change-current",
+    "codeUTF16LE_SHA256": "ee9f4564d7a6dcd8e493e469722458991ace87fb5488027e03f245ffa180e7cd",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        [
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        [
+          -1,
+          -53,
+          -128,
+          -66,
+          -62,
+          67,
+          127,
+          -62,
+          -29,
+          11,
+          14,
+          -16,
+          -88,
+          -20,
+          91,
+          100
+        ],
+        [
+          126,
+          -110,
+          23,
+          62,
+          32,
+          118,
+          -100,
+          -43,
+          108,
+          59,
+          -86,
+          -110,
+          -98,
+          92,
+          104,
+          28
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "params-null-then-decrypt-error",
+    "codeUTF16LE_SHA256": "8dcaa8aba7463542eb85058fe351f857c224d22281d663e02c007c5a777a7348",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "iv-bytes-and-params",
+    "codeUTF16LE_SHA256": "ec5accb898718f3c0618098c63e8844e48335289eabcd77481c035add1294302",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        [
+          126,
+          -110,
+          23,
+          62,
+          32,
+          118,
+          -100,
+          -43,
+          108,
+          59,
+          -86,
+          -110,
+          -98,
+          92,
+          104,
+          28
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "random-null",
+    "codeUTF16LE_SHA256": "5907166cc5b0cb68eebdc21de106e73ae122893e8be90a1da53b1719d5830ea6",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "zero-AES",
+    "codeUTF16LE_SHA256": "b05717ca6cb3971be6eb77225b441496f5c4dd299aa2bdc17473f60ee8865371",
+    "output": {
+      "accepted": true,
+      "value": [
+        "AES/ECB/NoPadding",
+        [
+          54,
+          24,
+          45,
+          -44,
+          32,
+          121,
+          -33,
+          81,
+          107,
+          87,
+          -79,
+          -68,
+          41,
+          -124,
+          65,
+          -113
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "zero-update-AES",
+    "codeUTF16LE_SHA256": "32c7461a6b8350701f2ba82dc9138594c8e3797e316b30a3b17dfba7dd9a7b9b",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          -119,
+          88,
+          -67,
+          -74,
+          -125,
+          109,
+          101,
+          -123,
+          20,
+          92,
+          113,
+          100,
+          49,
+          65,
+          3,
+          53
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "zero-DES",
+    "codeUTF16LE_SHA256": "6e0e412498c2bbd966c8b74aa6c20efa7678966d10134d7d1a65e5079f783b3e",
+    "output": {
+      "accepted": true,
+      "value": [
+        "DES/ECB/NoPadding",
+        [
+          -25,
+          -126,
+          124,
+          -17,
+          -73,
+          100,
+          -84,
+          68
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "zero-update-DES",
+    "codeUTF16LE_SHA256": "714a562194f1d6043f45e14a3987471d1ae7dd327c7fbd8ae7bad7142e7e19f5",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          8,
+          55,
+          -74,
+          122,
+          14,
+          17,
+          -17,
+          0
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "zero-DESede",
+    "codeUTF16LE_SHA256": "5e4a08cc912009faa886d65acc91f2302dff56d807c25328486651b679d4a70a",
+    "output": {
+      "accepted": true,
+      "value": [
+        "DESede/ECB/NoPadding",
+        [
+          92,
+          9,
+          -93,
+          -45,
+          1,
+          13,
+          51,
+          -46
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "zero-update-DESede",
+    "codeUTF16LE_SHA256": "d4d0f03bd2e42c5f4f5185080deb2aae60336e52f58a70b07e8eedbb962e7c90",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          109,
+          -76,
+          -55,
+          -115,
+          -93,
+          -34,
+          43,
+          116
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "zero-Blowfish",
+    "codeUTF16LE_SHA256": "fe3fb5652b605ddc1474c302558bed5f38660cc59b88159da9bc316fb3ca97d7",
+    "output": {
+      "accepted": true,
+      "value": [
+        "Blowfish/ECB/NoPadding",
+        [
+          -64,
+          -83,
+          -75,
+          44,
+          -125,
+          115,
+          50,
+          101
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "zero-update-Blowfish",
+    "codeUTF16LE_SHA256": "f77517713d9373aca587668ff511ac98852cd7ecefe1406dfbb87a27c8abf667",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          -123,
+          -118,
+          40,
+          -119,
+          -74,
+          38,
+          117,
+          -17
+        ],
+        []
+      ]
+    }
+  },
+  {
+    "id": "charset-US_ASCII",
+    "codeUTF16LE_SHA256": "85933157dd6b723836e255f0baef99c66a14cfb92884ea5d653b06adfee618aa",
+    "output": {
+      "accepted": true,
+      "value": [
+        "52b478fa7d348574424b8fdaab38377f",
+        "???",
+        "UrR4+n00hXRCS4/aqzg3fw=="
+      ]
+    }
+  },
+  {
+    "id": "charset-ISO_8859_1",
+    "codeUTF16LE_SHA256": "8ad56456dd8d90da4b7c3ce1a484d9284a20756f776fbd7f1319b11dae10bc92",
+    "output": {
+      "accepted": true,
+      "value": [
+        "52b478fa7d348574424b8fdaab38377f",
+        "???",
+        "UrR4+n00hXRCS4/aqzg3fw=="
+      ]
+    }
+  },
+  {
+    "id": "charset-UTF_8",
+    "codeUTF16LE_SHA256": "1625cb58ee81234e6f802090ed5e19fd2e10bffe8c43215f0f09a417f5d179bd",
+    "output": {
+      "accepted": true,
+      "value": [
+        "14e6906402b417542431e1ca17ee5c69",
+        "\u4e2d\u6587\ud83d\ude00",
+        "FOaQZAK0F1QkMeHKF+5caQ=="
+      ]
+    }
+  },
+  {
+    "id": "charset-UTF_16",
+    "codeUTF16LE_SHA256": "fe0e22c90c1f90945fcf5c462d347342a38192b9376f1f9a42672f2267283060",
+    "output": {
+      "accepted": true,
+      "value": [
+        "bfae1edd72d4984a0a7b3b478ec742ee",
+        "\u4e2d\u6587\ud83d\ude00",
+        "v64e3XLUmEoKeztHjsdC7g=="
+      ]
+    }
+  },
+  {
+    "id": "charset-UTF_16BE",
+    "codeUTF16LE_SHA256": "fded8c300e1edd127427f3a3c65342ed9e2f291219af0e475881523556ffccba",
+    "output": {
+      "accepted": true,
+      "value": [
+        "b92b9046bb505f56bcc34801a9d50607",
+        "\u4e2d\u6587\ud83d\ude00",
+        "uSuQRrtQX1a8w0gBqdUGBw=="
+      ]
+    }
+  },
+  {
+    "id": "charset-UTF_16LE",
+    "codeUTF16LE_SHA256": "d0e60edd400b8a479c6b4a6a93edbd1572537522d712cdc8ee1972df2e04f8c4",
+    "output": {
+      "accepted": true,
+      "value": [
+        "0bd51a36db56044c56cd02f094bbdb6d",
+        "\u4e2d\u6587\ud83d\ude00",
+        "C9UaNttWBExWzQLwlLvbbQ=="
+      ]
+    }
+  },
+  {
+    "id": "bad-params-type",
+    "codeUTF16LE_SHA256": "a04b47a6860e8f1876c725ffdaf7cc4cd248a38b79282b79d96ae15edb64415f",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "bad-iv-size-failed-init",
+    "codeUTF16LE_SHA256": "886ff117d0e1bafa36e739bfcd8773d0f3ba540ce3bc2a91685e4514422dd7a1",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "gcm-params-shared-aad",
+    "codeUTF16LE_SHA256": "b03c94483664b2db854c16dcfa6ff96abdb7cde8c3e5b7ef76f90c72ac6cb151",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          -3,
+          62,
+          -58,
+          30,
+          -52,
+          78,
+          104,
+          45,
+          84,
+          32,
+          17,
+          82,
+          -115,
+          71,
+          -63,
+          -106,
+          104,
+          20,
+          54,
+          28
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gcm-reinit-after-final",
+    "codeUTF16LE_SHA256": "6e527cb260d9ebf268906ae4561436c1ca3a291d505a2ec110bf14ff22ff009e",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "gcm-reinit-before-final",
+    "codeUTF16LE_SHA256": "73b3ef711b588c069bb040734ea38a61c5b859fc1b83519cebe69bec8ab5b65a",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "gcm-changed-nonce",
+    "codeUTF16LE_SHA256": "bb4247f99f86518651fb6892c567a0ddf12ffa0b96d5414fe0c8255e275ac5fa",
+    "output": {
+      "accepted": true,
+      "value": false
+    }
+  },
+  {
+    "id": "init-key-identity",
+    "codeUTF16LE_SHA256": "46a2d25f1238876869fcace7fb7fe89fb0946fbae5657293df997436c88596af",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        [
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102
+        ],
+        [
+          -16,
+          -15,
+          -14,
+          -13,
+          -12,
+          -11,
+          -10,
+          -9,
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-preserves-old-cipher",
+    "codeUTF16LE_SHA256": "7f501c9a72251fb5508579637c814a0538e06b75bafa850f898e12d7e279d7e0",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        "AES",
+        "DES",
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        true,
+        [
+          -31,
+          -78,
+          70,
+          -27,
+          -89,
+          -57,
+          76,
+          -68,
+          -110,
+          -55,
+          -37,
+          69,
+          48,
+          11,
+          -109,
+          47,
+          -28,
+          -127,
+          -88,
+          -45,
+          -105,
+          20,
+          -48,
+          -34
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-clears-iv-params",
+    "codeUTF16LE_SHA256": "27256c4b8d1b3dc9cc50ddcb502349cd0d8f731af9e9b2e3615805e1972f92a6",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        [
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "init-null-key",
+    "codeUTF16LE_SHA256": "55ac68fc44cfc27d24557734bd626fa87b0adf6fd97c0f559abf5d1893a5edef",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "init-short-key-delayed-error",
+    "codeUTF16LE_SHA256": "b03fae389cc2b7cfda1abb518873e0de458ac94db6d8c4cb649a798b9b719ef9",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "init-wrong-key-algorithm",
+    "codeUTF16LE_SHA256": "19e4989d24cf627e5451fbde0200f93fe86e2604b2fb0cd4b146887ade96ee3a",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "init-blank-keeps-old-state",
+    "codeUTF16LE_SHA256": "4047d697ebede50efdc4033b2af245181679610650b23bea1dd65528757a8617",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-wrong-type-keeps-old-state",
+    "codeUTF16LE_SHA256": "57787e06fa8f349d94ae5f1251f39f9efe72ed8fb0f2476766217a8a8f19225b",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        [
+          -96,
+          121,
+          -103,
+          -16,
+          -30,
+          -65,
+          -66,
+          22,
+          -7,
+          -107,
+          -109,
+          -23,
+          -124,
+          -92,
+          73,
+          -73,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-zero-sticky-AES",
+    "codeUTF16LE_SHA256": "457c7347b72bd53dbe0e6c0d39f47f197c01d0ef77b2343fb06d79fac5557339",
+    "output": {
+      "accepted": true,
+      "value": [
+        "AES",
+        [
+          -119,
+          88,
+          -67,
+          -74,
+          -125,
+          109,
+          101,
+          -123,
+          20,
+          92,
+          113,
+          100,
+          49,
+          65,
+          3,
+          53,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-zero-sticky-AES/ECB/PKCS5Padding",
+    "codeUTF16LE_SHA256": "608516184cfdbc83063ea3f91fc86cac1f85ab3395d8340c42eba7cf33c76aaa",
+    "output": {
+      "accepted": true,
+      "value": [
+        "AES/ECB/PKCS5Padding",
+        [
+          -119,
+          88,
+          -67,
+          -74,
+          -125,
+          109,
+          101,
+          -123,
+          20,
+          92,
+          113,
+          100,
+          49,
+          65,
+          3,
+          53,
+          55,
+          114,
+          34,
+          -32,
+          97,
+          -87,
+          36,
+          -59,
+          -111,
+          -51,
+          -100,
+          39,
+          -22,
+          22,
+          62,
+          -44
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-zero-sticky-AES/ECB/NoPadding",
+    "codeUTF16LE_SHA256": "d803ad89b229c78b0947e40f2971a49d1c38f9a23efeb3aaeacb7c2d5618238d",
+    "output": {
+      "accepted": true,
+      "value": [
+        "AES/ECB/NoPadding",
+        [
+          -119,
+          88,
+          -67,
+          -74,
+          -125,
+          109,
+          101,
+          -123,
+          20,
+          92,
+          113,
+          100,
+          49,
+          65,
+          3,
+          53
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-zero-newly-enabled",
+    "codeUTF16LE_SHA256": "592f0ade7eb6e8e8187731e997fd196a96d1def389de91e77b556da25548a6d1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "AES/ECB/NoPadding",
+        [
+          -119,
+          88,
+          -67,
+          -74,
+          -125,
+          109,
+          101,
+          -123,
+          20,
+          92,
+          113,
+          100,
+          49,
+          65,
+          3,
+          53
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "init-null-outer-failure-invalidates-manual-state",
+    "codeUTF16LE_SHA256": "2f40f4a5fc6415eefb25aaddefb20181458eed3a1bf38ad4c28287ed2fad5533",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "wrap-shared",
+    "codeUTF16LE_SHA256": "4066cbe159d71195c4ee214634b303c6279c909e8c546a2e007e56506f78b7e0",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        "AES",
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "wrap-update-rejected",
+    "codeUTF16LE_SHA256": "22f4fb55093134fd32b35ad9896923cf0e23aff0ad55c67b2927de38ad0acf88",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "wrap-outer-encrypt-resets",
+    "codeUTF16LE_SHA256": "b1929faac700bc352f462bc1201c6d68f882f1bad11627fb5d29a0f20492b1c4",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          84,
+          76,
+          3,
+          -28,
+          127,
+          54,
+          70,
+          76,
+          98,
+          -88,
+          23,
+          -15,
+          124,
+          40,
+          -101,
+          69
+        ],
+        true,
+        [
+          84,
+          76,
+          3,
+          -28,
+          127,
+          54,
+          70,
+          76,
+          98,
+          -88,
+          23,
+          -15,
+          124,
+          40,
+          -101,
+          69
+        ]
+      ]
+    }
+  },
+  {
+    "id": "unwrap-outer-decrypt-resets",
+    "codeUTF16LE_SHA256": "9c00668171b0dfba3d8b84e6a0ed2664fc6a9cf6633099723b53f9cfe897da60",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          1,
+          2,
+          3
+        ],
+        true,
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "wrap-invalid-type-retry",
+    "codeUTF16LE_SHA256": "7fbd76406a4794d72e7c52ba376d81a307a5fad8f9debffc4f0c58ecf6464dba",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  }
+]

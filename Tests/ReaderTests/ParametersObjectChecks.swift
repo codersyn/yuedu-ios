@@ -4,12 +4,36 @@ enum ParametersObjectChecks {
     static func run(_ evaluate: (String) throws -> Any?) throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("ParametersObjectCases.json")
         let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [[String: Any]]
-        for item in cases {
+        let profileURL = url.deletingLastPathComponent().appendingPathComponent("ParametersReaderWrapped.json")
+        let profile = try JSONSerialization.jsonObject(with: Data(contentsOf: profileURL)) as! [[String: Any]]
+        guard cases.count == 99, profile.count == cases.count,
+              zip(cases, profile).allSatisfy({ $0.0["id"] as? String == $0.1["id"] as? String }) else {
+            throw NSError(domain: "Original reader parameter fixture identities differ", code: 1)
+        }
+        for (item, row) in zip(cases, profile) {
+            let output = row["output"] as! [String: Any]
+            if output["accepted"] as? Bool == false {
+                var rejected = false
+                do { _ = try evaluate(item["code"] as! String) }
+                catch {
+                    let engine: Bool
+                    #if CRYPTO_HOST_CHECK
+                    if case ReaderError.unsupported = error { engine = true } else { engine = false }
+                    #else
+                    engine = ReaderFailure.classify(error) == .engine
+                    #endif
+                    rejected = !engine && String(reflecting: error).contains((output["name"] as! String) + ":")
+                }
+                guard rejected else {
+                    throw NSError(domain: "Original reader parameter failure silently accepted or misclassified: " + (item["id"] as! String), code: 1)
+                }
+                continue
+            }
             let actual: Any?
             do { actual = try evaluate(item["code"] as! String) }
             catch { throw NSError(domain: "ParametersObjectChecks: " + (item["id"] as! String) + ": " + String(describing: error), code: 1) }
             let value = try JSONSerialization.data(withJSONObject: actual ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
-            let expected = try JSONSerialization.data(withJSONObject: item["expected"]!, options: [.fragmentsAllowed, .sortedKeys])
+            let expected = try JSONSerialization.data(withJSONObject: output["value"] ?? NSNull(), options: [.fragmentsAllowed, .sortedKeys])
             guard value == expected else {
                 throw NSError(domain: "ParametersObjectChecks: " + (item["id"] as! String) + "\nactual: " + String(decoding: value, as: UTF8.self) + "\nexpected: " + String(decoding: expected, as: UTF8.self), code: 1)
             }

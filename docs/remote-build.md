@@ -34,9 +34,9 @@ CLI 登录配置目录为 `.tmp/github-setup/auth/`，受 `.gitignore` 保护。
 
 ## Codemagic 个人免费构建
 
-2026-10-05 用户明确选择 Codemagic，授权为现有私有仓库接入替代构建。根目录 [codemagic.yaml](../codemagic.yaml) 固定 `mac_mini_m2`、Xcode `26.6` 和单次 15 分钟上限；没有 triggering events，手动选择 `main`／`native-ios-checks`。复用现有导入、保存、完整阅读（包含真实 WebKit）、iPhone SDK 类型检查和无签名 IPA 脚本；可选 `probe_source`／`probe_keyword` 通过环境变量传入，不插入 shell 脚本文本。两个环境值加固定 `input:` 前缀，避免平台在输入留空后拒绝空环境字符串；脚本只剥离一次前缀，原书源名称为空时跳过实测。工具链日志记录精确 Git 提交，产物与分步日志只在账号内用于验证。兼容完成前不下载或推送中间 IPA。
+2026-10-05 用户明确选择 Codemagic，授权为现有私有仓库接入替代构建。根目录 [codemagic.yaml](../codemagic.yaml) 固定 `mac_mini_m2`、Xcode `26.6` 和单次 25 分钟上限；没有 triggering events，手动选择 `main`／`native-ios-checks`。复用现有导入、保存、完整阅读（包含真实 WebKit）、iPhone SDK 类型检查和无签名 IPA 脚本；可选 `probe_source`／`probe_keyword` 通过环境变量传入，不插入 shell 脚本文本。两个环境值加固定 `input:` 前缀，避免平台在输入留空后拒绝空环境字符串；脚本只剥离一次前缀，原书源名称为空时跳过实测。工具链日志记录精确 Git 提交，产物与分步日志只在账号内用于验证。兼容完成前不下载或推送中间 IPA。 2026-10-11 的 core-42 已通过完整阅读／WebKit、真实源抽样和 iPhone 类型检查，但设备编译阶段触发原 15 分钟上限；core-43 将该参数改为 25 分钟，继续相同手动 M2 流程。参数单位和范围按 [官方工作流配置](https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/) 核对；回退只需恢复该参数。
 
-官方 [个人计划](https://docs.codemagic.io/billing/pricing/) 提供每月 500 分钟 macOS M2，每月 1 日恢复；Team 不含这些免费分钟。选择个人账号，保持未启用 billing；不启用其他机器类型、付费并发、签名或发布。15 分钟仅限制一次运行时间，不能代表账号仍有免费余额。官方 [Xcode 26.6 镜像](https://docs.codemagic.io/specs-macos/xcode-26-6/) 列出 macOS 26.5.1 和 Xcode 26.6；运行时记录实际版本，构建通过也不能代替 iOS 27 真机验收。
+官方 [个人计划](https://docs.codemagic.io/billing/pricing/) 提供每月 500 分钟 macOS M2，每月 1 日恢复；Team 不含这些免费分钟。选择个人账号，保持未启用 billing；不启用其他机器类型、付费并发、签名或发布。25 分钟仅限制一次运行时间，不能代表账号仍有免费余额。官方 [Xcode 26.6 镜像](https://docs.codemagic.io/specs-macos/xcode-26-6/) 列出 macOS 26.5.1 和 Xcode 26.6；运行时记录实际版本，构建通过也不能代替 iOS 27 真机验收。
 
 首次接入由用户在 [Codemagic](https://codemagic.io/) 使用 GitHub 登录个人账号，按官方 [添加应用／GitHub App](https://docs.codemagic.io/getting-started/adding-apps/) 安装连接，仅选择 `codersyn/yuedu-ios`，不扩大至其他仓库。Add application 选该仓库及 iOS native／YAML，再扫描 `main` 下的配置。先运行带指定阅友样本的手动构建，记录构建 URL、提交、步骤结果和日志；没有这些证据时保持未验证。配置和本地语法检查不等于已在云端运行。
 

@@ -51,6 +51,20 @@ extension ReaderTests {
         var broken = fields; broken["ruleContent"] = ["content":"@js:java.queryTTF('x')"]
         let compatibility = await SourceValidator.check(try source(broken), keyword: "书", fetch: fetch())
         try check(compatibility.outcome == .uncertain && compatibility.stage == "正文第 1 章", "Original malformed font input retains its actual failure stage after parser implementation")
+        for name in ["Error", "TypeError", "SyntaxError", "ReferenceError", "RangeError", "InternalError", "EvalError", "URIError", "JavaException", "fixture-private-error-name"] {
+            var errorFields = fields
+            errorFields["ruleContent"] = ["content":"@js:var e=new Error('fixture-sensitive-token');e.name='" + name + "';throw e;"]
+            let failed = await SourceValidator.check(try source(errorFields), keyword:"书", fetch:fetch())
+            try check(failed.outcome == .uncertain && failed.stage == "正文第 1 章", "observed JS error name cannot establish a dead source or a known engine gap")
+            try check(failed.detail.contains("（" + name + "）") == (name != "fixture-private-error-name"), "only fixed JS exception names appear in the diagnostic")
+            let saved = String(decoding:try JSONEncoder().encode(failed),as:UTF8.self)
+            try check(!saved.contains("fixture-sensitive-token") && !saved.contains("fixture-private-error-name"), "stored reports omit arbitrary exception messages and names")
+        }
+        var thrownTextFields = fields
+        thrownTextFields["ruleContent"] = ["content":"@js:throw 'fixture-sensitive-token';"]
+        let thrownText = await SourceValidator.check(try source(thrownTextFields),keyword:"书",fetch:fetch())
+        try check(thrownText.outcome == .uncertain && !thrownText.detail.contains("fixture-sensitive-token") && !thrownText.detail.contains("（"),
+                  "untyped thrown strings remain uncertain without exposing the exception text")
         var missing = fields; missing["ruleToc"] = ["chapterName":"$.name", "chapterUrl":"$.url"]
         let configuration = await SourceValidator.check(try source(missing), keyword: "书", fetch: fetch())
         try check(configuration.outcome == .configuration, "missing necessary rule is not a website diagnosis")

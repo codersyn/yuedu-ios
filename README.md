@@ -84,7 +84,7 @@ String matches／replaceAll／replaceFirst 和 split 使用固定 Android ICU �
 
 原脚本库作用域开发对照使用 `python3 scripts/check-shared-scope-reference.py --download --java-home /absolute/path/to/jdk-17`，校验固定原 ScriptBindings／getRuntimeScope，并运行 116 个自产用例、173 次规则调用的原 Rhino 密封／原型／状态／声明／eval、语法错误和函数调用输出。参考不运行真实书源或 Android 缓存服务，说明见 [共享脚本库](docs/shared-js-scope.md)。
 
-原阅读的 ClassShutter／WrapFactory 开发对照使用 `python3 scripts/check-java-access-reference.py --download --java-home /absolute/path/to/jdk-17`，逐字节校验固定的六个原文件，复核 62 项真实 JDK 对象输出。生产桥对照其中 56 项已实现输入，包解析和 Class 参数的六项差异保留。Android／Okio 仅绑定类名元数据，不能代替 ART 或完整阅读宿主；普通 JVM 输出与原阅读包装行为分别保留，说明见 [Java／Android 类桥](docs/java-types.md)。
+原阅读的 ClassShutter／WrapFactory 开发对照使用 `python3 scripts/check-java-access-reference.py --download --java-home /absolute/path/to/jdk-17`，逐字节校验固定的六个原文件，复核 62 项真实 JDK 对象输出。生产桥对照其中 57 项已实现输入，五项包解析差异保留。`python3 scripts/check-java-types-reference.py --reader-wrapper --java-home /absolute/path/to/jdk-17` 复核 929 项类型输入的独立原包装输出；参数／签名／对称对象分别追加 `--parameters-objects`／`--signature-objects`／`--symmetric-objects`。原默认 JVM 输出保持独立，Class 参数的原异常可以由规则捕获；Android／Okio 元数据不能代替 ART 或完整阅读宿主。说明见 [Java／Android 类桥](docs/java-types.md)。
 
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
@@ -110,7 +110,7 @@ python3 scripts/check-library.py
 
 [import-checks.yml](.github/workflows/import-checks.yml) 配置了手动触发的 macOS 检查，运行原生回归和 iPhone SDK 类型检查，超时为 15 分钟。同时运行回环网络与保存测试，编译无签名 IPA，私有产物保留 1 天；实际远程执行状态以 `ROADMAP.md` 为准。
 
-[codemagic.yaml](codemagic.yaml) 提供 Codemagic 个人 macOS M2 的同等手动检查入口，固定 Xcode 26.6、15 分钟超时，支持可选书源样本；内部保存无签名 IPA 和各步骤日志。GitHub App 单仓库接入、个人免费额度和运行方式见 [远程构建](docs/remote-build.md) 。
+[codemagic.yaml](codemagic.yaml) 提供 Codemagic 个人 macOS M2 的同等手动检查入口，固定 Xcode 26.6、25 分钟超时，支持可选书源样本；内部保存无签名 IPA 和各步骤日志。GitHub App 单仓库接入、个人免费额度和运行方式见 [远程构建](docs/remote-build.md) 。
 
 - 项目约定：[AGENTS.md](AGENTS.md)
 - 当前进度：[ROADMAP.md](ROADMAP.md)

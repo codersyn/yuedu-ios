@@ -158,7 +158,11 @@ public enum SourceValidator {
             }
         }
         if let wrapped = error as? ReaderError, case .rule(let field, let underlying) = wrapped { return field + "：" + safeDetail(underlying) }
-        if let script = error as? ScriptRuntime.ScriptError, case .failed = script { return "JS 执行失败；脚本错误或未覆盖的 Rhino 行为仍需对照确认。" }
+        if let script = error as? ScriptRuntime.ScriptError, case .failed(let message) = script {
+            let names = ["Error", "TypeError", "SyntaxError", "ReferenceError", "RangeError", "InternalError", "EvalError", "URIError", "JavaException"]
+            let name = names.first { message.hasPrefix($0 + ":") }
+            return "JS 执行失败" + (name.map { "（" + $0 + "）" } ?? "") + "；脚本错误或未覆盖的 Rhino 行为仍需对照确认。"
+        }
         return String(error.localizedDescription.prefix(400))
     }
 }

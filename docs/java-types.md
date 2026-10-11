@@ -10,21 +10,21 @@
 
 |类／接口|行为|
 |---|---|
-|JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；全局 JS String 保持原样；完整 Rhino 包缓存、同名类冲突及共享密封作用域仍须扩大差分|
+|JavaImporter／Packages|构造／直接调用、importPackage／importClass、已登记类和 with 查找；已测同名包导入／显式类冲突按原阅读抛 InternalError；全局 JS String 保持原样；完整 Rhino 包缓存、其余冲突及共享密封作用域仍须扩大差分|
 |java.lang.String|UTF-8 默认字节构造、显式字符集／范围、旧 high-byte 字节构造、typed char[] 构造／范围和 valueOf／copyValueOf 字符数组重载、getBytes 标准编码／四参数低八位复制、getChars／toCharArray、长度、空值、比较、包含、首尾、substring／subSequence／concat、charAt 原 Java char 数值、codePointAt／Before／Count／offsetByCodePoints、UTF-16 compareTo、equalsIgnoreCase／compareToIgnoreCase／regionMatches、indexOf／lastIndexOf 字符及字符串、trim／hashCode、strip／stripLeading／stripTrailing／isBlank／repeat、字符及字面量序列 replace、Android matches／replaceAll／replaceFirst／split；不是完整 Java String 类型|
 |java.lang.Integer|int／String 构造、valueOf 的小整数缓存、parseInt／decode、基本进制转换、数值读取／hash／equals／compareTo、常量和已测位运算；保持对象类型及 Integer 与普通 JS Double 的区别；反射、系统属性、无符号／CharSequence 重载仍报告边界|
 |java.nio.charset.Charset／StandardCharsets|六种标准字符集常量、forName／isSupported 的已登记别名、UTF-8 默认值、名称／显示名／hash／equals／compareTo／contains；语法合法但未登记的字符集仍报告边界，不能判定 Java 不支持；aliases Set、availableCharsets Map、encoder／decoder／Locale 未实现|
 |javax.crypto.Cipher|系统已有 AES／DES／DESede／Blowfish 变体和 RSA PKCS1／NoPadding／OAEP，init、update／doFinal 的 byte[] 输入范围与输出缓冲区重载、getIV／getAlgorithm／getBlockSize／getOutputSize／getParameters 与参数对象初始化；GCM 128 位 tag 和 updateAAD；wrap／unwrap、三种密钥类型常量与 SecretKey／RSA／EC 密钥重建；OAEP 六种已有摘要、独立 MGF1／标签；ByteBuffer、Provider、其余摘要与其他算法仍明确报缺口|
-|java.security.AlgorithmParameters|AES／DES／DESede／Blowfish IV、GCM 和 OAEP 参数、单次 init、DER 编码／解码、getAlgorithm／getParameterSpec；原 JDK 编码格式及未初始化 Cipher 快照由原版输出约束；Provider、反射、toString 及其他算法仍报告边界|
+|java.security.AlgorithmParameters|AES／DES／DESede／Blowfish IV、GCM 和 OAEP 参数、单次 init、DER 编码／解码、getAlgorithm；getParameterSpec 的 Class／null 转换和非法参数按原阅读抛普通异常；原 JDK 编码格式及未初始化 Cipher 快照由原版输出约束；Provider、反射、toString 及其他算法仍报告边界|
 |OAEPParameterSpec／MGF1ParameterSpec／PSource.PSpecified|摘要／MGF 名称、七种 SHA MGF 常量、默认对象、MGF／PSource 引用身份及标签字节快照；参数元数据和编码支持已登记 OID，Cipher 运算仍按实际摘要实现判断，不将未实现摘要冒充可用|
 |cn.hutool.crypto.CipherMode|四个稳定枚举对象、name／ordinal／getValue、values／valueOf；传给 SymmetricCrypto.setMode，与底层 Cipher 共享加解密或密钥封装／解封模式|
 |SecretKeySpec／IvParameterSpec／GCMParameterSpec|构造时复制字节，读取返回新数组，密钥算法／格式、IV／tag 读取；Java SecretKeySpec 的密钥长度按 Cipher 校验，不复用 Hutool 的 DES 截断行为|
-|DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／getKeySpec／translateKey|
+|DESKeySpec／DESedeKeySpec／SecretKeyFactory|密钥范围、读取快照、奇偶校验、DES 弱密钥；DES／DESede 工厂奇偶位调整、generateSecret／translateKey；getKeySpec 的已测参数按原阅读抛普通异常|
 |android.util.Base64|默认／无填充／无换行／CRLF／URL_SAFE／NO_CLOSE、字节输入／范围、decode／encode／encodeToString|
 |java.util.Base64|基本／URL／MIME 编码与解码、withoutPadding；MIME 无末尾换行；基本／URL 拒绝杂字符，MIME 的双填充必须连续；自定义 MIME 换行和流包装仍未实现|
 |java.util.Arrays|有界 byte[] copyOf／copyOfRange、equals、fill 和 toString；不是任意 Java 数组类型|
 |java.security.MessageDigest／javax.crypto.Mac|六种 MD5／SHA 系摘要及 HMAC，二进制／单字节／范围更新、reset、digest／doFinal、输出缓冲区、长度／算法、独立 clone；Provider、ByteBuffer 等仍未实现|
-|KeyFactory／PKCS8EncodedKeySpec／X509EncodedKeySpec|RSA／EC 的 DER 导入与算法／格式／字节快照、generatePrivate／generatePublic、getKeySpec／translateKey；未知算法、其他 KeySpec／Provider 仍未实现|
+|KeyFactory／PKCS8EncodedKeySpec／X509EncodedKeySpec|RSA／EC 的 DER 导入与算法／格式／字节快照、generatePrivate／generatePublic／translateKey；getKeySpec 的已测参数按原阅读抛普通异常；未知算法、其他 KeySpec／Provider 仍未实现|
 |java.security.Signature|RSA／ECDSA 的五种 SHA 与 NONE，另有 MD5withRSA，未初始化错误、initSign／initVerify、单字节／范围 update、sign／verify 及输出缓冲区；参数／Provider／ByteBuffer／clone 等仍未实现|
 
 Hutool Sign 的 getSignature／setSignature 与上述 Signature 类共用实例；Hutool 的密钥快照可直接用于 Java 签名初始化和 KeyFactory，也可传给另一工厂的 Key setter。对象共享、替换和状态依据见 [签名对象对照](crypto-hosts.md)，不是仅暴露算法名的元数据占位。
@@ -47,7 +47,7 @@ OAEP 的参数编码／默认值按固定 JDK 源码和 [OAEPParameterSpec](http
 
 ## 验证入口
 
-`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 884 项自产脚本和真实参考输出，原 878 项逐项不改；新增六项验证书源覆盖 JS 内置调用方法时的 JavaImporter。既有输入包括 String／UTF-16／Integer、密码／密钥／签名、Base64、Charset 和异常／身份。桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected；普通 JVM 参考不包含原阅读的 ClassShutter／WrapFactory。完整阅读回归复用这组脚本，另验证 Java／Charset 签名头、JavaImporter 解密两章、未知类在正文阶段的兼容失败和原生预算，不能被 JS catch 吞掉。
+`Tests/ReaderTests/JavaTypesReferenceCases.json` 保存 929 项自产脚本和真实参考输出，原 884 项代码／expected／Android 差异逐项不改；追加 45 项原 Class／null／undefined／普通值／参数数量及导入冲突。既有输入包括 String／UTF-16／Integer、密码／密钥／签名、Base64、Charset 和异常／身份。桌面 expected 保持原输出，已确认的 Android 差异另存 androidExpected；普通 JVM 参考不包含原阅读的 ClassShutter／WrapFactory。完整阅读回归复用独立原包装输出，另验证 Java／Charset 签名头、JavaImporter 解密两章、未知类在正文阶段的兼容失败和原生预算，不能被 JS catch 吞掉。
 
 core-40 的 JavaImporter 直接调用使用库加载前捕获的 Reflect.construct，内部不读取书源已经覆盖的 bind／apply／call／slice／concat。六项真实 Rhino 输出保持不变，同输入修复前五项失败、修复后六项一致；六组动态头／搜索／详情身份／目录／不同两章使用真实生产运行时验证。书源自身修改后的 Reflect.construct 仍对书源可见，未回写标准原型。
 
@@ -57,7 +57,11 @@ core-40 的 JavaImporter 直接调用使用库加载前捕获的 Reflect.constru
 
 原包装层把被禁止的 Java 返回对象变成 null：已测 String／Integer／Charset／三种数组的 getClass 与 Integer.TYPE 均返回 null。core-41 已接入这些对象以及已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass；参数、接收者、方法身份、继承接收者和改写错误按真实输出校准。私有弱引用标记和初始化前捕获的操作不向书源开放任意对象注册；重包装 byte[] 保持身份。core-42 将同一私有包装接入 JsURL／查询 Map，原同名 Map 键优先和函数身份单独验证，详见 [URL 宿主](source-url.md)。其余域对象和完整 Java 属性／反射仍须另验。
 
-当前固定参考为 62 项，原 20 项代码和输出不改；生产和独立实际 JSC 复用其中 56 项已实现输入，六项包／Class 参数差异保持未实现。被屏蔽的 Class／File 路径表现为 JavaPackage，构造抛可捕获 TypeError；ProtectedNativeJavaClass.unwrap 返回类文本，还影响 getParameterSpec 的 Class 参数转换。普通 JVM 原 expected 不改，已确认的原阅读差异另存 readerExpected；不能用默认 JVM 成功掩盖差异。
+当前固定访问参考为 62 项，原代码和输出不改；生产和独立实际 JSC 复用其中 57 项已实现输入，五项包差异保持未实现。被屏蔽的 Class／File 路径表现为 JavaPackage，构造抛可捕获 TypeError，生产尚未接通该行为。
+
+core-43 使用 `check-java-types-reference.py --reader-wrapper`，将同一固定原包装层应用到完整类型及参数／签名／对称对象输入。JavaTypesReaderWrapped.json、ParametersReaderWrapped.json、SignatureReaderWrapped.json、SymmetricReaderWrapped.json 保存输入 UTF-16 摘要和独立原输出，分别为 929／99／88／52 项；默认 JVM expected 不改。异常输出固定 Rhino 异常类、脚本可见 name 和底层异常类型，反射消息中不可复现的 JVM 身份地址不进入期望值。原 884 项类型输入有 77 项未捕获 JavaException、两项已知导入／Integer 差异；99 项参数中有 52 项未捕获异常，签名和对称对象与原默认值相同。这些是输入数量，不能换算书源或完整兼容进度。
+
+ProtectedNativeJavaClass.unwrap 返回类文本，实际反射调用 Class 参数失败。已测 getParameterSpec 和两个 getKeySpec 对类／null 抛可捕获 JavaException，对 undefined／普通值／错误数量抛 InternalError；同名类导入冲突也保留原 InternalError。生产使用私有登记判定已支持的类，错误不调用原生密码操作、不破坏参数快照，未捕获时为原因待确认；catch 后可以继续编码／重建参数和正文解密。Provider／未知类与原资源边界仍保持引擎分类。其余 Key 参数转换、完整借用接收者、其他 Class 方法及 ART／Android 提供器继续待验，不能用默认 JVM 成功掩盖固定阅读差异。
 
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 

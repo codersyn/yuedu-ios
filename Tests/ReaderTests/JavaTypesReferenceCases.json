@@ -28224,5 +28224,230 @@
       "function",
       "function"
     ]
+  },
+  {
+    "id": "reader-class-parameters-class",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(Packages.javax.crypto.spec.IvParameterSpec);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "accepted"
+  },
+  {
+    "id": "reader-class-parameters-other-class",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(Packages.java.lang.String);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-parameters-null",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(null);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-parameters-undefined",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(undefined);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-text",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec('java.lang.String');return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-number",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(1);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-bool",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(true);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-object",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec({});return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-array",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec([]);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-function",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(function(){});return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-boxed-text",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(Packages.java.lang.String('x'));return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-spec-object",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-missing",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec();return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-parameters-extra",
+    "code": "(function(){var p=Packages.java.security.AlgorithmParameters.getInstance('AES');p.init(Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));try{p.getParameterSpec(Packages.javax.crypto.spec.IvParameterSpec,null);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-class",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,Packages.javax.crypto.spec.IvParameterSpec);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-secret-key-factory-other-class",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,Packages.java.lang.String);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-secret-key-factory-null",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,null);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-secret-key-factory-undefined",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,undefined);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-text",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,'java.lang.String');return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-number",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,1);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-bool",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,true);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-object",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,{});return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-array",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,[]);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-function",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,function(){});return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-boxed-text",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,Packages.java.lang.String('x'));return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-spec-object",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-missing",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec();return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-secret-key-factory-extra",
+    "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),k=p.generateSecret(Packages.javax.crypto.spec.DESKeySpec(Array(8).fill(1)));try{p.getKeySpec(k,Packages.javax.crypto.spec.IvParameterSpec,null);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-class",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,Packages.javax.crypto.spec.IvParameterSpec);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-key-factory-other-class",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,Packages.java.lang.String);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-key-factory-null",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,null);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "JavaException"
+  },
+  {
+    "id": "reader-class-key-factory-undefined",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,undefined);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-text",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,'java.lang.String');return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-number",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,1);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-bool",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,true);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-object",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,{});return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-array",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,[]);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-function",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,function(){});return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-boxed-text",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,Packages.java.lang.String('x'));return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-spec-object",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,Packages.javax.crypto.spec.IvParameterSpec(Array(16).fill(0)));return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-missing",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec();return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-class-key-factory-extra",
+    "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(null,Packages.javax.crypto.spec.IvParameterSpec,null);return \"accepted\";}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-importer-lookup",
+    "code": "(function(){var i=JavaImporter(Packages.java.util,Packages.android.util);try{with(i){Base64;}return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "accepted"
+  },
+  {
+    "id": "reader-importer-duplicate-java-first",
+    "code": "(function(){var i=JavaImporter(Packages.java.util.Base64);try{i.importClass(Packages.android.util.Base64);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError"
+  },
+  {
+    "id": "reader-importer-duplicate-android-first",
+    "code": "(function(){var i=JavaImporter(Packages.android.util.Base64);try{i.importClass(Packages.java.util.Base64);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "InternalError"
   }
 ]

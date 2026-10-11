@@ -91,7 +91,7 @@
     "id": "class-parameter-coercion",
     "code": "(function(){var P=Packages,C=P.javax.crypto.Cipher,K=P.javax.crypto.spec.SecretKeySpec,I=P.javax.crypto.spec.IvParameterSpec,S=P.java.lang.String,c=C.getInstance('AES/CBC/PKCS5Padding');c.init(1,new K(new S('0123456789abcdef').getBytes(),'AES'),new I(new S('0123456789abcdef').getBytes()));try{return c.getParameters().getParameterSpec(I).getIV().length}catch(e){return e.name;}})()",
     "expected": "JavaException",
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "importer-trusted-bind",

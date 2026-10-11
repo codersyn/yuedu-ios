@@ -1,0 +1,1424 @@
+[
+  {
+    "id": "AES-spec-and-encodings",
+    "codeUTF16LE_SHA256": "d4f61cb2c6176b9ba70b7211cd3302e3e250c2598814c58ac3cd4b3723395897",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "AES-snapshot-and-reinit",
+    "codeUTF16LE_SHA256": "ebbe1a5a8cda94cacebb07d3b96c8862b9a49a9bd1322700c0a41a4a2c52c7b1",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "AES-short-spec",
+    "codeUTF16LE_SHA256": "73c752822ba5274b684607f3ce639fa910c8825fbdf9c93e655df950f283fb24",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "AES-encoded-raw",
+    "codeUTF16LE_SHA256": "395f374a6a62a64dcc2eac0561dd6f41d964a631515f59d466f245cd62a48ecd",
+    "output": {
+      "accepted": true,
+      "value": [
+        true
+      ]
+    }
+  },
+  {
+    "id": "AES-uninitialized",
+    "codeUTF16LE_SHA256": "5cf1f0797c40607c4974aff872acb86ac31638723a576872df52c9287094728f",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "AES-bad-format-init",
+    "codeUTF16LE_SHA256": "ef9bef2cada4fb12c4703da8987e81ad354a5a9934336fa091a55b3427d789e4",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "DES-spec-and-encodings",
+    "codeUTF16LE_SHA256": "343b959d8be09668a0db4bef351ee5c1c7ca0276c5d83a060d89dfa627dca363",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "DES-snapshot-and-reinit",
+    "codeUTF16LE_SHA256": "1f8a82e02b563a36bb227d7f2cc6dba4d3f821256fc00769a6cd97a19851965a",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "DES-short-spec",
+    "codeUTF16LE_SHA256": "299332b435f2f00175077b28c8b136f180e29b466a7307215b9a02267ce87268",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "DES-encoded-raw",
+    "codeUTF16LE_SHA256": "d9a7be397ca46649f5cb4739fdf6d4ca01e62af2079218805ad03b908bcba16e",
+    "output": {
+      "accepted": true,
+      "value": [
+        true
+      ]
+    }
+  },
+  {
+    "id": "DES-uninitialized",
+    "codeUTF16LE_SHA256": "12534e3eb3b7b57ef9f650b57a916207da98a9df7aded01e859c40f3f84743b3",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "DES-bad-format-init",
+    "codeUTF16LE_SHA256": "dceb361952587c40f6113912df22b5f508b232033cf05bbdc1049f133f8eee98",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "DESede-spec-and-encodings",
+    "codeUTF16LE_SHA256": "7e865b2a344328329920c2f73b1d7651ff31045516fead78b749151023a6291c",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "DESede-snapshot-and-reinit",
+    "codeUTF16LE_SHA256": "33661c857bbbf5fedbe3336cc315bfcd569cec537169fd7288883fb7ba8343ad",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "DESede-short-spec",
+    "codeUTF16LE_SHA256": "95df1b26bd4ee37f0ff79e1079792cc54ee1937b842740595b43e720b30db067",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "DESede-encoded-raw",
+    "codeUTF16LE_SHA256": "05f7bd373fbef89fd69ac55cddcad5054380bda6aa2b212e6ae3887bf52a1985",
+    "output": {
+      "accepted": true,
+      "value": [
+        true
+      ]
+    }
+  },
+  {
+    "id": "DESede-uninitialized",
+    "codeUTF16LE_SHA256": "81440613244ad43d88935b84c376d440b594b44d73d3fb2dd636f11aa4093cb5",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "DESede-bad-format-init",
+    "codeUTF16LE_SHA256": "c523ade2be0f1d7a97588de00da59160a98b794b0fc8726f7edbe6a99595442d",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "Blowfish-spec-and-encodings",
+    "codeUTF16LE_SHA256": "e09837601c56e4e2af561dba3daebc820a5febab80ab03fc0ea70f76074c1228",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "Blowfish-snapshot-and-reinit",
+    "codeUTF16LE_SHA256": "e474d449c1feb9e04e3d8e3683482a853f8c28cdf49d8770d7b553c6baf85ebc",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "Blowfish-short-spec",
+    "codeUTF16LE_SHA256": "ed0076d646d739b03697c2d1e64c3143ad2b2f50fba041a111bda8afbaf6ff6e",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "Blowfish-encoded-raw",
+    "codeUTF16LE_SHA256": "cc7d1553489d2516478c2249acf63585d6cea985a6cfa2011a5ecd7df9ff239a",
+    "output": {
+      "accepted": true,
+      "value": [
+        true
+      ]
+    }
+  },
+  {
+    "id": "Blowfish-uninitialized",
+    "codeUTF16LE_SHA256": "d237aff9568e16ec210803ef82147223e77b33ac85b16d3acf1541d34ff850ba",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "Blowfish-bad-format-init",
+    "codeUTF16LE_SHA256": "f7a9334a9cd338a9c58e76b8ad69aea11ae1c5fbb38058ae8ea392d32fc9599d",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "GCM-96",
+    "codeUTF16LE_SHA256": "597da15b13ff2b09d25de2848cc9094014d5119887fd4418a8e0a71ab5b8d7aa",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "GCM-128",
+    "codeUTF16LE_SHA256": "17146c2492bba2d0ab83037b79354f5f1dc5d3898c67847074a72163559361e6",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "GCM-0",
+    "codeUTF16LE_SHA256": "8657c6590e6d3902b71cf288d6eeced69be45ca23a50dfa16a6395dddf75e047",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        "GCM",
+        [
+          48,
+          17,
+          4,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          2,
+          1,
+          0
+        ],
+        [
+          true,
+          [
+            48,
+            17,
+            4,
+            12,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            2,
+            1,
+            0
+          ]
+        ],
+        false,
+        true,
+        true,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "id": "GCM-7",
+    "codeUTF16LE_SHA256": "00741523726305d379847f674bd8e00a0046745f42163d5552d2e0cfb04bd93c",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        "GCM",
+        [
+          48,
+          17,
+          4,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          2,
+          1,
+          0
+        ],
+        [
+          true,
+          [
+            48,
+            17,
+            4,
+            12,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            2,
+            1,
+            0
+          ]
+        ],
+        false,
+        true,
+        true,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "id": "cipher-snapshots",
+    "codeUTF16LE_SHA256": "dcb3beb878a4a78cf6ebca942bdb36dc84d321854bbc2375e1f75b7faba7159b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-parameter-init",
+    "codeUTF16LE_SHA256": "3bc1e02b2c8f6c1f8ec93c8fb2ae7fc82d60dd1ffb338ac5cf0fc8f412e12070",
+    "output": {
+      "accepted": true,
+      "value": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "id": "cipher-ecb-null",
+    "codeUTF16LE_SHA256": "22f37f07072bc80fe334931202cc07031d1f43de38ad188fe61e6145058ef9d1",
+    "output": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "format-null-case",
+    "codeUTF16LE_SHA256": "8c8c5baf1cb223f8c7ae2cf3038c5a99c3486422350325eda2edca15ca0dac3c",
+    "output": {
+      "accepted": true,
+      "value": [
+        "aes",
+        [
+          true,
+          [
+            4,
+            16,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ],
+        [
+          true,
+          [
+            4,
+            16,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ],
+        [
+          true,
+          [
+            4,
+            16,
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "AES-asn1-roundtrip",
+    "codeUTF16LE_SHA256": "93787415905b6bce0a2e5ae673031864a2946a4839895f3217d0a87479f704d7",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "DES-asn1-roundtrip",
+    "codeUTF16LE_SHA256": "73d2a17a3445eafde52082d404e4252e2124f4be41c23885b6655b96c24a519e",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "DESede-asn1-roundtrip",
+    "codeUTF16LE_SHA256": "d56031d044886bb5eaebc43d6e34573b210b5e71b57fa8d4e0aaea1de27c6932",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "Blowfish-asn1-roundtrip",
+    "codeUTF16LE_SHA256": "adf171f6be4d2c28756c0af10cdb05867a1fc29a33734c6b611261010d3a6722",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "gcm-der-default",
+    "codeUTF16LE_SHA256": "c9104b6a52d694f3350affc9f539cf3c69a6ac2f37faff1d2663982bb6268a12",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-tag11",
+    "codeUTF16LE_SHA256": "c4ac3fec7ef75808e27c93552a1888a312db93b7946591a425187296af26bf7e",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-tag17",
+    "codeUTF16LE_SHA256": "03a36ba5ef80238b34c1bfaadb8a53f96561c0669b75c19cc54664e1e2f005a4",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-negative",
+    "codeUTF16LE_SHA256": "2d656956bd119d7bead49e72893c66a6dc5279fee7b3f1197f728d2409ac4521",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-empty-nonce",
+    "codeUTF16LE_SHA256": "c04caf21c6c8c5f214a1b42bf303d08ab5aea213f8c89497f5b11e211598e032",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-trailing",
+    "codeUTF16LE_SHA256": "1b1c242a63ac3757c57cfeb2dc9f8580be8ba1bca8fd4433f02de9a4dd395694",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-nonminimal-tag",
+    "codeUTF16LE_SHA256": "4c36b8b96e721b2dc8fa793ed7e2d3cc9f3c3d58a7ebee1221e2ea922a38b4b4",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "gcm-der-extra-field",
+    "codeUTF16LE_SHA256": "f99380b8968b3b83217405782f5ed35f4c22607b448898e1e3172e64e20c2cb9",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "AES-decode-format-null",
+    "codeUTF16LE_SHA256": "94f84edf20adcdf7a3496168ded4b72e3686731d77a555af6df3ed26d82458b6",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        [
+          4,
+          16,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "AES-decode-format-lower",
+    "codeUTF16LE_SHA256": "788071a80b7d929430241bfb19e018528e8e6d29c5369a02c031c2e7268bd96d",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        [
+          4,
+          16,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "AES-decode-format-raw",
+    "codeUTF16LE_SHA256": "940a957e40456d3c569c458cc24cbd1f1428ade74b87c2557dc32266856712e3",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        null
+      ]
+    }
+  },
+  {
+    "id": "AES-decode-format-wrong",
+    "codeUTF16LE_SHA256": "b1b8441845c4c03f72c95567dabd6e87da45810067484eb041a5997359f25bfc",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        null
+      ]
+    }
+  },
+  {
+    "id": "GCM-decode-format-null",
+    "codeUTF16LE_SHA256": "373e071833fdd4536742d3633a53253ef3156078a06016005f5f0b18af59d5c2",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        [
+          48,
+          17,
+          4,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          2,
+          1,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "id": "GCM-decode-format-lower",
+    "codeUTF16LE_SHA256": "c62ce13f01744b1df37aae079746b0e2fd55a0ed7f0661617f9905e687be2c4a",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        [
+          48,
+          17,
+          4,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          2,
+          1,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "id": "GCM-decode-format-raw",
+    "codeUTF16LE_SHA256": "cf36cd88384f6f6d0cb75b6609fc12d7cccd4cd244ee7746b436710f259e64b8",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        [
+          48,
+          17,
+          4,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          2,
+          1,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "id": "GCM-decode-format-wrong",
+    "codeUTF16LE_SHA256": "3352836636ecdacc85ea2cfb04f17e59849a590b674dce0e675e54033e192d83",
+    "output": {
+      "accepted": true,
+      "value": [
+        false,
+        [
+          48,
+          17,
+          4,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          2,
+          1,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "id": "aes-der-trailing",
+    "codeUTF16LE_SHA256": "bd3908f646cecce74cbbda116c8cdf6019fd4eb62d9c7b264acbb690e6d64add",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "aes-der-nonminimal-length",
+    "codeUTF16LE_SHA256": "d53648e677461e124c6b80cc84aaa3cd8950241cc597633d24c2ba29a61472d1",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        [
+          4,
+          16,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "id": "aes-der-bad-length",
+    "codeUTF16LE_SHA256": "ef9f45de91021744ab14687ddb4e8d88b5b8ddfd72b44f1a4b36b3c456ddf131",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "aes-der-wrong-tag",
+    "codeUTF16LE_SHA256": "6a026c36f48b6fe0d5282d1068636f2fb6b78e01d1165eb6aaafc2ebe8150336",
+    "output": {
+      "accepted": true,
+      "value": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "retry-after-invalid-decode",
+    "codeUTF16LE_SHA256": "c2711c287813d97165061dbe9e9c9671bf44db0da34e7133fab9c0a7d627b699",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        [
+          4,
+          16,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "gcm-cipher-parameter-snapshot",
+    "codeUTF16LE_SHA256": "a5ec42584f7022bd1e99eb56ca65ca90fa6dc27e1b78c352af82729ddf9f0341",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-before-init-AES/CBC/PKCS5Padding",
+    "codeUTF16LE_SHA256": "796d92ae459114dd82b3b7e401701ee3cccecf0682fcc40c880071a890bec3aa",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-before-init-AES/GCM/NoPadding",
+    "codeUTF16LE_SHA256": "2ba52fb5e67dc026c85f7adc9fdfe4631dfed6666b76dc33f17c2e8317679d0a",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-before-init-DES/CBC/PKCS5Padding",
+    "codeUTF16LE_SHA256": "3bcb3b4c99d17343e40e2362820d29302ba057981d119fac925b719eaf76719e",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-before-init-DESede/CBC/PKCS5Padding",
+    "codeUTF16LE_SHA256": "711eafa8deae244ca69a8cbc9f0ffc039edf62e5a1d8f20fbeb804f2de649208",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-before-init-Blowfish/CBC/PKCS5Padding",
+    "codeUTF16LE_SHA256": "d0f7bbb715953eb15e8db2a9b08f74cd122ec8f13200eb639bea8e889207dc53",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "cipher-before-init-AES/ECB/PKCS5Padding",
+    "codeUTF16LE_SHA256": "48597ad1b15ccf70f06aed86082859eff4f5deda1a8d5135298818065436c797",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "oaep-default-spec",
+    "codeUTF16LE_SHA256": "088ddc6767819fb75908ed0d7f3bfe4849fd156813e92b3bc6be60e8fca84d40",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          "SHA-1",
+          "MGF1",
+          "SHA-1",
+          "PSpecified",
+          []
+        ],
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "oaep-source-snapshot",
+    "codeUTF16LE_SHA256": "591bae83569623b1e9c034beaffb11da93165222a8d2b43ac7c1e08ce9544d10",
+    "output": {
+      "accepted": true,
+      "value": [
+        [
+          "Sha-512",
+          "mgf1",
+          "Sha-256",
+          "PSpecified",
+          [
+            0,
+            1,
+            -1,
+            -2
+          ]
+        ],
+        true,
+        true,
+        [
+          0,
+          1,
+          -1,
+          -2
+        ]
+      ]
+    }
+  },
+  {
+    "id": "oaep-null-and-empty",
+    "codeUTF16LE_SHA256": "7497ba4e83a1bd74fb8adbc46953a2960b0af30bc45ca1f14bda8fe14ee3a300",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        [
+          "",
+          "MGF1",
+          null,
+          "PSpecified",
+          []
+        ],
+        ""
+      ]
+    }
+  },
+  {
+    "id": "oaep-SHA-1-SHA-1-empty",
+    "codeUTF16LE_SHA256": "80f4be83dbee371c2e684cbe7e9dfa186cf683dc78dbb007be63c387d62bf78b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-1-SHA-1-label",
+    "codeUTF16LE_SHA256": "a48aa2941593e304d4ceaad022ef550671c24c2670ca3c4dc6b5cc6cf97b9a7b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-1-SHA-256-empty",
+    "codeUTF16LE_SHA256": "8ea38b21da61d23f24bf5571c2639423dc267a8aefefc709f1a7f46960565f9d",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-1-SHA-256-label",
+    "codeUTF16LE_SHA256": "23392f22a8c1a642c69ea0921e0333d73f16fd0f2820560d8cf4f3e47aaf5d0b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-224-SHA-1-empty",
+    "codeUTF16LE_SHA256": "c317044b5c1c1206134b7e0a6dc9cd2ec631d78ee61944fafe4cdb9b59831d9c",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-224-SHA-1-label",
+    "codeUTF16LE_SHA256": "5e05a65a96ab0ded1dcf1221f4769aebac0814e1ce4ee100354d559e9ac437fd",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-224-SHA-256-empty",
+    "codeUTF16LE_SHA256": "a98a579b382fc9c84565d8f5ae84519eb0445696d97472b8d875d194bc162836",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-224-SHA-256-label",
+    "codeUTF16LE_SHA256": "ffac816b1d63361a67087d0e4e6e849d487b8ad7b45a19f98b2476e3afa13d19",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-256-SHA-1-empty",
+    "codeUTF16LE_SHA256": "fd242103cad8357b4819a82e2cc4baec68cc9eead8b1cf609ca373741beb0b0c",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-256-SHA-1-label",
+    "codeUTF16LE_SHA256": "1f542dbf909768310bf760d3adfad0e778a663c4ed816558eb50e226b42b0840",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-256-SHA-256-empty",
+    "codeUTF16LE_SHA256": "cd57aa8728da236f006344b0dd0925c21dbd40bdef223b5bd842c3191ed5c67b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-256-SHA-256-label",
+    "codeUTF16LE_SHA256": "3d024f4ab505385f55c3765b215ff2a2a979a08c0569edf276b3689ad321180b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-384-SHA-1-empty",
+    "codeUTF16LE_SHA256": "bc67cc869e7027ed8f38d6f4fe856a9d7af82ea8adef976020ce2ba4fc599947",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-384-SHA-1-label",
+    "codeUTF16LE_SHA256": "60878c396b07699e68fbc465bb46d3731de9c6f40dba81fbeb57ff6845c7cea9",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-384-SHA-256-empty",
+    "codeUTF16LE_SHA256": "0b4b5f1e42c1f02e01e0fc9752b4aae503313ab6a0898ef799362dba84dd1034",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-384-SHA-256-label",
+    "codeUTF16LE_SHA256": "b20a5d64f6b7479dd4d85323008018e70ff0f61035748de223c910b4383ca82a",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-512-SHA-1-empty",
+    "codeUTF16LE_SHA256": "cff9fc138c072af0e22e5311252ee812e4ab4111d58e5ca80b074b25e25bf920",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-512-SHA-1-label",
+    "codeUTF16LE_SHA256": "1b7e890048995216ffbacb5265a4dd1be48f456b3d9c514f6aa2da824aeafce1",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-512-SHA-256-empty",
+    "codeUTF16LE_SHA256": "8af73b27985742b7f3d3a20474f3f293b577a621a0517a7a4a3965ecaaa82a07",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-SHA-512-SHA-256-label",
+    "codeUTF16LE_SHA256": "21376ab3e557967bbcbee23f1805b743041c880ca8c5644b205ccb7776afe512",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-MD5-SHA-1-empty",
+    "codeUTF16LE_SHA256": "bbe37ec5c5cefb086c57cc2d50b0076ba400fc0c188e050c23a7f444a48ea541",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-MD5-SHA-1-label",
+    "codeUTF16LE_SHA256": "a86661444d60ece14ae46c1cba798deeadaaac3a9cbe22a2ada060b63e1d59f0",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-MD5-SHA-256-empty",
+    "codeUTF16LE_SHA256": "7b7faa4f1b1aef9aef6786895a674c7ba4e452e7602d5a4b63111b5a999bbe83",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-MD5-SHA-256-label",
+    "codeUTF16LE_SHA256": "b971d41dbd673bddfa12e07b34e1974c08589a815ea2524f00e4fa030c711070",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-formats-and-one-init",
+    "codeUTF16LE_SHA256": "633a5631bde61a9367a96f55cf46bace296d279bf6e010ad803b0a8d8f302f11",
+    "output": {
+      "accepted": true,
+      "value": [
+        true,
+        true,
+        true,
+        [
+          48,
+          56,
+          -96,
+          11,
+          48,
+          9,
+          6,
+          5,
+          43,
+          14,
+          3,
+          2,
+          26,
+          5,
+          0,
+          -95,
+          24,
+          48,
+          22,
+          6,
+          9,
+          42,
+          -122,
+          72,
+          -122,
+          -9,
+          13,
+          1,
+          1,
+          8,
+          48,
+          9,
+          6,
+          5,
+          43,
+          14,
+          3,
+          2,
+          26,
+          5,
+          0,
+          -94,
+          15,
+          48,
+          13,
+          6,
+          9,
+          42,
+          -122,
+          72,
+          -122,
+          -9,
+          13,
+          1,
+          1,
+          9,
+          4,
+          0
+        ],
+        true
+      ]
+    }
+  },
+  {
+    "id": "oaep-default-empty-sequence",
+    "codeUTF16LE_SHA256": "18861e0a538655c4e83a68612007942a6c1885f66ea905594867713cc98e3629",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-decode-failed-retry",
+    "codeUTF16LE_SHA256": "2982e82645cbc845c36e3d3c11bba78e345b1cfcdb06dcf43f96791c1baf95b0",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-decode-format-failed-retry",
+    "codeUTF16LE_SHA256": "9770a0caedfe5da9dfe8a3b442a8b770326b1cbeea6ec837deb930018a48e30b",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-bad-mgf-and-retry",
+    "codeUTF16LE_SHA256": "179ae614e56e2744443bf26f7516cfaa8372f603c6ac3a72c512b632f63e727c",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-null-mgf-and-retry",
+    "codeUTF16LE_SHA256": "e53ac2de6b17d507dac370925c83b13df9a3c91f140ef744910f205256fc3bd2",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-mgf-reference-and-source-copy",
+    "codeUTF16LE_SHA256": "e606412ff77ad5dfc484f60e68e450e058d1319bf7ef731a272bbf10b9843474",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  },
+  {
+    "id": "oaep-decoded-mgf-static-reference",
+    "codeUTF16LE_SHA256": "121afc853854af841ea086564449f531d2b30b6d6ccbb91512c635b63d9fe6c0",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.IllegalArgumentException"
+    }
+  }
+]
