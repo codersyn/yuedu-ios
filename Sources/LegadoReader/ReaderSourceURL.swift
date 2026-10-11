@@ -333,58 +333,68 @@ enum ReaderSourceURL {
         return output
     }
     static let javascript = #"""
-    (function(){
+    (function(wrapJavaObject){
+      var NativeString=String,NativeMap=Map,NativeProxy=Proxy,create=Object.create,parse=JSON.parse;
+      var hasOwn=Function.prototype.call.bind(Object.prototype.hasOwnProperty),functionText=Function.prototype.call.bind(Function.prototype.toString);
+      var mapGet=Function.prototype.call.bind(Map.prototype.get),mapSet=Function.prototype.call.bind(Map.prototype.set),mapHas=Function.prototype.call.bind(Map.prototype.has);
+      var mapDelete=Function.prototype.call.bind(Map.prototype.delete),mapClear=Function.prototype.call.bind(Map.prototype.clear),mapEach=Function.prototype.call.bind(Map.prototype.forEach);
+      var mapSize=Function.prototype.call.bind(Object.getOwnPropertyDescriptor(Map.prototype,'size').get);
+      var parseURL=__sourceURL,isJavaString=__javaIsString,boundary=__unsupported,JavaString=Packages.java.lang.String;
       var calls=0,units=0,entries=0;
-      function budget(){if(++calls>65536)__unsupported('toURL 对象调用超过 65536 次');}
-      function string(value){return __javaIsString(value)?String(value):undefined;}
+      function budget(){if(++calls>65536)boundary('toURL 对象调用超过 65536 次');}
+      function string(value){return isJavaString(value)?NativeString(value):undefined;}
+      function valueUnits(value){return value===null?0:typeof value==='function'?functionText(value).length:NativeString(value).length;}
       function map(pairs){
         if(pairs===null)return null;
-        var values=new Map();
+        var values=new NativeMap();
         function put(key,value){
           budget();
           var k=key===null?null:string(key),v=value===null?null:string(value);
-          if(k===undefined||v===undefined)__unsupported('toURL Map 的非 String／null 修改尚未兼容');
-          var present=values.has(k),old=present?values.get(k):null;
-          var nextUnits=units+(k===null||present?0:k.length)+(v===null?0:v.length)-(old===null?0:String(old).length);
-          if(nextUnits>4194304||(!present&&entries>=65536)||(!present&&values.size>=16384))__unsupported('toURL Map 超过容量限制');
+          if(k===undefined||(v===undefined&&typeof value!=='function'))boundary('toURL Map 的非 String／null／函数修改尚未兼容');
+          var present=mapHas(values,k),old=present?mapGet(values,k):null;
+          var nextUnits=units+(k===null||present?0:k.length)+valueUnits(value)-valueUnits(old);
+          if(nextUnits>4194304||(!present&&entries>=65536)||(!present&&mapSize(values)>=16384))boundary('toURL Map 超过容量限制');
           units=nextUnits;if(!present)entries++;
-          values.set(k,value===null?null:(typeof value==='string'?Packages.java.lang.String(value):value));
+          mapSet(values,k,value===null?null:(typeof value==='string'?JavaString(value):value));
           return old;
         }
-        pairs.forEach(function(pair){put(pair[0],pair[1]);});
+        for(var i=0;i<pairs.length;i++)put(pairs[i][0],pairs[i][1]);
         var methods={
-          get:function(key){budget();var k=key===null?null:string(key);return k===undefined||!values.has(k)?null:values.get(k);},
-          containsKey:function(key){budget();var k=key===null?null:string(key);return k!==undefined&&values.has(k);},
-          containsValue:function(value){budget();var v=value===null?null:string(value);if(v===undefined)return false;var found=false;values.forEach(function(item){if(item===null?v===null:v!==null&&String(item)===v)found=true;});return found;},
-          size:function(){budget();return values.size;},isEmpty:function(){budget();return values.size===0;},put:put,
-          remove:function(key){budget();var k=key===null?null:string(key);if(k===undefined||!values.has(k))return null;var old=values.get(k);values.delete(k);entries--;units-=(k===null?0:k.length)+(old===null?0:String(old).length);return old;},
-          clear:function(){budget();values.forEach(function(value,key){units-=(key===null?0:key.length)+(value===null?0:String(value).length);entries--;});values.clear();}
+          get:function(key){budget();var k=key===null?null:string(key);return k===undefined||!mapHas(values,k)?null:mapGet(values,k);},
+          containsKey:function(key){budget();var k=key===null?null:string(key);return k!==undefined&&mapHas(values,k);},
+          containsValue:function(value){budget();var v=value===null?null:string(value);if(v===undefined&&typeof value!=='function')return false;var found=false;mapEach(values,function(item){if(typeof value==='function'?item===value:item===null?v===null:v!==null&&typeof item!=='function'&&NativeString(item)===v)found=true;});return found;},
+          size:function(){budget();return mapSize(values);},isEmpty:function(){budget();return mapSize(values)===0;},put:put,
+          remove:function(key){budget();var k=key===null?null:string(key);if(k===undefined||!mapHas(values,k))return null;var old=mapGet(values,k);mapDelete(values,k);entries--;units-=(k===null?0:k.length)+valueUnits(old);return old;},
+          clear:function(){budget();mapEach(values,function(value,key){units-=(key===null?0:key.length)+valueUnits(value);entries--;});mapClear(values);}
         };
-        return new Proxy(Object.create(null),{get:function(_,key){
+        return wrapJavaObject(new NativeProxy(create(null),{get:function(target,key){
           if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;
-          if(Object.prototype.hasOwnProperty.call(methods,key))return methods[key];
-          __unsupported('toURL Map.'+String(key)+' 尚未兼容');
-        }});
+          if(mapHas(values,key)){budget();return mapGet(values,key);}
+          if(key==='getClass')return target.getClass;
+          if(hasOwn(methods,key))return methods[key];
+          boundary('toURL Map.'+NativeString(key)+' 尚未兼容');
+        },set:function(_,key,value){if(typeof key!=='string')boundary('toURL Map 非字符串属性尚未兼容');put(key,value);return true;}}),'toURL Map');
       }
       java.toURL=function(url,base){
         if(arguments.length<1||arguments.length>2||url===null)throw new Error('toURL 需要一或两个参数，地址不能为 null');
         if(arguments.length===2&&base===undefined)throw new Error('toURL 的显式 undefined 基址没有匹配重载');
-        url=String(url);base=base==null?null:String(base);
-        [url,base].forEach(function(text){if(text===null)return;for(var i=0;i<text.length;i++){
-          var c=text.charCodeAt(i);if(c>=0xd800&&c<=0xdbff){var next=text.charCodeAt(++i);if(!(next>=0xdc00&&next<=0xdfff))__unsupported('toURL 未配对 UTF-16 尚未兼容');}
-          else if(c>=0xdc00&&c<=0xdfff)__unsupported('toURL 未配对 UTF-16 尚未兼容');
-        }});
-        var parsed=JSON.parse(__sourceURL(url,base===null?'':base));
+        url=NativeString(url);base=base==null?null:NativeString(base);
+        for(var t=0;t<2;t++){var text=t===0?url:base;if(text===null)continue;for(var i=0;i<text.length;i++){
+          var c=text.charCodeAt(i);if(c>=0xd800&&c<=0xdbff){var next=text.charCodeAt(++i);if(!(next>=0xdc00&&next<=0xdfff))boundary('toURL 未配对 UTF-16 尚未兼容');}
+          else if(c>=0xdc00&&c<=0xdfff)boundary('toURL 未配对 UTF-16 尚未兼容');
+        }}
+        var parsed=parse(parseURL(url,base===null?'':base));
         if(parsed&&parsed.__javaException)throw new Error(parsed.__javaException);
-        var fields={host:Packages.java.lang.String(parsed.host),origin:Packages.java.lang.String(parsed.origin),pathname:Packages.java.lang.String(parsed.pathname),searchParams:map(parsed.parameters)};
+        var fields={host:JavaString(parsed.host),origin:JavaString(parsed.origin),pathname:JavaString(parsed.pathname),searchParams:map(parsed.parameters)};
         var getters={getHost:function(){return fields.host;},getOrigin:function(){return fields.origin;},getPathname:function(){return fields.pathname;},getSearchParams:function(){return fields.searchParams;}};
-        return new Proxy(Object.create(null),{get:function(_,key){
+        return wrapJavaObject(new NativeProxy(create(null),{get:function(target,key){
           if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;
-          if(Object.prototype.hasOwnProperty.call(fields,key))return fields[key];
-          if(Object.prototype.hasOwnProperty.call(getters,key))return getters[key];
-          __unsupported('JsURL.'+String(key)+' 尚未兼容');
-        },set:function(){throw new Error('JsURL 属性只读');}});
+          if(hasOwn(fields,key))return fields[key];
+          if(hasOwn(getters,key))return getters[key];
+          if(key==='getClass')return target.getClass;
+          boundary('JsURL.'+NativeString(key)+' 尚未兼容');
+        },set:function(target,key,value){if(key==='getClass'){target.getClass=value;return true;}throw new Error('JsURL 属性只读');}}),'JsURL');
       };
-    })();
+    })
     """#
 }

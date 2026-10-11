@@ -670,7 +670,7 @@ enum ScriptRuntime {
         try evaluateScript(ScriptCryptoSession.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("加密宿主初始化失败") }
-        try evaluateScript(ScriptJavaTypes.javascript)
+        guard let javaObjectWrapper = try evaluateScript(ScriptJavaTypes.javascript) else { throw ScriptError.failed("Java 类型宿主初始化失败") }
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("Java 类型宿主初始化失败") }
         try evaluateScript(ReaderChapterNumber.javascript)
@@ -682,7 +682,8 @@ enum ScriptRuntime {
         try evaluateScript(ReaderChinese.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("繁简转换宿主初始化失败") }
-        try evaluateScript(ReaderSourceURL.javascript)
+        guard let initializeURL = try evaluateScript(ReaderSourceURL.javascript) else { throw ScriptError.failed("URL 宿主初始化失败") }
+        try call(initializeURL, [javaObjectWrapper])
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("URL 宿主初始化失败") }
         try evaluateScript(ScriptFontHost.javascript)

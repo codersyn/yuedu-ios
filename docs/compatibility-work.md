@@ -17,7 +17,13 @@
 
 ## 当前连续实施范围
 
-2026-10-10 22:17 core-41 已按原包装层补 String／Integer／Charset／数组、已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass／Integer.TYPE；62 项原参考和其中 56 项生产输出、普通错误／继承接收者／方法身份通过，六项包及 Class 参数差异保留。默认 884 项输入／expected 不改，仅一个已校准输入增加 readerExpected；原 35 条边界输入不改，其中已支持 char[] 的 getClass 改为验证真实成功，其余资源拒绝不改。URL 原 185／38 输入与桌面／Android输出不改；实际包装的 38 项及两个 String 字段失败分类通过。最终本机 -O／WMO 完整 108 PASS／0 FAIL、237.7 秒，独立 Java／URL 检查通过；现代 core-41、两组 macOS 13 XPath及完整平台未验，共享库未接入，不发包。
+下一原包装检查点：在 URL 完整回归后，按原 NativeJavaPackage、ClassShutter 和 WrapFactory 校准已确定受保护的 Class／File 及包对象行为。先冻结实际 typeof／字符串／别名／子属性／构造／属性和数值索引结果，再验证 JSC 原生对象的默认转换及释放；不把未实现且原版真实存在的类伪造为包，不扩大到任意反射／文件／系统 API。Class 参数的原 JavaException 另以真实调用结果对照，不能只改错误名字。库标准包与当前规则 java 宿主分开，完整共享作用域仍按既有约束实施。
+
+2026-10-11 13:48 下一 URL 包装范围：以已校验完整 JsURL 与原 ClassShutter／WrapFactory 先固定 getClass 的 null 返回、参数／接收者／构造／方法身份／属性赋值差异，再接入生产域对象及查询 Map。Java 对象登记函数只由 Swift 保管并作为初始化函数实参传入，不写入脚本全局，不允许任意脚本对象注册；现有 Map 容量、URL 请求／CPU 预算和其余明确缺口保留。原默认 JVM／Android expected 不改，原阅读差异独立保存；验证包括独立 JSC、普通错误恢复、动态头和身份／目录／不同两章及现代构建。
+
+core-42 独立检查点：185 项地址与 59 项 URL 脚本通过原默认、实际原包装及独立 JSC。21 项新增输出覆盖 URL／Map getClass 和原 Map 属性／函数值；函数赋值的旧导出差异已用实际 typeof／身份／调用结果定位，重新冻结该新增输入，原 38 项输入与默认／Android 期望保留。本机完整生产 -O／WMO 已通过 108 PASS／0 FAIL、409.8 秒，普通错误恢复和 catch 后引擎边界均验证；两组 macOS 13 XPath及本轮现代平台仍待验。数值／Boolean 对象、其他 Map 类型／方法不伪装为已支持。
+
+2026-10-10 22:17 core-41 已按原包装层补 String／Integer／Charset／数组、已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass／Integer.TYPE；62 项原参考和其中 56 项生产输出、普通错误／继承接收者／方法身份通过，六项包及 Class 参数差异保留。默认 884 项输入／expected 不改，仅一个已校准输入增加 readerExpected；原 35 条边界输入不改，其中已支持 char[] 的 getClass 改为验证真实成功，其余资源拒绝不改。URL 原 185／38 输入与桌面／Android输出不改；实际包装的 38 项及两个 String 字段失败分类通过。最终本机 -O／WMO 完整 108 PASS／0 FAIL、237.7 秒，独立 Java／URL 检查通过；现代 core-41 的后续完整日志已核验 111 PASS／0 FAIL、阅友身份／目录／不同两章及 iPhone 编译，11 步成功；完整共享库／全部平台仍未完成，不发包。
 
 2026-10-10 20:34 下一包装校准范围：先以固定原 ClassShutter／WrapFactory 的真实输出补 getClass 参数、方法身份、借用接收者及受保护 Integer.TYPE。实现限定已接通的真实 Java 对象，使用私有弱引用标记和初始化前捕获的调用／原型操作；合法对象只返回原版 null，错误参数、接收者、构造和方法改写保留可捕获 InternalError。未知类、资源预算、Provider 和 Class 参数差异不伪装成功。验证先比较修复前后同输入，再完整生产阅读、故障分类和现代平台；原 JVM expected 保持不变，原阅读包装输出单独保存。
 

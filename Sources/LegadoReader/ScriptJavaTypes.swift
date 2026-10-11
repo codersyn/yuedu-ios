@@ -484,6 +484,7 @@ enum ScriptJavaTypes {
         return new Proxy(target,{has:function(object,key){return typeof key==='string'&&lookup(key)!==undefined;},get:function(object,key){return typeof key==='string'?lookup(key):undefined;}});
       }
       globalThis.Packages=namespace('');globalThis.android=namespace('android');globalThis.javax=namespace('javax');globalThis.JavaImporter=JavaImporter;
+      return javaObject;
     })();
     """#
 }

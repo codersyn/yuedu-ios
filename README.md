@@ -10,7 +10,7 @@ java／source.htmlFormat 提供原 HTML 段落、空白及图片标签格式化�
 
 java／source.s2t 和 t2s 使用随应用携带的原版词典、UTF-16 最长词语匹配和阅读保留词，独立在手机执行；返回已登记 Java String，详细语义及资源／检查入口见 [繁简转换](docs/chinese-conversion.md) 。
 
-java／source.toURL 提供 HTTP／HTTPS／FTP／file／jar 的已测纯地址解析、原查询值解码和 Java String 字段，按固定 Android 行为处理路径、端口和 UTF-16 分隔符；查询 Map 提供已测字符串读取／修改方法，详细接口及对象边界见 [URL 宿主](docs/source-url.md) 。
+java／source.toURL 提供 HTTP／HTTPS／FTP／file／jar 的已测纯地址解析、原查询值解码和 Java String 字段，按固定 Android 行为处理路径、端口和 UTF-16 分隔符；查询 Map 提供已测字符串／null／函数值读取和修改，字符串属性与方法同名键按原规则访问；URL／Map 的 getClass 按原包装返回 null，详细接口及对象边界见 [URL 宿主](docs/source-url.md) 。
 
 Java String 提供已测 UTF-16 查找、截取／子序列、Unicode code point 读取／计数／前后偏移、Java trim／hashCode、compareTo／compareToIgnoreCase、equalsIgnoreCase／regionMatches、strip／stripLeading／stripTrailing／isBlank／repeat 和字符／字面量序列替换；支持 toCharArray、getChars、getBytes 四参数低八位复制、char[] 构造及 valueOf／copyValueOf 字符数组重载。split 支持原 Android fastSplit 的单字非元字符／转义元字符路径及 limit，返回固定长度的 Java String[]，保留空项、成员类型、修改和共享空数组身份。大小写与空白使用固定 Android 行为，保留表情的双字符索引、Rhino 参数转换、数组快照／临时 JS 数组转换、返回 String 身份及固定 Android 差异，详细方法和原版检查入口见 [Java 类桥](docs/java-types.md) 。
 

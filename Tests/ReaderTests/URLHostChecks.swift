@@ -27,8 +27,8 @@ private func checkURL(_ value: Bool, _ message: String) throws {
             context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
             ScriptJavaTypes.install(in: context) { name in unsupported("Java 类／对象 " + name) }
             context.evaluateScript("var java={};function __bytes(value){Object.defineProperty(value,'__byteArray',{value:true});return value;}")
-            context.evaluateScript(ScriptJavaTypes.javascript)
-            context.evaluateScript(ReaderSourceURL.javascript)
+            let javaObjectWrapper = context.evaluateScript(ScriptJavaTypes.javascript)!
+            context.evaluateScript(ReaderSourceURL.javascript)!.call(withArguments: [javaObjectWrapper])
             let result = context.evaluateScript(code)
             if let failure { throw failure }
             if let error = context.exception { throw NSError(domain: "URLBridge", code: 1, userInfo: [NSLocalizedDescriptionKey: error.toString() ?? "Unknown JS error"]) }

@@ -55,7 +55,7 @@ core-40 的 JavaImporter 直接调用使用库加载前捕获的 Reflect.constru
 
 `scripts/check-java-access-reference.py` 使用固定提交的完整 RhinoClassShutter、RhinoWrapFactory、ProtectedNativeJavaClass、ClassNameMatcher、JavaObjectWrapFactory 和 CollectionExtensions；六个文件由 JavaAccessReference.lock.json 同时校验 SHA-256／Git blob，开发缓存不进入应用。62 项 JavaAccessReferenceCases.json 输出由真正 Rhino／JDK 加原包装层生成并冻结，六项 JavaImporter 内置覆盖检查在该包装层下仍与默认参考一致。
 
-原包装层把被禁止的 Java 返回对象变成 null：已测 String／Integer／Charset／三种数组的 getClass 与 Integer.TYPE 均返回 null。core-41 已接入这些对象以及已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass；参数、接收者、方法身份、继承接收者和改写错误按真实输出校准。私有弱引用标记和初始化前捕获的操作不向书源开放任意对象注册；重包装 byte[] 保持身份。已接通类以外的域对象和完整 Java 属性／反射仍须另验。
+原包装层把被禁止的 Java 返回对象变成 null：已测 String／Integer／Charset／三种数组的 getClass 与 Integer.TYPE 均返回 null。core-41 已接入这些对象以及已测密码对象／工厂／KeySpec／Pattern／Matcher 的 getClass；参数、接收者、方法身份、继承接收者和改写错误按真实输出校准。私有弱引用标记和初始化前捕获的操作不向书源开放任意对象注册；重包装 byte[] 保持身份。core-42 将同一私有包装接入 JsURL／查询 Map，原同名 Map 键优先和函数身份单独验证，详见 [URL 宿主](source-url.md)。其余域对象和完整 Java 属性／反射仍须另验。
 
 当前固定参考为 62 项，原 20 项代码和输出不改；生产和独立实际 JSC 复用其中 56 项已实现输入，六项包／Class 参数差异保持未实现。被屏蔽的 Class／File 路径表现为 JavaPackage，构造抛可捕获 TypeError；ProtectedNativeJavaClass.unwrap 返回类文本，还影响 getParameterSpec 的 Class 参数转换。普通 JVM 原 expected 不改，已确认的原阅读差异另存 readerExpected；不能用默认 JVM 成功掩盖差异。
 

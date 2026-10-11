@@ -296,7 +296,8 @@
       "accepted": true,
       "value": "io.legado.app.utils.JsURL"
     },
-    "readerExpected": {"accepted": false}
+    "readerExpected": {"accepted": false},
+    "readerGap": false
   },
   {
     "id": "url-rhino-bom-input",
@@ -637,6 +638,312 @@
       "value": [
         "/dir/book",
         "2"
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-get-class",
+    "code": "java.toURL('https://a.invalid').getClass()===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-map-class",
+    "code": "java.toURL('https://a.invalid/?x=1').searchParams.getClass()===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-arity",
+    "code": "var u=java.toURL('https://a.invalid');try{u.getClass(1)}catch(e){''+e.name}",
+    "expected": {
+      "accepted": true,
+      "value": "InternalError"
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "url-wrapper-map-arity",
+    "code": "var p=java.toURL('https://a.invalid/?x=1').searchParams;try{p.getClass(1)}catch(e){''+e.name}",
+    "expected": {
+      "accepted": true,
+      "value": "InternalError"
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "url-wrapper-method-identity",
+    "code": "var u=java.toURL('https://a.invalid'),v=java.toURL('https://b.invalid');[u.getClass===u.getClass,u.getClass===v.getClass]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-map-method-identity",
+    "code": "var u=java.toURL('https://a.invalid/?x=1').searchParams,v=java.toURL('https://b.invalid/?y=2').searchParams;[u.getClass===u.getClass,u.getClass===v.getClass]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-borrow-string",
+    "code": "var u=java.toURL('https://a.invalid'),S=Packages.java.lang.String;new S('x').getClass.call(u)===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-borrow-url",
+    "code": "var u=java.toURL('https://a.invalid'),S=Packages.java.lang.String;u.getClass.call(new S('x'))===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-borrow-map",
+    "code": "var u=java.toURL('https://a.invalid/?x=1');u.searchParams.getClass.call(u)===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-bad-receiver",
+    "code": "var u=java.toURL('https://a.invalid');try{u.getClass.call({})}catch(e){''+e.name}",
+    "expected": {
+      "accepted": true,
+      "value": "InternalError"
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "url-wrapper-inherited-receiver",
+    "code": "var u=java.toURL('https://a.invalid');u.getClass.call(Object.create(u))===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-constructor",
+    "code": "var u=java.toURL('https://a.invalid');try{new u.getClass()}catch(e){''+e.name}",
+    "expected": {
+      "accepted": true,
+      "value": "InternalError"
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "url-wrapper-method-assignment",
+    "code": "var u=java.toURL('https://a.invalid');try{u.getClass=function(){return 7}}catch(e){''+e.name}",
+    "expected": {
+      "accepted": true,
+      "value": "InternalError"
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "url-wrapper-map-method-assignment",
+    "code": "var p=java.toURL('https://a.invalid/?x=1').searchParams,out;try{out=(p.getClass=function(){return 7});[typeof out,out===p.getClass,out()]}catch(e){''+e.name}",
+    "expected": {
+      "accepted": true,
+      "value": "InternalError"
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        "function",
+        true,
+        7
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-map-empty",
+    "code": "[java.toURL('https://a.invalid').searchParams,java.toURL('https://a.invalid/?x=1').searchParams.getClass()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        "class java.util.HashMap"
+      ]
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-captured-access",
+    "code": "var u=java.toURL('https://a.invalid');WeakSet.prototype.has=function(){throw Error('changed')};Object.getPrototypeOf=function(){throw Error('changed')};u.getClass()===null",
+    "expected": {
+      "accepted": true,
+      "value": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": true
+    }
+  },
+  {
+    "id": "url-wrapper-map-assigned-class",
+    "code": "var p=java.toURL('https://a.invalid/?x=1').searchParams;p.getClass=function(){return 7};[p.containsKey('getClass'),typeof p.get('getClass'),p.getClass()]",
+    "expected": {
+      "accepted": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        true,
+        "function",
+        7
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-map-key-first",
+    "code": "var p=java.toURL('https://a.invalid/?getClass=value').searchParams;[typeof p.getClass,''+p.getClass]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "function",
+        "function getClass() {/*\njava.lang.Class getClass()\n*/}\n"
+      ]
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        "object",
+        "value"
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-map-property-text",
+    "code": "var p=java.toURL('https://a.invalid/?x=1').searchParams;p.extra='added';[''+p.extra,''+p.get('extra'),p.size()]",
+    "expected": {
+      "accepted": false
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        "added",
+        "added",
+        2
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-map-function-put",
+    "code": "var p=java.toURL('https://a.invalid/?x=1').searchParams,f=function(){return 11};[p.put('custom',f),p.custom===f,p.get('custom')===f,p.containsValue(f),p.remove('custom')===f,p.size()]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        null,
+        false,
+        true,
+        true,
+        true,
+        1
+      ]
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        null,
+        true,
+        true,
+        true,
+        true,
+        1
+      ]
+    }
+  },
+  {
+    "id": "url-wrapper-map-method-key",
+    "code": "var p=java.toURL('https://a.invalid/?size=shadow').searchParams;[typeof p.size,''+p.size]",
+    "expected": {
+      "accepted": true,
+      "value": [
+        "function",
+        "function size() {/*\nint size()\n*/}\n"
+      ]
+    },
+    "readerExpected": {
+      "accepted": true,
+      "value": [
+        "object",
+        "shadow"
       ]
     }
   }
