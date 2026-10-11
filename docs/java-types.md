@@ -63,6 +63,8 @@ core-43 使用 `check-java-types-reference.py --reader-wrapper`，将同一固�
 
 ProtectedNativeJavaClass.unwrap 返回类文本，实际反射调用 Class 参数失败。已测 getParameterSpec 和两个 getKeySpec 对类／null 抛可捕获 JavaException，对 undefined／普通值／错误数量抛 InternalError；同名类导入冲突也保留原 InternalError。生产使用私有登记判定已支持的类，错误不调用原生密码操作、不破坏参数快照，未捕获时为原因待确认；catch 后可以继续编码／重建参数和正文解密。Provider／未知类与原资源边界仍保持引擎分类。其余 Key 参数转换、完整借用接收者、其他 Class 方法及 ART／Android 提供器继续待验，不能用默认 JVM 成功掩盖固定阅读差异。
 
+core-44 追加 21 项实际原接收者及方法输出，既有 929 项输入和默认／包装期望逐项不改，类型参考现为 950 项。getParameterSpec／两个 getKeySpec 只接受对应真实对象或其原型继承对象；普通／null 接收者抛可捕获 InternalError。同类方法跨实例共享，原函数 name、零 length 和 name 描述符保留；赋值抛 InternalError，删除返回 false 且方法身份不变。工厂所属类和参数登记使用私有弱引用，原型、属性定义及弱引用访问在库运行前捕获，不开放任意对象登记。这一批不代表全部 Java 属性描述符、其他方法接收者、Key 接口转换或函数反射已兼容；完整回归及平台状态见 ROADMAP.md。
+
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 
 String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。toUpperCase／toLowerCase 的完整 Unicode／Locale、int[]／StringBuilder 构造、valueOf 其他重载、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。

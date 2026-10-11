@@ -182,6 +182,30 @@ extension ReaderTests {
         try check(recoveredParameters.outcome == .samplePassed && recoveredParameters.observations.count == 5,
                   "caught original Class error preserves encoded snapshots and decrypts two distinct chapters through the complete production flow")
         fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        var method=original.getParameterSpec;
+        if(method!==copy.getParameterSpec||method.name!=='getParameterSpec'||method.length!==0)throw new Error('参数方法身份不符');
+        var receiverError,assignmentError,inheritedError;
+        try{method.call({},I);}catch(e){receiverError=e.name;}
+        try{original.getParameterSpec=function(){};}catch(e){assignmentError=e.name;}
+        try{method.call(Object.create(original),I);}catch(e){inheritedError=e.name;}
+        if(receiverError!=='InternalError'||assignmentError!=='InternalError'||inheritedError!=='JavaException')throw new Error('参数方法异常不符');
+        if(delete original.getParameterSpec||original.getParameterSpec!==method)throw new Error('参数方法被删除');
+        var F=Packages.java.security.KeyFactory,K=Packages.javax.crypto.SecretKeyFactory;
+        var factory=F.getInstance('RSA'),secret=K.getInstance('DES');
+        if(factory.getKeySpec!==F.getInstance('EC').getKeySpec||secret.getKeySpec!==K.getInstance('DESede').getKeySpec||factory.getKeySpec===secret.getKeySpec)throw new Error('工厂方法身份不符');
+        if(!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('参数快照被改写');
+        c.init(2,key,copy);
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let receiverParametersSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let receiverParameters = await SourceValidator.check(receiverParametersSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(receiverParameters.outcome == .samplePassed && receiverParameters.observations.count == 5,
+                  "original method identity, assignment, deletion and receiver failures preserve snapshots and two distinct production chapters")
+        fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
         var data=Packages.android.util.Base64.decode(result,2),out=A.copyOf(data,c.getOutputSize(data.length)+6);A.fill(out,77);

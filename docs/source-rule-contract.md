@@ -122,6 +122,8 @@ Cipher.getParameters／AlgorithmParameters 的 64 项原 JDK 对照约束 AES／
 
 原默认 JVM 密码输出须与固定阅读包装输出区分：ProtectedNativeJavaClass.unwrap 的类文本转换使 getParameterSpec／KeyFactory.getKeySpec／SecretKeyFactory.getKeySpec 的已测 Class 参数实际抛 JavaException；非法类型／数量和已测同名类冲突抛 InternalError。core-43 单独冻结完整类型及参数／签名／对称对象的实际原包装输出，不覆盖原默认／Android 期望。普通异常可由脚本捕获，未捕获只能保留原因待确认；编码快照与重建解密继续验证。完整输入、执行器和未验范围见 [Java 类型桥](java-types.md)。
 
+三个 Class 参数方法的原 NativeJavaMethod 具有同类跨对象的稳定身份、零 length 及固定方法 name；赋值抛 InternalError，删除失败且身份不变。实际接收者允许对应 Java 对象的原型继承者，普通对象或 null 被拒绝；合法接收者仍执行原 Class 参数异常语义。这些原输出与默认 JVM／包装参考均独立保存，不能将合法对象的原异常归为网站失效；Key 接口转换和其余对象方法仍须逐项对照。
+
 Cipher.update／doFinal 的 byte[] 输出缓冲区范围以原 JDK 方法签名及实际 CipherCore 为依据；115 项新增输入固定写入长度、偏移、同数组复制、短缓冲区不消耗状态、分段和空输入行为。解密 getOutputSize 是上界，容量小于上界时仍按实际去填充结果判断，不直接拒绝；预览不改变当前对象。所有期望在实现前固定，Java／Android 提供器和 ByteBuffer 另行验收。
 
 MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再执行 RSA type-1 签名；不能只对原 MD5 字节执行 NONEwithRSA。新增 32 项原 Rhino／Hutool／JDK 输出约束确定性签名、空消息／六种 Charset、分段、共享／替换对象、跨算法验证和实际请求头；原版输出固定后才实现。

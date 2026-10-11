@@ -17,6 +17,8 @@ enum ScriptJavaTypes {
       var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
       var javaObjectSet=new WeakSet(),javaObjectHas=WeakSet.prototype.has.bind(javaObjectSet),javaObjectAdd=WeakSet.prototype.add.bind(javaObjectSet);
       var javaMethodCache=Object.create(null),javaPrototype=Object.getPrototypeOf,javaDefine=Object.defineProperty,JavaError=Error;
+      var factoryOwners=new WeakMap(),factoryOwnerGet=WeakMap.prototype.get.bind(factoryOwners),factoryOwnerSet=WeakMap.prototype.set.bind(factoryOwners);
+      var parameterObjectHas=WeakMap.prototype.has.bind(algorithmParameters),classMethodCache=Object.create(null);
       function javaAccessError(){var error=new JavaError('Java 对象方法参数、接收者或赋值无效');javaDefine(error,'name',{value:'InternalError',writable:true,configurable:true});throw error;}
       function javaGetClass(owner){if(javaMethodCache[owner])return javaMethodCache[owner];return javaMethodCache[owner]=function(){'use strict';
         if(new.target||arguments.length)javaAccessError();var receiver=this;
@@ -29,6 +31,21 @@ enum ScriptJavaTypes {
         if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();
         var error=new JavaError(method+' 的 Class 参数按原阅读包装无法转换');
         javaDefine(error,'name',{value:'JavaException',writable:true,configurable:true});throw error;
+      }
+      function classMethodReceiver(receiver,owner){
+        while(receiver!==null&&(typeof receiver==='object'||typeof receiver==='function')){
+          if(owner==='AlgorithmParameters'?parameterObjectHas(receiver):factoryOwnerGet(receiver)===owner)return;
+          receiver=javaPrototype(receiver);
+        }
+        javaAccessError();
+      }
+      function classArgumentMethod(object,owner,method,arity){
+        var fn=classMethodCache[owner];
+        if(!fn){fn=function(){'use strict';
+          if(new.target)javaAccessError();classMethodReceiver(this,owner);
+          readerClassArgument(arguments[arity-1],owner+'.'+method,arguments.length,arity);
+        };javaDefine(fn,'name',{value:method,writable:false,enumerable:false,configurable:true});classMethodCache[owner]=fn;}
+        javaDefine(object,method,{get:function(){return fn;},set:javaAccessError,enumerable:true,configurable:false});
       }
       function javaImportError(name){var error=new JavaError('Java 类导入歧义：'+name);javaDefine(error,'name',{value:'InternalError',writable:true,configurable:true});throw error;}
       \#(ScriptStringCase.javascript)
@@ -271,9 +288,9 @@ enum ScriptJavaTypes {
       var DESKeySpec=desSpec('DES',8),DESedeKeySpec=desSpec('DESede',24);
       var SecretKeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('SecretKeyFactory Provider 重载');algorithm=NativeString(algorithm);if(!/^DES(?:ede)?$/i.test(algorithm))unsupported('SecretKeyFactory '+algorithm);
         function generate(spec){var value=keySpecs.get(spec);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory KeySpec 不匹配');return SecretKeySpec(__bytes(call('secretKey',[value.data,algorithm],true)),algorithm);}
-        return javaObject({getAlgorithm:function(){return algorithm;},generateSecret:generate,getProvider:function(){unsupported('SecretKeyFactory.getProvider');},
-          getKeySpec:function(key,type){readerClassArgument(type,'SecretKeyFactory.getKeySpec',arguments.length,2);},
-          translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory Key 不匹配');return generate((algorithm.toUpperCase()==='DES'?DESKeySpec:DESedeKeySpec)(__bytes(value.data)));}},'SecretKeyFactory');
+        var object={getAlgorithm:function(){return algorithm;},generateSecret:generate,getProvider:function(){unsupported('SecretKeyFactory.getProvider');},
+          translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm.toUpperCase()!==algorithm.toUpperCase())throw new Error('SecretKeyFactory Key 不匹配');return generate((algorithm.toUpperCase()==='DES'?DESKeySpec:DESedeKeySpec)(__bytes(value.data)));}};
+        factoryOwnerSet(object,'SecretKeyFactory');classArgumentMethod(object,'SecretKeyFactory','getKeySpec',2);return javaObject(object,'SecretKeyFactory');
       }};
       function digestObject(algorithm,keyed,id){
         function incoming(args){if(args.length===1){if(typeof args[0]==='number'){var n=integer(args[0]);if(n<-128||n>127)throw new Error('Java byte 参数越界');return __bytes([n]);}return bytes(args[0]);}if(args.length===3)return slice(args[0],args[1],args[2]);unsupported('MessageDigest／Mac.update ByteBuffer 重载');}
@@ -293,9 +310,9 @@ enum ScriptJavaTypes {
       function keyObject(data,name,privateKey){data=bytes(data).slice();var object={getEncoded:function(){return __bytes(data.slice());},getAlgorithm:function(){return name;},getFormat:function(){return privateKey?'PKCS#8':'X.509';}};keys.set(object,{data:data,algorithm:name,privateKey:privateKey});return javaObject(object,name+(privateKey?'PrivateKey':'PublicKey'));}
       var KeyFactory={getInstance:function(algorithm){if(arguments.length!==1)unsupported('KeyFactory.getInstance Provider 重载');algorithm=NativeString(algorithm);var name=algorithm.toUpperCase();if(name!=='RSA'&&name!=='EC')unsupported('KeyFactory '+algorithm);
         function generate(spec,privateKey){var value=encodedSpecs.get(spec);if(!value||value.privateKey!==privateKey)throw new Error('KeyFactory KeySpec 不匹配');return keyObject(call('javaKey',[name,value.data,privateKey]),name,privateKey);}
-        return javaObject({getAlgorithm:function(){return algorithm;},generatePrivate:function(spec){return generate(spec,true);},generatePublic:function(spec){return generate(spec,false);},getProvider:function(){unsupported('KeyFactory.getProvider');},
-          getKeySpec:function(key,type){readerClassArgument(type,'KeyFactory.getKeySpec',arguments.length,2);},
-          translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm!==name||typeof value.privateKey!=='boolean')throw new Error('KeyFactory Key 不匹配');return generate((value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec)(__bytes(value.data)),value.privateKey);}},'KeyFactory');
+        var object={getAlgorithm:function(){return algorithm;},generatePrivate:function(spec){return generate(spec,true);},generatePublic:function(spec){return generate(spec,false);},getProvider:function(){unsupported('KeyFactory.getProvider');},
+          translateKey:function(key){var value=keys.get(key);if(!value||value.algorithm!==name||typeof value.privateKey!=='boolean')throw new Error('KeyFactory Key 不匹配');return generate((value.privateKey?PKCS8EncodedKeySpec:X509EncodedKeySpec)(__bytes(value.data)),value.privateKey);}};
+        factoryOwnerSet(object,'KeyFactory');classArgumentMethod(object,'KeyFactory','getKeySpec',2);return javaObject(object,'KeyFactory');
       }};
       function signatureObject(algorithm,id){
         if(signatureObjects.has(id))return signatureObjects.get(id);
@@ -350,10 +367,8 @@ enum ScriptJavaTypes {
           if(arguments.length>1)unsupported('AlgorithmParameters.getEncoded 重载');
           if(format!=null&&typeof format!=='string'&&!strings.has(format))throw new Error('AlgorithmParameters 格式类型无效');
           return __bytes(call('parameters.encoded',[id,format==null?null:NativeString(format)]));
-        },getParameterSpec:function(type){
-          readerClassArgument(type,'AlgorithmParameters.getParameterSpec',arguments.length,1);
         },getProvider:function(){unsupported('AlgorithmParameters.getProvider');},getClass:function(){unsupported('AlgorithmParameters.getClass');},toString:function(){unsupported('AlgorithmParameters.toString');}};
-        algorithmParameters.set(object,id);if(mgf)parameterMGF.set(object,mgf);return javaObject(object,'AlgorithmParameters');
+        algorithmParameters.set(object,id);classArgumentMethod(object,'AlgorithmParameters','getParameterSpec',1);if(mgf)parameterMGF.set(object,mgf);return javaObject(object,'AlgorithmParameters');
       }
       var AlgorithmParameters={getInstance:function(algorithm){
         if(arguments.length!==1)unsupported('AlgorithmParameters.getInstance Provider 重载');

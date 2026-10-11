@@ -20,7 +20,7 @@ enum JavaTypesChecks {
         let profileURL = url.deletingLastPathComponent().appendingPathComponent("JavaTypesReaderWrapped.json")
         context.setObject(String(decoding: try Data(contentsOf: profileURL), as: UTF8.self), forKeyedSubscript: "readerProfileJSON" as NSString)
         let profile = context.evaluateScript("JSON.parse(readerProfileJSON)")!.toObject() as! [[String: Any]]
-        guard cases.count == 929, cases.count == profile.count, zip(cases, profile).allSatisfy({ $0.0["id"] as? String == $0.1["id"] as? String }) else {
+        guard cases.count == 950, cases.count == profile.count, zip(cases, profile).allSatisfy({ $0.0["id"] as? String == $0.1["id"] as? String }) else {
             throw NSError(domain: "Reader wrapped Java fixture identities differ", code: 1)
         }
         let outputs = Dictionary(uniqueKeysWithValues: profile.map { ($0["id"] as! String, $0["output"] as! [String: Any]) })
@@ -89,7 +89,8 @@ enum JavaTypesChecks {
             "try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}'cannot hide array reflection gap';",
             "({toJSON:function(){try{Packages.javax.crypto.Cipher.getInstance('AES').getProvider();}catch(e){}return 'cannot hide an unavailable provider in toJSON';}});",
             "({toJSON:function(){try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}return 'cannot hide budget in toJSON';}});",
-            "try{Packages.java.security.AlgorithmParameters.getInstance('AES').getParameterSpec(Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Class error cannot clear a later native budget';"
+            "try{Packages.java.security.AlgorithmParameters.getInstance('AES').getParameterSpec(Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Class error cannot clear a later native budget';",
+            "try{Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec.call({},null,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary receiver error cannot hide a later native budget';"
         ].enumerated() {
             if code == "try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}'cannot hide array reflection gap';" {
                 let value = try evaluateCase(code, id: "host-budget-\(index + 1)")
