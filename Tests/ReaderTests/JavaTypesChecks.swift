@@ -94,7 +94,12 @@ enum JavaTypesChecks {
             "try{Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec(1,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Key argument error cannot clear a later native budget';",
             "try{new Packages.javax.crypto.Cipher();}catch(e){}try{for(var i=0;i<33;i++)Packages.javax.crypto.Cipher.getInstance('AES');}catch(e){}'ordinary class constructor error cannot clear a later native object budget';",
             "try{new Proxy(Packages.java.security.KeyFactory.getInstance('RSA'),{});}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Proxy target error cannot clear a later native budget';",
-            "try{Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec(new Error('fixture'),Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary native brand error cannot clear a later native budget';"
+            "try{Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec(new Error('fixture'),Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary native brand error cannot clear a later native budget';",
+            "try{'x'.repeat(4194305).normalize();}catch(e){}'cannot hide normalize input capacity';",
+            "try{'\\uFDFA'.repeat(250000).normalize('NFKC');}catch(e){}'cannot hide normalize expanded output capacity';",
+            "try{for(var i=0;i<4097;i++)''.normalize();}catch(e){}'cannot hide normalize call capacity';",
+            "try{for(var i=0;i<9;i++)'x'.repeat(1048576).normalize();}catch(e){}'cannot hide normalize aggregate UTF-16 capacity';",
+            "try{String.prototype.normalize.call(null,'INVALID');}catch(e){}try{for(var i=0;i<4097;i++)''.normalize();}catch(e){}'ordinary normalize error cannot clear a later native budget';"
         ].enumerated() {
             if code == "try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}'cannot hide array reflection gap';" {
                 let value = try evaluateCase(code, id: "host-budget-\(index + 1)")

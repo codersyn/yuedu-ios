@@ -86,6 +86,8 @@ String matches／replaceAll／replaceFirst 和 split 使用固定 Android ICU �
 
 原阅读的 ClassShutter／WrapFactory 开发对照使用 `python3 scripts/check-java-access-reference.py --download --java-home /absolute/path/to/jdk-17`，逐字节校验固定的六个原文件，复核 62 项真实 JDK 对象输出。生产桥对照其中 57 项已实现输入，五项包解析差异保留。`python3 scripts/check-java-types-reference.py --reader-wrapper --java-home /absolute/path/to/jdk-17` 复核 995 项类型输入的独立原包装输出；参数／签名／对称／Key／类调用／Proxy 分别追加 `--parameters-objects`／`--signature-objects`／`--symmetric-objects`／`--key-objects`／`--class-objects`／`--proxy-objects`／`--brand-objects`。品牌参考另固定 76 项原输出；生产检查按真实系统接口运行，缺少 Error.isError／Promise.isPromise 时显式报告 UNVERIFIED。Key 参考保存 208 项原输出，生产检查其中 204 项；默认 JVM 与原包装的 getter 调用差异独立保存。类调用的 210 项及 Proxy 的 118 项已测生产输出复用独立原期望；具体类转换返回原包装实例，instanceof 仅接受真实实例。已测 Java／Symbol 包装对象不能用作 Proxy target／handler，Key 转换保留代理及撤销后的原异常与零 getter 次数；内部 Java 桥使用预先捕获的构造路径。Class 参数的原异常可以由规则捕获；三个参数方法保留同类方法身份、继承接收者及赋值／删除行为，已测原生 Key 类型检查不读取用户属性或改变集合数据。Android／Okio 元数据不能代替 ART 或完整阅读宿主。说明见 [Java／Android 类桥](docs/java-types.md)。
 
+标准 JS String.normalize 使用固定 Android ICU 76.1／Unicode 16，参数转换顺序、普通错误、不可构造和原始 UTF-16 按原阅读对照。`python3 scripts/check-string-normalization-reference.py --java-home /absolute/path/to/jdk-17 --download` 复核 76 项原包装／默认输出与源码锁；`bash scripts/check-string-normalization-host.sh` 验证官方数据及全部未列出码点，已纳入完整阅读检查。Swift／JSC 回归另核对官方 19965 行的 399300 次输出。数据只用于测试；接口及资源范围见 [规范化规则](docs/string-normalization.md)。
+
 在 macOS、可用的 Swift 编译器和 Command Line Tools 下运行：
 
 ```bash

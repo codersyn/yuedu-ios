@@ -60,6 +60,7 @@ import JavaScriptCore
         try ClassObjectChecks.run { try evaluate($0) }
         try ProxyObjectChecks.run { try evaluate($0) }
         try BrandObjectChecks.run { try evaluate($0) }
+        try StringNormalizationChecks.run { try evaluate($0) }
         try StringCaseChecks.run { try evaluate($0) }
         try StringSpaceChecks.run { try evaluate($0) }
         print("PASS native/JSC AOSP String whitespace/repeat and exhaustive all-codepoint whitespace")

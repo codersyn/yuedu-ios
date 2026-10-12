@@ -130,6 +130,8 @@ Cipher.getParameters／AlgorithmParameters 的 64 项原 JDK 对照约束 AES／
 
 Error／Promise 的 Key 重载需要识别真实内置类型，不能因为继承同名原型便拒绝普通对象，也不能读取 toStringTag／constructor／Key getter 或改变 Promise 状态。76 项原包装输出另存 BrandObjectCases.json／BrandReaderWrapped.json；生产只捕获系统实际提供的无副作用品牌接口。接口缺失的系统分支保持未验，现代源码含有函数不等于目标系统已启用，不能算作全部类型兼容。
 
+标准 JS String.normalize 的显式格式参数在原 NativeString 中先于接收者转换；无参数／undefined 使用 NFC。零 length／不可构造、RangeError 和 getter 读取顺序应复用原输出，不能套用系统 JSC 的顺序。固定 AOSP Normalizer 委派到 Android ICU Normalizer2，Unicode 数据与原始 UTF-16 另对照；源码锁、官方测试及范围见 [规范化约定](string-normalization.md)。
+
 Cipher.update／doFinal 的 byte[] 输出缓冲区范围以原 JDK 方法签名及实际 CipherCore 为依据；115 项新增输入固定写入长度、偏移、同数组复制、短缓冲区不消耗状态、分段和空输入行为。解密 getOutputSize 是上界，容量小于上界时仍按实际去填充结果判断，不直接拒绝；预览不改变当前对象。所有期望在实现前固定，Java／Android 提供器和 ByteBuffer 另行验收。
 
 MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再执行 RSA type-1 签名；不能只对原 MD5 字节执行 NONEwithRSA。新增 32 项原 Rhino／Hutool／JDK 输出约束确定性签名、空消息／六种 Charset、分段、共享／替换对象、跨算法验证和实际请求头；原版输出固定后才实现。

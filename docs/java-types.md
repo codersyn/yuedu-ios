@@ -87,6 +87,8 @@ WebKit 官方 [Error 引入提交](https://github.com/WebKit/WebKit/commit/14d4f
 
 String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。toUpperCase／toLowerCase 的完整 Unicode／Locale、int[]／StringBuilder 构造、valueOf 其他重载、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。
 
+core-50 的标准 JS String.normalize 按原 NativeString 的参数顺序和固定 Android Unicode 数据处理，原始 UTF-16 不经 Swift String 修复；方法及资源边界见 [规范化约定](string-normalization.md)。已测 Java String 实例的 toString／Symbol.toPrimitive 赋值抛普通 InternalError，捕获赋值操作使库改写 Reflect.set 不改变此路径；不据此声称全部实例属性／其他方法描述符或标准函数源码反射已兼容。76 项原输入、全部官方 Unicode 输出及完整阅读恢复分别核验，原未捕获探针保留。
+
 Android 对照入口 `scripts/check-java-string-android-reference.py` 校验固定 [AOSP String.java](https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/lang/String.java)，SHA-256／Git blob 见 JavaStringAndroidReference.lock.json。开发参考保留实际 java.lang.String 构造及原 Rhino 重载转换，只将 replace 分派到原 char／CharSequence 方法体；原 String 原生存储、char doReplace 和 StringBuilder 存储绑定 JDK。已确认 2 项桌面身份差异：Android 命中的 CharSequence 替换会创建新对象，即使单字符保持原文字；char 不变仍返回原对象。该入口不是 ART、Android Unicode 或全系统运行，其他方法／空对象原生身份不能据此宣称 Android 全部通过。
 
 String 每 VM 最多 4096 个包装对象，单个输入／输出不超过 4194304 个 UTF-16 code unit，累计包装文本 16777216 个、累计已登记查找／替换／hash／trim 扫描 67108864 个；沿用正式脚本 VM 的时间限制。字面量替换在分配结果前核对大小。超限和未知方法即使被 catch，检测仍保留引擎证据；普通非法参数／越界保持原因待确认或由原规则恢复，不判整源失效。

@@ -1,0 +1,563 @@
+[
+  {
+    "id": "latin-NFC",
+    "code": "(function(){var s='a\\u0301'.normalize('NFC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      225
+    ]
+  },
+  {
+    "id": "latin-NFD",
+    "code": "(function(){var s='a\\u0301'.normalize('NFD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      97,
+      769
+    ]
+  },
+  {
+    "id": "latin-NFKC",
+    "code": "(function(){var s='a\\u0301'.normalize('NFKC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      225
+    ]
+  },
+  {
+    "id": "latin-NFKD",
+    "code": "(function(){var s='a\\u0301'.normalize('NFKD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      97,
+      769
+    ]
+  },
+  {
+    "id": "compatibility-NFC",
+    "code": "(function(){var s='\\uFB01\\uFF21'.normalize('NFC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      64257,
+      65313
+    ]
+  },
+  {
+    "id": "compatibility-NFD",
+    "code": "(function(){var s='\\uFB01\\uFF21'.normalize('NFD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      64257,
+      65313
+    ]
+  },
+  {
+    "id": "compatibility-NFKC",
+    "code": "(function(){var s='\\uFB01\\uFF21'.normalize('NFKC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      102,
+      105,
+      65
+    ]
+  },
+  {
+    "id": "compatibility-NFKD",
+    "code": "(function(){var s='\\uFB01\\uFF21'.normalize('NFKD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      102,
+      105,
+      65
+    ]
+  },
+  {
+    "id": "hangul-NFC",
+    "code": "(function(){var s='\\u1100\\u1161\\u11a8'.normalize('NFC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      44033
+    ]
+  },
+  {
+    "id": "hangul-NFD",
+    "code": "(function(){var s='\\u1100\\u1161\\u11a8'.normalize('NFD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      4352,
+      4449,
+      4520
+    ]
+  },
+  {
+    "id": "hangul-NFKC",
+    "code": "(function(){var s='\\u1100\\u1161\\u11a8'.normalize('NFKC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      44033
+    ]
+  },
+  {
+    "id": "hangul-NFKD",
+    "code": "(function(){var s='\\u1100\\u1161\\u11a8'.normalize('NFKD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      4352,
+      4449,
+      4520
+    ]
+  },
+  {
+    "id": "marks-NFC",
+    "code": "(function(){var s='\\u1e9b\\u0323'.normalize('NFC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      7835,
+      803
+    ]
+  },
+  {
+    "id": "marks-NFD",
+    "code": "(function(){var s='\\u1e9b\\u0323'.normalize('NFD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      383,
+      803,
+      775
+    ]
+  },
+  {
+    "id": "marks-NFKC",
+    "code": "(function(){var s='\\u1e9b\\u0323'.normalize('NFKC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      7785
+    ]
+  },
+  {
+    "id": "marks-NFKD",
+    "code": "(function(){var s='\\u1e9b\\u0323'.normalize('NFKD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      115,
+      803,
+      775
+    ]
+  },
+  {
+    "id": "surrogates-NFC",
+    "code": "(function(){var s='\\ud800x\\udc00'.normalize('NFC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      55296,
+      120,
+      56320
+    ]
+  },
+  {
+    "id": "surrogates-NFD",
+    "code": "(function(){var s='\\ud800x\\udc00'.normalize('NFD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      55296,
+      120,
+      56320
+    ]
+  },
+  {
+    "id": "surrogates-NFKC",
+    "code": "(function(){var s='\\ud800x\\udc00'.normalize('NFKC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      55296,
+      120,
+      56320
+    ]
+  },
+  {
+    "id": "surrogates-NFKD",
+    "code": "(function(){var s='\\ud800x\\udc00'.normalize('NFKD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": [
+      55296,
+      120,
+      56320
+    ]
+  },
+  {
+    "id": "empty-NFC",
+    "code": "(function(){var s=''.normalize('NFC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": []
+  },
+  {
+    "id": "empty-NFD",
+    "code": "(function(){var s=''.normalize('NFD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": []
+  },
+  {
+    "id": "empty-NFKC",
+    "code": "(function(){var s=''.normalize('NFKC'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": []
+  },
+  {
+    "id": "empty-NFKD",
+    "code": "(function(){var s=''.normalize('NFKD'),out=[];for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i));return out;})()",
+    "expected": []
+  },
+  {
+    "id": "form-default",
+    "code": "(function(){try{return 'a\\u0301'.normalize();}catch(e){return e.name;}})()",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "form-undefined",
+    "code": "(function(){try{return 'a\\u0301'.normalize(undefined);}catch(e){return e.name;}})()",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "form-null",
+    "code": "(function(){try{return 'a\\u0301'.normalize(null);}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "form-lower",
+    "code": "(function(){try{return 'a\\u0301'.normalize('nfc');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "form-text",
+    "code": "(function(){try{return 'a\\u0301'.normalize('BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "form-true",
+    "code": "(function(){try{return 'a\\u0301'.normalize(true);}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "form-number",
+    "code": "(function(){try{return 'a\\u0301'.normalize(1);}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "form-symbol",
+    "code": "(function(){try{return 'a\\u0301'.normalize(Symbol('x'));}catch(e){return e.name;}})()",
+    "expected": "TypeError"
+  },
+  {
+    "id": "form-boxed",
+    "code": "(function(){try{return 'a\\u0301'.normalize(new String('NFC'));}catch(e){return e.name;}})()",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "form-java-string",
+    "code": "(function(){try{return 'a\\u0301'.normalize(Packages.java.lang.String('NFC'));}catch(e){return e.name;}})()",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "receiver-34",
+    "code": "(function(){try{return String.prototype.normalize.call(null,'BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "receiver-35",
+    "code": "(function(){try{return String.prototype.normalize.call(null,'NFC');}catch(e){return e.name;}})()",
+    "expected": "TypeError"
+  },
+  {
+    "id": "receiver-36",
+    "code": "(function(){try{return String.prototype.normalize.call(undefined,'BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "receiver-37",
+    "code": "(function(){try{return String.prototype.normalize.call(undefined,'NFC');}catch(e){return e.name;}})()",
+    "expected": "TypeError"
+  },
+  {
+    "id": "receiver-38",
+    "code": "(function(){try{return String.prototype.normalize.call(1,'BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "receiver-39",
+    "code": "(function(){try{return String.prototype.normalize.call(1,'NFC');}catch(e){return e.name;}})()",
+    "expected": "1"
+  },
+  {
+    "id": "receiver-40",
+    "code": "(function(){try{return String.prototype.normalize.call(true,'BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "receiver-41",
+    "code": "(function(){try{return String.prototype.normalize.call(true,'NFC');}catch(e){return e.name;}})()",
+    "expected": "true"
+  },
+  {
+    "id": "receiver-42",
+    "code": "(function(){try{return String.prototype.normalize.call(Symbol('x'),'BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "receiver-43",
+    "code": "(function(){try{return String.prototype.normalize.call(Symbol('x'),'NFC');}catch(e){return e.name;}})()",
+    "expected": "TypeError"
+  },
+  {
+    "id": "receiver-44",
+    "code": "(function(){try{return String.prototype.normalize.call(Packages.java.lang.String('a\\u0301'),'BAD');}catch(e){return e.name;}})()",
+    "expected": "RangeError"
+  },
+  {
+    "id": "receiver-45",
+    "code": "(function(){try{return String.prototype.normalize.call(Packages.java.lang.String('a\\u0301'),'NFC');}catch(e){return e.name;}})()",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "order-46",
+    "code": "(function(){var events=[],receiver={toString:function(){events.push('receiver');return 'a\\u0301';}},form={toString:function(){events.push('form');return 'BAD';}},value;try{value=String.prototype.normalize.call(receiver,form);}catch(e){value=e.name;}return [value,events];})()",
+    "expected": [
+      "RangeError",
+      [
+        "form"
+      ]
+    ]
+  },
+  {
+    "id": "order-47",
+    "code": "(function(){var events=[],receiver={toString:function(){events.push('receiver');return 'a\\u0301';}},form={toString:function(){events.push('form');return 'NFC';}},value;try{value=String.prototype.normalize.call(receiver,form);}catch(e){value=e.name;}return [value,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "form",
+        "receiver"
+      ]
+    ]
+  },
+  {
+    "id": "order-48",
+    "code": "(function(){var events=[],receiver={toString:function(){events.push('receiver');return 'a\\u0301';}},form=undefined,value;try{value=String.prototype.normalize.call(receiver,form);}catch(e){value=e.name;}return [value,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "receiver"
+      ]
+    ]
+  },
+  {
+    "id": "throw-order-49",
+    "code": "(function(){var events=[],receiver={toString:function(){events.push('receiver');throw new Error('receiver');}},form={toString:function(){events.push('form');return 'BAD';}},value;try{value=String.prototype.normalize.call(receiver,form);}catch(e){value=e.name;}return [value,events];})()",
+    "expected": [
+      "RangeError",
+      [
+        "form"
+      ]
+    ]
+  },
+  {
+    "id": "throw-order-50",
+    "code": "(function(){var events=[],receiver={toString:function(){events.push('receiver');throw new Error('receiver');}},form={toString:function(){events.push('form');return 'NFC';}},value;try{value=String.prototype.normalize.call(receiver,form);}catch(e){value=e.name;}return [value,events];})()",
+    "expected": [
+      "Error",
+      [
+        "form",
+        "receiver"
+      ]
+    ]
+  },
+  {
+    "id": "throw-order-51",
+    "code": "(function(){var events=[],receiver={toString:function(){events.push('receiver');throw new Error('receiver');}},form=undefined,value;try{value=String.prototype.normalize.call(receiver,form);}catch(e){value=e.name;}return [value,events];})()",
+    "expected": [
+      "Error",
+      [
+        "receiver"
+      ]
+    ]
+  },
+  {
+    "id": "constructor-no-form",
+    "code": "(function(){try{new String.prototype.normalize();return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "TypeError"
+  },
+  {
+    "id": "constructor-form-getter",
+    "code": "(function(){var reads=0,form={toString:function(){reads++;return 'BAD';}},name;try{new String.prototype.normalize(form);name='accepted';}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "TypeError",
+      0
+    ]
+  },
+  {
+    "id": "extra-arguments",
+    "code": "'a\\u0301'.normalize('NFC','ignored')",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "metadata",
+    "code": "(function(){var f=String.prototype.normalize,p=Object.getOwnPropertyDescriptor(String.prototype,'normalize');return [f.name,f.length,p.writable,p.enumerable,p.configurable];})()",
+    "expected": [
+      "normalize",
+      0,
+      true,
+      false,
+      true
+    ]
+  },
+  {
+    "id": "captured-slice-concat",
+    "code": "(function(){String.prototype.slice=String.prototype.concat=function(){throw new Error('modified');};Function.prototype.call=function(){throw new Error('modified');};return 'a\\u0301'.normalize({toString:function(){return 'NFC';}});})()",
+    "expected": "\u00e1"
+  },
+  {
+    "id": "library-replacement",
+    "code": "(function(){String.prototype.normalize=function(){return 'library'};return 'text'.normalize('BAD');})()",
+    "expected": "library"
+  },
+  {
+    "id": "conversion-form-plain-method",
+    "code": "(function(){var events=[],object={},v;object.toString=function(){events.push('toString');return 'NFC';};try{v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "toString"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-form-plain-symbol",
+    "code": "(function(){var events=[],object={},v;object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'NFC';};try{v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "string"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-form-boxed-string-method",
+    "code": "(function(){var events=[],object=new String('NFC'),v;object.toString=function(){events.push('toString');return 'NFC';};try{v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "toString"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-form-boxed-string-symbol",
+    "code": "(function(){var events=[],object=new String('NFC'),v;object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'NFC';};try{v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "string"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-form-boxed-number-method",
+    "code": "(function(){var events=[],object=new Number(3),v;object.toString=function(){events.push('toString');return 'NFC';};try{v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "toString"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-form-boxed-number-symbol",
+    "code": "(function(){var events=[],object=new Number(3),v;object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'NFC';};try{v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "string"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-form-java-string-method",
+    "code": "(function(){var events=[],object=Packages.java.lang.String('NFC'),v;try{object.toString=function(){events.push('toString');return 'NFC';};v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "InternalError",
+      []
+    ]
+  },
+  {
+    "id": "conversion-form-java-string-symbol",
+    "code": "(function(){var events=[],object=Packages.java.lang.String('NFC'),v;try{object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'NFC';};v=String.prototype.normalize.call('a\\u0301',object);}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "InternalError",
+      []
+    ]
+  },
+  {
+    "id": "conversion-receiver-plain-method",
+    "code": "(function(){var events=[],object={},v;object.toString=function(){events.push('toString');return 'a\\u0301';};try{v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "toString"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-receiver-plain-symbol",
+    "code": "(function(){var events=[],object={},v;object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'a\\u0301';};try{v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "string"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-receiver-boxed-string-method",
+    "code": "(function(){var events=[],object=new String('a\\u0301'),v;object.toString=function(){events.push('toString');return 'a\\u0301';};try{v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "toString"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-receiver-boxed-string-symbol",
+    "code": "(function(){var events=[],object=new String('a\\u0301'),v;object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'a\\u0301';};try{v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "string"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-receiver-boxed-number-method",
+    "code": "(function(){var events=[],object=new Number(3),v;object.toString=function(){events.push('toString');return 'a\\u0301';};try{v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "toString"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-receiver-boxed-number-symbol",
+    "code": "(function(){var events=[],object=new Number(3),v;object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'a\\u0301';};try{v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "\u00e1",
+      [
+        "string"
+      ]
+    ]
+  },
+  {
+    "id": "conversion-receiver-java-string-method",
+    "code": "(function(){var events=[],object=Packages.java.lang.String('a\\u0301'),v;try{object.toString=function(){events.push('toString');return 'a\\u0301';};v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "InternalError",
+      []
+    ]
+  },
+  {
+    "id": "conversion-receiver-java-string-symbol",
+    "code": "(function(){var events=[],object=Packages.java.lang.String('a\\u0301'),v;try{object[Symbol.toPrimitive]=function(hint){events.push(hint);return 'a\\u0301';};v=String.prototype.normalize.call(object,'NFC');}catch(e){v=e.name;}return [v,events];})()",
+    "expected": [
+      "InternalError",
+      []
+    ]
+  },
+  {
+    "id": "normalize-prototype",
+    "code": "[String.prototype.normalize.prototype, Object.prototype.hasOwnProperty.call(String.prototype.normalize,'prototype')]",
+    "expected": [
+      null,
+      false
+    ]
+  },
+  {
+    "id": "normalize-instanceof",
+    "code": "(function(){try{return {} instanceof String.prototype.normalize;}catch(e){return e.name;}})()",
+    "expected": "TypeError"
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "data": {
+    "file": "NormalizationTest-16.0.0.txt",
+    "url": "https://www.unicode.org/Public/16.0.0/ucd/NormalizationTest.txt",
+    "size": 2798671,
+    "sha256": "d811971453e7075e1ad56fb1b301eece5aa80757b81f6156e74a1bfb3ae5ceb1",
+    "license": "Vendor/ICU/LICENSE"
+  },
+  "sources": [
+    {
+      "file": "NativeString.java",
+      "url": "https://raw.githubusercontent.com/mozilla/rhino/Rhino1_8_1_Release/rhino/src/main/java/org/mozilla/javascript/NativeString.java",
+      "sha256": "dcd170a2f7d6bd842c844105cf25489a86c8608acba414ea4ac5e5ced231be9b",
+      "gitBlob": "f2b128f07f7589e354e064c4ef23a39aa460d31b"
+    },
+    {
+      "file": "Normalizer.java",
+      "url": "https://android.googlesource.com/platform/libcore/+/refs/tags/android-16.0.0_r1/ojluni/src/main/java/java/text/Normalizer.java?format=TEXT",
+      "sha256": "8848ab6201ef7ac14aa2b6e10ed9f1bf43acbe75abc101042895c2334f5e7077",
+      "gitBlob": "326e0764ddad42b16f5c75a4dcf30ed79a6d61d9"
+    }
+  ]
+}

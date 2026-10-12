@@ -31,6 +31,12 @@ TeaVM 的 `targetType=C` 在依赖分析阶段退出 1，共 44 条缺失 API �
 
 ## 后续验收边界
 
+multiplyHigh 独立检查点已完成：固定 [TeaVM 0.16.0 TMath](https://github.com/konsoletyper/teavm/blob/0.16.0/classlib/src/main/java/org/teavm/classlib/java/lang/TMath.java) ，原文件 SHA-256 为 `ea4e4b02fdb9f73888b04b2bc7f12a0ab2c84a7efcacd69866335456b0dd7f8d`，保留原 Apache-2.0 头；临时 overlay 只增加真实 signed multiplyHigh。1121 组边界／随机输入的独立大整数期望、JDK Math／自产实现和实际 C 输出一致，校验值 `1879183874587761811`。故意错误结果在 JVM 退出 1、C 退出 -6，原输入不改；C 使用 -O2／-fwrapv／-fno-strict-aliasing 维持 Java 溢出语义，生成器的 49 条警告保留。
+
+初次 overlay 未生效的实际 classpath 显示原类库优先，调整仅实验加载顺序后最小算术程序真实编译成功（128 类／1364 方法）。完整 Rhino 的相同入口再分析仍退出 1，缺失诊断从 44／13 类降到 41／12 类，三条 multiplyHigh 缺失消除，尚无可运行 Rhino C 产物。临时配置、原 source／overlay／输入哈希及成功／失败日志保留；诊断减少不代表解释器或 Java／Android 接通，生产依赖和 CI 配置未因此变更。
+
+官方 [OpenJDK Mobile iOS Zero 说明](https://github.com/openjdk/mobile#build-static-image-for-ios) 另行只读评估，固定提交 `c1ed06aaef34c8dccf71e236d1ffa20918a77cfb`。README 的 JDK 24 指引与实际 [version-numbers.conf](https://github.com/openjdk/mobile/blob/c1ed06aaef34c8dccf71e236d1ffa20918a77cfb/make/conf/version-numbers.conf) 不一致：源码为 JDK 28／class-file 72，可接受 boot 26／27／28；不可按旧说明执行。官方路线需要 iPhone SDK、libffi／cups 等独立构建，源码有路线不等于本项目已成功编译、链接或 iOS 27 验收。未安装全局依赖、下载 support 二进制、替换生产引擎或改现有工作流；JDK 与 Android 标准库差异仍必须独立对照。
+
 先为确实需要的基础库接口选取有许可的真实实现或平台绑定并对照原输入；不以无操作锁、空规范化／比较结果或放行权限占位换取编译成功。随后才验收原 ClassShutter／WrapFactory、共享作用域／缓存、宿主回调、UTF-16、CPU／内存及异常恢复。不得修改既有原参考输入／期望、生产预算或把默认 JVM 输出冒充原阅读。
 
 运行链变更前仍需完成依赖及原输出评估，独立核对 iPhone SDK 编译／链接、iOS 27 设备和宿主 UI。当前结论是需要继续适配和验证，不是可直接移植或不可完成。

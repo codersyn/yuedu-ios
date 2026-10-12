@@ -9,6 +9,7 @@
 #include <unicode/uregex.h>
 #include <unicode/uclean.h>
 #include <unicode/uversion.h>
+#include <unicode/unorm2.h>
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -206,6 +207,27 @@ YRResult yr_group_name(YRSession *s, int32_t id, const uint16_t *name, int32_t l
     return s->finish(result(error,group));
 }
 void yr_release(YRSession *s,int32_t id) { if(s)s->objects.erase(id); }
+YRResult yr_normalize(int32_t form, const uint16_t *input, int32_t length, uint16_t *output, int32_t capacity) {
+    if(form<0 || form>3 || length<0 || capacity<0 || (!input && length) || (!output && capacity))return result(U_ILLEGAL_ARGUMENT_ERROR);
+    if(length>maxInput || capacity>maxInput || !initialize())return boundary();
+    Budget budget;
+    AllocationScope scope(budget);
+    UErrorCode error=U_ZERO_ERROR;
+    const UNormalizer2 *normalizer=nullptr;
+    switch(form) {
+      case 0:normalizer=unorm2_getNFCInstance(&error);break;
+      case 1:normalizer=unorm2_getNFDInstance(&error);break;
+      case 2:normalizer=unorm2_getNFKCInstance(&error);break;
+      case 3:normalizer=unorm2_getNFKDInstance(&error);break;
+    }
+    if(U_FAILURE(error) || !normalizer)return result(error==U_ZERO_ERROR?U_INTERNAL_PROGRAM_ERROR:error);
+    const UChar empty=0;
+    int32_t needed=unorm2_normalize(normalizer,input?reinterpret_cast<const UChar *>(input):&empty,length,
+        reinterpret_cast<UChar *>(output),capacity,&error);
+    if(budget.exhausted || needed>maxInput)return boundary();
+    if(capacity==0 && error==U_BUFFER_OVERFLOW_ERROR)error=U_ZERO_ERROR;
+    return result(error,needed);
+}
 const char *yr_description(int32_t code) {
     switch(static_cast<UErrorCode>(code)) {
       case U_REGEX_MISMATCHED_PAREN:return "Incorrectly nested parentheses in regexp pattern";

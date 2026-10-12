@@ -18,6 +18,8 @@ query 不存在时 searchParams 为 null；存在时按原 split 分项，缺等
 
 core-41 另用真正原 ClassShutter／WrapFactory 执行相同 38 项 JDK URL 输入。三个 getClass().getName() 输入在原阅读包装下失败，原 JVM／Android 纯解析 expected 不改，另存 readerExpected；两个 String 返回字段的实际失败现在必须是普通异常，不能误报缺少反射。core-42 已将私有 Java 对象登记函数作为可信初始化实参传给 URL 模块，不写入脚本全局。JsURL／查询 Map 的 getClass 按原包装返回 null；原参数、借用接收者、方法身份、继承接收者、构造和 URL 方法改写错误按新增 21 项原输出校准。数值 Map 修改仍保持缺口。可复验 `python3 scripts/check-url-reference.py --reader-wrapper --java-home /absolute/path/to/jdk17`；六个包装文件由 Java 访问参考逐字节校验，仍不是 ART 或全部 Android 解析差分。
 
+2026-10-12 下一 Map 检查点已只读执行 30 项真实原包装与 42 项 Boolean 参考：普通数字／Boolean 值返回 JavaObject，类型、身份和数值键不能用 JS 原始值或统一字符串替代；数字 -0／+0 是不同键，Boolean 包装与同值原始布尔键相同，String 键仍独立。原 Double 文本包括 1.0、-0.0、9.999999999999999E22；两个不同 Boolean 对象可宽松相等但不严格相等。结果与元数据保留在本任务临时参考中，未接入生产或扩大支持范围；需要完整包装／运算语义对照，不以同名空对象处理。
+
 ```bash
 bash scripts/check-url-host.sh
 python3 scripts/check-url-reference.py --java-home /absolute/path/to/jdk17

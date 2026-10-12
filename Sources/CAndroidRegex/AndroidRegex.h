@@ -16,6 +16,8 @@ YRResult yr_action(YRSession *, int32_t id, int32_t operation, int32_t a, int32_
 YRResult yr_group_name(YRSession *, int32_t id, const uint16_t *, int32_t length);
 void yr_release(YRSession *, int32_t id);
 const char *yr_description(int32_t status);
+/* form: 0 NFC, 1 NFD, 2 NFKC, 3 NFKD. capacity 0 preflights the UTF-16 length. */
+YRResult yr_normalize(int32_t form, const uint16_t *, int32_t length, uint16_t *, int32_t capacity);
 #ifdef __cplusplus
 }
 #endif

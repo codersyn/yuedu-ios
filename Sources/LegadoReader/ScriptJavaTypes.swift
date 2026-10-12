@@ -6,6 +6,7 @@ enum ScriptJavaTypes {
     static func install(in context: JSContext, failure: @escaping (String) -> Void) {
         ScriptStringArrays.install(in: context, failure: failure)
         ScriptAndroidRegex.install(in: context, failure: failure)
+        ScriptStringNormalization.install(in: context, failure: failure)
     }
     static let javascript = #"""
     (function(){
@@ -31,6 +32,7 @@ enum ScriptJavaTypes {
         readerKeyGetter(Map.prototype,'size'),readerKeyGetter(Set.prototype,'size'),readerKeySlot(WeakMap.prototype.has),readerKeySlot(WeakSet.prototype.has),
         readerKeyGetter(ArrayBuffer.prototype,'byteLength'),readerKeyGetter(DataView.prototype,'byteLength'),readerKeyGetter(Object.getPrototypeOf(Uint8Array.prototype),'length')];
       var readerProxySymbolValueOf=readerKeySlot(Symbol.prototype.valueOf);
+      var readerJavaStringPrimitive=Symbol.toPrimitive,readerJavaStringSet=Reflect.set;
       var readerErrorIsError=typeof Error.isError==='function'?Error.isError:null,readerPromiseIsPromise=typeof Promise.isPromise==='function'?Promise.isPromise:null;
       function readerNativeKeyObject(value){
         if((readerErrorIsError&&readerErrorIsError(value))||(readerPromiseIsPromise&&readerPromiseIsPromise(value)))return true;
@@ -73,6 +75,7 @@ enum ScriptJavaTypes {
       \#(ScriptStringWhitespace.javascript)
       \#(ScriptStringArrays.javascript)
       \#(ScriptAndroidRegex.javascript)
+      \#(ScriptStringNormalization.javascript)
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}
@@ -208,7 +211,7 @@ enum ScriptJavaTypes {
           getClass:javaGetClass('String')};
         javaDefine(object,'getClass',{get:function(){return javaGetClass('String');},set:javaAccessError});
         Object.defineProperty(object,Symbol.toPrimitive,{value:function(){return result;}});
-        object=new NativeProxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));}});
+        object=new NativeProxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));},set:function(target,key,value,receiver){if(key==='toString'||key===readerJavaStringPrimitive)javaAccessError();return readerJavaStringSet(target,key,value,receiver);}});
         strings.set(object,result);javaObjectAdd(object);return object;
       }
       JavaString.copyValueOf=function(value,offset,count){if(arguments.length!==1&&arguments.length!==3)throw new Error('String.copyValueOf 参数无效');var data=copyArray(value,true);return JavaString(arrayText(data,arguments.length===1?0:offset,arguments.length===1?data.length:count));};

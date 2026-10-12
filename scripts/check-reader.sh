@@ -17,4 +17,5 @@ xcrun swiftc -swift-version 5 -O -parse-as-library -I "$output" -L "$output" -lS
 mkdir -p "$output/ChineseTransfer"
 cp Vendor/ChineseTransfer/{s2t.txt,t2s.txt,LICENSE,NOTICE.md} "$output/ChineseTransfer/"
 "$output/reader-checks"
+bash scripts/check-string-normalization-host.sh
 python3 scripts/check-webkit.py
