@@ -12,13 +12,11 @@
 
 ## 进行中
 
-- 2026-10-12 23:02：原包装 42 项 Boolean 重跑保留对象 ==／=== 差异，实际 JSC 与固定 Rhino 源证实不能仅用普通 JS 包装完成；真实 Java／C／固定 ICU 的 UTF-16 互操作 28 项及非法指针／故意错误通过，纠正实际 char[] 32 位布局和 YRResult 返回签名。临时 String-only Normalizer 的真实 C 检查通过，任意 CharSequence／isNormalized 仍明确拒绝；完整 Rhino 分析仍失败，剩 31／7 类缺失，Unicode corpus／GC／线程和 iOS 未验，详见原解释器评估；继续施工，不发包。
+- 2026-10-13 00:01：原解释器开发适配继续推进：真实 multiplyHigh 1121 项、String-only Normalizer 28 项、内部锁 564 断言和 monitor 中断 7 项通过独立 C／原参考；修补实际 TeaVM 等待中断丢失所有权及预中断未抛异常。完整 Rhino 依赖仍退出 1，剩 7 条／6 类（Collator、时区／语言标签和权限域）；没有可运行完整 Rhino。Boolean 原包装的 ==／=== 差异仍须原解释器语义，完整 Unicode／GC／原生线程／资源与 iOS 未验，详见 [原解释器评估](docs/rhino-aot-evaluation.md)；不发包。
 
 - 2026-10-12 22:26：core-51 字符串 Map／原配置 String 适配检查点完成本机生产与原版对照，82 项中 76 项已测、6 项 Java 数值／Boolean 修改明确未验；125 项原 Kotlin 适配、Cookie／实际头部、详情／目录／不同两章与 5 类 Map 资源／catch 边界通过。完整 116 PASS／0 FAIL、268.33 秒。树桶／跨类／完整 Map 与 source.getHeaderMap 原回退、表单预填／顺序、其余 Java／Android／真机仍进行中，见 [Map 约定](docs/generic-maps.md)；新版现代／iPhone 待验，不发包。
 
 - 2026-10-12 22:26：最新已完成平台基线为 Codemagic core-50／精确 ce56ff9ac670a2fecf213a3546453397578474b4／6acc4e06546ce6236cedab2d：11 步 success，受控统计 GET 200，阅读／实际 WebKit 合计 118 PASS／0 FAIL，64 Error 品牌、399300 规范化及 4388108 原生身份检查已验；12 Promise 接口未启用。真实阅友 5 本／身份一致／779 章／两章 3299 和 2295 非空白字符且不同。core-51 已私有提交／推送并只读核验精确 3c3b2c7d88e37096b818b50824f0e400e8825150，M2 任务 6accefd6546ce6236cedd6f1 单次 POST 202／GET 200／SSH false／queued；不下载产物。
-
-- 2026-10-12 10:34：原 Rhino 独立编译继续进行：真实 multiplyHigh 的 1121 项大整数／JDK／实际 C 输出一致，正／负路径均核验；完整解释器依赖仍退出 1，缺失由 44／13 类降至 41／12 类，没有可运行 Rhino C。官方 Mobile Zero 另只读固定 c1ed06a，README 的 boot 24 与实际 JDK 28／boot 26、27、28 不一致；未替换生产或增加全局依赖。具体源、哈希和后续边界见 [原解释器评估](docs/rhino-aot-evaluation.md)。
 
 - 2026-10-12 10:34：core-50 规范化顺序／固定 Unicode 16／原始 UTF-16 与 Java String 转换赋值错误的完整本机检查完成，113 PASS／0 FAIL、210.9 秒；76 项原输出、399300 次实际 JSC 转换及全部未列出码点的 4388108 次原生身份转换通过。旧 995／208／210／120／76 输入及期望不改，原 CPU 保留，预算仅追加至 46 项。旧 Mac 两组 XPath、Error／Promise 品牌未验；core-50 现代／iPhone 检查通过，iOS 27 真机未验；四项旧 Key、普通代理额外调用／new、Java 包／共享域／其余 Java／Android 和真机继续施工，不发包。core-50 精确 ce56ff9 已私有推送并只读核验远端；现代任务已完成，状态见上。
 
@@ -42,9 +40,11 @@
 - 首次运行前用户确认账单显示 `0 min used / 2,000 min included`；首次作业约 18 秒。用户继续指示推进应用，第二次标准 runner 作业约 60 秒，已构建设备包，云端产物仅在私有仓库保留 1 天，本地副本位于 `build/ios/`；未修改付费设置。
 - 当前 SwiftPM 无法加载 `PackageDescription`，XCTest 也不可用。已用 `swiftc` 直接编译导入模块和独立检查程序，未修改系统工具链。
 - 真机签名与安装环境尚未确定；不擅自修改系统、证书或外部构建配置。
-- 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新成功内部构建为 [Codemagic core-44／b47ab47](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acbc7a9546ce6236ced9097) ，全部 11 步成功，设备编译日志报告 `build/ios/Yuedu-unsigned.ipa`；本轮未下载或核验产物元数据，未发送。先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。core-44 完整现代阅读／实际 WebKit、阅友链路及 iPhone 编译的原日志已核验；不能代替 core-48、全部兼容、签名安装和真机验收。
+- 已生成内部无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新全部 11 步成功的平台基线为 [Codemagic core-50／ce56ff9](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acc4e06546ce6236cedab2d) ，现代阅读／实际 WebKit 与真实阅友的受控统计已验；本轮未下载或核验产物元数据，未发送。先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证；不能代替 core-51、全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-13 00:01：保存正式开发入口和固定源码锁，内部锁／真实 monitor／wait 以原 JDK 对照，读溢出、共享读、互斥写、stamp、跨线程释放、读／写中断及竞争均通过。原 TeaVM 两类中断失败有独立复现，局部 Apache 源修补后同输入通过，源码头保留；生产与云端配置未替换，完整引擎仍失败。
 
 - 2026-10-12 22:26：本机 core-51 Map 检查点接入原字符串包装／键优先／忽略 delete／同类借用与视图，私有工厂不暴露登记；原 GSON 的 125 项 String 适配、宽松 JSON／数值拼写／嵌套／UTF-16 顺序接入保存及 HTTP 转换。旧登录碰撞脚本输入保留并复验原 TypeError；合法读写、Cookie 独立选择、真正请求校验及不同两章通过。6 项数值／Boolean、完整 Map／Android／真机不作完成声明，现代待验。
 
@@ -84,9 +84,9 @@
 
 - 2026-10-09 20:41：共享库追加 33 项实际原版边界输出，合计 77 项／127 次规则调用；原 44 项代码、绑定与期望不改。固定顶层 arguments、函数／eval 属性、无初值继承、严格模式／const、异常及保存函数寿命，更新规则约定和参考命令；生产共享库仍未接通。
 
-- 2026-10-09 01:56：ICU iPhone 命令行工具编译报错已修复并完成整轮验收。a36669a 保留原 Mac 数据打包工具，仅 iOS 关闭 tools；105 组现代阅读／实际 WebKit、真实阅友、SwiftPM manifest、iPhone 原生正则交叉构建／设备链接和非空内部 IPA 全部通过，11 步 success。原代码／参考输入与 CPU 预算不改；其他 Java／Android、全源及 ART／签名／真机仍未完成，包未下载／发送。
-
 ## 最近验证
+
+- 2026-10-13 00:01：新独立目录完整开发回归退出 0：原 JDK／JVM 锁 564 断言、monitor 7 项与原版 C 两个非零复现通过；修补后实际 C 两组各连续 5 次成功，故意错误均非零／无 PASS。源／依赖／输入 SHA、零上下文 patch 的源等价、Python／diff 检查通过，72／77 警告保留。完整 Rhino 实际仍退出 1，7 条／6 类；core-51 最新 MCP GET 200／精确 3c3b2c7／queued／全部未开始，不计现代或设备通过。
 
 - 2026-10-12 23:02：临时 String-only Normalizer 真实 C 的 28 输入、非法格式／指针拒绝及未知 CharSequence／isNormalized 明确拒绝通过，故意错误退出 -6／无 PASS；完整 Rhino 仍退出 1，31 个缺失／7 类，未产生完整 C 引擎。源／overlay／配置摘要与警告保留，不计生产能力或 iOS 验收。
 
@@ -125,5 +125,3 @@
 - 2026-10-10 22:17：当前 core-41 源码 -O／WMO 完整退出 0，108 PASS／0 FAIL、237.7 秒；56 项实际生产 Java 访问检查、全部独立 Java／编码／数组／正则／预算和独立 URL 通过。原包装参考 62 项、原 URL 185 项和加真实包装的 38 项通过，默认 884 项复验通过。首次全量在 sourceURLs 发现旧纯 JVM 的 String 反射误报，真实包装对照确认原异常，保存失败日志并按独立 readerExpected 校准后完整重跑；原代码／期望不改。两组 macOS 13 XPath、现代依赖／WebKit／iPhone 仍未验，不能代替完整兼容。
 
 - 2026-10-10 20:27：原共享正式入口 116 项／173 次、默认 Rhino／JDK 类型 884 项、实际原包装层 20 项均退出 0；既有 100／878 输入与期望不改。临时共享同输入为 113 项一致／3 项 Java 包不同，7 项引擎边界及 123／123 Swift 包装上下文释放通过；真实生产 JavaImporter 同输入修复前 5／6 失败、修复后 6／6 一致，六组注入网络的完整两章通过，原生计数／对象／消息边界通过。最终本机生产 -O／WMO 完整退出 0，107 PASS／0 FAIL、186.8 秒；临时 Swift 5.7 依赖副本的两组 macOS 13 XPath 未验，core-40 现代原依赖／实际 WebKit／iPhone 未验。
-
-- 2026-10-10 18:55：实际 Chrome DevTools MCP 的 core-39／e28510d／6ac91caa 状态和全部步骤 GET 200：11 步 success，108 PASS／0 FAIL、实际 macOS WebKit、阅友 5 本／779 章／两章 3299 与 2295 非空白字符且不同、身份一致；iPhone 类型／设备编译及内部无签名 IPA 成功。2026-10-10 02:02:18 开始、02:14:45 结束，M2／Xcode 26.6／Swift 6.3.3／SDK 26.5、SSH 关闭；不代替 core-40、完整兼容或 iOS 27 真机，未下载／发送 IPA。

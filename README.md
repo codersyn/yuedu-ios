@@ -110,6 +110,8 @@ python3 scripts/check-library.py
 
 工具只读取本地文件，书源文件上限为 32 MiB，不执行书源脚本。输出数量、损坏位置和静态 API 引用，不输出书源地址或凭据。静态结果不代表书源网站可用。
 
+原解释器内部锁的独立开发回归使用 `scripts/check-rhino-aot-locks.py`，验证固定 JDK、实际 C、原版等待中断失败及修补后的监视器恢复。入口参数和现有工具要求见 [原解释器评估](docs/rhino-aot-evaluation.md)；自产输入与原源摘要在 `Tests/RhinoAOTTests/`，不进入应用运行链。
+
 ## 远程检查配置
 
 [import-checks.yml](.github/workflows/import-checks.yml) 配置了手动触发的 macOS 检查，运行原生回归和 iPhone SDK 类型检查，超时为 15 分钟。同时运行回环网络与保存测试，编译无签名 IPA，私有产物保留 1 天；实际远程执行状态以 `ROADMAP.md` 为准。

@@ -1,0 +1,29 @@
+--- a/src/main/java/org/teavm/classlib/java/lang/TObject.java
++++ b/src/main/java/org/teavm/classlib/java/lang/TObject.java
+@@ -458,0 +459,3 @@
++        if (TThread.interrupted()) {
++            throw new TInterruptedException();
++        }
+@@ -553,0 +557,16 @@
++            PlatformRunnable restoreInterruptedWait = () -> {
++                TThread.setCurrentThread(currentThread);
++                monitorEnterWait(obj, lockCount, new AsyncCallback<Void>() {
++                    @Override
++                    public void complete(Void value) {
++                        currentThread.interruptHandler = null;
++                        TThread.interrupted();
++                        callback.error(new TInterruptedException());
++                    }
++
++                    @Override
++                    public void error(Throwable exception) {
++                        callback.error(exception);
++                    }
++                });
++            };
+@@ -555 +574 @@
+-                EventQueue.offer(() -> callback.error(new TInterruptedException()));
++                EventQueue.offer(restoreInterruptedWait::run);
+@@ -557 +576 @@
+-                Platform.postpone(() -> callback.error(new TInterruptedException()));
++                Platform.postpone(restoreInterruptedWait);

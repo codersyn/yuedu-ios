@@ -1,6 +1,6 @@
 # 原 Rhino 独立编译评估
 
-2026-10-12 首轮实验没有生成可运行的 C 产物。生产仍使用现有 JSC／原生类桥；本评估不代表原解释器、完整 Java／Android 或 iOS 已接入，也不改变兼容完成前不发包的条件。
+2026-10-12 最新完整 Rhino 依赖分析仍失败，缺失 7 条／6 类 API；算术、String 规范化和内部锁的独立真实 C 检查已通过。生产仍使用现有 JSC／原生类桥；本评估不代表原解释器、完整 Java／Android 或 iOS 已接入，也不改变兼容完成前不发包的条件。
 
 ## 固定范围
 
@@ -49,6 +49,30 @@ multiplyHigh 独立检查点已完成：固定 [TeaVM 0.16.0 TMath](https://gith
 
 真实 Java／C 规范化互操作已独立运行 28 组 String 输入和非法格式／指针；空字符、未配对代理字符及补充字符不修复或丢失，故意错误退出 -6，不能输出 PASS。实际生成代码表明 TeaVM char[] 每项 32 位，不能直接当 ICU UTF-16 指针；修正为真正 16 位 short[]，并依据生产 YRResult.kind／value 提取结果。初次布局／返回签名的链接失败日志保留，49／50 条生成警告不抑制。源、C 桥和配置摘要在 `.tmp/rhino-aot-proof/toolchain/normalizer-interop-check.json`。
 
-这只证明已测原始数据互操作，并未实现 java.text.Normalizer、CharSequence 任意回调、GC 压力或完整 Rhino。全引擎仍是 41 条／12 类缺失，没有新的完整 C 或 iOS 成功声明，生产运行链与云端配置保持原样。
+该阶段只证明已测原始数据互操作，尚未实现 java.text.Normalizer、CharSequence 任意回调、GC 压力或完整 Rhino；当时为 41 条／12 类缺失。后续检查点见下，生产运行链与云端配置保持原样。
 
 2026-10-12 23:02 原 String-only TNormalizer 实验通过真实 C 的同组 28 输入和格式／指针拒绝，故意错误退出 -6；非 String CharSequence 与 isNormalized 明确抛 UnsupportedOperationException，不以空实现代替。真实 overlay 进入完整 Rhino 依赖分析后仍退出 1，缺失由 41／12 类变为 31／7 类：StampedLock、Collator、AllPermission、TimeZone.toZoneId、Locale.forLanguageTag、SecurityManager.getSecurityContext、AccessControlContext.checkPermission。Normalizer 的已用字段／String 路径不再缺失，但完整 Unicode corpus、GC／线程压力、任意 CharSequence 和完整解释器仍未通过。实际源／配置／overlay 摘要在 normalizer-overlay-check.json；生产与工作流未更换。
+
+## 锁与权限下一检查点
+
+2026-10-12 23:36 固定原 ThreadSafeSlotMapContainer 实际需要读锁、写锁、乐观读取、版本校验与锁状态。固定 TeaVM TThread／TObject 使用协作线程、事件队列和可暂停的 monitor／wait；直接阻塞 POSIX 线程可能使等待方无法交还执行权，不能据此补接口。实验先以真实 monitor／wait 和版本状态适配原 Rhino 已用方法，核验固定 JDK 的共享读、互斥写、失效 stamp、读计数溢出、错误解锁和中断恢复，再编译实际 C 并验证等待／唤醒与竞争。只允许已验的内部锁范围，不宣称完整 StampedLock API 或原生多线程安全；未支持方法保持明确缺口。
+
+原固定 OpenJDK StampedLock 用于语义对照而非复制实现；原 GPL-2.0-with-Classpath-exception 文件只存临时目录。TeaVM／Rhino 的固定源码、许可头和 SHA-256 保留在 runtime-sources/manifest.json。权限路径另核对实际权限域，不能通过允许所有 checkPermission 或禁用原类访问限制消除诊断。真实 C 正／负路径和完整依赖重新分析通过前，不改变生产、CI 或设备交付状态。
+
+2026-10-12 23:56 锁检查点完成独立开发回归。固定 JDK 与真实 monitor 实现的同组 564 断言通过，包括 260 读计数、跨线程共享读、独占写、失效 stamp／错误解锁、非所有者释放、读／写等待中断恢复及 7 个竞争线程的 180 次写入。初次真实 C 在等待中断后抛 IllegalMonitorStateException；独立监视器输入进一步复现原 TeaVM 的预中断不抛异常、回调不恢复线程／重入所有权。局部修补保留原 Apache-2.0 头，先重新取得原 monitor 计数和线程再递交异常并清除中断状态；没有放弃原失败断言。
+
+正式自产输入、源码锁及固定源 patch 已保存到 `Tests/RhinoAOTTests/`。`scripts/check-rhino-aot-locks.py` 从新目录完整运行原版失败、修补后同一输入、固定 JDK、JVM 及实际 C；7 项 monitor 和 564 项锁各连续运行 5 次成功，故意错误均非零且无 PASS，72／77 条生成警告不抑制。固定源 patch 与修补后完整 SHA 都校验，Maven 只离线访问项目临时开发仓库，不读取用户 Maven settings 或安装组件；全部结果写入本次独立目录。
+
+完整 Rhino 的重新依赖分析仍退出 1：24 条 StampedLock 缺失已消除，剩 7 条／6 类，即 Collator、TimeZone.toZoneId（两条）、Locale.forLanguageTag、AllPermission、SecurityManager.getSecurityContext、AccessControlContext.checkPermission。正式锁回归不等于完整解释器成功；未实现的 StampedLock 方法、协作线程之外的原生线程、完整 GC／资源预算、宿主包装和 iPhone 验收继续保留。最新实验摘要在 lock-monitor-check.json，未改生产或现有云端流程。
+
+运行已核验入口时传入现有工具的绝对路径：
+
+```bash
+python3 scripts/check-rhino-aot-locks.py \
+  --java-home /absolute/path/to/jdk-17 \
+  --maven /absolute/path/to/apache-maven-3.9.9/bin/mvn \
+  --repository /absolute/path/to/yuedu/.tmp/rhino-aot-proof/repository \
+  --source-cache /absolute/path/to/yuedu/.tmp/rhino-aot-proof/toolchain/runtime-sources
+```
+
+工具和固定源码须已经准备；缺少缓存或哈希不一致会停止，不自动下载或改变系统。仓库写入范围限定为当前项目 `.tmp/`。

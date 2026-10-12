@@ -1,0 +1,13 @@
+# 原解释器锁开发检查
+
+本目录保存独立编译评估的自产锁实现、原 JDK 与实际 C 共用输入，以及固定 TeaVM monitor 中断修补。它们只用于开发对照，不属于 iOS 应用源码或生产依赖。
+
+- `TStampedLock.java`：Rhino 内部已用的锁方法；真实 monitor／wait、版本及读计数，不提供完整 StampedLock API。
+- `ProofStampedLockMain.java`：共享读、独占写、溢出、错误 stamp、跨线程释放、读／写等待中断和竞争输入。
+- `ProofMonitorMain.java`：单独复现等待中断后的监视器所有权、重入计数和标志恢复。
+- `TObject-wait.patch`：固定 TeaVM 0.16.0 原 Apache-2.0 源码的局部修补，原文件及修补后摘要由 `Reference.lock.json` 固定；不修改其他方法或许可证头。
+- `Reference.lock.json`：原源码、开发编译库、自产输入和修补的摘要；失败输入不得为通过测试而修改。
+
+检查入口为 `scripts/check-rhino-aot-locks.py`；需要现有 JDK 17、Maven 3.9.9 和固定 TeaVM 0.16.0 开发仓库。所有生成文件和日志写入独立项目临时目录，不安装全局组件。原版两条中断路径必须失败、修补后的同一输入必须通过，故意错误必须非零且不输出 PASS。
+
+源码与范围见 `docs/rhino-aot-evaluation.md`。开发 C 成功不能替代完整 Rhino、原阅读包装、原生线程、资源预算、iPhone SDK 或 iOS 27 设备验收。
