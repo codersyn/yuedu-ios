@@ -132,7 +132,7 @@ enum ScriptAndroidRegex {
           split:function(input,limit){regexArity(arguments.length,1,2);var original=input;input=regexSequence(input);return stringFastSplit(input,pattern,arguments.length===2?rhinoInt(limit):0,function(a,b){return a===0&&b===input.length&&strings.has(original)?original:stringResult(input.substring(a,b));},object);}};
         javaObject(methods,'Pattern');object=regexObject(methods,'Pattern');javaObjectAdd(object);regexPatterns.set(object,{id:id,text:pattern,flags:flags});return object;
       }
-      function regexObject(methods,type){return new Proxy(methods,{get:function(target,key){
+      function regexObject(methods,type){return new NativeProxy(methods,{get:function(target,key){
         if(key===Symbol.toPrimitive)return function(){return NativeString(target.toString());};
         if(key===Symbol.toStringTag)return 'JavaObject';if(key in target)return target[key];
         if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__html')return undefined;

@@ -75,6 +75,10 @@ core-47 的 ClassObjectCases.json／ClassReaderWrapped.json 独立保存 210 项
 
 所属类登记、弱引用读取／写入、原型操作和属性定义保持私有并在库之前捕获；不读取用户类型 getter。已测 Proxy 原型回调在合法转换时执行一次，new 或多参数路径不执行；内置方法改写后已创建实例仍可转换。完整阅读验证原构造错误保留 uncertain／正文阶段、五类身份、参数编码快照及不同两章解密，后续原生对象容量不能被普通错误 catch 隐藏。另五项真实原 Java 对象不能用作 Proxy 目标的行为明确 productionImplemented=false；不据此声明所有 Proxy／抽象类／接口、完整类属性／原型或 Android 运行已兼容。
 
+core-48 单独保存 ProxyObjectCases.json／ProxyReaderWrapped.json 的 120 项原默认／包装输出。118 项生产实现从修复前 66 项一致到全部一致；原已测 Java 对象不能作为 target／handler，真正 Symbol 包装对象也被拒绝，Symbol.prototype 和普通继承者允许。类型判断只用私有 Java 登记和捕获的只读 Symbol 槽，不读取用户属性或用原型名称猜测。Proxy／revocable 创建的代理只在私有弱引用中登记，Key 重载在 Array.isArray 之前识别撤销代理，保留原 InternalError 与零 get／getPrototypeOf 回调；revocable 的 name／length／描述符和别名路径按原输出。
+
+内部字符串／整数／数组／正则／包／导入桥使用初始化前捕获的 NativeProxy，书源修改全局 Proxy 不改变这些真实 Java 方法。旧 995 类型及 Key／类调用的脚本和默认／包装输出逐项不改；只更新已实际补齐的 productionImplemented 标志。Key 生产复用从 202 项扩为 204 项，四项 Error／Promise 实例差异保持未实现；类调用的五项 Java Proxy 目标拒绝补齐，全部 210 项复用原输出。另两项原 Rhino 普通对象代理可直接调用／new 而当前 JSC 不接受的差异显式未实现；完整陷阱、原型、属性、跨 Realm、Java／Android 和平台范围仍不能据此认定完成。
+
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 
 String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。toUpperCase／toLowerCase 的完整 Unicode／Locale、int[]／StringBuilder 构造、valueOf 其他重载、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。

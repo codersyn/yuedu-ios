@@ -175,7 +175,7 @@
       "TypeError",
       0
     ],
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "key-factory-intrinsics",
@@ -400,7 +400,7 @@
       "TypeError",
       0
     ],
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "secret-key-factory-intrinsics",
@@ -625,7 +625,7 @@
       "TypeError",
       0
     ],
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "cipher-intrinsics",
@@ -850,7 +850,7 @@
       "TypeError",
       0
     ],
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "mac-intrinsics",
@@ -1075,7 +1075,7 @@
       "TypeError",
       0
     ],
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "parameters-intrinsics",

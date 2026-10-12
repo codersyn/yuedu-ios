@@ -6,7 +6,7 @@ enum ClassObjectChecks {
         let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("ClassObjectCases.json"))) as! [[String: Any]]
         let profile = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("ClassReaderWrapped.json"))) as! [[String: Any]]
         let implemented = rows.filter { $0["productionImplemented"] as? Bool == true }
-        guard rows.count == 210, implemented.count == 205, profile.count == rows.count,
+        guard rows.count == 210, implemented.count == 210, profile.count == rows.count,
               zip(rows, profile).allSatisfy({ $0.0["id"] as? String == $0.1["id"] as? String }) else {
             throw NSError(domain: "Class object fixture coverage or identities changed", code: 1)
         }
@@ -23,6 +23,6 @@ enum ClassObjectChecks {
                 throw error
             }
         }
-        print("PASS 205 original reader concrete Java class casts and instanceof; five native Java Proxy targets remain unimplemented")
+        print("PASS 210 original reader concrete Java class casts, instanceof and rejected Java Proxy targets")
     }
 }

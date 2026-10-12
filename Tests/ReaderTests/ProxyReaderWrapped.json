@@ -1,0 +1,1028 @@
+[
+  {
+    "id": "target-plain-new",
+    "codeUTF16LE_SHA256": "525870da078a1a8294d9040b7c0e2126ec13b05a80d412b98b9f656b5698e5f6",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-plain-revocable",
+    "codeUTF16LE_SHA256": "12b98c093f1e6c609ff97f67df54c9e266749f26dd30b0b6d43002d44cdb1b2c",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-array-new",
+    "codeUTF16LE_SHA256": "d498741f198910e7e7dade4754988dce400a86d344d4b16f3a7b3e72af8aad3c",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-array-revocable",
+    "codeUTF16LE_SHA256": "0e2ce3092cf58fb887a3a614c99550dcfa6aea11bedeb16b974288b0a584cf68",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-function-new",
+    "codeUTF16LE_SHA256": "bfdd08b68574376ed3861b590042559de4cc41faf7fb795ad8d48b4674eb84f3",
+    "output": {
+      "accepted": true,
+      "value": "function"
+    }
+  },
+  {
+    "id": "target-function-revocable",
+    "codeUTF16LE_SHA256": "4a201594dd26f72042cbb744dcf8188dc1604b84e5f9fa3e40f406f4a21beb49",
+    "output": {
+      "accepted": true,
+      "value": "function"
+    }
+  },
+  {
+    "id": "target-date-new",
+    "codeUTF16LE_SHA256": "a21297d3b15612c197614052bfcaacd5198483930d1c68209d674dbe5a8cfaad",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-date-revocable",
+    "codeUTF16LE_SHA256": "e4a62c06d0e6baebe83c06b81d32516857d227f935b431c560825824c2e3943c",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-regexp-new",
+    "codeUTF16LE_SHA256": "313345f75cef26f3a17eef16c0cb4ede0c67af7fe9a88a3b89ce0b5f899bafd5",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-regexp-revocable",
+    "codeUTF16LE_SHA256": "71984348d4cb16ec08934d1c3b8a1feeece77d659dee61cec8e6066e90a92a13",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-map-new",
+    "codeUTF16LE_SHA256": "0c2a88267391924e4c7b2bdedcb5020d0b069ee64b30b5d0a48080225b653768",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-map-revocable",
+    "codeUTF16LE_SHA256": "0610a5bbb754b4901148ceb16a8fe081db88596e59fbed448a9dd5706837e543",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-set-new",
+    "codeUTF16LE_SHA256": "590c704a599a686d6abdb07189f31302fccb96f1b64ec9f4a44b3f6ff0eebf26",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-set-revocable",
+    "codeUTF16LE_SHA256": "cbad13ef82dd70940aeab43815357ef094d5e67218cd03f53b6933f4d3e8e4ee",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-buffer-new",
+    "codeUTF16LE_SHA256": "c227060c8501039bc78ae07531a8713200dda5386b10e5fab08153ab1c532017",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-buffer-revocable",
+    "codeUTF16LE_SHA256": "464cae6b796bb36a73e7dc40379c79a1f084ca2b424fc78aaf7d44156452338d",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-typed-new",
+    "codeUTF16LE_SHA256": "c6af8c5db405193ac866cfbc2b347376345351db1701b86de642eb9048606d24",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-typed-revocable",
+    "codeUTF16LE_SHA256": "95ebbd3223d2c46e354cb277fb8313b605f080155a9853d493cf0d49f34f66c8",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-error-new",
+    "codeUTF16LE_SHA256": "796427134d6e8e25a66ec1b67c442224879b23e61a979765eeb28fbae2c61466",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-error-revocable",
+    "codeUTF16LE_SHA256": "5d3bb2ee9fca408360283a338f6cbdfa8442985f2f2b63100450b6431d6d5656",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-promise-new",
+    "codeUTF16LE_SHA256": "a2d4c52229139a6402b5e211bca3665c197fde0237fd8d58fe3be97953b1114f",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-promise-revocable",
+    "codeUTF16LE_SHA256": "415eee53e7f4d0f1f65659f637903c5d86925a68a9014756f99693a8909a3263",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-boxed-number-new",
+    "codeUTF16LE_SHA256": "6ea28fbd139b74b884c7ee6f045ed48469c8ae7c1c33b0ff87576bf2c63099ff",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-boxed-number-revocable",
+    "codeUTF16LE_SHA256": "0e11a56f4e57e3e73783283a074df0c9807e714d094284aeb816649e293373b9",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-boxed-string-new",
+    "codeUTF16LE_SHA256": "a65562f4cd7731e668fcd29115cc1593b6a4884cf14d2a680d343d666a461359",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-boxed-string-revocable",
+    "codeUTF16LE_SHA256": "1e538b5b559f26f0e444be3cfe319dc044ade2aafa9a284dafd4318696546a32",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-symbol-object-new",
+    "codeUTF16LE_SHA256": "1313abaa2d12acb8016e4e978d5894a275e2253ddc88aeb656fbc716686f8322",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-symbol-object-revocable",
+    "codeUTF16LE_SHA256": "7e9ca11010eb79992f750eeea8b322037ea257522e85977e120c06c234b8dccf",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-symbol-prototype-new",
+    "codeUTF16LE_SHA256": "8c04888b1b0aff814f92c6084d30d38469a33581174bf2498d55b36246787431",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-symbol-prototype-revocable",
+    "codeUTF16LE_SHA256": "ed6e2d0f00348e84d1972bfddfc9159f432f0fff0c0cab3667d2211f6454ff5d",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-symbol-inherited-new",
+    "codeUTF16LE_SHA256": "bcee094c1f64bd143166a3abb21d99b3a55c2fb585202127caba808d1fc9ecba",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-symbol-inherited-revocable",
+    "codeUTF16LE_SHA256": "0fb973405afa480dade526f41c96b227c8a16b42767c6caa23317330402d6819",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "target-null-new",
+    "codeUTF16LE_SHA256": "58890be9056bfe5114e09ea8f8b504883d0383084169886f691192c03283a006",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-null-revocable",
+    "codeUTF16LE_SHA256": "bd28e89413bc3a2264b3727ed47e8c45ea089f72b6240f910b7ee6bc976960da",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-undefined-new",
+    "codeUTF16LE_SHA256": "2c69ecad70c7385cd3b89509622dea830d89609a29afb58bc6031f2ed53184a8",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-undefined-revocable",
+    "codeUTF16LE_SHA256": "a3d0fede1f944e00500b40b4219772e2bca642edf449e3374ac371c33ea7642f",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-number-new",
+    "codeUTF16LE_SHA256": "3862fc40d4e4ef413dde29c5fc3921e727dc491201d527ce5381219d152cff4d",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-number-revocable",
+    "codeUTF16LE_SHA256": "d8a60e5269d11dc7a0c61d7de2c407b7618cdb5c2a791de7a440e149875c6ec5",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-text-new",
+    "codeUTF16LE_SHA256": "ee28a03219268911e5d6dd9d36f930063fad02716b4eeeb7526a9fbd4e1873f7",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-text-revocable",
+    "codeUTF16LE_SHA256": "972181e18820951b3e6b8c3b22302d6b48f7e3b255fbad6076c50cb323e7ed71",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-symbol-new",
+    "codeUTF16LE_SHA256": "421a2ccdf93f34ed4445f2ea3e33c081022ed89675284bb36e9714689fd2ed59",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-symbol-revocable",
+    "codeUTF16LE_SHA256": "fc55da145de95d4e5d43959434a8580fd156f616d51f23db5c0da09a5a57c8c1",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-string-new",
+    "codeUTF16LE_SHA256": "eea871910ea975b0b239d8e80394b2811df0e4879eca0beb41bfb422fb2f0217",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-string-revocable",
+    "codeUTF16LE_SHA256": "38afebc7a4d844d1aa1d99a18202d195c860bc102e8986749c9d5fbe17166889",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-integer-new",
+    "codeUTF16LE_SHA256": "b2ed14063a081629b3cbbbfc77a55ae16a5373c5381c2bf8a2099aea9488df2e",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-integer-revocable",
+    "codeUTF16LE_SHA256": "9ab9b9034c99c44d3ad316f2824d0fa48fd4c145ad58f4a346ac53f5e34d9cfe",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-charset-new",
+    "codeUTF16LE_SHA256": "130f4f75c740c85c45f0042ba34fff84fc1c2448ad9639b41f78dbf5e06d90e7",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-charset-revocable",
+    "codeUTF16LE_SHA256": "180ba6fcd4a2c1dfccaa72a88091b8a9b27da69607f4f93d1fcfed6e2709bf41",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-bytes-new",
+    "codeUTF16LE_SHA256": "e7e31073ef27a113cd844967dc46f68636d85f68be532f7b275254b6dfb5c1f2",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-bytes-revocable",
+    "codeUTF16LE_SHA256": "bb6833e95b5f5d194ba590b11000eecb7af6848aefa51740fcbed6c9b9914f45",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-chars-new",
+    "codeUTF16LE_SHA256": "9a692040d532c62ad0e661dd9aa36daf2658371abc2c02593073dce62b2e0efb",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-chars-revocable",
+    "codeUTF16LE_SHA256": "82075c0220e917068aeda51b5b583c8b743b7b6aad3275ac596082616debaddb",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-strings-new",
+    "codeUTF16LE_SHA256": "543e3933522a9c19b6e4935470ed6dd1c852a4caab5a7830627252c6766b1920",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-strings-revocable",
+    "codeUTF16LE_SHA256": "23633ed06e449a19d08d7882e9cf9fedc3cbaae5d2c97b88716f7a303fc85c92",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-cipher-new",
+    "codeUTF16LE_SHA256": "766d1b23ca3addae15f3f4bf31ad209751415b835da147733d6856175cf96651",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-cipher-revocable",
+    "codeUTF16LE_SHA256": "0bb3cb18150a2df459b005e2c5c52043eecc9c8e4c0fddc83b93c76e4161e79d",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-parameters-new",
+    "codeUTF16LE_SHA256": "33e3def05dc773faf62c2a16368fb80c6332afe85e301d399bd749458658832f",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-parameters-revocable",
+    "codeUTF16LE_SHA256": "d417d54a391ea544e3203fde50c528bb207c3b0d27ed0503b1a1904a390a0c1e",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-key-factory-new",
+    "codeUTF16LE_SHA256": "fa4d9777267025cc18a0a2ec1370950cd2974f504617ece797ac3aeff09be6cc",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-key-factory-revocable",
+    "codeUTF16LE_SHA256": "7260817b66a12d3e92384889e21a19d7245da311fd26c239306b8e1f03b449a6",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-secret-factory-new",
+    "codeUTF16LE_SHA256": "13884d84767ae0570e99954157eacc4d046d620f6198cac2afe19171accf1d13",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-secret-factory-revocable",
+    "codeUTF16LE_SHA256": "5111120a7091853cae26768e2231bae9a4f981238a3001ff5602774126fd9d53",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-secret-new",
+    "codeUTF16LE_SHA256": "c460ec6d2343f01d8672de2d675bf54aee1f430ba0ccb90cc97c2248b4d8198f",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-secret-revocable",
+    "codeUTF16LE_SHA256": "0c6b18de95dd2c4a9b312e93544bd24c4122c23bf93bff9a40ae96e4ef4776ab",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-iv-new",
+    "codeUTF16LE_SHA256": "2c849962de1c814bc52ed9691232b9bd2bd052f2db7fa27f9c548dff04a07ea6",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-iv-revocable",
+    "codeUTF16LE_SHA256": "7d3d95aa9534e5136f156d4baec71a51c42613ce5c1ae64767240c8a1ffad362",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-pattern-new",
+    "codeUTF16LE_SHA256": "e25198b5cdfe53f4ef8fe5c308489a3f5e0ccf313134f58d94e2d19d59e7c977",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-pattern-revocable",
+    "codeUTF16LE_SHA256": "757379b427f06a40c25c617794213973a27f05221fb7e684dc6cbb691db70aae",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-matcher-new",
+    "codeUTF16LE_SHA256": "a009704b98c0c2192d08564a4cfc4322a9e2776ff26240527f0af00efeb9ffe1",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-matcher-revocable",
+    "codeUTF16LE_SHA256": "a8a68eddbeab110069d4c47d70271a79b2a79070d6c56962da3050c363168f28",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-class-new",
+    "codeUTF16LE_SHA256": "76026948f0ea9e33683ce03d4cad4a9278ac29a7f8398115026fa3615bccc272",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "target-java-class-revocable",
+    "codeUTF16LE_SHA256": "4dd7a5d72cf768601483b90453296d3ba7a7d319f275edd5af18919d77a8ee7a",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-plain-new",
+    "codeUTF16LE_SHA256": "d9b77939db9cf0684205a8009aa7539c9a0315a5f38b6771d2a6b8aaaf41533a",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-plain-revocable",
+    "codeUTF16LE_SHA256": "176a1307f45c14cd57390c5b0d8f453e381bb31dc498d22ec760545eebaa3f5f",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-array-new",
+    "codeUTF16LE_SHA256": "4b4e884afb317cf9d2c4feeb4e97227965fccfb617453ead68dbb2ee37c4ff8d",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-array-revocable",
+    "codeUTF16LE_SHA256": "0b3a8a33a9ba44c53a6eb95ed4ab477aedd33271b2ea59130f1eed7bd2dbde89",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-function-new",
+    "codeUTF16LE_SHA256": "cfff1b8637759fd52740c5b19eff3c67f29eef24df2c9480523cbc641f9c0805",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-function-revocable",
+    "codeUTF16LE_SHA256": "50952aa803237dbe96b5b2aaaf037c753aa73bc43fa609d2ace4afa5f58ae8b3",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-null-new",
+    "codeUTF16LE_SHA256": "c694bbfd7fbb0ef40251fa95d544df49b2983badcc88a7e669ed1c50e888d067",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-null-revocable",
+    "codeUTF16LE_SHA256": "cd0800d8eec915a3e227685b6b13fe2c09e42ab2ac168c676990072c1297ce4c",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-number-new",
+    "codeUTF16LE_SHA256": "fe4c484a425ab116e73daf421ed541ce44bdb58d73ea9bcccefba6c98f2861f0",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-number-revocable",
+    "codeUTF16LE_SHA256": "9621547b095e55cb4bb0d0f5821f1a9d5c5d330da49eec85b499270532307d66",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-java-string-new",
+    "codeUTF16LE_SHA256": "17fc7ff35399989bae24b8513e5812d69cae70199a2b900e3b5bb29ade59bfdf",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-java-string-revocable",
+    "codeUTF16LE_SHA256": "d0e18c56feab80f972b2868e252d13c0ad935d1c1cb590ac91fc0f4831ea8bb7",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-java-key-factory-new",
+    "codeUTF16LE_SHA256": "5016fe9e25481d96fdaa7c793552b534f6fb5804cd12e0dfe42c42dfacfde90f",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-java-key-factory-revocable",
+    "codeUTF16LE_SHA256": "9d39679949fd361b4027e0190fa8ce83ad09ac59b0cbc15b8482c159b0b5f368",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-java-class-new",
+    "codeUTF16LE_SHA256": "ffdf52b8d70a5a7229d43c601a5ac3830e1211dfc00f1eb84ed6e82f5592fabf",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-java-class-revocable",
+    "codeUTF16LE_SHA256": "03f639dcb28817913687c74b03c54fe176d1f83112c0a7e418c6c3e059f7c220",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-symbol-object-new",
+    "codeUTF16LE_SHA256": "4d360d7020c32087831583732453a7273ae5de1fb7f519fa1d097d80ef550ee9",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-symbol-object-revocable",
+    "codeUTF16LE_SHA256": "894368e6d216ed838ab2b21f1a64563df532755a1e5a6fffd4defb49126b5b31",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "handler-symbol-prototype-new",
+    "codeUTF16LE_SHA256": "688cc4cb5b70e45e5a03819e14acf934a4a0f76aa348d692c874714e7f7f70f4",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-symbol-prototype-revocable",
+    "codeUTF16LE_SHA256": "22b2e1b1369e25dfc9c0948da12b2c608b97f846e38056b3412cf557dc8645e4",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-symbol-inherited-new",
+    "codeUTF16LE_SHA256": "cc09fe5464a817044196e7606ae096ac4279331847187cae849c747a30d7f6b0",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "handler-symbol-inherited-revocable",
+    "codeUTF16LE_SHA256": "edd51af3c60c1085d3c3b5a4d0fc82591d3b12a2519b98d075bac32b67468abe",
+    "output": {
+      "accepted": true,
+      "value": "object"
+    }
+  },
+  {
+    "id": "key-KeyFactory-plain-new",
+    "codeUTF16LE_SHA256": "5daf99cb00dc039ac90e9918b6e2e03e6b6b36a29e845a0532905316965af4b4",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-plain-new",
+    "codeUTF16LE_SHA256": "c10a6c391935b710bee410330c9488f1b309ee03d8a570e4fdf55534ed9202bb",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-plain-revocable",
+    "codeUTF16LE_SHA256": "b14503c839e452a390131169777c0b4c0034a96cc3fd6be2df969d36bbe976b1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-plain-revocable",
+    "codeUTF16LE_SHA256": "2120a7ddd3a52aa628b595bc4eb3c0fd535e915fc7bfe60b16bee5d2453376a4",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-plain-revoked",
+    "codeUTF16LE_SHA256": "08d83d86d180f65d833fa322ff710570c3d1cd7fb1d0641560b63219ea86f8e9",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-plain-revoked",
+    "codeUTF16LE_SHA256": "670c7515b7de43ff015890a27934885e9a15267236d850d8957c9863693ba77c",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-array-new",
+    "codeUTF16LE_SHA256": "982a8b78cdd2c86cbdcf791ca0a77a9aa23578e75fd8f31dbe4ea3d9b6a1d141",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-array-new",
+    "codeUTF16LE_SHA256": "1feba39d4e95817a6d7be2031bf755c344dd1999ebfd2b18e9038d3623424c92",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-array-revocable",
+    "codeUTF16LE_SHA256": "5ccf31d04cec0d40d85af46167fe5cb6401f5bed09d84f852613e718bebb7694",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-array-revocable",
+    "codeUTF16LE_SHA256": "ce5c68da3fa7776544f3041d97c7b7fa2143065c85864bda72bef645fa5e591a",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-array-revoked",
+    "codeUTF16LE_SHA256": "0a15543e462f9178df13e13a1a0566b9f9f127713618b1053f8eb97db83c4b1a",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-array-revoked",
+    "codeUTF16LE_SHA256": "983afdb0817c12139dece92d511010bd660ebea39507b40f46fb43d98e096219",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-function-new",
+    "codeUTF16LE_SHA256": "df3b344b38c69beaa96767cae66490528f5901c63da5708138a9f861677504ce",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-function-new",
+    "codeUTF16LE_SHA256": "2479613a5ce97d217406c272c007e3d2f686b4eb76b050581354b5d39a4ad68e",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-function-revocable",
+    "codeUTF16LE_SHA256": "b2ddb6c2c8176f1c59f2229c5260c93759d68eb0c31c56a1bae3e6fb55a2b689",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-function-revocable",
+    "codeUTF16LE_SHA256": "f643e0d04d514181fb9f42cbaa3c89abe22748106b7dd3b3bf770bcfacf7e121",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-KeyFactory-function-revoked",
+    "codeUTF16LE_SHA256": "3eb5f83e88c06a2f69d604d812c2484941e8ee05a5c4ffa312400ca7d320b244",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "key-SecretKeyFactory-function-revoked",
+    "codeUTF16LE_SHA256": "65a01000cbb5f27e38db42d563cd864a452cd4d437ab8f746a2e01eabb7cbba0",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "alias-construction",
+    "codeUTF16LE_SHA256": "932a02b4c50385a0ee5c1686f0027fc3e01b0812e2fc111810f232ebcd4bc2d8",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "reflect-construction",
+    "codeUTF16LE_SHA256": "49d89da7ef24a82f33583fa543c2f2d31cefd08d87f12617f03bff98b88b8c01",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "revocable-descriptor-alias",
+    "codeUTF16LE_SHA256": "e8d97e4581fa678cef949e9ecb1b4e451cd979d52b470b076173835383dbc26e",
+    "output": {
+      "accepted": true,
+      "value": "TypeError"
+    }
+  },
+  {
+    "id": "internal-bridge-global-modification",
+    "codeUTF16LE_SHA256": "b0c2a7c9088026f035d04f6f0861b5d597d00649200abccf7dc767aef1772e12",
+    "output": {
+      "accepted": true,
+      "value": [
+        "x,y",
+        3,
+        2,
+        true
+      ]
+    }
+  },
+  {
+    "id": "revocable-metadata",
+    "codeUTF16LE_SHA256": "5c21bbbcb8da7fbf667d9b1c4fc17bb6502ef95e15e7aaf4abe7b96241ada549",
+    "output": {
+      "accepted": true,
+      "value": [
+        "revocable",
+        2,
+        true,
+        true,
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "constructor-prototype",
+    "codeUTF16LE_SHA256": "bdb2363466a1f7f8fd4a053ee67e56ea839425b8f5f90a5570cf6cbdcb83d55d",
+    "output": {
+      "accepted": true,
+      "value": false
+    }
+  },
+  {
+    "id": "ordinary-object-call",
+    "codeUTF16LE_SHA256": "30c07461807903c0a7b4d916fd063b8674cceab2c6012092f83ca3925f59b927",
+    "output": {
+      "accepted": true,
+      "value": 7
+    }
+  },
+  {
+    "id": "ordinary-object-new",
+    "codeUTF16LE_SHA256": "4f404da7c594a42364e75eb785030a1ccf6a2d5cc3e41d39a40ca040520cd3c2",
+    "output": {
+      "accepted": true,
+      "value": 7
+    }
+  }
+]

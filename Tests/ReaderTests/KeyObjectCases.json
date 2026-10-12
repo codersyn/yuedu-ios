@@ -327,7 +327,7 @@
     "id": "key-factory-key-proxy",
     "code": "(function(){var p=Packages.java.security.KeyFactory.getInstance('RSA');try{var key=new Proxy({},{get:function(){throw new Error('read');}});p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return 'accepted';}catch(e){return e.name;}})()",
     "expected": "InternalError",
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "secret-key-factory-key-array",
@@ -513,7 +513,7 @@
     "id": "secret-key-factory-key-proxy",
     "code": "(function(){var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{var key=new Proxy({},{get:function(){throw new Error('read');}});p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return 'accepted';}catch(e){return e.name;}})()",
     "expected": "InternalError",
-    "productionImplemented": false
+    "productionImplemented": true
   },
   {
     "id": "key-factory-date-prototype",

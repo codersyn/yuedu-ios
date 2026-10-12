@@ -9,7 +9,7 @@ enum ScriptJavaTypes {
     }
     static let javascript = #"""
     (function(){
-      var NativeString=String,construct=Reflect.construct,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
+      var NativeString=String,NativeProxy=Proxy,construct=Reflect.construct,readerApply=Reflect.apply,classes=Object.create(null),packages=Object.create(null),strings=new WeakMap(),keys=new WeakMap(),keySpecs=new WeakMap(),encodedSpecs=new WeakMap(),params=new WeakMap();
       var signatureObjects=new Map(),signatureIDs=new WeakMap(),integers=new WeakMap(),integerCache=Object.create(null),integerObjects=0;
       var cipherObjects=new Map(),cipherModes=new WeakMap(),algorithmParameters=new WeakMap();
       var mgfSpecs=new WeakMap(),pSources=new WeakMap(),oaepSpecs=new WeakMap(),parameterMGF=new WeakMap();
@@ -17,6 +17,7 @@ enum ScriptJavaTypes {
       var stringObjects=0,stringUnits=0,stringWork=0,emptyString;
       var javaObjectSet=new WeakSet(),javaObjectHas=WeakSet.prototype.has.bind(javaObjectSet),javaObjectAdd=WeakSet.prototype.add.bind(javaObjectSet);
       var javaOwners=new WeakMap(),javaOwnerGet=WeakMap.prototype.get.bind(javaOwners),javaOwnerSet=WeakMap.prototype.set.bind(javaOwners);
+      var readerProxies=new WeakSet(),readerProxyHas=WeakSet.prototype.has.bind(readerProxies),readerProxyAdd=WeakSet.prototype.add.bind(readerProxies),readerProxyTypeError=TypeError;
       var javaMethodCache=Object.create(null),javaPrototype=Object.getPrototypeOf,javaDefine=Object.defineProperty,JavaError=Error;
       var factoryOwners=new WeakMap(),factoryOwnerGet=WeakMap.prototype.get.bind(factoryOwners),factoryOwnerSet=WeakMap.prototype.set.bind(factoryOwners);
       var parameterObjectHas=WeakMap.prototype.has.bind(algorithmParameters),classMethodCache=Object.create(null);
@@ -29,6 +30,7 @@ enum ScriptJavaTypes {
         readerKeySlot(String.prototype.valueOf),readerKeySlot(Number.prototype.valueOf),readerKeySlot(Boolean.prototype.valueOf),readerKeySlot(Symbol.prototype.valueOf),
         readerKeyGetter(Map.prototype,'size'),readerKeyGetter(Set.prototype,'size'),readerKeySlot(WeakMap.prototype.has),readerKeySlot(WeakSet.prototype.has),
         readerKeyGetter(ArrayBuffer.prototype,'byteLength'),readerKeyGetter(DataView.prototype,'byteLength'),readerKeyGetter(Object.getPrototypeOf(Uint8Array.prototype),'length')];
+      var readerProxySymbolValueOf=readerKeySlot(Symbol.prototype.valueOf);
       function readerNativeKeyObject(value){
         for(var i=0;i<readerKeyPrototypes.length;i++)if(value===readerKeyPrototypes[i])return true;
         for(var j=0;j<readerKeySlots.length;j++){try{if(readerKeySlots[j](value,readerKeyProbe)!==undefined)return true;}catch(error){}}
@@ -44,7 +46,7 @@ enum ScriptJavaTypes {
       function readerClassArgument(value,method,arity,expectedArity,key,receiver,owner){
         if(arity!==expectedArity)javaAccessError();
         if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();
-        if(expectedArity===2&&key!==null&&!readerKeyHas(key)&&(typeof key!=='object'||javaObjectHas(key)||readerArrayIsArray(key)||readerNativeKeyObject(key)))javaAccessError();
+        if(expectedArity===2&&key!==null&&!readerKeyHas(key)&&(typeof key!=='object'||javaObjectHas(key)||readerProxyHas(key)||readerArrayIsArray(key)||readerNativeKeyObject(key)))javaAccessError();
         classMethodReceiver(receiver,owner);
         var error=new JavaError(method+' 的 Class 参数按原阅读包装无法转换');
         javaDefine(error,'name',{value:'JavaException',writable:true,configurable:true});throw error;
@@ -204,12 +206,12 @@ enum ScriptJavaTypes {
           getClass:javaGetClass('String')};
         javaDefine(object,'getClass',{get:function(){return javaGetClass('String');},set:javaAccessError});
         Object.defineProperty(object,Symbol.toPrimitive,{value:function(){return result;}});
-        object=new Proxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));}});
+        object=new NativeProxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('String.'+NativeString(key));}});
         strings.set(object,result);javaObjectAdd(object);return object;
       }
       JavaString.copyValueOf=function(value,offset,count){if(arguments.length!==1&&arguments.length!==3)throw new Error('String.copyValueOf 参数无效');var data=copyArray(value,true);return JavaString(arrayText(data,arguments.length===1?0:offset,arguments.length===1?data.length:count));};
       JavaString.valueOf=function(value,offset,count){if(arguments.length===3||(arguments.length===1&&(characterArrays.has(value)||(Array.isArray(value)&&!value.__byteArray))))return JavaString.copyValueOf.apply(null,arguments);if(arguments.length!==1||value===null)throw new Error('String.valueOf 重载不明确');return strings.has(value)?value:JavaString(NativeString(value));};
-      JavaString=new Proxy(JavaString,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;unsupported('String 静态方法／字段 '+NativeString(key));},set:function(){unsupported('String 静态方法／字段修改');}});
+      JavaString=new NativeProxy(JavaString,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;unsupported('String 静态方法／字段 '+NativeString(key));},set:function(){unsupported('String 静态方法／字段修改');}});
       function rhinoInt(value){
         if(value===null||value===undefined||typeof value==='boolean')throw new Error('无法转换为 Java int');
         var number=Math.trunc(Number(value));if(!Number.isFinite(number)||number<-2147483648||number>2147483647)throw new Error('Java int 越界');return number===0?0:number;
@@ -243,7 +245,7 @@ enum ScriptJavaTypes {
           toString:function(){if(arguments.length)throw new Error('Integer.toString 对象重载尚未匹配');return JavaString(NativeString(value));},
           valueOf:function(){return JavaInteger.valueOf.apply(null,arguments);},toJSON:function(){return value;}};
         Object.defineProperty(object,Symbol.toPrimitive,{value:function(hint){return hint==='string'?NativeString(value):value;}});
-        object=new Proxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('Integer.'+NativeString(key));}});
+        object=new NativeProxy(object,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='__html'||key==='then')return undefined;unsupported('Integer.'+NativeString(key));}});
         integers.set(object,value);return javaObject(object,'Integer');
       }
       function JavaInteger(value){
@@ -279,7 +281,7 @@ enum ScriptJavaTypes {
       JavaInteger.reverseBytes=unary(function(n){return (n>>>24)|((n>>>8)&0xff00)|((n<<8)&0xff0000)|(n<<24);});
       JavaInteger.rotateLeft=binary(function(n,b){return (n<<b)|(n>>>-b);});JavaInteger.rotateRight=binary(function(n,b){return (n>>>b)|(n<<-b);});
       JavaInteger.toHexString=unary(function(n){return JavaString((n>>>0).toString(16));});JavaInteger.toOctalString=unary(function(n){return JavaString((n>>>0).toString(8));});JavaInteger.toBinaryString=unary(function(n){return JavaString((n>>>0).toString(2));});
-      JavaInteger=new Proxy(JavaInteger,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage')return undefined;unsupported('Integer.'+NativeString(key));},set:function(target,key,value){if(key==='TYPE')javaAccessError();if(['MIN_VALUE','MAX_VALUE','SIZE','BYTES'].indexOf(key)>=0)throw new Error('Integer 静态常量不能修改');unsupported('Integer 静态字段 '+NativeString(key));}});
+      JavaInteger=new NativeProxy(JavaInteger,{get:function(target,key){if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage')return undefined;unsupported('Integer.'+NativeString(key));},set:function(target,key,value){if(key==='TYPE')javaAccessError();if(['MIN_VALUE','MAX_VALUE','SIZE','BYTES'].indexOf(key)>=0)throw new Error('Integer 静态常量不能修改');unsupported('Integer 静态字段 '+NativeString(key));}});
       globalThis.__javaIntegerValue=function(value){return integers.get(value);};globalThis.__javaWrapInteger=function(value){return JavaInteger.valueOf(value);};
       globalThis.__javaInt=rhinoInt;
       function SecretKeySpec(value,a,b,c){
@@ -509,7 +511,7 @@ enum ScriptJavaTypes {
       add('java.security.Signature',Signature);add('java.security.KeyFactory',KeyFactory);add('java.security.spec.PKCS8EncodedKeySpec',PKCS8EncodedKeySpec);add('java.security.spec.X509EncodedKeySpec',X509EncodedKeySpec);
       add('android.util.Base64',AndroidBase64);add('java.util.Base64',JavaBase64);add('java.util.Arrays',Arrays);
       add('java.util.regex.Pattern',Pattern);add('java.util.regex.Matcher',Matcher);
-      ['java.util.regex.Pattern','java.util.regex.Matcher'].forEach(function(name){classes[name]=new Proxy(classes[name],{get:function(target,key){
+      ['java.util.regex.Pattern','java.util.regex.Matcher'].forEach(function(name){classes[name]=new NativeProxy(classes[name],{get:function(target,key){
         if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;
         unsupported(name+'.'+key);
       },set:function(){unsupported(name+' 静态字段修改');}});});
@@ -518,7 +520,7 @@ enum ScriptJavaTypes {
         Object.defineProperty(target,'__javaPackage',{value:name});
         var prefix=name?name+'.':'';
         Object.keys(classes).forEach(function(full){if(full.indexOf(prefix)===0){var suffix=full.slice(prefix.length);if(suffix.indexOf('.')<0)target[suffix]=classes[full];}});
-        return packages[name]=new Proxy(target,{get:function(object,key){
+        return packages[name]=new NativeProxy(target,{get:function(object,key){
           if(typeof key!=='string'||key==='then'||key==='toJSON')return undefined;
           if(key in object)return object[key];
           var full=prefix+key;if(Object.keys(classes).some(function(c){return c.indexOf(full+'.')===0;}))return namespace(full);
@@ -532,9 +534,21 @@ enum ScriptJavaTypes {
         this.importPackage=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||typeof value.__javaPackage!=='string')throw new Error('JavaImporter.importPackage 需要包');if(imports.indexOf(value.__javaPackage)<0)imports.push(value.__javaPackage);}};
         this.importClass=function(){for(var i=0;i<arguments.length;i++){var value=arguments[i];if(!value||!value.__javaClass)throw new Error('JavaImporter.importClass 需要类');var name=value.__javaClass.split('.').pop(),current=lookup(name,true);if(current&&current!==value)javaImportError(name);target[name]=value;}};
         for(var i=0;i<arguments.length;i++){var value=arguments[i];if(value&&value.__javaPackage)this.importPackage(value);else this.importClass(value);}
-        return new Proxy(target,{has:function(object,key){return typeof key==='string'&&lookup(key)!==undefined;},get:function(object,key){return typeof key==='string'?lookup(key):undefined;}});
+        return new NativeProxy(target,{has:function(object,key){return typeof key==='string'&&lookup(key)!==undefined;},get:function(object,key){return typeof key==='string'?lookup(key):undefined;}});
       }
       globalThis.Packages=namespace('');globalThis.android=namespace('android');globalThis.javax=namespace('javax');globalThis.JavaImporter=JavaImporter;
+      function readerProxyArguments(args){
+        if(args.length<2)return;
+        for(var i=0;i<2;i++){
+          var value=args[i],symbol=false;
+          if(!symbol&&value!==null&&typeof value==='object'){try{readerProxySymbolValueOf(value);symbol=true;}catch(error){}}
+          if(javaObjectHas(value)||symbol)throw new readerProxyTypeError('Proxy 不接受原阅读 Java 包装或 Symbol 对象作为 target 或 handler');
+        }
+      }
+      var nativeRevocable=NativeProxy.revocable;
+      function revocable(target,handler){readerProxyArguments(arguments);var record=readerApply(nativeRevocable,this,arguments);readerProxyAdd(record.proxy);return record;}
+      globalThis.Proxy=new NativeProxy(NativeProxy,{construct:function(target,args,newTarget){readerProxyArguments(args);var object=construct(target,args,newTarget);readerProxyAdd(object);return object;}});
+      javaDefine(globalThis.Proxy,'revocable',{value:revocable,writable:true,configurable:true});
       return javaObject;
     })();
     """#

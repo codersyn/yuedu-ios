@@ -56,7 +56,7 @@ enum ScriptStringArrays {
           getClass:javaGetClass('char[]'),
           wait:function(){unsupported('char[].wait／Java 线程');},notify:function(){unsupported('char[].notify／Java 线程');},notifyAll:function(){unsupported('char[].notifyAll／Java 线程');},
           toJSON:function(){stringCost(data.length);return Array.from(data,function(n){return String.fromCharCode(n);});}};
-        object=new Proxy(target,{
+        object=new NativeProxy(target,{
           get:function(target,key){
             if(key===Symbol.toPrimitive)return function(hint){return hint==='number'?NaN:'[C@'+identity.toString(16);};
             if(key===Symbol.toStringTag)return 'JavaArray';if(key===Symbol.isConcatSpreadable)return true;
@@ -84,7 +84,7 @@ enum ScriptStringArrays {
           getClass:javaGetClass('String[]'),
           wait:function(){unsupported('String[].wait／Java 线程');},notify:function(){unsupported('String[].notify／Java 线程');},notifyAll:function(){unsupported('String[].notifyAll／Java 线程');},
           toJSON:values};
-        object=new Proxy(target,{
+        object=new NativeProxy(target,{
           get:function(target,key){
             if(key===Symbol.toPrimitive)return function(hint){return hint==='number'?NaN:'[Ljava.lang.String;@'+identity.toString(16);};
             if(key===Symbol.toStringTag)return 'JavaArray';if(key===Symbol.isConcatSpreadable)return true;

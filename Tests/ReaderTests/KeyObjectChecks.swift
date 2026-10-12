@@ -6,7 +6,7 @@ enum KeyObjectChecks {
         let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("KeyObjectCases.json"))) as! [[String: Any]]
         let profile = try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent("KeyReaderWrapped.json"))) as! [[String: Any]]
         let implemented = rows.filter { $0["productionImplemented"] as? Bool == true }
-        guard rows.count == 208, implemented.count == 202, profile.count == rows.count,
+        guard rows.count == 208, implemented.count == 204, profile.count == rows.count,
               zip(rows, profile).allSatisfy({ $0.0["id"] as? String == $0.1["id"] as? String }) else {
             throw NSError(domain: "Key object fixture coverage or identities changed", code: 1)
         }
@@ -23,6 +23,6 @@ enum KeyObjectChecks {
                 throw error
             }
         }
-        print("PASS 202 original reader Key conversions and getter effects; six Error/Promise/Proxy instance differences remain unimplemented")
+        print("PASS 204 original reader Key conversions and getter effects; four Error/Promise instance differences remain unimplemented")
     }
 }

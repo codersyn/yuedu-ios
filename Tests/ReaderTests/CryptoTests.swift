@@ -283,6 +283,37 @@ extension ReaderTests {
         let classCastReport = await SourceValidator.check(classCastSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(classCastReport.outcome == .samplePassed && classCastReport.observations.count == 5,
                   "original concrete Java casts preserve instances, receiver effects, parameter snapshots and two distinct production chapters")
+        fields["ruleContent"] = ["content":"@js:new Proxy(Packages.java.security.KeyFactory.getInstance('RSA'),{})"]
+        let javaProxySource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let javaProxyError = await SourceValidator.check(javaProxySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(javaProxyError.outcome == .uncertain && javaProxyError.stage.contains("正文") && javaProxyError.detail.contains("TypeError"),
+                  "original rejected Java Proxy target remains ordinary content uncertainty without invalidating the source")
+        fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        var factory=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,names=[];
+        try{new Proxy(c,{});}catch(e){names.push(e.name);}
+        try{Proxy.revocable({},factory);}catch(e){names.push(e.name);}
+        var symbol=Object.defineProperty(Object(Symbol('x')),Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});
+        try{new Proxy(symbol,{});}catch(e){names.push(e.name);}
+        var record=Proxy.revocable({}, {get:function(){reads++;throw new Error('get');},getPrototypeOf:function(){reads++;throw new Error('prototype');}});
+        try{factory.getKeySpec(record.proxy,I);}catch(e){names.push(e.name);}
+        record.revoke();record.revoke();
+        try{factory.getKeySpec(record.proxy,I);}catch(e){names.push(e.name);}
+        if(reads!==0||JSON.stringify(names)!==JSON.stringify(['TypeError','TypeError','TypeError','InternalError','InternalError']))throw new Error('Proxy 转换或 getter 次数不符');
+        if(!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('参数快照被改写');
+        Proxy=function(){throw new Error('book source replaced Proxy');};
+        var s=Packages.java.lang.String('x,y'),p=Packages.java.util.regex.Pattern.compile('x');
+        if(s.toCharArray().length!==3||s.split(',').length!==2||!p.matcher('x').find())throw new Error('内部 Java 桥读取被改写的 Proxy');
+        c.init(2,key,copy);
+        ''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let proxyRecoverySource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let proxyRecovery = await SourceValidator.check(proxyRecoverySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(proxyRecovery.outcome == .samplePassed && proxyRecovery.observations.count == 5,
+                  "Proxy rejection, live/revoked Key errors and replaced global preserve getters, Java bridges, snapshots and two distinct production chapters")
         fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
@@ -423,6 +454,7 @@ extension ReaderTests {
         }
         try KeyObjectChecks.run { try ScriptRuntime.evaluate($0) }
         try ClassObjectChecks.run { try ScriptRuntime.evaluate($0) }
+        try ProxyObjectChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringCaseChecks")
         try StringCaseChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringSpaceChecks")

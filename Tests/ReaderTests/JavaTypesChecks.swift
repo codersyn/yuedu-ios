@@ -92,7 +92,8 @@ enum JavaTypesChecks {
             "try{Packages.java.security.AlgorithmParameters.getInstance('AES').getParameterSpec(Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Class error cannot clear a later native budget';",
             "try{Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec.call({},null,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary receiver error cannot hide a later native budget';",
             "try{Packages.java.security.KeyFactory.getInstance('RSA').getKeySpec(1,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Key argument error cannot clear a later native budget';",
-            "try{new Packages.javax.crypto.Cipher();}catch(e){}try{for(var i=0;i<33;i++)Packages.javax.crypto.Cipher.getInstance('AES');}catch(e){}'ordinary class constructor error cannot clear a later native object budget';"
+            "try{new Packages.javax.crypto.Cipher();}catch(e){}try{for(var i=0;i<33;i++)Packages.javax.crypto.Cipher.getInstance('AES');}catch(e){}'ordinary class constructor error cannot clear a later native object budget';",
+            "try{new Proxy(Packages.java.security.KeyFactory.getInstance('RSA'),{});}catch(e){}try{for(var i=0;i<129;i++)Packages.android.util.Base64.decode('AA==',2);}catch(e){}'ordinary Proxy target error cannot clear a later native budget';"
         ].enumerated() {
             if code == "try{new Packages.java.lang.String('x').toCharArray().getClass();}catch(e){}'cannot hide array reflection gap';" {
                 let value = try evaluateCase(code, id: "host-budget-\(index + 1)")

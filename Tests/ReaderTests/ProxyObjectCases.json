@@ -1,0 +1,788 @@
+[
+  {
+    "id": "target-plain-new",
+    "code": "(function(){try{var value={},p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-plain-revocable",
+    "code": "(function(){try{var value={},p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-array-new",
+    "code": "(function(){try{var value=[],p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-array-revocable",
+    "code": "(function(){try{var value=[],p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-function-new",
+    "code": "(function(){try{var value=function(){},p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "function",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-function-revocable",
+    "code": "(function(){try{var value=function(){},p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "function",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-date-new",
+    "code": "(function(){try{var value=new Date(0),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-date-revocable",
+    "code": "(function(){try{var value=new Date(0),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-regexp-new",
+    "code": "(function(){try{var value=/x/,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-regexp-revocable",
+    "code": "(function(){try{var value=/x/,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-map-new",
+    "code": "(function(){try{var value=new Map(),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-map-revocable",
+    "code": "(function(){try{var value=new Map(),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-set-new",
+    "code": "(function(){try{var value=new Set(),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-set-revocable",
+    "code": "(function(){try{var value=new Set(),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-buffer-new",
+    "code": "(function(){try{var value=new ArrayBuffer(2),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-buffer-revocable",
+    "code": "(function(){try{var value=new ArrayBuffer(2),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-typed-new",
+    "code": "(function(){try{var value=new Uint8Array(2),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-typed-revocable",
+    "code": "(function(){try{var value=new Uint8Array(2),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-error-new",
+    "code": "(function(){try{var value=new Error('x'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-error-revocable",
+    "code": "(function(){try{var value=new Error('x'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-promise-new",
+    "code": "(function(){try{var value=Promise.resolve(1),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-promise-revocable",
+    "code": "(function(){try{var value=Promise.resolve(1),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-boxed-number-new",
+    "code": "(function(){try{var value=new Number(1),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-boxed-number-revocable",
+    "code": "(function(){try{var value=new Number(1),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-boxed-string-new",
+    "code": "(function(){try{var value=new String('x'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-boxed-string-revocable",
+    "code": "(function(){try{var value=new String('x'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-object-new",
+    "code": "(function(){try{var value=Object(Symbol('x')),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-object-revocable",
+    "code": "(function(){try{var value=Object(Symbol('x')),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-prototype-new",
+    "code": "(function(){try{var value=Symbol.prototype,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-prototype-revocable",
+    "code": "(function(){try{var value=Symbol.prototype,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-inherited-new",
+    "code": "(function(){try{var value=Object.create(Symbol.prototype),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-inherited-revocable",
+    "code": "(function(){try{var value=Object.create(Symbol.prototype),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-null-new",
+    "code": "(function(){try{var value=null,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-null-revocable",
+    "code": "(function(){try{var value=null,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-undefined-new",
+    "code": "(function(){try{var value=undefined,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-undefined-revocable",
+    "code": "(function(){try{var value=undefined,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-number-new",
+    "code": "(function(){try{var value=1,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-number-revocable",
+    "code": "(function(){try{var value=1,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-text-new",
+    "code": "(function(){try{var value='x',p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-text-revocable",
+    "code": "(function(){try{var value='x',p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-new",
+    "code": "(function(){try{var value=Symbol('x'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-symbol-revocable",
+    "code": "(function(){try{var value=Symbol('x'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-string-new",
+    "code": "(function(){try{var value=Packages.java.lang.String('x'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-string-revocable",
+    "code": "(function(){try{var value=Packages.java.lang.String('x'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-integer-new",
+    "code": "(function(){try{var value=Packages.java.lang.Integer.valueOf(1),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-integer-revocable",
+    "code": "(function(){try{var value=Packages.java.lang.Integer.valueOf(1),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-charset-new",
+    "code": "(function(){try{var value=Packages.java.nio.charset.StandardCharsets.UTF_8,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-charset-revocable",
+    "code": "(function(){try{var value=Packages.java.nio.charset.StandardCharsets.UTF_8,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-bytes-new",
+    "code": "(function(){try{var value=Packages.java.lang.String('x').getBytes('UTF-8'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-bytes-revocable",
+    "code": "(function(){try{var value=Packages.java.lang.String('x').getBytes('UTF-8'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-chars-new",
+    "code": "(function(){try{var value=Packages.java.lang.String('x').toCharArray(),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-chars-revocable",
+    "code": "(function(){try{var value=Packages.java.lang.String('x').toCharArray(),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-strings-new",
+    "code": "(function(){try{var value=Packages.java.lang.String('x,y').split(','),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-strings-revocable",
+    "code": "(function(){try{var value=Packages.java.lang.String('x,y').split(','),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-cipher-new",
+    "code": "(function(){try{var value=Packages.javax.crypto.Cipher.getInstance('AES'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-cipher-revocable",
+    "code": "(function(){try{var value=Packages.javax.crypto.Cipher.getInstance('AES'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-parameters-new",
+    "code": "(function(){try{var value=Packages.java.security.AlgorithmParameters.getInstance('AES'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-parameters-revocable",
+    "code": "(function(){try{var value=Packages.java.security.AlgorithmParameters.getInstance('AES'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-key-factory-new",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory.getInstance('RSA'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-key-factory-revocable",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory.getInstance('RSA'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-secret-factory-new",
+    "code": "(function(){try{var value=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-secret-factory-revocable",
+    "code": "(function(){try{var value=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-secret-new",
+    "code": "(function(){try{var value=Packages.javax.crypto.spec.SecretKeySpec(Packages.java.lang.String('0123456789abcdef').getBytes('UTF-8'),'AES'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-secret-revocable",
+    "code": "(function(){try{var value=Packages.javax.crypto.spec.SecretKeySpec(Packages.java.lang.String('0123456789abcdef').getBytes('UTF-8'),'AES'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-iv-new",
+    "code": "(function(){try{var value=Packages.javax.crypto.spec.IvParameterSpec(Packages.java.lang.String('0123456789abcdef').getBytes('UTF-8')),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-iv-revocable",
+    "code": "(function(){try{var value=Packages.javax.crypto.spec.IvParameterSpec(Packages.java.lang.String('0123456789abcdef').getBytes('UTF-8')),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-pattern-new",
+    "code": "(function(){try{var value=Packages.java.util.regex.Pattern.compile('x'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-pattern-revocable",
+    "code": "(function(){try{var value=Packages.java.util.regex.Pattern.compile('x'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-matcher-new",
+    "code": "(function(){try{var value=Packages.java.util.regex.Pattern.compile('x').matcher('x'),p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-matcher-revocable",
+    "code": "(function(){try{var value=Packages.java.util.regex.Pattern.compile('x').matcher('x'),p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-class-new",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory,p=new Proxy(value,{});return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "target-java-class-revocable",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory,p=Proxy.revocable(value,{}).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-plain-new",
+    "code": "(function(){try{var value={},p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-plain-revocable",
+    "code": "(function(){try{var value={},p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-array-new",
+    "code": "(function(){try{var value=[],p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-array-revocable",
+    "code": "(function(){try{var value=[],p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-function-new",
+    "code": "(function(){try{var value=function(){},p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-function-revocable",
+    "code": "(function(){try{var value=function(){},p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-null-new",
+    "code": "(function(){try{var value=null,p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-null-revocable",
+    "code": "(function(){try{var value=null,p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-number-new",
+    "code": "(function(){try{var value=1,p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-number-revocable",
+    "code": "(function(){try{var value=1,p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-java-string-new",
+    "code": "(function(){try{var value=Packages.java.lang.String('x'),p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-java-string-revocable",
+    "code": "(function(){try{var value=Packages.java.lang.String('x'),p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-java-key-factory-new",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory.getInstance('RSA'),p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-java-key-factory-revocable",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory.getInstance('RSA'),p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-java-class-new",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory,p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-java-class-revocable",
+    "code": "(function(){try{var value=Packages.java.security.KeyFactory,p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-symbol-object-new",
+    "code": "(function(){try{var value=Object(Symbol('x')),p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-symbol-object-revocable",
+    "code": "(function(){try{var value=Object(Symbol('x')),p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-symbol-prototype-new",
+    "code": "(function(){try{var value=Symbol.prototype,p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-symbol-prototype-revocable",
+    "code": "(function(){try{var value=Symbol.prototype,p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-symbol-inherited-new",
+    "code": "(function(){try{var value=Object.create(Symbol.prototype),p=new Proxy({},value);return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "handler-symbol-inherited-revocable",
+    "code": "(function(){try{var value=Object.create(Symbol.prototype),p=Proxy.revocable({},value).proxy;return typeof p;}catch(e){return e.name;}})()",
+    "expected": "object",
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-plain-new",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var key=new Proxy({},handler);var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-plain-new",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var key=new Proxy({},handler);var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-plain-revocable",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable({},handler),key=record.proxy;var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-plain-revocable",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable({},handler),key=record.proxy;var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-plain-revoked",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable({},handler),key=record.proxy;record.revoke();record.revoke();var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-plain-revoked",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable({},handler),key=record.proxy;record.revoke();record.revoke();var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-array-new",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var key=new Proxy([],handler);var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-array-new",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var key=new Proxy([],handler);var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-array-revocable",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable([],handler),key=record.proxy;var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-array-revocable",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable([],handler),key=record.proxy;var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-array-revoked",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable([],handler),key=record.proxy;record.revoke();record.revoke();var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-array-revoked",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable([],handler),key=record.proxy;record.revoke();record.revoke();var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-function-new",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var key=new Proxy(function(){},handler);var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-function-new",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var key=new Proxy(function(){},handler);var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-function-revocable",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable(function(){},handler),key=record.proxy;var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-function-revocable",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable(function(){},handler),key=record.proxy;var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-KeyFactory-function-revoked",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable(function(){},handler),key=record.proxy;record.revoke();record.revoke();var p=Packages.java.security.KeyFactory.getInstance('RSA');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "key-SecretKeyFactory-function-revoked",
+    "code": "(function(){var reads=0,handler={get:function(){reads++;throw new Error('getter');},getPrototypeOf:function(){reads++;throw new Error('prototype');}};var record=Proxy.revocable(function(){},handler),key=record.proxy;record.revoke();record.revoke();var p=Packages.javax.crypto.SecretKeyFactory.getInstance('DES');try{p.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);return ['accepted',reads];}catch(e){return [e.name,reads];}})()",
+    "expected": [
+      "InternalError",
+      0
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "alias-construction",
+    "code": "(function(){var P=Proxy,f=Packages.java.security.KeyFactory.getInstance('RSA');try{new P(f,{});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "reflect-construction",
+    "code": "(function(){var f=Packages.java.security.KeyFactory.getInstance('RSA');try{Reflect.construct(Proxy,[f,{}]);return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "revocable-descriptor-alias",
+    "code": "(function(){var create=Object.getOwnPropertyDescriptor(Proxy,'revocable').value,f=Packages.java.security.KeyFactory.getInstance('RSA');try{create(f,{});return 'accepted';}catch(e){return e.name;}})()",
+    "expected": "TypeError",
+    "productionImplemented": true
+  },
+  {
+    "id": "internal-bridge-global-modification",
+    "code": "(function(){Proxy=function(){throw new Error('modified');};var S=Packages.java.lang.String,P=Packages.java.util.regex.Pattern,s=S('x,y'),p=P.compile('x');return [''+s,s.toCharArray().length,s.split(',').length,p.matcher('x').find()];})()",
+    "expected": [
+      "x,y",
+      3,
+      2,
+      true
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "revocable-metadata",
+    "code": "(function(){var f=Proxy.revocable,d=Object.getOwnPropertyDescriptor(Proxy,'revocable');return [f.name,f.length,d.value===f,d.writable,d.enumerable,d.configurable];})()",
+    "expected": [
+      "revocable",
+      2,
+      true,
+      true,
+      false,
+      true
+    ],
+    "productionImplemented": true
+  },
+  {
+    "id": "constructor-prototype",
+    "code": "Proxy.prototype===null",
+    "expected": false,
+    "productionImplemented": true
+  },
+  {
+    "id": "ordinary-object-call",
+    "code": "(function(){var p=new Proxy({}, {apply:function(){return 7;}});try{return p();}catch(e){return e.name;}})()",
+    "expected": 7,
+    "productionImplemented": false
+  },
+  {
+    "id": "ordinary-object-new",
+    "code": "(function(){var p=new Proxy({}, {construct:function(){return {value:7};}});try{return (new p()).value;}catch(e){return e.name;}})()",
+    "expected": 7,
+    "productionImplemented": false
+  }
+]

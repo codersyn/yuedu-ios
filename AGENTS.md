@@ -30,6 +30,7 @@
 - `Tests/SourceLibraryTests/`：本地保存和下载失败路径；`python3 scripts/check-library.py` 使用回环 HTTP 测试服务。
 - `scripts/check-signature-host.sh`：当前 Mac 可运行的独立签名桥检查，复用生产加密模块、`ReaderCharset` 字符编码及 `Tests/ReaderTests/SignatureChecks.swift`，不依赖 SwiftSoup。请求构造仍是脚手架，不代替完整 ScriptRuntime／阅读回归；输出的自产签名可由固定 JVM 参考执行器交叉验证。
 - `docs/java-types.md`：JavaImporter／Packages 的明确类与重载范围、原版作用域和测试依赖；`scripts/check-java-types-host.sh` 用实际 JSC 验证生产类桥，`scripts/check-java-types-reference.py` 重跑固定 Rhino／JDK／AOSP 参考，`scripts/check-java-string-android-reference.py` 保留 AOSP String 替换的原方法与桌面差异；均不能代替完整阅读／Android／设备验收。
+- `docs/rhino-aot-evaluation.md`：原 Rhino 独立编译的固定依赖、实际诊断和运行边界；实验不代替生产兼容，不以缺失接口占位换取成功。
 - `scripts/check-java-access-reference.py`：使用固定原阅读 ClassShutter／WrapFactory 等完整源码复核 JDK 对象的访问与返回包装，源码锁和输入在 `Tests/ReaderTests/JavaAccessReference*`；Android／Okio 仅类名元数据，不代替完整 Android 运行或默认 JVM 参考。
 - `scripts/check-string-regex-android-reference.py`：固定原 Android String／Pattern／Matcher、JNI 和 ICU 76.1 的开发对照，运行真实 Rhino 正则及原 fastSplit 输入；元数据／JDK 存储绑定和生产未接入范围见 `docs/java-types.md`，不作为 ART 或 iOS 验收。
 - `docs/android-regex-runtime.md`：固定 ICU 的运行依赖评估、原始 UTF-16 桥、资源边界及分层验收计划；新增运行能力须按原输出对照。
