@@ -14,7 +14,7 @@ extension ReaderTests {
             "loginCheckJs":"source.put('checked',String(Number(source.get('checked')||0)+1));if(result.code()===401){source.login();java.getStrResponse();}else{result;}",
             "searchUrl":"/search,{'headers':{'User-Agent':'ExplicitAgent'}}", "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
             "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
-            "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],"ruleContent":["content":"$.body"]]
+            "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],"ruleContent":["content":"$.body@js:var m=source.getLoginInfoMap(),get=m.get;if(typeof get.call(m,'username')!=='object'||get.call(m,'username').length()!==1)throw new Error('login String wrapper');m.put('get','literal');delete m.username;if(String(get.call(m,'get'))!=='literal'||!m.containsKey('username'))throw new Error('login Map precedence');var v=m.values();m.put('extra','value');if(v.size()!==4||!v.contains('value'))throw new Error('live Java collection');result;"]]
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let page: (URLRequest)throws->ReaderPage = { request in
             let value: [String:Any]

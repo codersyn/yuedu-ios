@@ -1,0 +1,1035 @@
+[
+  {
+    "id": "linked-tree-read-types",
+    "codeUTF16LE_SHA256": "3dd39c607315313bf9516a602a67f0fb4f9e2dd021a642b60367a34cc9fd6c33",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "fixture",
+        7,
+        true,
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-number-key-read",
+    "codeUTF16LE_SHA256": "84190603acf14b28eda541c17116a2304d83fe9ebd629f3e4ac99446fc9823a8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        false,
+        "text",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-boxed-key-read",
+    "codeUTF16LE_SHA256": "30e25d212e32b7534aa284f660341e716df953ede66b4e10f3f81ec44a90c461",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        "fixture",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-method-collision",
+    "codeUTF16LE_SHA256": "f7e36cc391b5837779c09e250cfeee05c0bdfd6c6a6ec228a31c485219d08c30",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        "literal"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-class-collision",
+    "codeUTF16LE_SHA256": "286f5d0df9cfdc79d5d3e50f2c75581900b77e9c532123f894dd8dc9ef558aa8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        "literal"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-size-collision",
+    "codeUTF16LE_SHA256": "06277f17d38b7ca40abe1df63d8359461638d1c8a94a4db0ebb4076df731fb4a",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        4
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-boxed-value",
+    "codeUTF16LE_SHA256": "053b4b9b6fefa7ac24ea2bc4f9261b6163722059b02d7370d41f9d3ddeb23c9f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "fixture",
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-property-write",
+    "codeUTF16LE_SHA256": "fab988d08b362a9a2d36eaeb69aef3679efedaa3f7c78181492378495832ba33",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "changed",
+        "changed",
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-delete-property",
+    "codeUTF16LE_SHA256": "5a0ea6eb1d435240894908cb7c1262a86dfc8796d31e82f84867937b452051c8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        false,
+        true,
+        "fixture"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-null-key",
+    "codeUTF16LE_SHA256": "2fc2d2723674d3226fa65d9b30a1425e35c72ee2a3797f9be6edef6fdf7501d8",
+    "output": {
+      "accepted": false,
+      "exception": "WrappedException",
+      "name": "JavaException",
+      "cause": "java.lang.NullPointerException"
+    }
+  },
+  {
+    "id": "linked-tree-undefined-key",
+    "codeUTF16LE_SHA256": "22d492b3b78ec65e46f6c87d875178c9afaa8816a60963c8797ea05fce0a8b5d",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        false,
+        null
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-json",
+    "codeUTF16LE_SHA256": "d432dc1112c583ff579c45c830f57980a466fd38f37c878f86363139aa43b466",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "{\"username\":\"fixture\",\"1\":\"text\",\"nil\":null}",
+        "undefined",
+        "undefined",
+        "[object JavaMap]"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-method-metadata",
+    "codeUTF16LE_SHA256": "a6509e62a0fca97b944bb67c37c55711b320107d01d8e23e13dc87400182e936",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        "get",
+        0,
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-method-assign",
+    "codeUTF16LE_SHA256": "ba717619dfd705fec74f8e20714d9ddec4f8501dec52198610c42946a6911456",
+    "output": {
+      "accepted": true,
+      "type": "function"
+    }
+  },
+  {
+    "id": "linked-tree-missing-property",
+    "codeUTF16LE_SHA256": "ba525385d5136fdbb12ef82c234764c29659f8675fa988cf613f0ba13f16b23f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "undefined",
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-keyset-values",
+    "codeUTF16LE_SHA256": "96df448c70241862f52fc932d75e3c2db472c5aa0f79343cb3965aaa1968c949",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "[username, 1, nil]",
+        "[fixture, text, null]",
+        3,
+        3,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-iterator",
+    "codeUTF16LE_SHA256": "3719e101bc13959a7ab4acc6e9213adbbe17c1e547489bb830e7ebaea10ce64b",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "username",
+        "1",
+        "nil"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-borrow-same-class",
+    "codeUTF16LE_SHA256": "9674a4b39bd78346d877500f24003041ef3fecb12240da739971355ace0f18c9",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "other",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-borrow-inherited",
+    "codeUTF16LE_SHA256": "415f14a70f7a2ed865c8dead2a52a094cf54a0a04ff85a8a07929eaf16143dfe",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "fixture"
+    }
+  },
+  {
+    "id": "linked-tree-borrow-plain",
+    "codeUTF16LE_SHA256": "330d22ca6851dc9d9ca761f6b6ca1a77e0d7c4377dc76e95c5de3f40e54f1843",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "linked-tree-budget-unrelated-mutation",
+    "codeUTF16LE_SHA256": "178710ab651f3ef8d2cfd565ec466c18b3707874d165d76e9afa002c7634f68c",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "safe",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-function-value",
+    "codeUTF16LE_SHA256": "573034900c3dc8ef98bac0719cc0bf08cbe348d65e40c02f6748fb1fa0a4cdc3",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-boolean-value",
+    "codeUTF16LE_SHA256": "cc77097cd9a564ab1cc735b0e042782fd19b68eb0729980770ad0f78c7d6998e",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "false",
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-number-value",
+    "codeUTF16LE_SHA256": "772e5d86cb80d955e513767fe31961bdc78b0854e3c228a4c4796552f41f8dcd",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "1.0",
+        1,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-putall-js",
+    "codeUTF16LE_SHA256": "cac71e837f048d761567831a7517c1e3f2045ecbb24551af3d89402a63abb4ff",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "text"
+    }
+  },
+  {
+    "id": "linked-tree-clear",
+    "codeUTF16LE_SHA256": "3bab653874eef066f474e925c622cc599b32425017543913a8ff323c48ff549f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        0,
+        true,
+        "{}"
+      ]
+    }
+  },
+  {
+    "id": "linked-tree-constructor-method",
+    "codeUTF16LE_SHA256": "81b24561cced0a5dd63a8ca7a2c2efd1e5ad61fde7a82049940db06827f96be7",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "hash-read-types",
+    "codeUTF16LE_SHA256": "3dd39c607315313bf9516a602a67f0fb4f9e2dd021a642b60367a34cc9fd6c33",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "fixture",
+        7,
+        true,
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "hash-number-key-read",
+    "codeUTF16LE_SHA256": "84190603acf14b28eda541c17116a2304d83fe9ebd629f3e4ac99446fc9823a8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        false,
+        "text",
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-boxed-key-read",
+    "codeUTF16LE_SHA256": "30e25d212e32b7534aa284f660341e716df953ede66b4e10f3f81ec44a90c461",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        "fixture",
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-method-collision",
+    "codeUTF16LE_SHA256": "f7e36cc391b5837779c09e250cfeee05c0bdfd6c6a6ec228a31c485219d08c30",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        "literal"
+      ]
+    }
+  },
+  {
+    "id": "hash-class-collision",
+    "codeUTF16LE_SHA256": "286f5d0df9cfdc79d5d3e50f2c75581900b77e9c532123f894dd8dc9ef558aa8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        "literal"
+      ]
+    }
+  },
+  {
+    "id": "hash-size-collision",
+    "codeUTF16LE_SHA256": "06277f17d38b7ca40abe1df63d8359461638d1c8a94a4db0ebb4076df731fb4a",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        4
+      ]
+    }
+  },
+  {
+    "id": "hash-boxed-value",
+    "codeUTF16LE_SHA256": "053b4b9b6fefa7ac24ea2bc4f9261b6163722059b02d7370d41f9d3ddeb23c9f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "fixture",
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-property-write",
+    "codeUTF16LE_SHA256": "fab988d08b362a9a2d36eaeb69aef3679efedaa3f7c78181492378495832ba33",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "changed",
+        "changed",
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "hash-delete-property",
+    "codeUTF16LE_SHA256": "5a0ea6eb1d435240894908cb7c1262a86dfc8796d31e82f84867937b452051c8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        false,
+        true,
+        "fixture"
+      ]
+    }
+  },
+  {
+    "id": "hash-null-key",
+    "codeUTF16LE_SHA256": "2fc2d2723674d3226fa65d9b30a1425e35c72ee2a3797f9be6edef6fdf7501d8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        null,
+        true,
+        true,
+        4
+      ]
+    }
+  },
+  {
+    "id": "hash-undefined-key",
+    "codeUTF16LE_SHA256": "22d492b3b78ec65e46f6c87d875178c9afaa8816a60963c8797ea05fce0a8b5d",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        false,
+        null
+      ]
+    }
+  },
+  {
+    "id": "hash-json",
+    "codeUTF16LE_SHA256": "d432dc1112c583ff579c45c830f57980a466fd38f37c878f86363139aa43b466",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "{\"nil\":null,\"1\":\"text\",\"username\":\"fixture\"}",
+        "undefined",
+        "undefined",
+        "[object JavaMap]"
+      ]
+    }
+  },
+  {
+    "id": "hash-method-metadata",
+    "codeUTF16LE_SHA256": "a6509e62a0fca97b944bb67c37c55711b320107d01d8e23e13dc87400182e936",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        "get",
+        0,
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-method-assign",
+    "codeUTF16LE_SHA256": "ba717619dfd705fec74f8e20714d9ddec4f8501dec52198610c42946a6911456",
+    "output": {
+      "accepted": true,
+      "type": "function"
+    }
+  },
+  {
+    "id": "hash-missing-property",
+    "codeUTF16LE_SHA256": "ba525385d5136fdbb12ef82c234764c29659f8675fa988cf613f0ba13f16b23f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "undefined",
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "id": "hash-keyset-values",
+    "codeUTF16LE_SHA256": "96df448c70241862f52fc932d75e3c2db472c5aa0f79343cb3965aaa1968c949",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "[nil, 1, username]",
+        "[null, text, fixture]",
+        3,
+        3,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-iterator",
+    "codeUTF16LE_SHA256": "3719e101bc13959a7ab4acc6e9213adbbe17c1e547489bb830e7ebaea10ce64b",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "nil",
+        "1",
+        "username"
+      ]
+    }
+  },
+  {
+    "id": "hash-borrow-same-class",
+    "codeUTF16LE_SHA256": "9674a4b39bd78346d877500f24003041ef3fecb12240da739971355ace0f18c9",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "other",
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-borrow-inherited",
+    "codeUTF16LE_SHA256": "415f14a70f7a2ed865c8dead2a52a094cf54a0a04ff85a8a07929eaf16143dfe",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "fixture"
+    }
+  },
+  {
+    "id": "hash-borrow-plain",
+    "codeUTF16LE_SHA256": "330d22ca6851dc9d9ca761f6b6ca1a77e0d7c4377dc76e95c5de3f40e54f1843",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "hash-budget-unrelated-mutation",
+    "codeUTF16LE_SHA256": "178710ab651f3ef8d2cfd565ec466c18b3707874d165d76e9afa002c7634f68c",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "safe",
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-function-value",
+    "codeUTF16LE_SHA256": "573034900c3dc8ef98bac0719cc0bf08cbe348d65e40c02f6748fb1fa0a4cdc3",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-boolean-value",
+    "codeUTF16LE_SHA256": "cc77097cd9a564ab1cc735b0e042782fd19b68eb0729980770ad0f78c7d6998e",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "false",
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-number-value",
+    "codeUTF16LE_SHA256": "772e5d86cb80d955e513767fe31961bdc78b0854e3c228a4c4796552f41f8dcd",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "1.0",
+        1,
+        true
+      ]
+    }
+  },
+  {
+    "id": "hash-putall-js",
+    "codeUTF16LE_SHA256": "cac71e837f048d761567831a7517c1e3f2045ecbb24551af3d89402a63abb4ff",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "text"
+    }
+  },
+  {
+    "id": "hash-clear",
+    "codeUTF16LE_SHA256": "3bab653874eef066f474e925c622cc599b32425017543913a8ff323c48ff549f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        0,
+        true,
+        "{}"
+      ]
+    }
+  },
+  {
+    "id": "hash-constructor-method",
+    "codeUTF16LE_SHA256": "81b24561cced0a5dd63a8ca7a2c2efd1e5ad61fde7a82049940db06827f96be7",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "linked-read-types",
+    "codeUTF16LE_SHA256": "3dd39c607315313bf9516a602a67f0fb4f9e2dd021a642b60367a34cc9fd6c33",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "fixture",
+        7,
+        true,
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "linked-number-key-read",
+    "codeUTF16LE_SHA256": "84190603acf14b28eda541c17116a2304d83fe9ebd629f3e4ac99446fc9823a8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        false,
+        "text",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-boxed-key-read",
+    "codeUTF16LE_SHA256": "30e25d212e32b7534aa284f660341e716df953ede66b4e10f3f81ec44a90c461",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        "fixture",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-method-collision",
+    "codeUTF16LE_SHA256": "f7e36cc391b5837779c09e250cfeee05c0bdfd6c6a6ec228a31c485219d08c30",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        "literal"
+      ]
+    }
+  },
+  {
+    "id": "linked-class-collision",
+    "codeUTF16LE_SHA256": "286f5d0df9cfdc79d5d3e50f2c75581900b77e9c532123f894dd8dc9ef558aa8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        "literal"
+      ]
+    }
+  },
+  {
+    "id": "linked-size-collision",
+    "codeUTF16LE_SHA256": "06277f17d38b7ca40abe1df63d8359461638d1c8a94a4db0ebb4076df731fb4a",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "literal",
+        4
+      ]
+    }
+  },
+  {
+    "id": "linked-boxed-value",
+    "codeUTF16LE_SHA256": "053b4b9b6fefa7ac24ea2bc4f9261b6163722059b02d7370d41f9d3ddeb23c9f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "fixture",
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-property-write",
+    "codeUTF16LE_SHA256": "fab988d08b362a9a2d36eaeb69aef3679efedaa3f7c78181492378495832ba33",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "changed",
+        "changed",
+        "object"
+      ]
+    }
+  },
+  {
+    "id": "linked-delete-property",
+    "codeUTF16LE_SHA256": "5a0ea6eb1d435240894908cb7c1262a86dfc8796d31e82f84867937b452051c8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        false,
+        true,
+        "fixture"
+      ]
+    }
+  },
+  {
+    "id": "linked-null-key",
+    "codeUTF16LE_SHA256": "2fc2d2723674d3226fa65d9b30a1425e35c72ee2a3797f9be6edef6fdf7501d8",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        null,
+        true,
+        true,
+        4
+      ]
+    }
+  },
+  {
+    "id": "linked-undefined-key",
+    "codeUTF16LE_SHA256": "22d492b3b78ec65e46f6c87d875178c9afaa8816a60963c8797ea05fce0a8b5d",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        null,
+        false,
+        null
+      ]
+    }
+  },
+  {
+    "id": "linked-json",
+    "codeUTF16LE_SHA256": "d432dc1112c583ff579c45c830f57980a466fd38f37c878f86363139aa43b466",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "{\"username\":\"fixture\",\"1\":\"text\",\"nil\":null}",
+        "undefined",
+        "undefined",
+        "[object JavaMap]"
+      ]
+    }
+  },
+  {
+    "id": "linked-method-metadata",
+    "codeUTF16LE_SHA256": "a6509e62a0fca97b944bb67c37c55711b320107d01d8e23e13dc87400182e936",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        "get",
+        0,
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-method-assign",
+    "codeUTF16LE_SHA256": "ba717619dfd705fec74f8e20714d9ddec4f8501dec52198610c42946a6911456",
+    "output": {
+      "accepted": true,
+      "type": "function"
+    }
+  },
+  {
+    "id": "linked-missing-property",
+    "codeUTF16LE_SHA256": "ba525385d5136fdbb12ef82c234764c29659f8675fa988cf613f0ba13f16b23f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "undefined",
+        false,
+        false
+      ]
+    }
+  },
+  {
+    "id": "linked-keyset-values",
+    "codeUTF16LE_SHA256": "96df448c70241862f52fc932d75e3c2db472c5aa0f79343cb3965aaa1968c949",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "[username, 1, nil]",
+        "[fixture, text, null]",
+        3,
+        3,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-iterator",
+    "codeUTF16LE_SHA256": "3719e101bc13959a7ab4acc6e9213adbbe17c1e547489bb830e7ebaea10ce64b",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "username",
+        "1",
+        "nil"
+      ]
+    }
+  },
+  {
+    "id": "linked-borrow-same-class",
+    "codeUTF16LE_SHA256": "9674a4b39bd78346d877500f24003041ef3fecb12240da739971355ace0f18c9",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "other",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-borrow-inherited",
+    "codeUTF16LE_SHA256": "415f14a70f7a2ed865c8dead2a52a094cf54a0a04ff85a8a07929eaf16143dfe",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "fixture"
+    }
+  },
+  {
+    "id": "linked-borrow-plain",
+    "codeUTF16LE_SHA256": "330d22ca6851dc9d9ca761f6b6ca1a77e0d7c4377dc76e95c5de3f40e54f1843",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "linked-budget-unrelated-mutation",
+    "codeUTF16LE_SHA256": "178710ab651f3ef8d2cfd565ec466c18b3707874d165d76e9afa002c7634f68c",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "safe",
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-function-value",
+    "codeUTF16LE_SHA256": "573034900c3dc8ef98bac0719cc0bf08cbe348d65e40c02f6748fb1fa0a4cdc3",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-boolean-value",
+    "codeUTF16LE_SHA256": "cc77097cd9a564ab1cc735b0e042782fd19b68eb0729980770ad0f78c7d6998e",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "false",
+        false,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-number-value",
+    "codeUTF16LE_SHA256": "772e5d86cb80d955e513767fe31961bdc78b0854e3c228a4c4796552f41f8dcd",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        "object",
+        "1.0",
+        1,
+        true
+      ]
+    }
+  },
+  {
+    "id": "linked-putall-js",
+    "codeUTF16LE_SHA256": "cac71e837f048d761567831a7517c1e3f2045ecbb24551af3d89402a63abb4ff",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "text"
+    }
+  },
+  {
+    "id": "linked-clear",
+    "codeUTF16LE_SHA256": "3bab653874eef066f474e925c622cc599b32425017543913a8ff323c48ff549f",
+    "output": {
+      "accepted": true,
+      "type": "object",
+      "value": [
+        0,
+        true,
+        "{}"
+      ]
+    }
+  },
+  {
+    "id": "linked-constructor-method",
+    "codeUTF16LE_SHA256": "81b24561cced0a5dd63a8ca7a2c2efd1e5ad61fde7a82049940db06827f96be7",
+    "output": {
+      "accepted": true,
+      "type": "string",
+      "value": "InternalError"
+    }
+  },
+  {
+    "id": "linked-tree-original-login-collision",
+    "codeUTF16LE_SHA256": "7de73d167c6b932fbc7c9d362cd873841f6bd6294c8b04f6cf77cc5253dbe21c",
+    "output": {
+      "accepted": false,
+      "exception": "EcmaError",
+      "name": "TypeError"
+    }
+  }
+]

@@ -170,6 +170,7 @@ struct ReaderTests {
         try await runStage("variables") { try await variables() }
         try await runStage("stateStore") { try stateStore() }
         try await runStage("scriptState") { try await scriptState() }
+        try await runStage("genericMaps") { try GenericMapChecks.run() }
         try await runStage("loginHosts") { try await loginHosts() }
         try await runStage("loginUI") { try await loginUI() }
         try await runStage("xpath") { try await xpath() }

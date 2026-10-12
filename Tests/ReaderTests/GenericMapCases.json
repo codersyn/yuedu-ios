@@ -1,0 +1,494 @@
+[
+  {
+    "id": "linked-tree-read-types",
+    "kind": "linked-tree",
+    "code": "[typeof m.get('username'),String(m.get('username')),m.get('username').length(),m.get('username').getClass()===null,typeof m.username]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-number-key-read",
+    "kind": "linked-tree",
+    "code": "[m.get(1),m.containsKey(1),m.get('1'),m.containsKey('1')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-boxed-key-read",
+    "kind": "linked-tree",
+    "code": "var k=new Packages.java.lang.String('username');[m.containsKey(k),String(m.get(k)),m.get(k)===m.get('username')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-method-collision",
+    "kind": "linked-tree",
+    "code": "var get=m.get;m.put('get','literal');[typeof m.get,String(m.get),String(get.call(m,'get'))]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-class-collision",
+    "kind": "linked-tree",
+    "code": "m.put('getClass','literal');[typeof m.getClass,String(m.getClass),String(m.get('getClass'))]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-size-collision",
+    "kind": "linked-tree",
+    "code": "var size=m.size;m.put('size','literal');[typeof m.size,String(m.size),size.call(m)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-boxed-value",
+    "kind": "linked-tree",
+    "code": "var v=new Packages.java.lang.String('value'),old=m.put('username',v);[String(old),m.get('username')===v,m.username===v,m.containsValue(v),m.containsValue('value')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-property-write",
+    "kind": "linked-tree",
+    "code": "m.username='changed';[String(m.username),String(m.get('username')),typeof m.username]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-delete-property",
+    "kind": "linked-tree",
+    "code": "var get=m.get;[delete m.username,m.containsKey('username'),String(get.call(m,'username'))]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-null-key",
+    "kind": "linked-tree",
+    "code": "[m.put(null,null),m.get(null),m.containsKey(null),m.containsValue(null),m.size()]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-undefined-key",
+    "kind": "linked-tree",
+    "code": "[m.get(undefined),m.containsKey(undefined),m.remove(undefined)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-json",
+    "kind": "linked-tree",
+    "code": "[JSON.stringify(m),typeof m.toJSON,typeof m[Symbol.toStringTag],Object.prototype.toString.call(m)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-method-metadata",
+    "kind": "linked-tree",
+    "code": "var f=m.get;[f===m.get,f.name,f.length,delete m.get,f===m.get]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-method-assign",
+    "kind": "linked-tree",
+    "code": "try{m.get=function(){return 'changed';};}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-missing-property",
+    "kind": "linked-tree",
+    "code": "[typeof m.missing,'missing' in m,Object.prototype.hasOwnProperty.call(m,'missing')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-keyset-values",
+    "kind": "linked-tree",
+    "code": "[String(m.keySet()),String(m.values()),m.keySet().size(),m.values().size(),m.keySet().contains('username'),m.values().contains('fixture')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-iterator",
+    "kind": "linked-tree",
+    "code": "var it=m.keySet().iterator(),keys=[];while(it.hasNext())keys.push(String(it.next()));keys",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-borrow-same-class",
+    "kind": "linked-tree",
+    "code": "var f=m.get;[String(f.call(other,'username')),f===other.get]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-borrow-inherited",
+    "kind": "linked-tree",
+    "code": "var receiver=Object.create(m);String(m.get.call(receiver,'username'))",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-borrow-plain",
+    "kind": "linked-tree",
+    "code": "try{m.get.call({},'username')}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-budget-unrelated-mutation",
+    "kind": "linked-tree",
+    "code": "m.put('__proto__','safe');[String(m.get('__proto__')),m.containsKey('__proto__')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-function-value",
+    "kind": "linked-tree",
+    "code": "var f=function(){return 9};m.put('function',f);[m.get('function')===f,m.function===f,m.containsValue(f)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-boolean-value",
+    "kind": "linked-tree",
+    "code": "m.put('flag',false);var v=m.get('flag');[typeof v,String(v),v.booleanValue(),m.containsValue(false)]",
+    "implemented": false
+  },
+  {
+    "id": "linked-tree-number-value",
+    "kind": "linked-tree",
+    "code": "m.put('n',1);var v=m.get('n');[typeof v,String(v),v.doubleValue(),m.containsValue(1)]",
+    "implemented": false
+  },
+  {
+    "id": "linked-tree-putall-js",
+    "kind": "linked-tree",
+    "code": "m.putAll({'extra':'text'});String(m.get('extra'))",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-clear",
+    "kind": "linked-tree",
+    "code": "m.clear();[m.size(),m.isEmpty(),JSON.stringify(m)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-constructor-method",
+    "kind": "linked-tree",
+    "code": "try{new m.get('username')}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "hash-read-types",
+    "kind": "hash",
+    "code": "[typeof m.get('username'),String(m.get('username')),m.get('username').length(),m.get('username').getClass()===null,typeof m.username]",
+    "implemented": true
+  },
+  {
+    "id": "hash-number-key-read",
+    "kind": "hash",
+    "code": "[m.get(1),m.containsKey(1),m.get('1'),m.containsKey('1')]",
+    "implemented": true
+  },
+  {
+    "id": "hash-boxed-key-read",
+    "kind": "hash",
+    "code": "var k=new Packages.java.lang.String('username');[m.containsKey(k),String(m.get(k)),m.get(k)===m.get('username')]",
+    "implemented": true
+  },
+  {
+    "id": "hash-method-collision",
+    "kind": "hash",
+    "code": "var get=m.get;m.put('get','literal');[typeof m.get,String(m.get),String(get.call(m,'get'))]",
+    "implemented": true
+  },
+  {
+    "id": "hash-class-collision",
+    "kind": "hash",
+    "code": "m.put('getClass','literal');[typeof m.getClass,String(m.getClass),String(m.get('getClass'))]",
+    "implemented": true
+  },
+  {
+    "id": "hash-size-collision",
+    "kind": "hash",
+    "code": "var size=m.size;m.put('size','literal');[typeof m.size,String(m.size),size.call(m)]",
+    "implemented": true
+  },
+  {
+    "id": "hash-boxed-value",
+    "kind": "hash",
+    "code": "var v=new Packages.java.lang.String('value'),old=m.put('username',v);[String(old),m.get('username')===v,m.username===v,m.containsValue(v),m.containsValue('value')]",
+    "implemented": true
+  },
+  {
+    "id": "hash-property-write",
+    "kind": "hash",
+    "code": "m.username='changed';[String(m.username),String(m.get('username')),typeof m.username]",
+    "implemented": true
+  },
+  {
+    "id": "hash-delete-property",
+    "kind": "hash",
+    "code": "var get=m.get;[delete m.username,m.containsKey('username'),String(get.call(m,'username'))]",
+    "implemented": true
+  },
+  {
+    "id": "hash-null-key",
+    "kind": "hash",
+    "code": "[m.put(null,null),m.get(null),m.containsKey(null),m.containsValue(null),m.size()]",
+    "implemented": true
+  },
+  {
+    "id": "hash-undefined-key",
+    "kind": "hash",
+    "code": "[m.get(undefined),m.containsKey(undefined),m.remove(undefined)]",
+    "implemented": true
+  },
+  {
+    "id": "hash-json",
+    "kind": "hash",
+    "code": "[JSON.stringify(m),typeof m.toJSON,typeof m[Symbol.toStringTag],Object.prototype.toString.call(m)]",
+    "implemented": true
+  },
+  {
+    "id": "hash-method-metadata",
+    "kind": "hash",
+    "code": "var f=m.get;[f===m.get,f.name,f.length,delete m.get,f===m.get]",
+    "implemented": true
+  },
+  {
+    "id": "hash-method-assign",
+    "kind": "hash",
+    "code": "try{m.get=function(){return 'changed';};}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "hash-missing-property",
+    "kind": "hash",
+    "code": "[typeof m.missing,'missing' in m,Object.prototype.hasOwnProperty.call(m,'missing')]",
+    "implemented": true
+  },
+  {
+    "id": "hash-keyset-values",
+    "kind": "hash",
+    "code": "[String(m.keySet()),String(m.values()),m.keySet().size(),m.values().size(),m.keySet().contains('username'),m.values().contains('fixture')]",
+    "implemented": true
+  },
+  {
+    "id": "hash-iterator",
+    "kind": "hash",
+    "code": "var it=m.keySet().iterator(),keys=[];while(it.hasNext())keys.push(String(it.next()));keys",
+    "implemented": true
+  },
+  {
+    "id": "hash-borrow-same-class",
+    "kind": "hash",
+    "code": "var f=m.get;[String(f.call(other,'username')),f===other.get]",
+    "implemented": true
+  },
+  {
+    "id": "hash-borrow-inherited",
+    "kind": "hash",
+    "code": "var receiver=Object.create(m);String(m.get.call(receiver,'username'))",
+    "implemented": true
+  },
+  {
+    "id": "hash-borrow-plain",
+    "kind": "hash",
+    "code": "try{m.get.call({},'username')}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "hash-budget-unrelated-mutation",
+    "kind": "hash",
+    "code": "m.put('__proto__','safe');[String(m.get('__proto__')),m.containsKey('__proto__')]",
+    "implemented": true
+  },
+  {
+    "id": "hash-function-value",
+    "kind": "hash",
+    "code": "var f=function(){return 9};m.put('function',f);[m.get('function')===f,m.function===f,m.containsValue(f)]",
+    "implemented": true
+  },
+  {
+    "id": "hash-boolean-value",
+    "kind": "hash",
+    "code": "m.put('flag',false);var v=m.get('flag');[typeof v,String(v),v.booleanValue(),m.containsValue(false)]",
+    "implemented": false
+  },
+  {
+    "id": "hash-number-value",
+    "kind": "hash",
+    "code": "m.put('n',1);var v=m.get('n');[typeof v,String(v),v.doubleValue(),m.containsValue(1)]",
+    "implemented": false
+  },
+  {
+    "id": "hash-putall-js",
+    "kind": "hash",
+    "code": "m.putAll({'extra':'text'});String(m.get('extra'))",
+    "implemented": true
+  },
+  {
+    "id": "hash-clear",
+    "kind": "hash",
+    "code": "m.clear();[m.size(),m.isEmpty(),JSON.stringify(m)]",
+    "implemented": true
+  },
+  {
+    "id": "hash-constructor-method",
+    "kind": "hash",
+    "code": "try{new m.get('username')}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "linked-read-types",
+    "kind": "linked",
+    "code": "[typeof m.get('username'),String(m.get('username')),m.get('username').length(),m.get('username').getClass()===null,typeof m.username]",
+    "implemented": true
+  },
+  {
+    "id": "linked-number-key-read",
+    "kind": "linked",
+    "code": "[m.get(1),m.containsKey(1),m.get('1'),m.containsKey('1')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-boxed-key-read",
+    "kind": "linked",
+    "code": "var k=new Packages.java.lang.String('username');[m.containsKey(k),String(m.get(k)),m.get(k)===m.get('username')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-method-collision",
+    "kind": "linked",
+    "code": "var get=m.get;m.put('get','literal');[typeof m.get,String(m.get),String(get.call(m,'get'))]",
+    "implemented": true
+  },
+  {
+    "id": "linked-class-collision",
+    "kind": "linked",
+    "code": "m.put('getClass','literal');[typeof m.getClass,String(m.getClass),String(m.get('getClass'))]",
+    "implemented": true
+  },
+  {
+    "id": "linked-size-collision",
+    "kind": "linked",
+    "code": "var size=m.size;m.put('size','literal');[typeof m.size,String(m.size),size.call(m)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-boxed-value",
+    "kind": "linked",
+    "code": "var v=new Packages.java.lang.String('value'),old=m.put('username',v);[String(old),m.get('username')===v,m.username===v,m.containsValue(v),m.containsValue('value')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-property-write",
+    "kind": "linked",
+    "code": "m.username='changed';[String(m.username),String(m.get('username')),typeof m.username]",
+    "implemented": true
+  },
+  {
+    "id": "linked-delete-property",
+    "kind": "linked",
+    "code": "var get=m.get;[delete m.username,m.containsKey('username'),String(get.call(m,'username'))]",
+    "implemented": true
+  },
+  {
+    "id": "linked-null-key",
+    "kind": "linked",
+    "code": "[m.put(null,null),m.get(null),m.containsKey(null),m.containsValue(null),m.size()]",
+    "implemented": true
+  },
+  {
+    "id": "linked-undefined-key",
+    "kind": "linked",
+    "code": "[m.get(undefined),m.containsKey(undefined),m.remove(undefined)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-json",
+    "kind": "linked",
+    "code": "[JSON.stringify(m),typeof m.toJSON,typeof m[Symbol.toStringTag],Object.prototype.toString.call(m)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-method-metadata",
+    "kind": "linked",
+    "code": "var f=m.get;[f===m.get,f.name,f.length,delete m.get,f===m.get]",
+    "implemented": true
+  },
+  {
+    "id": "linked-method-assign",
+    "kind": "linked",
+    "code": "try{m.get=function(){return 'changed';};}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "linked-missing-property",
+    "kind": "linked",
+    "code": "[typeof m.missing,'missing' in m,Object.prototype.hasOwnProperty.call(m,'missing')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-keyset-values",
+    "kind": "linked",
+    "code": "[String(m.keySet()),String(m.values()),m.keySet().size(),m.values().size(),m.keySet().contains('username'),m.values().contains('fixture')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-iterator",
+    "kind": "linked",
+    "code": "var it=m.keySet().iterator(),keys=[];while(it.hasNext())keys.push(String(it.next()));keys",
+    "implemented": true
+  },
+  {
+    "id": "linked-borrow-same-class",
+    "kind": "linked",
+    "code": "var f=m.get;[String(f.call(other,'username')),f===other.get]",
+    "implemented": true
+  },
+  {
+    "id": "linked-borrow-inherited",
+    "kind": "linked",
+    "code": "var receiver=Object.create(m);String(m.get.call(receiver,'username'))",
+    "implemented": true
+  },
+  {
+    "id": "linked-borrow-plain",
+    "kind": "linked",
+    "code": "try{m.get.call({},'username')}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "linked-budget-unrelated-mutation",
+    "kind": "linked",
+    "code": "m.put('__proto__','safe');[String(m.get('__proto__')),m.containsKey('__proto__')]",
+    "implemented": true
+  },
+  {
+    "id": "linked-function-value",
+    "kind": "linked",
+    "code": "var f=function(){return 9};m.put('function',f);[m.get('function')===f,m.function===f,m.containsValue(f)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-boolean-value",
+    "kind": "linked",
+    "code": "m.put('flag',false);var v=m.get('flag');[typeof v,String(v),v.booleanValue(),m.containsValue(false)]",
+    "implemented": false
+  },
+  {
+    "id": "linked-number-value",
+    "kind": "linked",
+    "code": "m.put('n',1);var v=m.get('n');[typeof v,String(v),v.doubleValue(),m.containsValue(1)]",
+    "implemented": false
+  },
+  {
+    "id": "linked-putall-js",
+    "kind": "linked",
+    "code": "m.putAll({'extra':'text'});String(m.get('extra'))",
+    "implemented": true
+  },
+  {
+    "id": "linked-clear",
+    "kind": "linked",
+    "code": "m.clear();[m.size(),m.isEmpty(),JSON.stringify(m)]",
+    "implemented": true
+  },
+  {
+    "id": "linked-constructor-method",
+    "kind": "linked",
+    "code": "try{new m.get('username')}catch(e){e.name}",
+    "implemented": true
+  },
+  {
+    "id": "linked-tree-original-login-collision",
+    "kind": "linked-tree",
+    "code": "var original=m;var source={getLoginInfoMap:function(){return original;}};var m=source.getLoginInfoMap();m.username='changed';var old=m.put('username','next');m.put('__proto__','safe');m.put('get','literal');delete m.username;JSON.stringify([old,m.get('missing'),m.get('get'),m.get('__proto__'),m.containsKey('username'),m.size(),m.keySet().contains('get'),m.values().size(),m.keySet().iterator().hasNext(),JSON.parse(JSON.stringify(m)).get]);",
+    "implemented": true
+  }
+]

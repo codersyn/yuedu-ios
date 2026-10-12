@@ -621,8 +621,6 @@ enum ScriptRuntime {
         if(typeof book==='object' && book!==null)book.put=function(value){__stateCall('book','put',[value]);};
         if(typeof source==='object' && source!==null){
           source.getSource=function(){return source;};
-          source.getHeaderMap=function(login){if(login!==undefined && typeof login!=='boolean')throw new Error('getHeaderMap 参数需要 Boolean');return __map(JSON.parse(__headers('getHeaderMap',login===true ? 'true' : 'false')));};
-          ['getLoginHeader','getLoginHeaderMap','getLoginInfo','getLoginInfoMap'].forEach(function(method){source[method]=function(){var value=JSON.parse(__headers(method,''));return /Map$/.test(method)?__map(value):value;};});
           ['removeLoginHeader','removeLoginInfo'].forEach(function(method){source[method]=function(){__headers(method,'');};});
           source.putLoginHeader=function(value){__headers('putLoginHeader',String(value));};
           source.putLoginInfo=function(value){return JSON.parse(__headers('putLoginInfo',String(value)));};
@@ -665,14 +663,27 @@ enum ScriptRuntime {
         """)
         try budget.check()
         guard context.exception == nil else { throw ScriptError.failed(context.exception.toString() ?? "初始化失败") }
-        try evaluateScript(ScriptMaps.javascript)
-        if bindings["__loginForm"] as? Bool == true { try evaluateScript("result=__map(result);") }
+        guard let initializeMaps = try evaluateScript(ScriptMaps.javascript) else { throw ScriptError.failed("Map 宿主初始化失败") }
         try evaluateScript(ScriptCryptoSession.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("加密宿主初始化失败") }
         guard let javaObjectWrapper = try evaluateScript(ScriptJavaTypes.javascript) else { throw ScriptError.failed("Java 类型宿主初始化失败") }
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("Java 类型宿主初始化失败") }
+        guard let mapFactory = try call(initializeMaps, [javaObjectWrapper]),
+              let initializeSourceMaps = try evaluateScript("""
+        (function(map,headers){
+          if(typeof source!=='object'||source===null)return;
+          var parse=JSON.parse;
+          source.getHeaderMap=function(login){if(login!==undefined&&typeof login!=='boolean')throw new Error('getHeaderMap 参数需要 Boolean');return map(parse(headers('getHeaderMap',login===true?'true':'false')),'hash');};
+          ['getLoginHeader','getLoginHeaderMap','getLoginInfo','getLoginInfoMap'].forEach(function(method){source[method]=function(){var value=parse(headers(method,''));return /Map$/.test(method)?map(value):value;};});
+        })
+        """) else { throw ScriptError.failed("Map 方法初始化失败") }
+        try call(initializeSourceMaps, [mapFactory, context.objectForKeyedSubscript("__headers")!])
+        if bindings["__loginForm"] as? Bool == true {
+            let form = try call(mapFactory, [context.objectForKeyedSubscript("result")!, "hash"])
+            context.setObject(form, forKeyedSubscript: "result" as NSString)
+        }
         try evaluateScript(ReaderChapterNumber.javascript)
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("章节数字宿主初始化失败") }

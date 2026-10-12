@@ -143,3 +143,7 @@ Cipher.wrap／unwrap 的模式与 Key 编码依据 [JDK 17 Cipher](https://docs.
 Java RSA Cipher 的 64 项原 Rhino／JDK 输出及固定 JDK RSACipher 源码约束 PKCS1／NoPadding／OAEP SHA1。单块 update 不输出，超长消息在 doFinal 前失败且不能自动清空；填充错误和成功终结才清空消息。输出数组先按密钥块大小检查，短容量不能消费输入；NoPadding 输出保留整块零。RSA Key 需有真实公私钥身份，普通 SecretKeySpec('RSA') 不能替代；OAEP 禁止私钥加密／公钥解密。既有 Hutool 多块行为不改，OAEP 扩展与 Android 提供器分别验收。
 
 固定 JDK 17 的 OAEPParameters／OAEPParameterSpec／MGF1ParameterSpec／PSource 与 RSAPadding 进一步约束：Cipher transformation 默认 MGF1 SHA1，显式 spec 独立指定主摘要、MGF 摘要和字节标签；OAEP 参数 init 保留原名称与 MGF 引用，读取 spec 重新复制 PSource。DER 使用三个显式上下文项，默认值也编码；decode 空 SEQUENCE 恢复默认参数，格式仅接受 null／ASN.1，已知非法格式为普通异常。35 项原参数输出与后续 RSA 运算输入先固定参考后实施，包含六种已有摘要、原版密文、真实标签／MGF 失败、单块容量及编码／重建复用。参数 OID 元数据支持不等于实际摘要已实现；主／MGF 摘要缺口必须保留引擎分类，不可吞掉后通过正文检测。原生生成密文还需原 JDK 反向解密，完整阅读验收必须读取、编码、重建、解封真实密钥并读两章，不能以参数对象存在认定等价。SunJCE 与 Android 提供器差异仍待独立差分。
+
+## 登录 Map 原约定
+
+固定 BaseSource 的登录 Map 使用原 GSON／StringJsonDeserializer／LinkedTreeMap，头部和 SourceLoginDialog 表单使用 HashMap；实际 String 适配器及源码 SHA／Git blob、82 项 Map 与 125 项文本输入通过独立原执行器复核。数字、布尔、null、嵌套 JSON、键顺序、键覆盖方法及忽略 delete 不可按普通 JS Object 推断；类型、生产接入、HTTP 校验与剩余边界见 [Map 约定](generic-maps.md)。

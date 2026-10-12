@@ -6,10 +6,17 @@ public enum SourceHeaders {
         let object: Any
         if let text = value as? String {
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [:] }
-            guard let parsed = try? SourceRuleJSON.decode(text) else {
+            guard let json = try? SourceStringMap.pairsJSON(text),
+                  let data = json.data(using: .utf8),
+                  let pairs = try? JSONSerialization.jsonObject(with: data) as? [[Any]] else {
                 throw HeaderError.dynamicOrInvalid
             }
-            object = parsed
+            var fields: [String: String] = [:]
+            for pair in pairs {
+                guard pair.count == 2, let name = pair[0] as? String, let value = pair[1] as? String else { throw HeaderError.dynamicOrInvalid }
+                fields[name] = value
+            }
+            object = fields
         } else { object = value }
         guard let map = object as? [String: String] else { throw HeaderError.dynamicOrInvalid }
         let allowed = CharacterSet(charactersIn: "!#$%&'*+-.^_`|~0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")

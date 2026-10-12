@@ -1,0 +1,502 @@
+[
+  {
+    "id": "gson-string-map-0",
+    "text": "{\"username\":\"fixture\",\"1\":\"text\",\"nil\":null}"
+  },
+  {
+    "id": "gson-string-map-1",
+    "text": "{\"n\":1,\"b\":false,\"nil\":null,\"large\":1e400,\"small\":-0.00}"
+  },
+  {
+    "id": "gson-string-map-2",
+    "text": "{'name':'single'}"
+  },
+  {
+    "id": "gson-string-map-3",
+    "text": "{name:unquoted}"
+  },
+  {
+    "id": "gson-string-map-4",
+    "text": "{name=unquoted}"
+  },
+  {
+    "id": "gson-string-map-5",
+    "text": "{name=>unquoted}"
+  },
+  {
+    "id": "gson-string-map-6",
+    "text": "{name:true;next:FALSE}"
+  },
+  {
+    "id": "gson-string-map-7",
+    "text": "{\"name\":\"first\",\"name\":\"second\"}"
+  },
+  {
+    "id": "gson-string-map-8",
+    "text": "{\"name\":null,\"name\":\"second\"}"
+  },
+  {
+    "id": "gson-string-map-9",
+    "text": "{\"name\":\"first\",\"name\":null}"
+  },
+  {
+    "id": "gson-string-map-10",
+    "text": "{\"a\":1,\"b\":2,\"a\":3}"
+  },
+  {
+    "id": "gson-string-map-11",
+    "text": "{\"\u00e9\":\"one\",\"e\\u0301\":\"two\"}"
+  },
+  {
+    "id": "gson-string-map-12",
+    "text": "null"
+  },
+  {
+    "id": "gson-string-map-13",
+    "text": "NULL"
+  },
+  {
+    "id": "gson-string-map-14",
+    "text": ""
+  },
+  {
+    "id": "gson-string-map-15",
+    "text": "  "
+  },
+  {
+    "id": "gson-string-map-16",
+    "text": "[]"
+  },
+  {
+    "id": "gson-string-map-17",
+    "text": "[[\"a\",1],[\"b\",false]]"
+  },
+  {
+    "id": "gson-string-map-18",
+    "text": "[[null,\"a\"]]"
+  },
+  {
+    "id": "gson-string-map-19",
+    "text": "[[\"a\",1],[\"a\",2]]"
+  },
+  {
+    "id": "gson-string-map-20",
+    "text": "{\"a\":[]}"
+  },
+  {
+    "id": "gson-string-map-21",
+    "text": "{\"a\":{}}"
+  },
+  {
+    "id": "gson-string-map-22",
+    "text": "{\"a\":undefined}"
+  },
+  {
+    "id": "gson-string-map-23",
+    "text": "{\"a\":NaN,\"b\":Infinity,\"c\":-Infinity}"
+  },
+  {
+    "id": "gson-string-map-24",
+    "text": "{\"a\":01,\"b\":+1,\"c\":.5}"
+  },
+  {
+    "id": "gson-string-map-25",
+    "text": "/*before*/ {\"a\":1}//after"
+  },
+  {
+    "id": "gson-string-map-26",
+    "text": "{#comment\n\"a\":1}"
+  },
+  {
+    "id": "gson-string-map-27",
+    "text": "{a:/*comment*/ true}"
+  },
+  {
+    "id": "gson-string-map-28",
+    "text": ")]}'\n{\"a\":1}"
+  },
+  {
+    "id": "gson-string-map-29",
+    "text": "{\"a\":\"line\nfeed\"}"
+  },
+  {
+    "id": "gson-string-map-30",
+    "text": "{\"a\":\"bad\\q\"}"
+  },
+  {
+    "id": "gson-string-map-31",
+    "text": "{\"a\":}"
+  },
+  {
+    "id": "gson-string-map-32",
+    "text": "{\"a\":1,}"
+  },
+  {
+    "id": "gson-string-map-33",
+    "text": "[ [\"a\",1], ]"
+  },
+  {
+    "id": "gson-string-map-34",
+    "text": "{a:1}extra"
+  },
+  {
+    "id": "gson-string-map-35",
+    "text": "{\"a\":True,\"b\":NuLl}"
+  },
+  {
+    "id": "gson-string-map-36",
+    "text": "{\"null\":null,\"b\":\"null\"}"
+  },
+  {
+    "id": "gson-string-map-37",
+    "text": "[[true,2]]"
+  },
+  {
+    "id": "gson-string-map-38",
+    "text": "[[1,2]]"
+  },
+  {
+    "id": "gson-string-map-39",
+    "text": "[[\"a\",1,2]]"
+  },
+  {
+    "id": "gson-string-map-40",
+    "text": "[1,2]"
+  },
+  {
+    "id": "gson-string-map-41",
+    "text": "{a:1//comment\n,b:2}"
+  },
+  {
+    "id": "gson-string-map-42",
+    "text": "{a:\"slashes\\/ok\"}"
+  },
+  {
+    "id": "gson-string-map-43",
+    "text": "{a:\"nul\\u0000ok\"}"
+  },
+  {
+    "id": "gson-string-map-44",
+    "text": "{a:\"\\ud800\"}"
+  },
+  {
+    "id": "gson-string-map-45",
+    "text": "{true:true,null:null}"
+  },
+  {
+    "id": "gson-string-map-46",
+    "text": "{a:one b:two}"
+  },
+  {
+    "id": "gson-string-map-47",
+    "text": "{a:one; b:two}"
+  },
+  {
+    "id": "gson-string-map-48",
+    "text": "{a:one,,b:two}"
+  },
+  {
+    "id": "gson-string-map-49",
+    "text": "{a:}"
+  },
+  {
+    "id": "gson-string-map-50",
+    "text": "{a:one, b:}"
+  },
+  {
+    "id": "gson-string-map-51",
+    "text": "{a:one;}"
+  },
+  {
+    "id": "gson-string-map-52",
+    "text": "{a:one, /*test*/}"
+  },
+  {
+    "id": "gson-string-map-53",
+    "text": "\ufeff{a:one}"
+  },
+  {
+    "id": "gson-string-map-54",
+    "text": "{a:one} {b:two}"
+  },
+  {
+    "id": "gson-string-map-55",
+    "text": "null trailing"
+  },
+  {
+    "id": "gson-string-map-57",
+    "text": "null//comment"
+  },
+  {
+    "id": "gson-string-map-59",
+    "text": "NULL{}"
+  },
+  {
+    "id": "gson-string-map-61",
+    "text": "/*only*/"
+  },
+  {
+    "id": "gson-string-map-63",
+    "text": "//only"
+  },
+  {
+    "id": "gson-string-map-65",
+    "text": "{a:-0,b:0,c:1.0,d:1E+02}"
+  },
+  {
+    "id": "gson-string-map-67",
+    "text": "{a:TRUE,b:FALSE,c:NULL}"
+  },
+  {
+    "id": "gson-string-map-69",
+    "text": "{TRUE:True,NULL:NuLl}"
+  },
+  {
+    "id": "gson-string-map-71",
+    "text": "{a:\"\\'quote\"}"
+  },
+  {
+    "id": "gson-string-map-73",
+    "text": "{a:'double\\\"quote'}"
+  },
+  {
+    "id": "gson-string-map-75",
+    "text": "{a:\"backslash\\\nline\"}"
+  },
+  {
+    "id": "gson-string-map-77",
+    "text": "{a:\"tab\tand\rline\"}"
+  },
+  {
+    "id": "gson-string-map-79",
+    "text": "{a:\"\\v\"}"
+  },
+  {
+    "id": "gson-string-map-81",
+    "text": "{a:\"\\0\"}"
+  },
+  {
+    "id": "gson-string-map-83",
+    "text": "{a:\"\\u12\"}"
+  },
+  {
+    "id": "gson-string-map-85",
+    "text": "{a:\"\\uZZZZ\"}"
+  },
+  {
+    "id": "gson-string-map-87",
+    "text": "{a:word\\next}"
+  },
+  {
+    "id": "gson-string-map-89",
+    "text": "{a:word#comment\n}"
+  },
+  {
+    "id": "gson-string-map-91",
+    "text": "{a:one}//after"
+  },
+  {
+    "id": "gson-string-map-93",
+    "text": "{a:one}/*after*/"
+  },
+  {
+    "id": "gson-string-map-95",
+    "text": "{a:one}#after"
+  },
+  {
+    "id": "gson-string-map-97",
+    "text": "{a:one};"
+  },
+  {
+    "id": "gson-string-map-99",
+    "text": "{a:one} \n\t"
+  },
+  {
+    "id": "gson-string-map-101",
+    "text": "{a:null,a:null,a:one}"
+  },
+  {
+    "id": "gson-string-map-103",
+    "text": "[[\"a\",null],[\"a\",null],[\"a\",\"one\"]]"
+  },
+  {
+    "id": "gson-string-map-105",
+    "text": "[[\"a\",null],[\"a\",\"one\"],[\"a\",null]]"
+  },
+  {
+    "id": "gson-string-map-107",
+    "text": "[[false,\"a\"],[\"false\",\"b\"]]"
+  },
+  {
+    "id": "gson-string-map-109",
+    "text": "[[],[\"a\",1]]"
+  },
+  {
+    "id": "gson-string-map-111",
+    "text": "[[\"a\",1];[\"b\",2]]"
+  },
+  {
+    "id": "gson-string-map-113",
+    "text": "[[\"a\";1]]"
+  },
+  {
+    "id": "gson-string-map-115",
+    "text": "[[\"a\",1],]"
+  },
+  {
+    "id": "gson-string-map-117",
+    "text": "[null]"
+  },
+  {
+    "id": "gson-string-map-119",
+    "text": "true"
+  },
+  {
+    "id": "gson-string-map-121",
+    "text": "NaN"
+  },
+  {
+    "id": "gson-string-map-123",
+    "text": "123"
+  },
+  {
+    "id": "gson-string-map-125",
+    "text": "\"text\""
+  },
+  {
+    "id": "gson-string-map-127",
+    "text": "{a:9223372036854775807,b:9223372036854775808,c:-9223372036854775808}"
+  },
+  {
+    "id": "gson-string-map-129",
+    "text": "{a:1.0000000000000000000000000}"
+  },
+  {
+    "id": "gson-string-map-131",
+    "text": "{a:\"\\ud800\\udc00\",b:\"\\udfff\",c:\"\\ud800\\ud800\"}"
+  },
+  {
+    "id": "gson-string-map-133",
+    "text": "{a:one\f,b:two}"
+  },
+  {
+    "id": "gson-string-map-nested-0",
+    "text": "{a:{n:1,b:false,c:null}}"
+  },
+  {
+    "id": "gson-string-map-nested-1",
+    "text": "{a:{n:1e400,b:-0,c:1.0,d:1E+02}}"
+  },
+  {
+    "id": "gson-string-map-nested-2",
+    "text": "{a:{x:01,y:NaN,z:Infinity,w:undefined}}"
+  },
+  {
+    "id": "gson-string-map-nested-3",
+    "text": "{a:[\"\u00e9\",\"e\\u0301\",\"\\ud800\",\"\\u2028\",\"\\u2029\"]}"
+  },
+  {
+    "id": "gson-string-map-nested-4",
+    "text": "{a:{x:\"<>&=\\'\"}}"
+  },
+  {
+    "id": "gson-string-map-nested-5",
+    "text": "{a:{x:\"line\\nfeed\",y:\"\\u0000\"}}"
+  },
+  {
+    "id": "gson-string-map-nested-6",
+    "text": "{a:{\"1\":1,\"0\":2,n:3}}"
+  },
+  {
+    "id": "gson-string-map-nested-7",
+    "text": "{a:{x:1,x:2,y:null}}"
+  },
+  {
+    "id": "gson-string-map-nested-8",
+    "text": "{a:[1,,2,]}"
+  },
+  {
+    "id": "gson-string-map-nested-9",
+    "text": "{a:[,]}"
+  },
+  {
+    "id": "gson-string-map-nested-10",
+    "text": "{a:[;]}"
+  },
+  {
+    "id": "gson-string-map-nested-11",
+    "text": "{a:[1;2]}"
+  },
+  {
+    "id": "gson-string-map-nested-12",
+    "text": "{a:{x:1,}}"
+  },
+  {
+    "id": "gson-string-map-nested-13",
+    "text": "{a:{x:[{}]}}"
+  },
+  {
+    "id": "gson-string-map-nested-14",
+    "text": "{a:{\"\u00e9\":1,\"e\\u0301\":2}}"
+  },
+  {
+    "id": "gson-string-map-nested-15",
+    "text": "{a:[-0,0,1.0,1e+02,1e-999]}"
+  },
+  {
+    "id": "gson-string-map-nested-16",
+    "text": "[[[1],2]]"
+  },
+  {
+    "id": "gson-string-map-nested-17",
+    "text": "[[{k:1},2]]"
+  },
+  {
+    "id": "gson-string-map-nested-18",
+    "text": "[[null,2]]"
+  },
+  {
+    "id": "gson-string-map-nested-19",
+    "text": "{a:{x:null,x:1}}"
+  },
+  {
+    "id": "gson-string-map-nested-20",
+    "text": "{a:[True,FALSE,NuLl]}"
+  },
+  {
+    "id": "gson-string-map-nested-21",
+    "text": "{a:[\"\\udfff\",\"\\ud800\\ud800\"]}"
+  },
+  {
+    "id": "gson-string-map-nested-22",
+    "text": "{a:[\"a\\/b\"]}"
+  },
+  {
+    "id": "gson-string-map-nested-23",
+    "text": "{a:[\"a\\\nline\"]}"
+  },
+  {
+    "id": "gson-string-map-nested-24",
+    "text": "{a:[/*blank*/]}"
+  },
+  {
+    "id": "gson-string-map-nested-25",
+    "text": "{a:[1,/*blank*/]}"
+  },
+  {
+    "id": "gson-string-map-nested-26",
+    "text": "{a:{x:1/*end*/}}"
+  },
+  {
+    "id": "gson-string-map-nested-27",
+    "text": "{a:[1]}//after"
+  },
+  {
+    "id": "gson-string-map-nested-28",
+    "text": "{a:{x:1,y:{z:2}}}"
+  },
+  {
+    "id": "gson-string-map-nested-29",
+    "text": "{a:[1]} trailing"
+  }
+]

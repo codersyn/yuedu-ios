@@ -43,22 +43,26 @@ enum ScriptHeaders {
         switch method {
         case "getLoginInfo": output = try variables.store.loginInfo(id) ?? (NSNull() as Any)
         case "getLoginInfoMap":
-            if let text = try variables.store.loginInfo(id), let map = try? SourceRuleJSON.decode(text) as? [String: String] { output = map }
-            else { output = NSNull() }
+            guard let text = try variables.store.loginInfo(id) else { return "null" }
+            return try savedMap(text)
         case "putLoginInfo":
             try variables.store.putLoginInfo(id, payload); output = true
         case "removeLoginInfo": try variables.store.putLoginInfo(id, nil); output = NSNull()
         case "getLoginHeader": output = try loginHeader(source: source, store: variables.store) ?? (NSNull() as Any)
         case "getLoginHeaderMap":
-            if let value = try loginHeader(source: source, store: variables.store) { output = try SourceHeaders.decode(value) }
-            else { output = NSNull() }
+            guard let text = try loginHeader(source: source, store: variables.store) else { return "null" }
+            return try savedMap(text)
         case "putLoginHeader":
             guard payload.utf8.count <= 65536 else { throw ReaderError.unsupported("登录请求头超过 64 KiB") }
-            let headers = try SourceHeaders.decode(payload)
-            try variables.store.write(namespace, "header", value: ScriptStateStore.value(payload))
-            if let value = headers.first(where: { $0.key.lowercased() == "cookie" })?.value {
+            let cookie: String?
+            do { cookie = try SourceStringMap.value(payload, key: "Cookie") ?? SourceStringMap.value(payload, key: "cookie") }
+            catch SourceStringMap.ParseError.invalid { cookie = nil }
+            catch SourceStringMap.ParseError.unsupportedUTF16 { throw ReaderError.unsupported("Cookie 未配对 UTF-16 尚未兼容") }
+            catch SourceStringMap.ParseError.tooLarge { throw ReaderError.unsupported("登录 Map 超过解析容量限制") }
+            if let value = cookie {
                 _ = try ScriptCookies.call("replace", url: id, value: value, storage: cookies)
             }
+            try variables.store.write(namespace, "header", value: ScriptStateStore.value(payload))
             output = NSNull()
         case "removeLoginHeader":
             try variables.store.write(namespace, "header", value: nil)
@@ -67,5 +71,11 @@ enum ScriptHeaders {
         default: throw ReaderError.unsupported("尚未实现阅读宿主 API：source." + method)
         }
         return String(decoding: try JSONSerialization.data(withJSONObject: output, options: [.fragmentsAllowed]), as: UTF8.self)
+    }
+
+    private static func savedMap(_ text: String) throws -> String {
+        do { return try SourceStringMap.pairsJSON(text) ?? "null" }
+        catch SourceStringMap.ParseError.invalid { return "null" }
+        catch SourceStringMap.ParseError.tooLarge { throw ReaderError.unsupported("登录 Map 超过解析容量限制") }
     }
 }

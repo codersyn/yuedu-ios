@@ -46,7 +46,7 @@ enum ScriptJavaTypes {
         while(receiver!==null&&(typeof receiver==='object'||typeof receiver==='function')){if(javaObjectHas(receiver))return null;receiver=javaPrototype(receiver);}
         javaAccessError();
       };}
-      function javaObject(object,owner){if(javaObjectHas(object))return object;javaObjectAdd(object);javaOwnerSet(object,owner);javaDefine(object,'getClass',{get:function(){return javaGetClass(owner);},set:javaAccessError});return object;}
+      function javaObject(object,owner,mapAccess){if(javaObjectHas(object))return object;javaObjectAdd(object);javaOwnerSet(object,owner);if(!mapAccess)javaDefine(object,'getClass',{get:function(){return javaGetClass(owner);},set:javaAccessError});return object;}
       function readerClassArgument(value,method,arity,expectedArity,key,receiver,owner){
         if(arity!==expectedArity)javaAccessError();
         if(value!==null&&!(typeof value==='function'&&javaObjectHas(value)))javaAccessError();

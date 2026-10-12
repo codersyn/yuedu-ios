@@ -16,10 +16,34 @@ extension ReaderTests {
                   "login function, credential map, dynamic variables and opt-in login headers")
         try check(evaluate("source.getLoginInfoMap().get('username')+'|'+source.getHeaderMap(false).get('X-State')+'|'+source.getLoginHeaderMap().get('X-Login')") as? String == "fixture|logged-in|ready",
                   "original Map get works on credentials, dynamic headers and saved login headers")
-        try check(evaluate("var m=source.getLoginInfoMap();m.username='changed';var old=m.put('username','next');m.put('__proto__','safe');m.put('get','literal');delete m.username;JSON.stringify([old,m.get('missing'),m.get('get'),m.get('__proto__'),m.containsKey('username'),m.size(),m.keySet().contains('get'),m.values().size(),m.keySet().iterator().hasNext(),JSON.parse(JSON.stringify(m)).get]);") as? String == #"["changed",null,"literal","safe",false,2,true,2,true,"literal"]"#,
-                  "Map mutation, null, colliding keys, collection methods and JSON preserve source values")
+        try check(evaluate("try{var m=source.getLoginInfoMap();m.username='changed';var old=m.put('username','next');m.put('__proto__','safe');m.put('get','literal');delete m.username;JSON.stringify([old,m.get('missing'),m.get('get'),m.get('__proto__'),m.containsKey('username'),m.size(),m.keySet().contains('get'),m.values().size(),m.keySet().iterator().hasNext(),JSON.parse(JSON.stringify(m)).get]);}catch(e){e.name}") as? String == "TypeError",
+                  "the unchanged legacy get collision fails just as the original Map; delete does not restore the method")
+        try check(evaluate("var m=source.getLoginInfoMap();var get=m.get;m.username='changed';var old=m.put('username','next');m.put('__proto__','safe');m.put('get','literal');delete m.username;JSON.stringify([old,get.call(m,'missing'),get.call(m,'get'),get.call(m,'__proto__'),m.containsKey('username'),m.size(),m.keySet().contains('get'),m.values().size(),m.keySet().iterator().hasNext(),JSON.parse(JSON.stringify(m)).get]);") as? String == #"["changed",null,"literal","safe",true,3,true,3,true,"literal"]"#,
+                  "original Map keeps colliding keys before methods and ignores property deletion")
         try check(evaluate("var m=source.getLoginInfoMap();var removed=m.remove('username');m.putAll({'a':'b'});var contains=m.containsValue('b');m.clear();JSON.stringify([removed,contains,m.isEmpty(),m.size()])") as? String == #"["fixture",true,true,0]"#,
                   "Map remove, putAll, values and clear remain serializable")
+        _ = try evaluate(#"source.putLoginInfo("{username:'fixture',flag:false,n:1e400,nil:null,'1':1,nested:{x:[1,false,null]},bad:'\\ud800'}")"#)
+        try check(evaluate(#"var m=source.getLoginInfoMap();JSON.stringify([typeof m.get('username'),m.get('username').length(),String(m.flag),String(m.n),m.nil,m.get(1),String(m.get('1')),String(m.nested),m.bad.charAt(0),JSON.stringify(m)])"#) as? String == #"["object",7,"false","1e400",null,null,"1","{\"x\":[1,false,null]}",55296,"{\"username\":\"fixture\",\"flag\":\"false\",\"n\":\"1e400\",\"nil\":null,\"1\":\"1\",\"nested\":\"{\\\"x\\\":[1,false,null]}\",\"bad\":\"\\ud800\"}"]"#,
+                  "original String adapter, ordered login keys, raw number spelling and lone UTF-16 reach production hosts")
+        _ = try evaluate(#"source.putLoginHeader('{"X-Flag":false,"X-Number":1e400,"X-Nested":{"n":1}}')"#)
+        let scalarHeaders = try ScriptHeaders.map(source: source, bindings: ["source": source], variables: vars,
+            library: "", loader: nil, cookies: jar, interaction: nil, login: true)
+        try check(scalarHeaders["X-Flag"] == "false" && scalarHeaders["X-Number"] == "1e400" && scalarHeaders["X-Nested"] == #"{"n":1}"#,
+                  "configured String header adapter preserves scalar spellings and compact nested data for actual requests")
+        _ = try evaluate(#"source.putLoginHeader('{"Cookie":"session=new-token","Other":"\\ud800"}')"#)
+        try check(ScriptCookies.call("getKey", url: "https://login.invalid", value: "session", storage: jar) == "new-token"
+                  && evaluate("source.getLoginHeaderMap().get('Other').charAt(0)") as? Int == 55296,
+                  "an unrelated lone UTF-16 header does not erase an otherwise valid Cookie")
+        _ = try evaluate(#"source.putLoginHeader('{"X-Test":"line\\nbreak"}')"#)
+        try check(evaluate("source.getLoginHeaderMap().get('X-Test').length()") as? Int == 10,
+                  "saved Map parsing is independent of HTTP field validation")
+        do { _ = try ScriptHeaders.map(source: source, bindings: ["source": source], variables: vars,
+            library: "", loader: nil, cookies: jar, interaction: nil, login: true); throw NSError(domain: "invalid HTTP field accepted", code: 1) }
+        catch SourceHeaders.HeaderError.invalidField { }
+        _ = try evaluate("source.putLoginHeader('not-json')")
+        try check(evaluate("source.getLoginHeader()==='not-json' && source.getLoginHeaderMap()===null") as? Bool == true,
+                  "original stores malformed login text while its nullable Map getter fails")
+        _ = try evaluate(#"source.putLoginInfo('{"username":"fixture"}');source.putLoginHeader('{"Cookie":"session=token","user-agent":"LoginAgent","X-Login":"ready"}')"#)
         let headers = try ScriptHeaders.map(source: source, bindings: ["source": source], variables: vars,
             library: "", loader: nil, cookies: jar, interaction: nil, login: true)
         try check(headers["user-agent"] == "LoginAgent" && headers["User-Agent"] == nil, "login header override is case-insensitive without duplicate UA")

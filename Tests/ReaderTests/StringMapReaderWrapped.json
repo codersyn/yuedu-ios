@@ -1,0 +1,1594 @@
+[
+  {
+    "id": "gson-string-map-0",
+    "textUTF16LE_SHA256": "02cf9d7ab891cf46b2fa9cd6e60ddfb137895bf7fe75a1eadadd7f16b3e339bf",
+    "output": {
+      "id": "gson-string-map-0",
+      "accepted": true,
+      "pairs": [
+        [
+          "username",
+          "fixture"
+        ],
+        [
+          "1",
+          "text"
+        ],
+        [
+          "nil",
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-1",
+    "textUTF16LE_SHA256": "186d0297dc693e79d84c6f46109ee139b4c3b63c634eb4105cff24749fc62efd",
+    "output": {
+      "id": "gson-string-map-1",
+      "accepted": true,
+      "pairs": [
+        [
+          "n",
+          "1"
+        ],
+        [
+          "b",
+          "false"
+        ],
+        [
+          "nil",
+          null
+        ],
+        [
+          "large",
+          "1e400"
+        ],
+        [
+          "small",
+          "-0.00"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-2",
+    "textUTF16LE_SHA256": "bff8b48fc51b1bd34b2c6e46cb24035d8ee3a1d70548739af53aedb711a33735",
+    "output": {
+      "id": "gson-string-map-2",
+      "accepted": true,
+      "pairs": [
+        [
+          "name",
+          "single"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-3",
+    "textUTF16LE_SHA256": "5ea03bb6f43684ab06d3e222fe578755c9229d82649b48cfd0007ca4fdff3ce2",
+    "output": {
+      "id": "gson-string-map-3",
+      "accepted": true,
+      "pairs": [
+        [
+          "name",
+          "unquoted"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-4",
+    "textUTF16LE_SHA256": "b897aa690375bf93765ef30c2f0ed65c345a9424bbeea635f2709256c88d12a6",
+    "output": {
+      "id": "gson-string-map-4",
+      "accepted": true,
+      "pairs": [
+        [
+          "name",
+          "unquoted"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-5",
+    "textUTF16LE_SHA256": "51c0d87d13b217bd5e35a451117969f3f77613d47f00059c473772ece5a74ab5",
+    "output": {
+      "id": "gson-string-map-5",
+      "accepted": true,
+      "pairs": [
+        [
+          "name",
+          "unquoted"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-6",
+    "textUTF16LE_SHA256": "31c1c89e2b5afe5dc2f7cc02fc14cb9bf921133705989273f9eafdf3accab7f1",
+    "output": {
+      "id": "gson-string-map-6",
+      "accepted": true,
+      "pairs": [
+        [
+          "name",
+          "true"
+        ],
+        [
+          "next",
+          "false"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-7",
+    "textUTF16LE_SHA256": "f5c7570e03ae91f0cff71c5395a301527e9857808ba2e2e60d0199fa63ddce11",
+    "output": {
+      "id": "gson-string-map-7",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-8",
+    "textUTF16LE_SHA256": "9a5a903723c321684c428d125586a53db713c439bf980515b9cc02e13687eebc",
+    "output": {
+      "id": "gson-string-map-8",
+      "accepted": true,
+      "pairs": [
+        [
+          "name",
+          "second"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-9",
+    "textUTF16LE_SHA256": "e869687b41ab1513e55438718481639b26df7f44ed98bb9a707af33467075e38",
+    "output": {
+      "id": "gson-string-map-9",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-10",
+    "textUTF16LE_SHA256": "25c9248c3535fe2cdae0335b657285f2bf2a04b66823a56f94f59e252480d750",
+    "output": {
+      "id": "gson-string-map-10",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-11",
+    "textUTF16LE_SHA256": "c8a62de6db95bb59beb16a44f33c1785cff31c8de5bc9090c9dbf4245a84c679",
+    "output": {
+      "id": "gson-string-map-11",
+      "accepted": true,
+      "pairs": [
+        [
+          "\u00e9",
+          "one"
+        ],
+        [
+          "e\u0301",
+          "two"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-12",
+    "textUTF16LE_SHA256": "3aa2a12c53406feaf4db8f74d866d8685d7669ed214d493193172ffba3cdae93",
+    "output": {
+      "id": "gson-string-map-12",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-13",
+    "textUTF16LE_SHA256": "581370e9c5586a35ace681d4155a4cfab98408d8dfaeba1750dc1a35e3484a90",
+    "output": {
+      "id": "gson-string-map-13",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-14",
+    "textUTF16LE_SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": {
+      "id": "gson-string-map-14",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-15",
+    "textUTF16LE_SHA256": "df99a91eb92a56824b6697cda1e8f32e20782291de4c5509a167abe1829793a9",
+    "output": {
+      "id": "gson-string-map-15",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-16",
+    "textUTF16LE_SHA256": "5ee9173b1b564e61afd2359a897c180b5ea83875a91a28537df4202aad4b3aa7",
+    "output": {
+      "id": "gson-string-map-16",
+      "accepted": true,
+      "pairs": []
+    }
+  },
+  {
+    "id": "gson-string-map-17",
+    "textUTF16LE_SHA256": "0472f548193d545afa2ec2ec7e4a52af96ec014f685d4e51555fadf601f1ee8f",
+    "output": {
+      "id": "gson-string-map-17",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1"
+        ],
+        [
+          "b",
+          "false"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-18",
+    "textUTF16LE_SHA256": "fe9034a89cc1cab91dfb470aab921773a17182ae2d3e299d0104a097ffba237a",
+    "output": {
+      "id": "gson-string-map-18",
+      "accepted": false,
+      "exception": "NullPointerException"
+    }
+  },
+  {
+    "id": "gson-string-map-19",
+    "textUTF16LE_SHA256": "610ab16e36a7db110e202a6e736d8ec8678834451167b00b1766f807f4449248",
+    "output": {
+      "id": "gson-string-map-19",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-20",
+    "textUTF16LE_SHA256": "de54d641cfe054c94d587ec1711618982693d82717bc0096eddb9477ac733907",
+    "output": {
+      "id": "gson-string-map-20",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-21",
+    "textUTF16LE_SHA256": "69155beca6e3ea7c3c040ef3d28a3b4f6508af2381dfc231a4b7533200b123f6",
+    "output": {
+      "id": "gson-string-map-21",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-22",
+    "textUTF16LE_SHA256": "66fa2ca8367f4b833c076dd424c45e30ca3c5d17dc649b92338627cdf5676c60",
+    "output": {
+      "id": "gson-string-map-22",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "undefined"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-23",
+    "textUTF16LE_SHA256": "51e2e733449094f54adb17cb6b9a31bfe0d41c9c7c6420522d9a70fb2e43a5de",
+    "output": {
+      "id": "gson-string-map-23",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "NaN"
+        ],
+        [
+          "b",
+          "Infinity"
+        ],
+        [
+          "c",
+          "-Infinity"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-24",
+    "textUTF16LE_SHA256": "bb30704b5427739332a964a76eac3a0605473fc2e269ed81551c8227733f24ab",
+    "output": {
+      "id": "gson-string-map-24",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "01"
+        ],
+        [
+          "b",
+          "+1"
+        ],
+        [
+          "c",
+          ".5"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-25",
+    "textUTF16LE_SHA256": "671bf774b571813c2fa5ddaa292aae80f45de2366661cb25476ad3a7f2db8976",
+    "output": {
+      "id": "gson-string-map-25",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-26",
+    "textUTF16LE_SHA256": "661a6acf3dce4367cf22a8229d878250ffea6d46b7cf65692183e570187916ba",
+    "output": {
+      "id": "gson-string-map-26",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-27",
+    "textUTF16LE_SHA256": "c7e2c44458603c8e5a75a8f353b3b8ff47ad577b6f5d9f0aa052560744fac0ac",
+    "output": {
+      "id": "gson-string-map-27",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "true"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-28",
+    "textUTF16LE_SHA256": "65ee72bba67bf59b0ca6e1950cbaa1183fb9251b717e9bacc4876cf18757c712",
+    "output": {
+      "id": "gson-string-map-28",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-29",
+    "textUTF16LE_SHA256": "1165b11ccc67f9e149315eb90a538cbdccfe6ce3a1dc643820d89a99da925f43",
+    "output": {
+      "id": "gson-string-map-29",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "line\nfeed"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-30",
+    "textUTF16LE_SHA256": "acce9f04c4b28c32f21b188df019a1fc6a4576e4b593011e2b99461e3384441c",
+    "output": {
+      "id": "gson-string-map-30",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-31",
+    "textUTF16LE_SHA256": "d24568d815e94309947e683f9660f2a8e5bda6dfb732c00990e718829c455dd8",
+    "output": {
+      "id": "gson-string-map-31",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-32",
+    "textUTF16LE_SHA256": "788128ae0436d87a6f0c44c9d977ef1bb48c53628f15fbc7d6e30b013df62726",
+    "output": {
+      "id": "gson-string-map-32",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-33",
+    "textUTF16LE_SHA256": "0d7ab97b000d59d3c7377de62fae0e74e21a551c7eb57e825ef0f72c2fe6f941",
+    "output": {
+      "id": "gson-string-map-33",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-34",
+    "textUTF16LE_SHA256": "ee10117fc618d48331aaf3fca20d98d5a81ac523afb76b9652871bd53050f6ec",
+    "output": {
+      "id": "gson-string-map-34",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-35",
+    "textUTF16LE_SHA256": "43ab8f8b54a452c98993d0093debec5b51a99676eb1a8dee802214151f8c7d9b",
+    "output": {
+      "id": "gson-string-map-35",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "true"
+        ],
+        [
+          "b",
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-36",
+    "textUTF16LE_SHA256": "ce9210103aad4655274dfa05a3e89b058ec853e5446974945bcf796e02973f1a",
+    "output": {
+      "id": "gson-string-map-36",
+      "accepted": true,
+      "pairs": [
+        [
+          "null",
+          null
+        ],
+        [
+          "b",
+          "null"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-37",
+    "textUTF16LE_SHA256": "697a823d937fa63052ce12c730d35945a3f9a856c3dfe8dbbb0b1f965f6aa0a5",
+    "output": {
+      "id": "gson-string-map-37",
+      "accepted": true,
+      "pairs": [
+        [
+          "true",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-38",
+    "textUTF16LE_SHA256": "f63d486d646664ea24deef785372147b024d74fe654c2a9eab37bf9b2250e9b6",
+    "output": {
+      "id": "gson-string-map-38",
+      "accepted": true,
+      "pairs": [
+        [
+          "1",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-39",
+    "textUTF16LE_SHA256": "a02c816180f7f9c18f68024d6f42fc98f3e6b85bc53b82a87820008bc410f467",
+    "output": {
+      "id": "gson-string-map-39",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-40",
+    "textUTF16LE_SHA256": "8ae97aaf82201dcf52b6cac3eb557fa946e346ceb8e8d5c35b9f62bdddc3cc36",
+    "output": {
+      "id": "gson-string-map-40",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-41",
+    "textUTF16LE_SHA256": "bdbe43c1accc5ad374b4143a36373aac2032653945e7516096d7485ba79572ec",
+    "output": {
+      "id": "gson-string-map-41",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-42",
+    "textUTF16LE_SHA256": "0c8d121437f5b34827e1541881b65679dbbd23144cfe625d3365e53eeb2ae180",
+    "output": {
+      "id": "gson-string-map-42",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "slashes/ok"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-43",
+    "textUTF16LE_SHA256": "91620d3b73328f650a941d5747ee40ee1018a067b4863db909652b2bbeacc867",
+    "output": {
+      "id": "gson-string-map-43",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "nul\u0000ok"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-44",
+    "textUTF16LE_SHA256": "3dbc2abc23052a644a87335b0f09c3a5fce78db3520e6ed0fc9e8765579973bd",
+    "output": {
+      "id": "gson-string-map-44",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "\ud800"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-45",
+    "textUTF16LE_SHA256": "066bf34b8d14f3888dd75bc84e945b58c5bcfc78c42e940ee7d0b5ab8cbf3ffa",
+    "output": {
+      "id": "gson-string-map-45",
+      "accepted": true,
+      "pairs": [
+        [
+          "true",
+          "true"
+        ],
+        [
+          "null",
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-46",
+    "textUTF16LE_SHA256": "873451a9ad15bdf6df640aca371919c5f295aa4a0807534cce66e17b5037a27b",
+    "output": {
+      "id": "gson-string-map-46",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-47",
+    "textUTF16LE_SHA256": "158db3d4dd5cb9d80361c22587a5ed111ed1308c596dc7422b8269caf29992b3",
+    "output": {
+      "id": "gson-string-map-47",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "one"
+        ],
+        [
+          "b",
+          "two"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-48",
+    "textUTF16LE_SHA256": "5873ca39e8a0f67d340af47de0537c4f57e9315f8187ad350b3897090daa0639",
+    "output": {
+      "id": "gson-string-map-48",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-49",
+    "textUTF16LE_SHA256": "f61ab1d126c68d6ee2f0033fc04718c042177dedbf6de35a4e88e350c3a8cb86",
+    "output": {
+      "id": "gson-string-map-49",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-50",
+    "textUTF16LE_SHA256": "9c752f9bb1e7c0bda9daf32cbd5165d64923b0abbeec5ca0a35f624c8be2a92f",
+    "output": {
+      "id": "gson-string-map-50",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-51",
+    "textUTF16LE_SHA256": "67603eec517a5565b34d121ba4e3f4f18c21c9b791a6bf0c7f347f1ab30e32e0",
+    "output": {
+      "id": "gson-string-map-51",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-52",
+    "textUTF16LE_SHA256": "0d738328981da65985463df53cd47106ab6020c7fb22214addc5f7fe30d3d7be",
+    "output": {
+      "id": "gson-string-map-52",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-53",
+    "textUTF16LE_SHA256": "2d80597c7a066906dedee8c27239afa1113546d065f830ab1438408bd3dbf609",
+    "output": {
+      "id": "gson-string-map-53",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "one"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-54",
+    "textUTF16LE_SHA256": "bcdd0de02550ec5b8e6329f25ac6962d1b774410f4f86eeb85a968b6a9f68a3d",
+    "output": {
+      "id": "gson-string-map-54",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-55",
+    "textUTF16LE_SHA256": "1d446feb6347491626090b24ed1cac6e77f956d576141f52ef4f34d6945718d7",
+    "output": {
+      "id": "gson-string-map-55",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-57",
+    "textUTF16LE_SHA256": "85844417a0d5718982651b30c114b6e5b69adcd75c9776477204c6fcbd885071",
+    "output": {
+      "id": "gson-string-map-57",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-59",
+    "textUTF16LE_SHA256": "6c8b1a469d9a18978d160abd7b423a5e725e5da78512785df52038894b3090f4",
+    "output": {
+      "id": "gson-string-map-59",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-61",
+    "textUTF16LE_SHA256": "b1df7bd26e7905f6a3e355b4c9a346285932a2bfd7f196823b44c37f8f5a2aa0",
+    "output": {
+      "id": "gson-string-map-61",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-63",
+    "textUTF16LE_SHA256": "f82f49bb516db5bfd7e370660e0e284c633cf43a9b8f5124899fd88b84c6ecfe",
+    "output": {
+      "id": "gson-string-map-63",
+      "accepted": true
+    }
+  },
+  {
+    "id": "gson-string-map-65",
+    "textUTF16LE_SHA256": "5aa0997772a6a045f8e4da88d30e0c32a93e8a66dcb9dea0d2b7bf990b2b6e28",
+    "output": {
+      "id": "gson-string-map-65",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "-0"
+        ],
+        [
+          "b",
+          "0"
+        ],
+        [
+          "c",
+          "1.0"
+        ],
+        [
+          "d",
+          "1E+02"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-67",
+    "textUTF16LE_SHA256": "a627d299b609e66de876bbcea0d5f9dbbc121d206fcb36d0ad64dfe62b497fb4",
+    "output": {
+      "id": "gson-string-map-67",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "true"
+        ],
+        [
+          "b",
+          "false"
+        ],
+        [
+          "c",
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-69",
+    "textUTF16LE_SHA256": "a1e9b62de7d1539c0f060c5404fdf0effcbb7f4f876f4cff6c05caa28d76f1af",
+    "output": {
+      "id": "gson-string-map-69",
+      "accepted": true,
+      "pairs": [
+        [
+          "TRUE",
+          "true"
+        ],
+        [
+          "NULL",
+          null
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-71",
+    "textUTF16LE_SHA256": "71332de6acef482c8d433b80de13ae69c502a7b0c34d24d32fb137d399c72173",
+    "output": {
+      "id": "gson-string-map-71",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "'quote"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-73",
+    "textUTF16LE_SHA256": "0b17ce0af1f1c94cd93e7baf069edf54f6324a991777f8dc6b2958294c12a31a",
+    "output": {
+      "id": "gson-string-map-73",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "double\"quote"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-75",
+    "textUTF16LE_SHA256": "1666c1d17b049aac9fe15eabd0111c8897da01807e59d6d9c56f21fbb376589c",
+    "output": {
+      "id": "gson-string-map-75",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "backslash\nline"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-77",
+    "textUTF16LE_SHA256": "0f48ea69748f3f31ba64ebbf8669c4197191d502858d66acdf935f9b223e70bd",
+    "output": {
+      "id": "gson-string-map-77",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "tab\tand\rline"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-79",
+    "textUTF16LE_SHA256": "f351d2661d4a1922d04d8524c32d3bebd11013c30ca51a1c259154ece3a83e18",
+    "output": {
+      "id": "gson-string-map-79",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-81",
+    "textUTF16LE_SHA256": "9aeae192ba6b0b2a24f4a296d771bcf3ff8931e5d3e29d11787264f16f646d47",
+    "output": {
+      "id": "gson-string-map-81",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-83",
+    "textUTF16LE_SHA256": "fe9de0c78a48aeadbdacf6b1254339044b11f3d139dd0b8baf3c1e4eb261f5a0",
+    "output": {
+      "id": "gson-string-map-83",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-85",
+    "textUTF16LE_SHA256": "c1bfe006b008a277c55f95df1a38d3e32dab8098af3193568cb4e8f604896151",
+    "output": {
+      "id": "gson-string-map-85",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-87",
+    "textUTF16LE_SHA256": "c6a44f0920c2e3d506a6e1f07fbf2cffafba611985f04956952eb6eac57c212b",
+    "output": {
+      "id": "gson-string-map-87",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-89",
+    "textUTF16LE_SHA256": "6a6bd29402f53054e5ebc083db648cf33d65fd0f59d496a66b0c04a92bcb3614",
+    "output": {
+      "id": "gson-string-map-89",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "word"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-91",
+    "textUTF16LE_SHA256": "329cb591e90db73af7645d40afc79dc684be672198975fde295917a607a6d080",
+    "output": {
+      "id": "gson-string-map-91",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-93",
+    "textUTF16LE_SHA256": "5b0d3df967417cf6d758c40a2165b636ea451e2e3952b1ec56cc11399c468767",
+    "output": {
+      "id": "gson-string-map-93",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-95",
+    "textUTF16LE_SHA256": "1ccdb495ce4c043782de3ca2e3d56c691b0e1906b21980dd28f652aa205cefb1",
+    "output": {
+      "id": "gson-string-map-95",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-97",
+    "textUTF16LE_SHA256": "7365160d1f0884bb14f6350604d9fa348f71375ffdb60779cdde40447409a5cf",
+    "output": {
+      "id": "gson-string-map-97",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-99",
+    "textUTF16LE_SHA256": "b3fdc51aedac7616f9c3740278f1bd6969b5f4c35548219802446f67dbcf4fcc",
+    "output": {
+      "id": "gson-string-map-99",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "one"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-101",
+    "textUTF16LE_SHA256": "1c6ca4f6b80aea6a84fd2a137447cc117b4a626ca45256cef71d659fe3c8b89a",
+    "output": {
+      "id": "gson-string-map-101",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "one"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-103",
+    "textUTF16LE_SHA256": "110a5a3099175ee807d46761b74b2c5c5a61184a8b40f9456c1be812d742a40a",
+    "output": {
+      "id": "gson-string-map-103",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "one"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-105",
+    "textUTF16LE_SHA256": "28f0d662df991a6a38c382bdf67f9894d558ccca67829132bec54a4986ab06e2",
+    "output": {
+      "id": "gson-string-map-105",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-107",
+    "textUTF16LE_SHA256": "53c4b581ef54522de79b42f2b2f9703f75e9c11d5e4498dbb0ee29b7cb5c7b06",
+    "output": {
+      "id": "gson-string-map-107",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-109",
+    "textUTF16LE_SHA256": "088ca78e5d0873f3e1269d1da2928e3de951cdcead21eebfe2a44ef6a22438a2",
+    "output": {
+      "id": "gson-string-map-109",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-111",
+    "textUTF16LE_SHA256": "04849be0b8e859a4eddec5648094c104cd7cba0ea56de0c90031ef9c7e23907a",
+    "output": {
+      "id": "gson-string-map-111",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-113",
+    "textUTF16LE_SHA256": "d1684086601bd501208b51cb3b8308d93ea8ea16079825ff71cff3133ef64d48",
+    "output": {
+      "id": "gson-string-map-113",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-115",
+    "textUTF16LE_SHA256": "08b2382b83b465af6b990dfa8398976d666cf502059a37368a44731e10ef134f",
+    "output": {
+      "id": "gson-string-map-115",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-117",
+    "textUTF16LE_SHA256": "3c509ee5dff00bac0d7a9fb5306e70b84d44649ef0fa14d9dde1a791e05cc533",
+    "output": {
+      "id": "gson-string-map-117",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-119",
+    "textUTF16LE_SHA256": "3989cb8a0a610e3f2903964ebfee6f6dea1ea35703a1cb1346053203efe781fb",
+    "output": {
+      "id": "gson-string-map-119",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-121",
+    "textUTF16LE_SHA256": "11dba7936886e1c39454e924ecf31a276f62bd3d674e636a301f81ad3f1fdecf",
+    "output": {
+      "id": "gson-string-map-121",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-123",
+    "textUTF16LE_SHA256": "26d6a8ad97c75ffc548f6873e5e93ce475479e3e1a1097381e54221fb53ec1d2",
+    "output": {
+      "id": "gson-string-map-123",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-125",
+    "textUTF16LE_SHA256": "881d94aa60903300b52eec347d26e87c8474f8ca8ceb162971c659c57fda7420",
+    "output": {
+      "id": "gson-string-map-125",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-127",
+    "textUTF16LE_SHA256": "e2c3afdb8223905d120340673d5df192da5e7e61aea80ce4064ceff495427d78",
+    "output": {
+      "id": "gson-string-map-127",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "9223372036854775807"
+        ],
+        [
+          "b",
+          "9223372036854775808"
+        ],
+        [
+          "c",
+          "-9223372036854775808"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-129",
+    "textUTF16LE_SHA256": "e006ab1dd74c9d95e06acdab6565f935b6105b70054406731decd59cbc03f094",
+    "output": {
+      "id": "gson-string-map-129",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "1.0000000000000000000000000"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-131",
+    "textUTF16LE_SHA256": "6663b796a5c89afcf698da34ea053266fa044b5ce7cc82c4286522388f1d70e0",
+    "output": {
+      "id": "gson-string-map-131",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "\ud800\udc00"
+        ],
+        [
+          "b",
+          "\udfff"
+        ],
+        [
+          "c",
+          "\ud800\ud800"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-133",
+    "textUTF16LE_SHA256": "dba3fc57fe8923cee4bf864e4d45de1f5bcd12145c7d5d1519f5e0ccb9510828",
+    "output": {
+      "id": "gson-string-map-133",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-nested-0",
+    "textUTF16LE_SHA256": "61264167430d9ea00ad6d111c4aa869cea5b8c870eefb6c2fa4d5004f9c0dc66",
+    "output": {
+      "id": "gson-string-map-nested-0",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"n\":1,\"b\":false,\"c\":null}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-1",
+    "textUTF16LE_SHA256": "67fd5ee381cbf9f52a02fa12695c693127408693c1bd6b893761f9fc3135c0c7",
+    "output": {
+      "id": "gson-string-map-nested-1",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"n\":1e400,\"b\":-0,\"c\":1.0,\"d\":1E+02}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-2",
+    "textUTF16LE_SHA256": "9c3f42c23575c91607b4896b7e7bf2808a21195b1641d5518ca4f15b53b55584",
+    "output": {
+      "id": "gson-string-map-nested-2",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":\"01\",\"y\":\"NaN\",\"z\":\"Infinity\",\"w\":\"undefined\"}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-3",
+    "textUTF16LE_SHA256": "c94460bbcf29f08035ac23a9d7f15cf3c4849fac7bb5e22c1c187ff6b10fd669",
+    "output": {
+      "id": "gson-string-map-nested-3",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[\"\u00e9\",\"e\u0301\",\"\ud800\",\"\\u2028\",\"\\u2029\"]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-4",
+    "textUTF16LE_SHA256": "a9e31ab4efd896b4a3ea69392e83e77ef3b065b685e42b42537d284e3feb76a1",
+    "output": {
+      "id": "gson-string-map-nested-4",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":\"<>&='\"}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-5",
+    "textUTF16LE_SHA256": "9cac1bc6bec9a1f5b3ab350f4bbc994ec1fd8edb39081a7974cca01c077c0a6c",
+    "output": {
+      "id": "gson-string-map-nested-5",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":\"line\\nfeed\",\"y\":\"\\u0000\"}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-6",
+    "textUTF16LE_SHA256": "4ec3818c5b549ba98ef8ef2463549560218818e50d27a0ab2ca5dc891f9147b7",
+    "output": {
+      "id": "gson-string-map-nested-6",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"1\":1,\"0\":2,\"n\":3}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-7",
+    "textUTF16LE_SHA256": "dc576c02dd29e2aede055037c3d2224c3ebd90ce528ae2ece33348194ae5c8e6",
+    "output": {
+      "id": "gson-string-map-nested-7",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":2,\"y\":null}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-8",
+    "textUTF16LE_SHA256": "63a2e6a18d938105c3e670832148a2e8a2141ad934a7fb378629b11de2a49343",
+    "output": {
+      "id": "gson-string-map-nested-8",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[1,null,2,null]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-9",
+    "textUTF16LE_SHA256": "4521e128bab0aba4d788e5a411580639bee749806cc072b953e3fc2323826200",
+    "output": {
+      "id": "gson-string-map-nested-9",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[null,null]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-10",
+    "textUTF16LE_SHA256": "617ddcdcacd7b017c36b353a40c9f578b95afce649a99db0f538f8bceb75f6ef",
+    "output": {
+      "id": "gson-string-map-nested-10",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[null,null]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-11",
+    "textUTF16LE_SHA256": "0a13b73b02be39290bf8ed96ed9fd4831ff010c0c4a90aecf4f0bc7df4337731",
+    "output": {
+      "id": "gson-string-map-nested-11",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[1,2]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-12",
+    "textUTF16LE_SHA256": "7281186163f9a8523a0a44412e0a6df7fe7afb9fc124636332573511b08e1bfc",
+    "output": {
+      "id": "gson-string-map-nested-12",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-nested-13",
+    "textUTF16LE_SHA256": "168d25f299661e89a3689b4dec2467a0105235e381bb599d25f45434473c0962",
+    "output": {
+      "id": "gson-string-map-nested-13",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":[{}]}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-14",
+    "textUTF16LE_SHA256": "018298e045158ad733ba7297f454f609e9067bee51bd5350ee8d5c9159b35ceb",
+    "output": {
+      "id": "gson-string-map-nested-14",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"\u00e9\":1,\"e\u0301\":2}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-15",
+    "textUTF16LE_SHA256": "94902c4abfd06aac6dcd2578ca45722a4f5aa2a7f20ac03d28d0d1466c333f98",
+    "output": {
+      "id": "gson-string-map-nested-15",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[-0,0,1.0,1e+02,1e-999]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-16",
+    "textUTF16LE_SHA256": "80837b58c94e7b5f66021ab817f456b6dccfdae2fa79d268daf3148bea803c9b",
+    "output": {
+      "id": "gson-string-map-nested-16",
+      "accepted": true,
+      "pairs": [
+        [
+          "[1]",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-17",
+    "textUTF16LE_SHA256": "741c76acadddd43ea3ad3970d83491715a5bdcfc89890fab9989f3b490a9cdf7",
+    "output": {
+      "id": "gson-string-map-nested-17",
+      "accepted": true,
+      "pairs": [
+        [
+          "{\"k\":1}",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-18",
+    "textUTF16LE_SHA256": "81de53bce51d556683940074e9929413e304f5543631486cfafb1533402c7e70",
+    "output": {
+      "id": "gson-string-map-nested-18",
+      "accepted": false,
+      "exception": "NullPointerException"
+    }
+  },
+  {
+    "id": "gson-string-map-nested-19",
+    "textUTF16LE_SHA256": "d01276314dd79f494f15adfae78568c8c727751cc4c21b0994eefa0e65b2728d",
+    "output": {
+      "id": "gson-string-map-nested-19",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":1}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-20",
+    "textUTF16LE_SHA256": "dc627c4c34414eeff71c8670609bf00f0e0be473fca799c422793a2f5509a587",
+    "output": {
+      "id": "gson-string-map-nested-20",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[true,false,null]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-21",
+    "textUTF16LE_SHA256": "604ec405f6279fb757bfdb2eb74042ac992c4dfb5b8163728e56736caa6fa1b2",
+    "output": {
+      "id": "gson-string-map-nested-21",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[\"\udfff\",\"\ud800\ud800\"]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-22",
+    "textUTF16LE_SHA256": "b27e22180a4b58f3763b6071d71ed4d465e06472be3ae91d57a28a1b22559284",
+    "output": {
+      "id": "gson-string-map-nested-22",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[\"a/b\"]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-23",
+    "textUTF16LE_SHA256": "df7288c2607d41160d7ceaeea679fabf4c437e18e147a85055b63de333cfe9ad",
+    "output": {
+      "id": "gson-string-map-nested-23",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[\"a\\nline\"]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-24",
+    "textUTF16LE_SHA256": "1f755273984f555339b70f144fbd193a3a21077ac4678b0f44b2cfecd247bcc1",
+    "output": {
+      "id": "gson-string-map-nested-24",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-25",
+    "textUTF16LE_SHA256": "20db256b58e81c50abedd83bc3ee3cd572a465debfff579c6953bebd926641b2",
+    "output": {
+      "id": "gson-string-map-nested-25",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "[1,null]"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-26",
+    "textUTF16LE_SHA256": "55f9920a9a1d606903627590cc478757a4811dbcf2e86f9870096ab3983ea80c",
+    "output": {
+      "id": "gson-string-map-nested-26",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":1}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-27",
+    "textUTF16LE_SHA256": "6ec1a1c50ba32f956ae52003a87c14fee8c80cae111226e78fdbd89c951352ff",
+    "output": {
+      "id": "gson-string-map-nested-27",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  },
+  {
+    "id": "gson-string-map-nested-28",
+    "textUTF16LE_SHA256": "2adb48da35917a784f44c75e656e83a3963dec1bf2c989b44fac3220a3e3cd49",
+    "output": {
+      "id": "gson-string-map-nested-28",
+      "accepted": true,
+      "pairs": [
+        [
+          "a",
+          "{\"x\":1,\"y\":{\"z\":2}}"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gson-string-map-nested-29",
+    "textUTF16LE_SHA256": "2f2f4af2e5091703cf3614331c63e102e2126807e2e5f899cc65127d40feb29d",
+    "output": {
+      "id": "gson-string-map-nested-29",
+      "accepted": false,
+      "exception": "JsonSyntaxException"
+    }
+  }
+]
