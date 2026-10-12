@@ -13,6 +13,28 @@ public enum SourceStringMap {
         guard text.utf8.count <= maximumBytes else { throw ParseError.tooLarge }
         var parser = Parser(units: Array(text.utf16))
         guard try parser.read() != nil, let value = parser.rows.first(where: { $0.key == Array(key.utf16) })?.value else { return nil }
+        return try string(value)
+    }
+
+    /// Select UI fields without decoding unrelated UTF-16 or collapsing canonically equivalent keys.
+    public static func values(_ text: String, keys: [String], maximumBytes: Int = 65536) throws -> [String?]? {
+        guard text.utf8.count <= maximumBytes, keys.count <= 16384 else { throw ParseError.tooLarge }
+        var requestedUnits = 0
+        for key in keys {
+            let count = key.utf16.count
+            guard count <= 262144 - requestedUnits else { throw ParseError.tooLarge }
+            requestedUnits += count
+        }
+        var parser = Parser(units: Array(text.utf16))
+        guard try parser.read() != nil else { return nil }
+        return try keys.map { key in
+            let identity = Data(key.utf16.flatMap { [UInt8(truncatingIfNeeded: $0), UInt8(truncatingIfNeeded: $0 >> 8)] })
+            guard let index = parser.positions[identity], let value = parser.rows[index].value else { return nil }
+            return try string(value)
+        }
+    }
+
+    private static func string(_ value: [UInt16]) throws -> String {
         var index = 0
         while index < value.count {
             let unit = value[index]

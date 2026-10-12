@@ -69,6 +69,28 @@ enum GenericMapChecks {
         let original = String(decoding: try Data(contentsOf: directory.appendingPathComponent("StringMapReaderWrapped.json")), as: UTF8.self)
         context.setObject(original, forKeyedSubscript: "originalJSON" as NSString)
         context.evaluateScript("var originalProfiles=JSON.parse(originalJSON)")
+        let selectedKeys = ["username", "a", "name", "n", "b", "nil", "large", "small", "é", "e\u{301}"]
+        context.setObject(selectedKeys, forKeyedSubscript: "selectedKeys" as NSString)
+        context.evaluateScript(#"""
+        function selectedProfile(index) {
+          var pairs=originalProfiles[index].output.pairs;
+          if(pairs==null)return {rootNull:true};
+          var values=[];
+          for(var k=0;k<selectedKeys.length;k++) {
+            var value=null;
+            for(var p=0;p<pairs.length;p++)if(pairs[p][0]===selectedKeys[k]){value=pairs[p][1];break;}
+            if(value!==null)for(var i=0;i<value.length;i++) {
+              var unit=value.charCodeAt(i);
+              if(unit>=0xd800&&unit<=0xdbff) {
+                if(i+1>=value.length||value.charCodeAt(i+1)<0xdc00||value.charCodeAt(i+1)>0xdfff)return {unsupportedUTF16:true};
+                i++;
+              } else if(unit>=0xdc00&&unit<=0xdfff)return {unsupportedUTF16:true};
+            }
+            values.push(value);
+          }
+          return {values:values};
+        }
+        """#)
         guard rows.count == 125, context.exception == nil else { throw failure("String Map profile coverage") }
         for (index, row) in rows.enumerated() {
             let expected = context.evaluateScript("originalProfiles[" + String(index) + "].output")!
@@ -83,6 +105,29 @@ enum GenericMapChecks {
             } catch SourceStringMap.ParseError.invalid {
                 guard !expected.objectForKeyedSubscript("accepted")!.toBool() else { throw failure("String Map rejected original input") }
             }
+            let selected = context.evaluateScript("selectedProfile(" + String(index) + ")")!
+            do {
+                let values = try SourceStringMap.values(row["text"] as! String, keys: selectedKeys)
+                guard expected.objectForKeyedSubscript("accepted")!.toBool(), !selected.objectForKeyedSubscript("unsupportedUTF16")!.toBool() else {
+                    throw failure("Selected Map accepted invalid or unrepresentable original input")
+                }
+                if selected.objectForKeyedSubscript("rootNull")!.toBool() {
+                    guard values == nil else { throw failure("Selected Map changed nullable root") }
+                } else {
+                    guard let values, values.count == selectedKeys.count else { throw failure("Selected Map lost requested fields") }
+                    for (key, value) in values.enumerated() {
+                        let originalValue = selected.objectForKeyedSubscript("values")!.atIndex(key)!
+                        if originalValue.isNull { guard value == nil else { throw failure("Selected Map changed null") } }
+                        else { guard let value, value.utf16.elementsEqual(originalValue.toString().utf16) else { throw failure("Selected Map changed original UTF-16") } }
+                    }
+                }
+            } catch SourceStringMap.ParseError.invalid {
+                guard !expected.objectForKeyedSubscript("accepted")!.toBool() else { throw failure("Selected Map rejected original input") }
+            } catch SourceStringMap.ParseError.unsupportedUTF16 {
+                guard expected.objectForKeyedSubscript("accepted")!.toBool(), selected.objectForKeyedSubscript("unsupportedUTF16")!.toBool() else {
+                    throw failure("Selected Map falsely rejected original UTF-16")
+                }
+            }
         }
         for text in [String(repeating: "x", count: 65537), "{a:" + String(repeating: "[", count: 514) + "0" + String(repeating: "]", count: 514) + "}", "{a:[" + String(repeating: ",", count: 32768) + "]}"] {
             do { _ = try SourceStringMap.pairsJSON(text); throw failure("String Map capacity bypass") }
@@ -91,6 +136,11 @@ enum GenericMapChecks {
         guard try SourceStringMap.value(#"{Cookie:'a=b',other:'\ud800'}"#, key: "Cookie") == "a=b" else { throw failure("Unrelated UTF-16 erased selected value") }
         do { _ = try SourceStringMap.value(#"{Cookie:'\ud800'}"#, key: "Cookie"); throw failure("Selected UTF-16 silently repaired") }
         catch SourceStringMap.ParseError.unsupportedUTF16 { }
+        for keys in [Array(repeating: "a", count: 16385), [String(repeating: "a", count: 262145)]] {
+            do { _ = try SourceStringMap.values("{}", keys: keys); throw failure("Selected Map request capacity bypass") }
+            catch SourceStringMap.ParseError.tooLarge { }
+        }
+        print("PASS 125 original String Map selected prefill outputs, raw key identity and native request boundaries")
         print("PASS 125 original configured Gson String map inputs and UTF-16/size/depth/node boundaries")
     }
 

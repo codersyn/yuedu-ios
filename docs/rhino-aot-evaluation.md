@@ -76,3 +76,9 @@ python3 scripts/check-rhino-aot-locks.py \
 ```
 
 工具和固定源码须已经准备；缺少缓存或哈希不一致会停止，不自动下载或改变系统。仓库写入范围限定为当前项目 `.tmp/`。
+
+## 时区与权限后续核对
+
+固定 TeaVM 0.16.0 TPermission.checkGuard 原方法体为空，SecurityManager／AccessControlContext 本身也只有空类。缺失诊断不是完整安全审计：即使补齐类名，运行链仍需真正的权限域和宿主访问约束，不接受空 guard 或统一放行；原阅读 ClassShutter／WrapFactory 不能被默认 JVM 权限模型代替。AllPermission 对象的 implies 按 [JDK 原语义](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/AllPermission.html) 允许全部权限，只能作为对象对照，不能因此给不可信书源授予全部权限。新增原文件摘要保存在 timezone-permission-manifest.json；尚未替换生产。
+
+下一时区实验先对照固定 TimeZone.toZoneId 的 ID／SHORT_IDS、缓存、setID 失效及默认域代理，再独立编译实际 C 的明确时区输入。只添加真实解析和有界已测方法，不用固定返回 UTC 消除诊断；系统时区检测、全部时区数据库／Android 与 iPhone 行为另验。Locale 的语言标签不能只按连字符切开，Collator 不能直接按二进制字符串比较；在完整原对照前保持明确缺口。

@@ -111,8 +111,19 @@ public struct BookReader {
     public func loginRows() throws -> [SourceLoginRow] { try SourceLoginRow.decode(source.fields["loginUi"]) }
     public func loginValues() throws -> [String: String] {
         guard let text = try sourceVariables.store.loginInfo(source.sourceURL) else { return [:] }
-        guard let data = try SourceRuleJSON.decode(text) as? [String: String] else { throw ReaderError.configuration("已保存登录信息不是字符串对象") }
-        return data
+        let names = try SourceLoginRow.inputNames(loginRows())
+        do {
+            guard let values = try SourceStringMap.values(text, keys: names) else { return [:] }
+            var data: [String: String] = [:]
+            for (name, value) in zip(names, values) { if let value { data[name] = value } }
+            return data
+        } catch SourceStringMap.ParseError.invalid {
+            return [:]
+        } catch SourceStringMap.ParseError.unsupportedUTF16 {
+            throw ReaderError.unsupported("登录输入值包含 Swift 尚不能表达的未配对 UTF-16")
+        } catch SourceStringMap.ParseError.tooLarge {
+            throw ReaderError.unsupported("登录信息解析超过原生资源边界")
+        }
     }
     public func login(values: [String: String], action: String? = nil) async throws {
         let data = try SourceLoginRow.values(values, rows: loginRows())

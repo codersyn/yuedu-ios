@@ -6,6 +6,8 @@ java／source.toNumChapter 接通原章节数字转换，目录提取、formatJs
 
 为 iPhone 独立运行、兼容 Legado 书源而建立的自用阅读器项目。
 
+登录预填复用原阅读保存 Map 的字符串转换，支持数值原文、布尔和嵌套 JSON、键值数组及原宽松语法；只读取 text／password 对应字段，空值与损坏保存值显示为空。选中值无法由 Swift 正确表示或输入名称发生原 UTF-16 冲突时，会报告兼容边界；接口和验证入口见 [登录 Map](docs/generic-maps.md) 。
+
 java／source.htmlFormat 提供原 HTML 段落、空白及图片标签格式化，返回已登记 Java String；保留图片地址与请求选项的原规则，具体语义及检查入口见 [HTML 格式化](docs/html-format.md) 。
 
 java／source.s2t 和 t2s 使用随应用携带的原版词典、UTF-16 最长词语匹配和阅读保留词，独立在手机执行；返回已登记 Java String，详细语义及资源／检查入口见 [繁简转换](docs/chinese-conversion.md) 。

@@ -41,6 +41,25 @@ extension ReaderTests {
         })
         let rows = try reader.loginRows()
         try check(rows.map(\.type) == ["text","password","button"] && rows[2].action == "preview()", "original login row types and button action parse")
+        try store.putLoginInfo(source.sourceURL, #"{username:1e400,password:false,preview:'\ud800',unused:'\udfff'}"#)
+        try check(reader.loginValues() == ["username":"1e400","password":"false"], "prefill uses original numeric spelling and Boolean text while ignoring button and unrelated UTF-16")
+        try store.putLoginInfo(source.sourceURL, #"[["username",{"a":1,"b":null}],["password",[true,"x"]]]"#)
+        try check(reader.loginValues() == ["username":#"{"a":1,"b":null}"#,"password":#"[true,"x"]"#], "prefill accepts original pairs and nested String adapter values")
+        try store.putLoginInfo(source.sourceURL, #"{username:null,password:'',unused:'\ud800'}"#)
+        try check(reader.loginValues() == ["password":""], "nullable and missing prefill remain empty while explicit empty text stays a field")
+        for text in ["not-json", "null", "", #"{"username":"first","username":"second"}"#] {
+            try store.putLoginInfo(source.sourceURL, text)
+            try check(reader.loginValues().isEmpty, "malformed or nullable original saved Map does not prevent login form initialization")
+        }
+        try store.putLoginInfo(source.sourceURL, #"{username:'\ud800'}"#)
+        do { _ = try reader.loginValues(); throw NSError(domain:"selected UTF-16 silently repaired",code:1) }
+        catch ReaderError.unsupported { }
+        let collision = #"[{"name":"é","type":"text"},{"name":"e\u0301","type":"password"}]"#
+        do { _ = try SourceLoginRow.decode(collision); throw NSError(domain:"canonical input keys silently merged",code:1) }
+        catch ReaderError.unsupported { }
+        let repeated = try SourceLoginRow.decode(#"[{"name":"same","type":"text"},{"name":"same","type":"password"}]"#)
+        try check(SourceLoginRow.values(["same":"value"],rows:repeated) == ["same":"value"], "identical original input names remain legal")
+        try store.putLoginInfo(source.sourceURL, nil)
         try await reader.login(values:["username":"u","password":"p","ignored":"extra"],action:"preview()")
         try check(reader.loginValues().isEmpty, "button result does not automatically overwrite private login data")
         let scope = RuleVariables(store:store,owner:"source",namespace:ScriptStateStore.namespace("source",source.sourceURL))

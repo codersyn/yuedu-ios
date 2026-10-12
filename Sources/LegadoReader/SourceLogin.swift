@@ -15,17 +15,31 @@ public struct SourceLoginRow: Identifiable {
         guard text.utf8.count <= 65536, let rows = try SourceRuleJSON.decode(text) as? [[String: Any]], rows.count <= 64 else {
             throw ReaderError.configuration("loginUi 需要最多 64 行的 JSON 数组")
         }
-        return try rows.enumerated().map { index, row in
+        let decoded = try rows.enumerated().map { index, row in
             guard let name = row["name"] as? String ?? (row["name"] == nil ? "" : nil), name.utf8.count <= 4096,
                   let type = row["type"] as? String ?? (row["type"] == nil ? "text" : nil),
                   row["action"] == nil || row["action"] is NSNull || row["action"] is String,
                   (row["action"] as? String)?.utf8.count ?? 0 <= 65536 else { throw ReaderError.configuration("loginUi 第 \(index + 1) 行格式无效") }
             return SourceLoginRow(id: index, name: name, type: type, action: row["action"] as? String)
         }
+        _ = try inputNames(decoded)
+        return decoded
+    }
+    static func inputNames(_ rows: [SourceLoginRow]) throws -> [String] {
+        var seen: [String: String] = [:]
+        var names: [String] = []
+        for row in rows where row.type == "text" || row.type == "password" {
+            if let previous = seen[row.name], !previous.utf16.elementsEqual(row.name.utf16) {
+                throw ReaderError.unsupported("登录输入名称在 Swift 中等价但原 UTF-16 不同，尚未兼容独立表单值")
+            }
+            seen[row.name] = row.name
+            names.append(row.name)
+        }
+        return names
     }
     static func values(_ input: [String: String], rows: [SourceLoginRow]) throws -> [String: String] {
         var data: [String: String] = [:]
-        for row in rows where row.type == "text" || row.type == "password" { data[row.name] = input[row.name] ?? "" }
+        for name in try inputNames(rows) { data[name] = input[name] ?? "" }
         guard try JSONSerialization.data(withJSONObject: data).count <= 65536 else { throw ReaderError.configuration("登录表单超过 64 KiB") }
         return data
     }

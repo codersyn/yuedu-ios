@@ -25,7 +25,11 @@ BaseSource.getHeaderMap 与 SourceLoginDialog.getLoginData 都返回 HashMap<Str
 
 保存登录头与 HTTP 校验分开：按原方法保存原文，损坏文本的 Map getter 返回 null；Cookie 优先读 Cookie，再读 cookie，无关未配对 UTF-16 不抹掉合法 Cookie。被选中的 Cookie 不能由 Swift 表达时明确报告兼容边界。真正请求继续验证字段名、控制字符、重复和网络库管理的字段，不把保存成功当作请求可用。
 
-登录信息和登录头 Map 接入同一解析器；实际请求头接通原标量和嵌套文本转换。source.getHeaderMap 的原 nullable 值、完整大小写合并和异常回退，与真实 HTTP Provider 的解耦仍未完成。表单原键顺序、全部预填转换及任意 Java 对象也保持缺口。
+登录信息、登录头 Map 与输入框预填接入同一解析器；实际请求头接通原标量和嵌套文本转换。source.getHeaderMap 的原 nullable 值、完整大小写合并和异常回退，与真实 HTTP Provider 的解耦仍未完成。表单原键顺序、任意 Java 对象和 Android UI／真机仍有边界。
+
+core-52 按固定 SourceLoginDialog 的实际 setText(getLoginInfoMap().get(rowUi.name)) 接通预填：一次解析后只读取 text／password 的原 UTF-16 名，复用原 String 适配和宽松语法；null／损坏保存值按原空预填，不由按钮字段或无关未配对 UTF-16 阻塞。选中且 Swift 无法表达的 UTF-16、Swift 等价但原 UTF-16 不同的输入名称明确报告兼容缺口，不合并或修复；完全相同的重复名称仍按原行为允许。请求选取限制为 16384 名／合计 262144 UTF-16，UI 自身仍最多 64 行／每名 4096 UTF-8；容量异常不能作为损坏数据静默忽略。
+
+2026-10-13 00:17 复现旧预填对三类原支持格式的拒绝；固定 125 项原 String 适配输入／输出和全部原 Reader JSON 夹具逐字不变。实际 JSC 对照选取结果及原 UTF-16，另测选取容量、null／损坏、字段隔离、数组／嵌套／数值原文、选中字符失败和名称碰撞。完整本机 117 PASS／0 FAIL、254.99 秒、导入 9 项／0 失败；原登录后的搜索／详情／目录／不同两章通过。旧 Mac 的 XPath／品牌与新版 iPhone、实际 UI 均保留各自验收边界。
 
 ## 验证入口与边界
 
