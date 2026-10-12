@@ -40,3 +40,15 @@ multiplyHigh 独立检查点已完成：固定 [TeaVM 0.16.0 TMath](https://gith
 先为确实需要的基础库接口选取有许可的真实实现或平台绑定并对照原输入；不以无操作锁、空规范化／比较结果或放行权限占位换取编译成功。随后才验收原 ClassShutter／WrapFactory、共享作用域／缓存、宿主回调、UTF-16、CPU／内存及异常恢复。不得修改既有原参考输入／期望、生产预算或把默认 JVM 输出冒充原阅读。
 
 运行链变更前仍需完成依赖及原输出评估，独立核对 iPhone SDK 编译／链接、iOS 27 设备和宿主 UI。当前结论是需要继续适配和验证，不是可直接移植或不可完成。
+
+## Java 对象相等与 UTF-16 互操作检查点
+
+2026-10-12 固定原包装的 42 项 Boolean 输入重跑输出逐项相同。两个分别 new 的 Boolean(true) 原结果 a===b 为 false、a==b 为 true；固定 [ScriptRuntime.eq](https://github.com/mozilla/rhino/blob/Rhino1_8_1_Release/rhino/src/main/java/org/mozilla/javascript/ScriptRuntime.java#L3961) 对两 Wrapper 解包后比较原值，是 LiveConnect 的实际扩展。现代 [ECMAScript 同类型相等](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-islooselyequal) 则先走严格相等；实际 JSC 独立对象／Symbol.toPrimitive 探针同样证实不同对象的 ==／=== 都为 false，Number 转换才调用钩子。不能用缓存同一对象破坏 new／===，或仅添加 booleanValue 就声称完整类型兼容；原解释器或完整运算语义仍是必要检查点。
+
+原源文件 SHA-256：NativeJavaObject.java 为 30390507acb74e6c1cd56c3345763dfdf87e9a55ff926a2779578fe6cdcbccbb，ScriptRuntime.java 为 c1b73cf6c5aa988e80eec8e65d90de34dee01a6e2b44028d0c60e60716a716f3。原数据与 JSC 结果保留于 `.tmp/java-equality-52/`，不计生产 Boolean 已实现。
+
+真实 Java／C 规范化互操作已独立运行 28 组 String 输入和非法格式／指针；空字符、未配对代理字符及补充字符不修复或丢失，故意错误退出 -6，不能输出 PASS。实际生成代码表明 TeaVM char[] 每项 32 位，不能直接当 ICU UTF-16 指针；修正为真正 16 位 short[]，并依据生产 YRResult.kind／value 提取结果。初次布局／返回签名的链接失败日志保留，49／50 条生成警告不抑制。源、C 桥和配置摘要在 `.tmp/rhino-aot-proof/toolchain/normalizer-interop-check.json`。
+
+这只证明已测原始数据互操作，并未实现 java.text.Normalizer、CharSequence 任意回调、GC 压力或完整 Rhino。全引擎仍是 41 条／12 类缺失，没有新的完整 C 或 iOS 成功声明，生产运行链与云端配置保持原样。
+
+2026-10-12 23:02 原 String-only TNormalizer 实验通过真实 C 的同组 28 输入和格式／指针拒绝，故意错误退出 -6；非 String CharSequence 与 isNormalized 明确抛 UnsupportedOperationException，不以空实现代替。真实 overlay 进入完整 Rhino 依赖分析后仍退出 1，缺失由 41／12 类变为 31／7 类：StampedLock、Collator、AllPermission、TimeZone.toZoneId、Locale.forLanguageTag、SecurityManager.getSecurityContext、AccessControlContext.checkPermission。Normalizer 的已用字段／String 路径不再缺失，但完整 Unicode corpus、GC／线程压力、任意 CharSequence 和完整解释器仍未通过。实际源／配置／overlay 摘要在 normalizer-overlay-check.json；生产与工作流未更换。
