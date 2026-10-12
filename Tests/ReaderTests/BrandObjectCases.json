@@ -1,0 +1,686 @@
+[
+  {
+    "id": "KeyFactory-error-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new Error('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-error-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Error.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-error-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(Error.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-error-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new Error('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-typeerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new TypeError('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-typeerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=TypeError.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-typeerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(TypeError.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-typeerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new TypeError('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-rangeerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new RangeError('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-rangeerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=RangeError.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-rangeerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(RangeError.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-rangeerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new RangeError('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-syntaxerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new SyntaxError('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-syntaxerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=SyntaxError.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-syntaxerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(SyntaxError.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-syntaxerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new SyntaxError('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-referenceerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new ReferenceError('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-referenceerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=ReferenceError.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-referenceerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(ReferenceError.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-referenceerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new ReferenceError('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-urierror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new URIError('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-urierror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=URIError.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-urierror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(URIError.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-urierror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new URIError('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-evalerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new EvalError('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-evalerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=EvalError.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-evalerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(EvalError.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-evalerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new EvalError('x'),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-promise-pending",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=new Promise(function(){}),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-promise-fulfilled",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Promise.resolve(1),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-promise-prototype",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Promise.prototype,f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-promise-inherited",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Object.create(Promise.prototype),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "Error",
+      1
+    ]
+  },
+  {
+    "id": "KeyFactory-promise-changed-prototype",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Object.setPrototypeOf(Promise.resolve(1),null),f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-native-parse",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key;try{JSON.parse('{');}catch(e){key=e;}var f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-native-property",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key;try{null.noSuchProperty;}catch(e){key=e;}var f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-native-uri",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key;try{decodeURIComponent('%');}catch(e){key=e;}var f=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-modified-builtins-error",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var reads=0,key=new Error('x'),f=Packages.java.security.KeyFactory.getInstance('RSA'),name;Error.isError=Promise.isPromise=function(){reads++;throw new Error('modified');};Object.defineProperty(key,'constructor',{get:function(){reads++;throw new Error('constructor');}});Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "KeyFactory-modified-builtins-promise",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var reads=0,key=new Promise(function(){}),f=Packages.java.security.KeyFactory.getInstance('RSA'),name;Error.isError=Promise.isPromise=function(){reads++;throw new Error('modified');};Object.defineProperty(key,'constructor',{get:function(){reads++;throw new Error('constructor');}});Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-error-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new Error('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-error-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Error.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-error-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(Error.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-error-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new Error('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new TypeError('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=TypeError.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(TypeError.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new TypeError('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new RangeError('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=RangeError.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(RangeError.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new RangeError('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new SyntaxError('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=SyntaxError.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(SyntaxError.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new SyntaxError('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new ReferenceError('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=ReferenceError.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(ReferenceError.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new ReferenceError('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-urierror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new URIError('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-urierror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=URIError.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-urierror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(URIError.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-urierror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new URIError('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-instance",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=new EvalError('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=EvalError.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-inherited",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.create(EvalError.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-changed-prototype",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key=Object.setPrototypeOf(new EvalError('x'),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-promise-pending",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=new Promise(function(){}),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-promise-fulfilled",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Promise.resolve(1),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-promise-prototype",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Promise.prototype,f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-promise-inherited",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Object.create(Promise.prototype),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "JavaException",
+      1
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-promise-changed-prototype",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var key=Object.setPrototypeOf(Promise.resolve(1),null),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});Object.defineProperty(key,'getAlgorithm',{get:function(){reads++;throw new Error('algorithm');}});Object.defineProperty(key,'getEncoded',{get:function(){reads++;throw new Error('encoded');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-native-parse",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key;try{JSON.parse('{');}catch(e){key=e;}var f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-native-property",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key;try{null.noSuchProperty;}catch(e){key=e;}var f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-native-uri",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var key;try{decodeURIComponent('%');}catch(e){key=e;}var f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),reads=0,name;Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-modified-builtins-error",
+    "requiredBuiltin": "Error.isError",
+    "code": "(function(){var reads=0,key=new Error('x'),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),name;Error.isError=Promise.isPromise=function(){reads++;throw new Error('modified');};Object.defineProperty(key,'constructor',{get:function(){reads++;throw new Error('constructor');}});Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  },
+  {
+    "id": "SecretKeyFactory-modified-builtins-promise",
+    "requiredBuiltin": "Promise.isPromise",
+    "code": "(function(){var reads=0,key=new Promise(function(){}),f=Packages.javax.crypto.SecretKeyFactory.getInstance('DES'),name;Error.isError=Promise.isPromise=function(){reads++;throw new Error('modified');};Object.defineProperty(key,'constructor',{get:function(){reads++;throw new Error('constructor');}});Object.defineProperty(key,Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});try{f.getKeySpec(key,Packages.javax.crypto.spec.IvParameterSpec);}catch(e){name=e.name;}return [name,reads];})()",
+    "expected": [
+      "InternalError",
+      0
+    ]
+  }
+]

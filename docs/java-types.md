@@ -79,6 +79,10 @@ core-48 单独保存 ProxyObjectCases.json／ProxyReaderWrapped.json 的 120 项
 
 内部字符串／整数／数组／正则／包／导入桥使用初始化前捕获的 NativeProxy，书源修改全局 Proxy 不改变这些真实 Java 方法。旧 995 类型及 Key／类调用的脚本和默认／包装输出逐项不改；只更新已实际补齐的 productionImplemented 标志。Key 生产复用从 202 项扩为 204 项，四项 Error／Promise 实例差异保持未实现；类调用的五项 Java Proxy 目标拒绝补齐，全部 210 项复用原输出。另两项原 Rhino 普通对象代理可直接调用／new 而当前 JSC 不接受的差异显式未实现；完整陷阱、原型、属性、跨 Realm、Java／Android 和平台范围仍不能据此认定完成。
 
+core-49 对 Error／Promise 仅采用系统真实品牌判断：BrandObjectCases.json／BrandReaderWrapped.json 固定 76 项实际原默认／包装输出，覆盖实例、原型、普通继承对象、修改原型、getter 和原生异常；默认与包装的 18 项差异分别保留。原包装和本机 macOS 12 JSC 的 Error.isError／Promise.isPromise 均实测为 undefined。生产预先捕获系统实际提供的函数；64 项 Error、12 项 Promise 检查按真实接口可用性执行，缺少时显式输出 UNVERIFIED，不把这些分支算作通过。旧 995／208／210／120 项输入、期望及标志逐项不改，四项旧 Key 仍保持未验。
+
+WebKit 官方 [Error 引入提交](https://github.com/WebKit/WebKit/commit/14d4f53e8d772aa49d29bbf4381608a86c6944d1) 与 [Promise 引入提交](https://github.com/WebKit/WebKit/commit/a3250c92026a3f8b4599037aaf1eed7babdce062) 分别提供内部类型判断；实际当前实现只检查 ErrorInstance／JSPromise，不读取脚本属性。Promise 在引入时默认 false，并保留特性开关，源码存在不代表目标系统启用。缺少接口时不以原型链、toStringTag、then、constructor 或只登记构造结果猜测，不修改系统开关或 Promise 状态；现代平台、完整阅读和 iOS 27 仍须独立验证。系统已有标准 API 暴露差异也不据此认定与 Rhino 完全一致。
+
 该开发参考运行真实 JDK 对象；Android SDK 36／Context／Okio 仅绑定类名元数据，64 项缓存绑定只覆盖原匹配器的单线程 get／put／淘汰，不验证 AndroidX 并发。未执行完整 RhinoScriptEngine、ART、Android 密码提供器、协程中断、登录或文件宿主。它不是 Android 全量验收。
 
 String 的已测方法按 UTF-16 code unit 执行。Java trim 只去掉不大于 U+0020 的首尾字符，不能使用 JS trim 丢掉 NBSP／BOM；hashCode 使用有符号 32 位的 31 倍累加。substring 的小数索引按 Rhino 截断，完整范围返回自身，原越界／null 转换可由规则 catch。indexOf 的普通 JS Number 选择 int code point，包装 Integer 却按已测 Rhino 重载选择 String；未配对代理字符也保留原 code unit。replace 是字面量替换，美元和反斜线不当作正则模板；空目标在每个 UTF-16 边界插入。toUpperCase／toLowerCase 的完整 Unicode／Locale、int[]／StringBuilder 构造、valueOf 其他重载、其他静态方法和反射仍须后续对照，不用 JS 正则或全字符串小写转换证明 Java 等价。

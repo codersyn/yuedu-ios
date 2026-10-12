@@ -16,7 +16,7 @@
 
 - 2026-10-12 02:44：原 Rhino 独立编译评估继续进行，固定 1.8.1／TeaVM 0.16.0 的同源 JVM 最小例通过，但 C 依赖分析退出 1，44 条诊断去重为 13 类基础库缺口；没有可运行 C／iOS 产物，不以占位实现换取成功。具体源、哈希和适配／验证边界见 [原解释器评估](docs/rhino-aot-evaluation.md)。core-47 精确 fde916d 已推送并只读核验远端；全部兼容尚未完成。
 
-- 2026-10-12 08:57：core-48 已按原 NativeProxy 补 Java／Symbol 包装 target／handler 拒绝、revocable／撤销 Key 类型和内部可信 Proxy；120 项原输出冻结，118 项由 66 项一致到全部一致，Key 204／208、类调用 210／210 通过。完整 -O／WMO 111 PASS／0 FAIL、276.2 秒，正文 ordinary／uncertain、零 getter、全局改写后 Java 桥／参数快照／不同两章及原预算通过；旧脚本／输出不改。四项 Error／Promise、两项普通代理调用／new、Java 包／共享域／其余 Java／Android 及真机继续施工，不发包；私有提交见 Git main。
+- 2026-10-12 09:19：core-49 新增 76 项原包装／默认 Error／Promise 品牌参考，18 项默认差异独立保留；预先捕获系统实际提供的只读品牌函数。当前旧 Mac 缺少两个接口，64 项 Error／12 项 Promise 显式 UNVERIFIED，四项旧 Key 标志不改；不能计为目标系统兼容完成。本机完整 -O／WMO 111 PASS／0 FAIL、190.5 秒，能力缺失路径、零 getter、参数快照／不同两章及 41 项原预算检查通过。core-48／9212ce5 已私有推送并核验远端，6acc318b546ce6236ceda69d 当前 queued／精确 SHA／M2／SSH 关闭；新版现代平台验收待运行。两项普通代理调用／new、Java 包／共享域／其余 Java／Android 和真机继续施工，不发包。
 
 - 2026-10-12 00:26：core-42／精确 cce18f0／6acb2ceb546ce6236ced6d27 实际状态 timeout；完整阅读／真实 WebKit 111 PASS／0 FAIL、阅友 5 本／779 章／两章 3299 与 2295 字且不同、身份一致及 iPhone 类型检查通过，设备编译被原 15 分钟上限取消、无该版 IPA 验收。core-43 只将既有手动 M2 上限改为 25 分钟，已本机解析 YAML／七步 shell 语法核验；现代任务仍待运行。此前本机 108 PASS 和 185／59 项 URL 原参考保留，Map／共享库／Android／真机缺口继续进行。
 
@@ -43,6 +43,8 @@
 - 已生成无签名阅读器包，需要自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新成功内部构建为 [Codemagic core-44／b47ab47](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acbc7a9546ce6236ced9097) ，全部 11 步成功，设备编译日志报告 `build/ios/Yuedu-unsigned.ipa`；本轮未下载或核验产物元数据，未发送。先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证。core-44 完整现代阅读／实际 WebKit、阅友链路及 iPhone 编译的原日志已核验；不能代替 core-48、全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-12 09:19：固定 76 项品牌原输入及 UTF-16 摘要，原默认／原 ClassShutter／WrapFactory 分别复验通过，18 项包装差异不合并。新增独立品牌参考入口和按真实系统能力运行的生产回归；旧 995／208／210／120 输入、期望及标志逐项不变。系统接口缺失时明确 UNVERIFIED，最新代码指纹 core-49；完整旧系统阅读恢复和后续原生超限已验，现代品牌分支仍在进行中。
 
 - 2026-10-12 08:57：core-48 私有捕获 Proxy 构造与 revocable 调用，按原 NativeProxy 拒绝真实 Java／Symbol 包装 target／handler；Symbol 原型／普通继承者允许。弱引用代理登记使 Key 在撤销后仍保持原 InternalError／零 getter，内部 Java 字符串／整数／数组／正则／包／导入不受全局 Proxy 改写影响。120 项原输出及 118 项生产通过，旧 995／208／210 代码及原输出不改；Key 两项、类调用五项原缺口补齐，其他明确差异保留。完整阅读错误分类、参数快照／不同两章及原预算通过，指纹更新 core-48。
 
@@ -82,9 +84,9 @@
 
 - 2026-10-08 22:05：补齐原 Android MatchResult 捕获快照、usePattern 的区域／边界／重置游标及 Matcher 文本；19 项原输出保留 5 项平台差异，292 项正则／状态合计保留 46 项。根据实际 SIGSEGV 栈修正 NSArray 返回转换，原型索引 setter 的同一输入旧桥失败／新桥通过，异常／空对象检查与原 CPU 限制保留；本机动态头／身份／目录／不同两章和普通失败恢复／资源 catch 分类通过。整体云端／设备兼容仍在进行。
 
-- 2026-10-08 20:43：补齐正则运行桥的原版状态对照与构建依赖校验：追加 12 项原 AOSP／Rhino 输出，确认 Pattern.split fastSplit 忽略编译标志、reset／region／边界与引用身份；既有 261／154 原输入与期望不改。固定 ICU 归档／源码逐字节验证、私有符号、共享缓存锁、桥源码指纹及 ICU／Android 完整许可已纳入源码，未知新增源码、修改源码和损坏归档均拒绝。运行桥整体平台验收仍在进行。
-
 ## 最近验证
+
+- 2026-10-12 09:19：core-49 本机完整生产 -O／WMO 退出 0，111 PASS／0 FAIL、190.5 秒；独立真实 JSC Java／字符串／正则与 41 项预算检查通过。76 项原默认和包装／输入摘要复验通过；旧 Mac 原生品牌接口缺失，64 Error／12 Promise 及两组 macOS 13 XPath 保持未验，未计入 PASS。Python／shell／diff／互斥参数及旧四族输入和输出不变检查通过。core-48 云端最新 GET 200／queued／精确 9212ce5／M2／SSH false，新版现代与设备仍待验。
 
 - 2026-10-12 08:57：core-48 本机生产 -O／WMO 完整退出 0，111 PASS／0 FAIL、276.2 秒；120 项原默认／固定包装、118 Proxy／204 Key／210 类调用及旧完整 Java／String 正则／CPU／资源边界通过。Python／shell／diff／互斥参数及原输入／输出不变校验通过；两组本机 macOS 13 XPath 保持未验。Codemagic core-44 的精确 SHA／11 步 success／111 PASS／实际 WebKit／阅友身份与不同两章／iPhone 编译原日志本轮已核验；最新 core-48 云端及真机仍待验。
 
@@ -123,5 +125,3 @@
 - 2026-10-09 22:00：core-38 最终生产／全部原测试以本机 -O／WMO 编译并退出 0，104 PASS／0 FAIL、226.8 秒，含原 CPU／878 类型／35 预算／218 数组及新返回转换／两章。首次新增响应测试遗漏合法 headers 输入导致失败，补齐该输入后完整重跑通过；产品和原断言不改。本机临时 Swift 5.7 依赖，两组 macOS 13 XPath与现代平台仍未验。固定原 ScriptBindings／Rhino 正式入口先 87 项／137 次、再 93 项／143 次均退出 0，原 77 项逐项不改。
 
 - 2026-10-09 22:00：实际 Chrome DevTools MCP 的 92132f9／6ac8e360 构建于 21:41:05 开始、21:52:22 结束，11 步 success、11 分 17 秒；完整步骤 GET 200 为 105 PASS／0 FAIL、实际 WebKit、阅友 5 本／779 章／3299 与 2295 非空白字符两章且身份一致，以及 iPhone SDK 编译／内部无签名 IPA。M2／Xcode 26.6／Swift 6.3.3／SDK 26.5、SSH 关闭；未下载或发送包，不替代 core-38 或 iOS 27 真机。
-
-- 2026-10-09 20:41：固定原 ScriptBindings／Rhino 独立入口退出 0，77 项／127 次调用全部复核；当前生产同输入 36 项精确一致，临时同 Realm 72 项一致。临时回调循环引用由 74 个包装上下文存活修正为 77 个全部释放，输出保持；独立当前线程剩余 CPU 三项约 0.503／0.501／0.501 秒、expired 保留，未改变生产参数或预算断言。实际 MCP 完整 GET 200 核对 951c8dc 的 105 PASS／0 FAIL、实际 WebKit及源选择器失败；设备步骤跳过，不发包。

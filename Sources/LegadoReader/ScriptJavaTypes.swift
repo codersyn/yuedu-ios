@@ -31,7 +31,9 @@ enum ScriptJavaTypes {
         readerKeyGetter(Map.prototype,'size'),readerKeyGetter(Set.prototype,'size'),readerKeySlot(WeakMap.prototype.has),readerKeySlot(WeakSet.prototype.has),
         readerKeyGetter(ArrayBuffer.prototype,'byteLength'),readerKeyGetter(DataView.prototype,'byteLength'),readerKeyGetter(Object.getPrototypeOf(Uint8Array.prototype),'length')];
       var readerProxySymbolValueOf=readerKeySlot(Symbol.prototype.valueOf);
+      var readerErrorIsError=typeof Error.isError==='function'?Error.isError:null,readerPromiseIsPromise=typeof Promise.isPromise==='function'?Promise.isPromise:null;
       function readerNativeKeyObject(value){
+        if((readerErrorIsError&&readerErrorIsError(value))||(readerPromiseIsPromise&&readerPromiseIsPromise(value)))return true;
         for(var i=0;i<readerKeyPrototypes.length;i++)if(value===readerKeyPrototypes[i])return true;
         for(var j=0;j<readerKeySlots.length;j++){try{if(readerKeySlots[j](value,readerKeyProbe)!==undefined)return true;}catch(error){}}
         return false;

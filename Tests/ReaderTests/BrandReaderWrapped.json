@@ -1,0 +1,838 @@
+[
+  {
+    "id": "KeyFactory-error-instance",
+    "codeUTF16LE_SHA256": "730b41ea07aee2460fc09a9d80153ddc57a3816d34292b687ad33be6833d324f",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-error-prototype",
+    "codeUTF16LE_SHA256": "b4a7e1b448a3aa8e15afad51f729e7678639ace3f54f62c5e93b84ef2fa0782e",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-error-inherited",
+    "codeUTF16LE_SHA256": "da07c44afe980d6ae6b590da2f4912796893aa52c2e3a69a0c81a44b195b6b82",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-error-changed-prototype",
+    "codeUTF16LE_SHA256": "79b454cb380a36a7b6686d1110ed296435290c4b4fb22544f3ac31f04266851b",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-typeerror-instance",
+    "codeUTF16LE_SHA256": "d12121df54d5a9ba6e58ac6b5381a8c9146f043aeee7cdec4a390be06be00ffa",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-typeerror-prototype",
+    "codeUTF16LE_SHA256": "bfa259db85a7c6e505f7deb5a83b998c297ac3465ae35981535aa0bda32ef28c",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-typeerror-inherited",
+    "codeUTF16LE_SHA256": "f915c41849019a21e4b7dca6f900534ae76ba0046d976f7bfd58aaf254d88e80",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-typeerror-changed-prototype",
+    "codeUTF16LE_SHA256": "231f2ab6f9232bf6f53576fc1ebb425d4ae53e9e8ac97cb3bcb18e32f3005f1d",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-rangeerror-instance",
+    "codeUTF16LE_SHA256": "6990b403fc8ade7736bba9e63f699487799970780b0514bb570065c26a79b1ac",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-rangeerror-prototype",
+    "codeUTF16LE_SHA256": "a9d1764f94170d8caa38c705e3c88ff176c454b7f8ae9416b51cbbc2ff680040",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-rangeerror-inherited",
+    "codeUTF16LE_SHA256": "54c4f5871d9fd8145a3139b3854e6c3f97cd386ade14a11fe5a9edaf8fe5bee0",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-rangeerror-changed-prototype",
+    "codeUTF16LE_SHA256": "8ae119b51235503bc0bb93eec6bc27aa30c553d78978cdaccafa44159210feb1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-syntaxerror-instance",
+    "codeUTF16LE_SHA256": "d951d6e7394f76cdb9c45fbb1ea62abfb02abf31970cc69daa76fb9834826850",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-syntaxerror-prototype",
+    "codeUTF16LE_SHA256": "fe7b3448ccc69cf285b2259537db324c61675da9c67b0025b07bdd402d3cd8d2",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-syntaxerror-inherited",
+    "codeUTF16LE_SHA256": "09905b0b5a694a6ae68ba8ea996d9cdcddfc2fff22fe4a174ac0d14ce9b7f904",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-syntaxerror-changed-prototype",
+    "codeUTF16LE_SHA256": "162cf0c4dea1151f04d775349f7d8e8a7195c366f6a7a81eaef20dbbe6439dab",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-referenceerror-instance",
+    "codeUTF16LE_SHA256": "3abe1e28e16350c77941fbd614e45f61cf3dff6e195161cedb82f06bd927716a",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-referenceerror-prototype",
+    "codeUTF16LE_SHA256": "c2764d5282e72c4986e4ff1548efd896f8f4761f19617b67b7914076f9bdffed",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-referenceerror-inherited",
+    "codeUTF16LE_SHA256": "b958347e84849a44f5cc2410747f9fdbdb655950a0fc1542502ea434664c2b3f",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-referenceerror-changed-prototype",
+    "codeUTF16LE_SHA256": "8cebdb96fade02ebbd2bffd8e94eee0c8ede4e6dd09c18df6732ff73d99de5d4",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-urierror-instance",
+    "codeUTF16LE_SHA256": "ae6d4b5875ee8f8273ecd8e4dfb36f46116b29b05f468e41d50392fbb4569e05",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-urierror-prototype",
+    "codeUTF16LE_SHA256": "d399b10b7923db04ecf8ee3994765a848b683b4520b06e335d615050c581123b",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-urierror-inherited",
+    "codeUTF16LE_SHA256": "04c53fdad5ea1b07759038b2de2c4b01483622f6a4f78c36d55a251046b36af5",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-urierror-changed-prototype",
+    "codeUTF16LE_SHA256": "ff88c032fd49dfa14a41bcdd6203be0ef76f157883750574993fdbcdcd965b39",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-evalerror-instance",
+    "codeUTF16LE_SHA256": "30edb8d7b0308d3a7e3bac75c4020df1a40e9b8bc3b91c56b4702ad74ac0cdd1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-evalerror-prototype",
+    "codeUTF16LE_SHA256": "de7723a7dc0b7888dea6f570a4fa4d29284517de62f6e16200d3f91711737b47",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-evalerror-inherited",
+    "codeUTF16LE_SHA256": "7cd80592f8a8d338d3c3530e0e5dab9bd4e6fced5de4b95bd597f25ec725922e",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-evalerror-changed-prototype",
+    "codeUTF16LE_SHA256": "e0292524beee9fb1b5929ff5f40d13f3a3177983a25d3f31d8f55f3f66cc83a8",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-promise-pending",
+    "codeUTF16LE_SHA256": "40a3f3bc49aca9fee46a5003f6e5c07210222607cae9f47e1da7330bdfe91043",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-promise-fulfilled",
+    "codeUTF16LE_SHA256": "6f394c62346826777e174bfbe18202e91b1e24f868a02ca013f9715273f96fad",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-promise-prototype",
+    "codeUTF16LE_SHA256": "436f02334f48e4c762233394465f55404ab6fc999db692e9f5e7881aad63b243",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-promise-inherited",
+    "codeUTF16LE_SHA256": "68d0f745a3c29c233ba9ec5b3e614e0cb475d33434edee5b70efba0646f3c96c",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-promise-changed-prototype",
+    "codeUTF16LE_SHA256": "12ed5d4ce29ea33c40d854293392778a11df6b03b061d5988c7921d35fe5f276",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-native-parse",
+    "codeUTF16LE_SHA256": "b8f2adefe033b1a9fc8f18579fdf98722258f0f3a92c279f81e4dfe09ccca8c6",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-native-property",
+    "codeUTF16LE_SHA256": "e026d643939ca6dfc4ed21de4d667e1d5af327e4a556d93bb0e8b8bb2f3c5271",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-native-uri",
+    "codeUTF16LE_SHA256": "25a10a5ab392efadc5ba359100105fb70e14143200938217568badefb720945b",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-modified-builtins-error",
+    "codeUTF16LE_SHA256": "e9f812fc885a97f0d9ad08aeb07d24c9db2e809c801534b87f004d564edf7c77",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "KeyFactory-modified-builtins-promise",
+    "codeUTF16LE_SHA256": "2226cdb36889d8c1ebac7eafc677769d427a16400393127b72f4ae81f614e27e",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-error-instance",
+    "codeUTF16LE_SHA256": "2679a5f25a978ab38d9edf9c31057892d4918da73a223b12772425ad9d2bb750",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-error-prototype",
+    "codeUTF16LE_SHA256": "9bba0aa8b626966bb761439b9da3d5b0dfbdc54966a2c4e82b26d7bb99014710",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-error-inherited",
+    "codeUTF16LE_SHA256": "8108f0169850d15aa78e4b940c426270beff1867f0985b101f5b17fb701f6216",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-error-changed-prototype",
+    "codeUTF16LE_SHA256": "2d8618e98dced4a3e0f7802e30a8a957ee955080748fe4c63a5c30f5d364e138",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-instance",
+    "codeUTF16LE_SHA256": "a678b2b26bdf93c34e54a13ed41b0f922671a25831e7ec4e3feb1046988ebf6e",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-prototype",
+    "codeUTF16LE_SHA256": "9f7c1efc3314c3c949fee7110ad6b716572d9460699d41ad67f5a0ccdf9ea644",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-inherited",
+    "codeUTF16LE_SHA256": "42bcb97cb62384b225233f2aa8cec676139aece86d63cd4c1f9e0afb665338db",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-typeerror-changed-prototype",
+    "codeUTF16LE_SHA256": "f4c34e79ef1b4e234a88282853f11451e226d0bc272c6f1127c4853aadffb051",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-instance",
+    "codeUTF16LE_SHA256": "5e897358d7cf4b9aed66139bab2189cdfac2c314c3fda98d8276d303cc1e8867",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-prototype",
+    "codeUTF16LE_SHA256": "11aa9d0d06b4637a12627c0dee8dc613cca3bffd9ff906428e9ab46050da7238",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-inherited",
+    "codeUTF16LE_SHA256": "8748b2ac98220718d2a8230039e645aa8ee44ca0884ae56b03fa69de2a98f30f",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-rangeerror-changed-prototype",
+    "codeUTF16LE_SHA256": "944c56aed84f6b974c1e0e315b2c5510db50687fc7723f7fb15cb4cbed491ec7",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-instance",
+    "codeUTF16LE_SHA256": "15f847fa584812810fcc516bafc951e26f00cf14e7eca017790d54079fedd251",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-prototype",
+    "codeUTF16LE_SHA256": "62351ca064efef2b4164e46b4fd544976b57347a6a6c46ca3034509653b98b99",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-inherited",
+    "codeUTF16LE_SHA256": "4e2e4fcc5cd3309413b882094ae19fe930e846ddfd407dfd51de6a85a00da0d0",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-syntaxerror-changed-prototype",
+    "codeUTF16LE_SHA256": "8c19a5cea282489ea8f5afa256d7d468ce67ac1f34fac92ed501d622ec556a23",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-instance",
+    "codeUTF16LE_SHA256": "a67916cfcc9512ef5b48ede800eedca92ab08b9daf2202e1b00f3e8b013aa92a",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-prototype",
+    "codeUTF16LE_SHA256": "1bebc411f7017f562f7c5333587ed277a035952973e2689e88397f6b02dbef70",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-inherited",
+    "codeUTF16LE_SHA256": "e8d2eee27ba59677dab0c4ca9f6ec4a9597179bb33c1ac6874eb5ec75eae279b",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-referenceerror-changed-prototype",
+    "codeUTF16LE_SHA256": "d61cb198af94530b399aee53fc3ae0e747a4206bfda50f7c55046882804030da",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-urierror-instance",
+    "codeUTF16LE_SHA256": "7d18394c82cac6fbd89e4934de6ef3a7cebe8789ab505ae3b08b4ca791023906",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-urierror-prototype",
+    "codeUTF16LE_SHA256": "163a6c9a42e7b7046d9379d88e29f7e2a95d18a7b23d4faed637c9b7d1417bc2",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-urierror-inherited",
+    "codeUTF16LE_SHA256": "0ca52810845743ac7c96afec0237918f6ca85bcb1604719ef5fa229813bb16b7",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-urierror-changed-prototype",
+    "codeUTF16LE_SHA256": "ac28228e47d4f9b97eba73ff60de437e5d551fb5f46994b14f4a01475e347a21",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-instance",
+    "codeUTF16LE_SHA256": "cc121e4c38c152436535170d63ee88b3aa0722e2a16fb9f3e58f9eb1393c86a4",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-prototype",
+    "codeUTF16LE_SHA256": "c0fffc6fb219de5d08c560c4fc64cc6a7cc37c3e09b214e431d8bb57d3a39e05",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-inherited",
+    "codeUTF16LE_SHA256": "b05f091675fe2f778dbd3821cd262a03753eaaaee1d6bc991d66b509eb202c36",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-evalerror-changed-prototype",
+    "codeUTF16LE_SHA256": "3c7b5615af0c31f4b6486dd29993eb77b5cda2ce6335aabc7bdf0bf44b3a0b41",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-promise-pending",
+    "codeUTF16LE_SHA256": "c499e536131853fb057348a195437f658124dbee17268a8942432a69520d6b2d",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-promise-fulfilled",
+    "codeUTF16LE_SHA256": "b45db891a847705f387971cb8cb700fb5e4f371281b45cb214d676b7b43c44bf",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-promise-prototype",
+    "codeUTF16LE_SHA256": "0106526656a313fff790e5aa6d54a51ee2efb87c03df34f60cb5045c5b241371",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-promise-inherited",
+    "codeUTF16LE_SHA256": "eb1422005c8e1ba74704864e9aed40e55a945c633bdf7d8d5cd006a793be627c",
+    "output": {
+      "accepted": true,
+      "value": [
+        "JavaException",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-promise-changed-prototype",
+    "codeUTF16LE_SHA256": "3009228d62402c2a7ac810d116b8450957cc98e0f812ce612cf166f6f85cc4f0",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-native-parse",
+    "codeUTF16LE_SHA256": "eb4afed515d7980ed51b8e69e5e8e3ff4c37b82c5af3d8fa15fada812ce4a840",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-native-property",
+    "codeUTF16LE_SHA256": "b0a482b1922b604e082b7128a4a08cbc9f68c234a639f6f6104ec3c4006178a1",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-native-uri",
+    "codeUTF16LE_SHA256": "3c4ed41cf2db7012f925a820ec1dac2b0917c2c7232bda532df64a866248a4b2",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-modified-builtins-error",
+    "codeUTF16LE_SHA256": "60f8c99bf585d30bb8e7fa852f303700fed8f1c612fbeaafb9810d7c55709096",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  },
+  {
+    "id": "SecretKeyFactory-modified-builtins-promise",
+    "codeUTF16LE_SHA256": "96a03d29915e21cd67b7e2eeff125e93f6910b3491492cb9879760c9de71df0b",
+    "output": {
+      "accepted": true,
+      "value": [
+        "InternalError",
+        0
+      ]
+    }
+  }
+]

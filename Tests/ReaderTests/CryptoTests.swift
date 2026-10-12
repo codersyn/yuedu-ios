@@ -315,6 +315,30 @@ extension ReaderTests {
         try check(proxyRecovery.outcome == .samplePassed && proxyRecovery.observations.count == 5,
                   "Proxy rejection, live/revoked Key errors and replaced global preserve getters, Java bridges, snapshots and two distinct production chapters")
         fields["ruleContent"] = ["content":"""
+        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
+        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
+        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
+        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
+        var hasError=typeof Error.isError==='function',hasPromise=typeof Promise.isPromise==='function',nativeError;
+        try{JSON.parse('{');}catch(e){nativeError=e;}
+        var inputs=[new Error('x'),nativeError,Object.create(Error.prototype),Object.setPrototypeOf(new TypeError('x'),null),new Promise(function(){}),Object.create(Promise.prototype)];
+        var expected=[hasError?'InternalError':'JavaException',hasError?'InternalError':'JavaException','JavaException',hasError?'InternalError':'JavaException',hasPromise?'InternalError':'JavaException','JavaException'];
+        var factory=Packages.java.security.KeyFactory.getInstance('RSA'),reads=0;
+        Error.isError=Promise.isPromise=function(){reads++;throw new Error('modified builtin');};
+        for(var i=0;i<inputs.length;i++){
+          Object.defineProperty(inputs[i],Symbol.toStringTag,{get:function(){reads++;throw new Error('tag');}});
+          Object.defineProperty(inputs[i],'constructor',{get:function(){reads++;throw new Error('constructor');}});
+          var name;try{factory.getKeySpec(inputs[i],I);}catch(e){name=e.name;}
+          if(name!==expected[i])throw new Error('真实品牌或普通继承对象转换不符');
+        }
+        if(reads!==0||!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('品牌检查触发 getter 或改写参数');
+        c.init(2,key,copy);''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
+        """]
+        let brandRecoverySource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let brandRecovery = await SourceValidator.check(brandRecoverySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
+        try check(brandRecovery.outcome == .samplePassed && brandRecovery.observations.count == 5,
+                  "native brand capability paths preserve ordinary errors, fake prototypes, zero getters, snapshots and two distinct production chapters")
+        fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
         var data=Packages.android.util.Base64.decode(result,2),out=A.copyOf(data,c.getOutputSize(data.length)+6);A.fill(out,77);
@@ -455,6 +479,7 @@ extension ReaderTests {
         try KeyObjectChecks.run { try ScriptRuntime.evaluate($0) }
         try ClassObjectChecks.run { try ScriptRuntime.evaluate($0) }
         try ProxyObjectChecks.run { try ScriptRuntime.evaluate($0) }
+        try BrandObjectChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringCaseChecks")
         try StringCaseChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringSpaceChecks")

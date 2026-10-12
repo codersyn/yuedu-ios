@@ -128,6 +128,8 @@ Cipher.getParameters／AlgorithmParameters 的 64 项原 JDK 对照约束 AES／
 
 固定 [Rhino 1.8.1 NativeProxy](https://github.com/mozilla/rhino/blob/Rhino1_8_1_Release/rhino/src/main/java/org/mozilla/javascript/NativeProxy.java) 构造需要可接受的脚本对象 target／handler；已测 NativeJavaObject／类／数组包装及真正 Symbol 包装不接受，Symbol 原型和普通继承者分别冻结。代理及撤销代理的 Key 重载保留 InternalError，不先访问 getter 或原型；全局 Proxy 改写不应影响真实 Java String／数组／正则构造。120 项独立输出保留两项当前 JSC 与 Rhino 的普通对象代理调用／new 差异，不能将此类差异归为网站失效或所有 Proxy 已兼容。
 
+Error／Promise 的 Key 重载需要识别真实内置类型，不能因为继承同名原型便拒绝普通对象，也不能读取 toStringTag／constructor／Key getter 或改变 Promise 状态。76 项原包装输出另存 BrandObjectCases.json／BrandReaderWrapped.json；生产只捕获系统实际提供的无副作用品牌接口。接口缺失的系统分支保持未验，现代源码含有函数不等于目标系统已启用，不能算作全部类型兼容。
+
 Cipher.update／doFinal 的 byte[] 输出缓冲区范围以原 JDK 方法签名及实际 CipherCore 为依据；115 项新增输入固定写入长度、偏移、同数组复制、短缓冲区不消耗状态、分段和空输入行为。解密 getOutputSize 是上界，容量小于上界时仍按实际去填充结果判断，不直接拒绝；预览不改变当前对象。所有期望在实现前固定，Java／Android 提供器和 ByteBuffer 另行验收。
 
 MD5withRSA 使用 PKCS#1 v1.5 DigestInfo 包含 MD5 OID／NULL 和摘要，再执行 RSA type-1 签名；不能只对原 MD5 字节执行 NONEwithRSA。新增 32 项原 Rhino／Hutool／JDK 输出约束确定性签名、空消息／六种 Charset、分段、共享／替换对象、跨算法验证和实际请求头；原版输出固定后才实现。
