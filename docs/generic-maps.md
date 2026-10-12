@@ -42,4 +42,6 @@ bash scripts/check-reader.sh
 
 125 项原配置 String Map 输入覆盖 scalar、嵌套 JSON、宽松语法、重复键失败、不同 Unicode 规范形式和未配对字符；使用实际 JSC 比较 UTF-16，另测容量、深度、节点与 Cookie 选择。旧登录脚本的错误 get 调用保持原输入并复验原 TypeError；合法方法借用另行校准，未弱化旧失败条件。生产登录、Cookie、真实请求以及详情／目录／两章都有回归。
 
+2026-10-13 00:29 Codemagic core-51 的保存／下载检查曾在“invalid static header accepted”退出 SIGTRAP，阅读和 iPhone 步骤未运行；本机以相同旧断言复现。原因是库检查仍把 `{'X-Fixture': 1}` 归入非法输入，原 Kotlin String 适配实际产生字符串 `1`。该原输入完整保留在 `Tests/SourceLibraryTests/HeaderScalarCases.json`，新增 4 项原配置输出／UTF-16 摘要及真实回环 HTTP 传输；原 82／125 参考不改并重新执行通过。脚本、注入／危险字段、损坏保存、超限／超时、跨源头部隔离等失败断言保持；完整库检查新增正例后 10 项通过，未改变生产或 CI 设置。
+
 完整 Map 方法／重载／描述符、Java 数值／Boolean、toString／equals／hashCode／entrySet、其他集合、跨类接收者、Android 类型与真机并未验收。进度以 ROADMAP.md 为准，不发送中间安装包。

@@ -50,10 +50,14 @@ classpath = ':'.join(map(str, [output, rhino, rate / 'gson-2.13.2.jar', rate / '
                               root / '.tmp/java-access-reference/classes', rate / 'kotlin-stdlib-2.3.0.jar', rate / 'annotations-13.0.jar']))
 checked([str(args.java_home / 'bin/javac'), '--release', '17', '-encoding', 'UTF-8', '-cp', classpath, '-d', str(output),
          str(fixtures / 'GenericMapReference.java'), str(fixtures / 'StringMapReference.java')], 'compile')
-for family, runner, count, field in [('GenericMap', 'GenericMapReference', 82, 'code'), ('StringMap', 'StringMapReference', 125, 'text')]:
-    source = fixtures / (family + 'Cases.json')
+for family, runner, count, field, directory in [
+    ('GenericMap', 'GenericMapReference', 82, 'code', fixtures),
+    ('StringMap', 'StringMapReference', 125, 'text', fixtures),
+    ('HeaderScalar', 'StringMapReference', 4, 'text', root / 'Tests/SourceLibraryTests'),
+]:
+    source = directory / (family + 'Cases.json')
     rows = json.loads(source.read_text())
-    profiles = json.loads((fixtures / (family + 'ReaderWrapped.json')).read_text())
+    profiles = json.loads((directory / (family + 'ReaderWrapped.json')).read_text())
     if len(rows) != count or len(profiles) != count or len({row['id'] for row in rows}) != count:
         raise SystemExit('Map reference coverage or identities changed')
     for row, profile in zip(rows, profiles):

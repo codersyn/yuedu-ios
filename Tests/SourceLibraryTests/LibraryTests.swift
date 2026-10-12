@@ -88,7 +88,25 @@ struct LibraryTests {
         let quotedPage = try await SourceDownload.page(quotedRequest)
         let quotedEcho = try JSONSerialization.jsonObject(with: quotedPage.data) as! [String: String]
         try require(quotedEcho == quotedRequest.allHTTPHeaderFields, "single-quoted headers not sent")
-        for invalid in ["{'X-Fixture': 'unterminated}", "{'X-Fixture': function(){return 'x'}}", "{'X-Fixture': 1}", "{'X-Fixture': 'x\\r\\nInjected: yes'}", "{'Host': 'example.com'}", #"{'X-Fixture': '\x41'}"#, String(repeating: "x", count: 65537)] {
+        let scalarRows = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/SourceLibraryTests/HeaderScalarCases.json"))) as! [[String: Any]]
+        let scalarProfiles = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/SourceLibraryTests/HeaderScalarReaderWrapped.json"))) as! [[String: Any]]
+        try require(scalarRows.count == 4 && scalarProfiles.count == 4, "original header scalar coverage")
+        for (row, profile) in zip(scalarRows, scalarProfiles) {
+            let output = profile["output"] as! [String: Any]
+            try require(row["id"] as? String == profile["id"] as? String && output["accepted"] as? Bool == true,
+                        "original header scalar identity and acceptance")
+            let expected = Dictionary(uniqueKeysWithValues: (output["pairs"] as! [[String]]).map { ($0[0], $0[1]) })
+            let actual = try SourceHeaders.decode(row["text"] as! String)
+            try require(actual == expected, "original header scalar String adapter mismatch")
+            var scalarRequest = URLRequest(url: URL(string: base + "/headers")!)
+            scalarRequest.allHTTPHeaderFields = actual
+            let scalarPage = try await SourceDownload.page(scalarRequest)
+            let echo = try JSONSerialization.jsonObject(with: scalarPage.data) as! [String: String]
+            let expectedEcho = Dictionary(uniqueKeysWithValues: ["X-Fixture", "Cookie", "Authorization"].map { ($0, expected[$0] ?? "") })
+            try require(echo == expectedEcho, "original scalar headers not sent as exact strings")
+        }
+        print("PASS original numeric, Boolean, nested and raw scalar headers through actual HTTP")
+        for invalid in ["{'X-Fixture': 'unterminated}", "{'X-Fixture': function(){return 'x'}}", "{'X-Fixture': 'x\\r\\nInjected: yes'}", "{'Host': 'example.com'}", #"{'X-Fixture': '\x41'}"#, String(repeating: "x", count: 65537)] {
             do { _ = try SourceHeaders.decode(invalid); fatalError("invalid static header accepted") }
             catch is SourceHeaders.HeaderError { }
         }

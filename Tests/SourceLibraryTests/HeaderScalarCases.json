@@ -1,0 +1,6 @@
+[
+  {"id":"original-header-scalar-0","text":"{'X-Fixture': 1}"},
+  {"id":"original-header-scalar-1","text":"{'X-Fixture':false,'Cookie':true,'Authorization':1e400}"},
+  {"id":"original-header-scalar-2","text":"{'X-Fixture':-0.00,'Cookie':'fixture=1','Authorization':'Bearer fixture'}"},
+  {"id":"original-header-scalar-3","text":"{'X-Fixture':{'n':1,'b':false},'Cookie':'fixture=1','Authorization':['fixture',1,true,null]}"}
+]

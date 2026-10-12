@@ -1,0 +1,82 @@
+[
+  {
+    "id": "original-header-scalar-0",
+    "textUTF16LE_SHA256": "d02cc492c5a9eaddead98212aa47e7f8456649b6faf26365de52eb2f4e020825",
+    "output": {
+      "id": "original-header-scalar-0",
+      "accepted": true,
+      "pairs": [
+        [
+          "X-Fixture",
+          "1"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "original-header-scalar-1",
+    "textUTF16LE_SHA256": "dee1c7fbde0c7c5526217257a2c3ff90d79ae3e54669234494e4106ff299cac7",
+    "output": {
+      "id": "original-header-scalar-1",
+      "accepted": true,
+      "pairs": [
+        [
+          "X-Fixture",
+          "false"
+        ],
+        [
+          "Cookie",
+          "true"
+        ],
+        [
+          "Authorization",
+          "1e400"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "original-header-scalar-2",
+    "textUTF16LE_SHA256": "77817ac67194f1196c64baddaa091379c46c4b746515e3986328966230a0a7d6",
+    "output": {
+      "id": "original-header-scalar-2",
+      "accepted": true,
+      "pairs": [
+        [
+          "X-Fixture",
+          "-0.00"
+        ],
+        [
+          "Cookie",
+          "fixture=1"
+        ],
+        [
+          "Authorization",
+          "Bearer fixture"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "original-header-scalar-3",
+    "textUTF16LE_SHA256": "2a244111e8e018e4f4ac8f2f4ad71da427a348e3f84d6a941e826ba894252d5e",
+    "output": {
+      "id": "original-header-scalar-3",
+      "accepted": true,
+      "pairs": [
+        [
+          "X-Fixture",
+          "{\"n\":1,\"b\":false}"
+        ],
+        [
+          "Cookie",
+          "fixture=1"
+        ],
+        [
+          "Authorization",
+          "[\"fixture\",1,true,null]"
+        ]
+      ]
+    }
+  }
+]
