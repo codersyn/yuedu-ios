@@ -1,6 +1,6 @@
 # 原 Rhino 独立编译评估
 
-2026-10-12 最新完整 Rhino 依赖分析仍失败，缺失 7 条／6 类 API；算术、String 规范化和内部锁的独立真实 C 检查已通过。生产仍使用现有 JSC／原生类桥；本评估不代表原解释器、完整 Java／Android 或 iOS 已接入，也不改变兼容完成前不发包的条件。
+2026-10-13 08:29 最新完整 Rhino C 代码生成已通过（1202 类／11052 方法），但实际 C 编译失败，11 条错误涉及浮点宏的反射函数入口、无符号运算和运行时内部类型头文件；尚未执行完整 C 解释器。协程转换器原越界已经同输入修补，并固定独立开发回归。各基础库与原输出检查通过的范围见下。生产仍使用现有 JSC／原生类桥；本评估不代表原解释器、完整 Java／Android 或 iOS 已接入，也不改变兼容完成前不发包的条件。
 
 ## 固定范围
 
@@ -79,6 +79,39 @@ python3 scripts/check-rhino-aot-locks.py \
 
 ## 时区与权限后续核对
 
-固定 TeaVM 0.16.0 TPermission.checkGuard 原方法体为空，SecurityManager／AccessControlContext 本身也只有空类。缺失诊断不是完整安全审计：即使补齐类名，运行链仍需真正的权限域和宿主访问约束，不接受空 guard 或统一放行；原阅读 ClassShutter／WrapFactory 不能被默认 JVM 权限模型代替。AllPermission 对象的 implies 按 [JDK 原语义](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/AllPermission.html) 允许全部权限，只能作为对象对照，不能因此给不可信书源授予全部权限。新增原文件摘要保存在 timezone-permission-manifest.json；尚未替换生产。
+固定 TeaVM 0.16.0 TPermission.checkGuard 原方法体为空，SecurityManager／AccessControlContext 本身也只有空类。它们自身不能作为不可信书源的安全边界；原阅读 ClassShutter／WrapFactory、宿主 API 限制及资源隔离必须独立保留和验收。初次按普通 JDK 推断还需要补齐完整权限域，后续核对固定 Android 16 原源码后已修正：Android 原 System.getSecurityManager 恒为 null，非 null 的 setSecurityManager 抛 SecurityException；Permission／AccessControlContext 明确是旧兼容 API，不能按桌面 Java 行为作兼容期望。原版的空方法与未经对照的占位必须区分，不能仅凭类名齐全认为具备沙箱。
+
+Android 原 AllPermission 的 name 为空、actions 为 null、equals／hashCode 继承 Object 身份，与 [JDK AllPermission](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/AllPermission.html) 的名称／动作／相等行为不同，不能直接接入默认 JDK 结果。原固定 API 的行为研究不授予书源权限；源与摘要在 android-security-sources/manifest.json，尚未替换生产。候选 TSystem 的实际源／字节码则每次 new 空管理器，这是需先纠正的明确差异；下一实验按原 Android 的 null／拒绝安装语义，并保留原宿主与包装层检查。
 
 下一时区实验先对照固定 TimeZone.toZoneId 的 ID／SHORT_IDS、缓存、setID 失效及默认域代理，再独立编译实际 C 的明确时区输入。只添加真实解析和有界已测方法，不用固定返回 UTC 消除诊断；系统时区检测、全部时区数据库／Android 与 iPhone 行为另验。Locale 的语言标签不能只按连字符切开，Collator 不能直接按二进制字符串比较；在完整原对照前保持明确缺口。
+
+2026-10-13 00:43 时区开发检查点的 17 个明确 ID／三个时点共 51 个偏移，JVM overlay 与固定 JDK、实际 C 输出逐字一致；23 断言覆盖缓存、setID 失效及四类非法 ID，故意错误 JVM 1／C -6，149 条生成警告保留。完整 Rhino 仍退出 1，缺失由 7 条降为 5 条：Collator、Locale.forLanguageTag、AllPermission、SecurityManager.getSecurityContext、AccessControlContext.checkPermission；没有完整 C 解释器。旧映射配置、默认时区代理、全库／历史数据、系统检测及 iPhone 尚未验，摘要在 timezone-check.json，不计生产 TimeZone 完成。
+
+2026-10-13 07:32 原 Android System 两个方法按完整方法体／固定 SHA 提取到独立命名空间，对照 null 读取、null 安装和非 null 拒绝；JVM 原方法与实际 C 输出一致，故意错误 1／-6、48 条警告保留。替换错误的 new 空管理器后完整依赖分析仍是上述 5 条，因为分析器仍解析旧兼容 API 声明；不会把这些方法声明的修补当作获得沙箱能力。下一步先固定原 Android AllPermission 的空名／null 动作／身份相等、SM.getSecurityContext 与 ACC.checkPermission 的实际旧 API 行为，再实现已用方法；默认 JDK 的权限对象输出不作为 Android 期望，ART／原包装与所有安全边界继续独立验收。
+
+旧权限对象实验的固定原 Android 同输入 JVM 已通过，但初次真实 C 正例退出 -6，生成代码显示 ProtectionDomain[] 的缺失类型使 null 构造参数变为 ClassCastException；失败保留，不计该组通过。完整 Rhino 依赖分析另已降到 Collator／Locale 两条，仍未链接运行。下一步先对照固定 Android ProtectionDomain 的全部公开方法与原构造语义，修正真实类型映射，再重跑同一正／负输入；未用 CodeSource／权限集合／Principal 及完整包装、ART、沙箱均保持未验。
+
+2026-10-13 07:47 旧权限对象与 domain 的选定构造检查通过：固定 Android 五个原类仅重定位命名空间／必要 imports，原方法体保留；原 JVM、自产 JVM 与实际 C 正例逐字一致，故意错误分别退出 1／1／-6，无 PASS。补齐真实 TProtectionDomain 与构造参数映射后，原 null 构造失败路径仍保留于旧日志，51 条警告不抑制。空名／null actions／Object 身份、原 getSecurityContext／checkPermission、domain null 方法、两种全 null 构造和 domain 数组已测；非 null 的 CodeSource／权限集合／Principal、其他 ACC 构造、原包装／ART／沙箱未验。完整 Rhino 再分析仍退出 1，仅剩 Collator／Locale；摘要为 android-legacy-check.json。
+
+下一排序实验以固定 Android java.text.Collator 的 ICU 常量映射和原 Rhino 的 IDENTICAL／CANONICAL_DECOMPOSITION 调用为依据，复用已固定的 ICU 76.1；原方法绑定 ICU4J 仅用于开发参考，实际 C 绑定相同版本 ICU，原 UTF-16／NUL／未配对字符与正负排序、无效配置、故意错误分别核验。先限定原解释器已用的比较接口，不把全部 CollationKey／规则构造、语言扩展或设备能力算完成。
+
+2026-10-13 07:55 排序开发正例通过：固定 Android Collator／RuleBasedCollator 原方法以明确 namespace／ICU4J 绑定执行，11 个明确 locale、20 对 UTF-16 输入、5 个 strength 输入与 2 个 decomposition 输入的 2200 行输出，实际 C ICU 76.1 逐字相同；配置／空参数拒绝和反向／自比较检查通过，故意错误 JVM 1／C -6，72 条警告保留。完整 Rhino 重分析仅剩 Locale.forLanguageTag 一条，仍退出 1；不是完整 C 引擎、全部 Collator 或生产验收。
+
+语言标签开发参考已固定 Android 16 Locale 与 11 个原解析类；SDK 新旧 ISO 代号分支明确参数化，不伪造 VMRuntime，完整原方法仅通过 namespace／元数据绑定执行，不计 ART。390 项原新／旧 profile 已通过，固定 ICU 76.1 未适配语法的字段投影有 155 项差异，主要涉及变体大小写／顺序、历史标签前缀、旧代号和日／泰兼容扩展。ICU 官方 source JAR SHA-256 与原许可已核验；临时采用完整 BCP 47 解析器并逐项适配这些实际差异，禁止仅切割连字符或直接把 ICU 原输出作为 Android 期望。下一步复核字段、扩展、原 toLanguageTag／toString 方法，再编译真实 C；全部 Locale API／排序扩展／设备未验。
+
+2026-10-13 08:08 标准 java.util.Locale 调用的 390 项字段／扩展／toLanguageTag／toString 实际 C 与原 modern SDK 参考逐字一致，null 拒绝和故意错误 -6／无 PASS，202 条警告保留。首次 97 项差异和 ICU 基线 155 项保留；大小写／重复／顺序、长语言 extlang、whole-tag 历史映射、modern ISO 和日／泰兼容扩展已按原输入校准。ICU 私有空表使用真实不可修改 emptyMap，所有非空表仍是 TreeMap／公开 keys 不可改，不补空 SortedMap 接口；Utility.sameObjects 仅内联其原引用相等体。源 JAR／原许可／原与修改源码 SHA 记录于 locale-overlay-check.json。全部 Locale API、legacy 运行模式、内存／时间及 ART／iOS 未验。
+
+2026-10-13 08:08 完整 Rhino 同一源码两次稳定复现 C 编译器越界；-e 堆栈指向 CoroutineTransformation.collectSplitInstructions 的 livenessAnalysis.liveOut。源码显示转换前只缓存原 N 个块，prologue 把原块 0 的指令移至新块 N，随后却用 N 查旧 liveOut 数组；日期构造第一块的异步 initClass 触发。下一修补保留真实活跃变量，把新 continuation 的查询映射回原块 0，原块 1..N-1 不变；禁止捕获越界／返回空活跃集合／禁用协作线程或原日期调用。先用同一最小 IR 重现与修补对照，再以单独开发编译器仓库重编完整引擎，原官方 JAR 不改。
+
+2026-10-13 08:29 协程检查现已固化到 CompilerCoroutineCheck.java／Coroutine-liveness.patch／CompilerReference.lock.json，入口为 scripts/check-rhino-aot-compiler.py。新目录正式运行 10 组 int／long／float／double／Object 与一／二块输入，各检查 SSA 的初始／恢复来源、真实保存签名和状态入口，连续 5 次成功；原一／二块均越界，故意错误退出 1／无 PASS。原源码与 4 个开发 JAR、零上下文修补／修补后源码逐个 SHA 校验；故意传入修改后的源／编译器均在执行前拒绝。它不调用 Maven／网络或用户配置，也不代替真实 C／原包装／宿主／预算／iOS。
+
+2026-10-13 08:29 独立开发编译器仓库只替换 CoroutineTransformation 的真实修补类，官方仓库与原 core JAR 保持原哈希；完整 Rhino 生成退出 0，1202 类／11052 方法、57.26 秒。随后 Clang 退出 1，136 警告与 11 错误保留：Double／Float 的 isnan／isfinite 函数地址、Integer／Long 各三种 unsigned 入口、ClassInfo.h。没有运行失败产物，不计 JVM／C 输出一致。正进一步核对反射注册是否暴露原 Java API 不存在的 TeaVM 公共内部方法，并为真实 intrinsic 方法研究可调用入口；禁止删除原允许方法、伪造头文件或用默认返回值补函数。
+
+运行编译器独立回归：
+
+```bash
+python3 scripts/check-rhino-aot-compiler.py \
+  --java-home /absolute/path/to/jdk-17 \
+  --repository /absolute/path/to/yuedu/.tmp/rhino-aot-proof/repository \
+  --source-cache /absolute/path/to/yuedu/.tmp/rhino-aot-proof/toolchain/runtime-sources
+```

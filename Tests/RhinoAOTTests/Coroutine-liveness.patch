@@ -1,0 +1,16 @@
+--- a/CoroutineTransformation.java
++++ b/CoroutineTransformation.java
+@@ -124 +124 @@
+-            processBlock(program.basicBlockAt(i));
++            processBlock(program.basicBlockAt(i), i == basicBlockCount ? 0 : i);
+@@ -177,2 +177,2 @@
+-    private void processBlock(BasicBlock block) {
+-        Map<Instruction, BitSet> splitInstructions = collectSplitInstructions(block);
++    private void processBlock(BasicBlock block, int originalBlockIndex) {
++        Map<Instruction, BitSet> splitInstructions = collectSplitInstructions(block, originalBlockIndex);
+@@ -189 +189 @@
+-    private Map<Instruction, BitSet> collectSplitInstructions(BasicBlock block) {
++    private Map<Instruction, BitSet> collectSplitInstructions(BasicBlock block, int originalBlockIndex) {
+@@ -194 +194 @@
+-        BitSet live = livenessAnalysis.liveOut(block.getIndex());
++        BitSet live = livenessAnalysis.liveOut(originalBlockIndex);

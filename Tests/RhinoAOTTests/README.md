@@ -1,4 +1,4 @@
-# 原解释器锁开发检查
+# 原解释器开发检查
 
 本目录保存独立编译评估的自产锁实现、原 JDK 与实际 C 共用输入，以及固定 TeaVM monitor 中断修补。它们只用于开发对照，不属于 iOS 应用源码或生产依赖。
 
@@ -7,7 +7,11 @@
 - `ProofMonitorMain.java`：单独复现等待中断后的监视器所有权、重入计数和标志恢复。
 - `TObject-wait.patch`：固定 TeaVM 0.16.0 原 Apache-2.0 源码的局部修补，原文件及修补后摘要由 `Reference.lock.json` 固定；不修改其他方法或许可证头。
 - `Reference.lock.json`：原源码、开发编译库、自产输入和修补的摘要；失败输入不得为通过测试而修改。
+- `CompilerCoroutineCheck.java`／`Coroutine-liveness.patch`：固定编译器的入口代码块重编号越界与真实活跃参数检查；10 组覆盖 int／long／float／double／Object 及一／二个原代码块，不提供运行时占位。
+- `CompilerReference.lock.json`：原协程源码、4 个开发 JAR、修补后源码和自产输入摘要；与锁检查独立。
 
 检查入口为 `scripts/check-rhino-aot-locks.py`；需要现有 JDK 17、Maven 3.9.9 和固定 TeaVM 0.16.0 开发仓库。所有生成文件和日志写入独立项目临时目录，不安装全局组件。原版两条中断路径必须失败、修补后的同一输入必须通过，故意错误必须非零且不输出 PASS。
+
+`scripts/check-rhino-aot-compiler.py` 只需现有 JDK 17、原 TeaVM 开发仓库和源码缓存；每次使用新的项目临时目录，不调用 Maven、网络或用户配置。它保留原一／二块越界，验证修补后暂停参数的真实 SSA 来源、保存类型和恢复状态，连续运行 5 次并拒绝故意错误。缺少缓存、源码不一致或错误的开发编译器 JAR 会停止。
 
 源码与范围见 `docs/rhino-aot-evaluation.md`。开发 C 成功不能替代完整 Rhino、原阅读包装、原生线程、资源预算、iPhone SDK 或 iOS 27 设备验收。

@@ -1,0 +1,22 @@
+{
+  "teavmVersion": "0.16.0",
+  "jdkMajor": 17,
+  "cases": 10,
+  "source": {
+    "file": "CoroutineTransformation.java",
+    "url": "https://raw.githubusercontent.com/konsoletyper/teavm/0.16.0/core/src/main/java/org/teavm/backend/lowlevel/transform/CoroutineTransformation.java",
+    "sha256": "57d47a0c82c07c3432e079e6645657a227bf8e4ccb5e6076b36173618686cf27",
+    "patchedSHA256": "3c7e4558f45d0f02373259c193735c55cd1ea391c014ef5dc3efaaa3f9674eeb"
+  },
+  "artifacts": {
+    "org/teavm/teavm-core/0.16.0/teavm-core-0.16.0.jar": "c94539912c1b951fa741aecfcb6b4acad75c2e2360dc8859b1edd0c44175608a",
+    "com/carrotsearch/hppc/0.10.0/hppc-0.10.0.jar": "edc83b336476a2b06f7c17d09b17e98bb07678daf968c9825cc14275bdf20a26",
+    "org/teavm/teavm-interop/0.16.0/teavm-interop-0.16.0.jar": "5c8511d71ae6f6d2ca913130393b64a959303e521727b2d9c1a9b1e14519216f",
+    "org/teavm/teavm-relocated-libs-hppc/0.16.0/teavm-relocated-libs-hppc-0.16.0.jar": "7b82fedf747e0bf5d7a50acece86a8a684901e469165a3c5621c653128df4cd6"
+  },
+  "fixtureSHA256": {
+    "CompilerCoroutineCheck.java": "9a14507ec94a240315af5614522089c6e655fcf715c7847c0c5f6c72f36b83d5",
+    "Coroutine-liveness.patch": "776afc7c1dd7a202fd4738b17c510c10950457a7ffc7693771c98e219f549a71"
+  },
+  "scope": "IR regression only; actual C interpreter, original wrappers, hosts, budgets and iOS not verified"
+}
