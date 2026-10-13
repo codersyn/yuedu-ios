@@ -50,7 +50,8 @@ enum ScriptRuntime {
                          reload: ((String?, String?) throws -> ReaderPage)? = nil,
                          extract: ((String, String, Bool, String) throws -> String)? = nil,
                          strings: ((String, String, Bool, String) throws -> [String])? = nil,
-                         elements: ((String, String, Bool, String) throws -> [String])? = nil) throws -> Any? {
+                         elements: ((String, String, Bool, String) throws -> [String])? = nil,
+                         preserveListCompletion: Bool = false) throws -> Any? {
         let libraries: [String]
         if let libraryLoader { libraries = try libraryLoader.resolve(library) }
         else {
@@ -725,7 +726,15 @@ enum ScriptRuntime {
                 throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败")
             }
         }
-        let value = try evaluateScript(code)
+        let executableCode = preserveListCompletion ? try ScriptCompletion.prepare(code) { parser, operation in
+            let parserGroup = JSContextGetGroup(parser.jsGlobalContextRef)
+            setLimit(parserGroup, try budget.remaining(), shouldTerminate, retainedBudget.toOpaque())
+            defer { clearLimit(parserGroup) }
+            let result = operation()
+            try budget.check()
+            return result
+        } : code
+        let value = try evaluateScript(executableCode)
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()
         if let exception = context.exception {

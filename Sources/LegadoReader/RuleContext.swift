@@ -34,7 +34,7 @@ extension HTMLRules {
         return nil
     }
 
-    static func evaluate(_ code: String, result: Any, root: Element, context: RuleContext) throws -> Any? {
+    static func evaluate(_ code: String, result: Any, root: Element, context: RuleContext, preserveListCompletion: Bool = false) throws -> Any? {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         let base = root.getBaseUri()
@@ -55,7 +55,7 @@ extension HTMLRules {
             elements: { rule, html, element, base in
                 guard case .html(let root) = try parse(html, element: element, base: base) else { throw ScriptRuntime.ScriptError.unsupported("JSON Element 宿主尚未实现") }
                 return try nodes(rule, in: root, context: nested).map { try $0.outerHtml() }
-            })
+            }, preserveListCompletion: preserveListCompletion)
     }
 
     static func scriptString(_ value: Any?) throws -> String {

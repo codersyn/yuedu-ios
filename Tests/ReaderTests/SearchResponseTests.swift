@@ -47,5 +47,64 @@ extension ReaderTests {
         do { _ = try await rejected.search("测试"); throw NSError(domain:"HTTP failure hidden",code:1) }
         catch SourceDownloadError.status(403) { }
         print("PASS search API failures, real empty arrays, schema mismatch, challenge and HTTP errors")
+
+        // Same init/put and directory shape as the failing public Fanqie source.
+        let flowFields: [String: Any] = ["bookSourceName":"详情响应夹具", "bookSourceUrl":base.absoluteString,
+            "searchUrl":"/search?q={{key}}",
+            "ruleSearch":["bookList":"$.data.ret_data.*", "name":"title@put:{book_id:book_id}",
+                          "author":"author", "bookUrl":"/detail?book_id=@get:{book_id}"],
+            "ruleBookInfo":["init":"$.data.book_info@put:{list:$.data.item_list}", "name":"book_name", "author":"author",
+                            "tocUrl":"@js:'/directory?item_ids='+java.get('list').split('\\n').join('%2C')"],
+            "ruleToc":["chapterList":"$.data", "chapterName":"$.title", "chapterUrl":"/read?item_id={$.item_id}"],
+            "ruleContent":["content":"$..content"]]
+        let flowSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: flowFields)).sources[0]
+        func flowReader(detail: String) throws -> BookReader {
+            BookReader(source: flowSource, stateStore: try ScriptStateStore(fileURL: nil), fetch: { request in
+                let url = request.url!
+                let body: String
+                switch url.path {
+                case "/search": body = #"{"data":{"ret_data":[{"title":"夹具书籍","author":"夹具作者","book_id":"7"}]}}"#
+                case "/detail":
+                    try check(URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first?.value == "7", "search put retains book identity")
+                    body = detail
+                case "/directory":
+                    try check(URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first?.value == "a,b", "init put retains root item list")
+                    body = #"{"data":[{"title":"第一章","item_id":"a"},{"title":"第二章","item_id":"b"}]}"#
+                default:
+                    let id = URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first?.value ?? ""
+                    body = String(decoding:try JSONSerialization.data(withJSONObject:["data":["content":String(repeating:id + "夹具正文。",count:30)]]),as:UTF8.self)
+                }
+                return ReaderPage(html:body,url:url)
+            })
+        }
+        let normal = try flowReader(detail: #"{"data":{"book_info":{"book_name":"夹具书籍","author":"夹具作者"},"item_list":["a","b"]}}"#)
+        let books = try await normal.search("夹具")
+        try check(books.count == 1, "Fanqie shape finds book")
+        let details = try await normal.details(books[0])
+        try check(details.name == books[0].title && details.author == books[0].author && details.chapters.count == 2, "combined JSON init and put selects matching details and catalog")
+        let first = try await normal.content(details.chapters[0])
+        let second = try await normal.content(details.chapters[1])
+        try check(first.count >= 100 && second.count >= 100 && first != second, "JSON details flow reads two distinct chapters")
+        for invalidDetail in ["", " \n\t", "<html><p>Unexpected response</p></html>"] {
+            let invalid = try flowReader(detail:invalidDetail)
+            do {
+                _ = try await invalid.details(books[0])
+                throw NSError(domain:"non-JSON detail accepted",code:1)
+            } catch let error as ReaderError {
+                guard case .rule("ruleBookInfo.init", let underlying) = error,
+                      underlying is ReaderResponseError else { throw error }
+                try check(ReaderFailure.classify(error) == .response && !error.localizedDescription.contains("暂不支持"), "empty/HTML response is not missing JSON compatibility")
+            }
+        }
+        let html = try HTMLRules.document("<p>Unexpected response</p>",base:base)
+        for rule in ["$.data", "@Json:$.data", "$[0]"] {
+            do { _ = try HTMLRules.nodes(rule,in:html); throw NSError(domain:"JSON list executed as HTML",code:1) }
+            catch ReaderResponseError.expectedJSON { }
+            do { _ = try HTMLRules.strings(rule,in:html,context:RuleContext()); throw NSError(domain:"JSON strings executed as HTML",code:1) }
+            catch ReaderResponseError.expectedJSON { }
+        }
+        do { _ = try HTMLRules.string("$[broken]",in:html); throw NSError(domain:"invalid JSON grammar accepted",code:1) }
+        catch ReaderError.configuration { }
+        print("PASS actual JSON init/put reading flow and non-JSON response classification")
     }
 }

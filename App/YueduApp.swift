@@ -197,6 +197,8 @@ struct SourceHome: View {
                     if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }
                 }
                 Section {
+                    Text("当前版本：" + SourceCompatibility.engineRevision)
+                        .font(.caption).foregroundColor(.secondary)
                     Text("导入只证明格式。主动检测会核对搜索、详情身份、目录和两章正文，报告保存在本机；规则或引擎更新后显示过期。失败区分兼容边界、配置、网站响应、网络及待确认原因，不据此将整源判为失效。")
                         .font(.footnote).foregroundColor(.secondary)
                 }

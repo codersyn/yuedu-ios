@@ -48,6 +48,7 @@ public enum ReaderFailure: String {
         }
         if let error = error as? SourceDownloadError, case .tooLarge = error { return .engine }
         if error is SourceDownloadError { return .response }
+        if error is ReaderResponseError { return .response }
         if let error = error as? SearchResponseError {
             switch error {
             case .api: return .response

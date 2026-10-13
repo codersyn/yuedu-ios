@@ -28,6 +28,8 @@ mkdir -p "$app/AndroidRegex"
 cp Vendor/AndroidRegex/{GPL-2.0-Classpath.txt,Apache-2.0.txt,NOTICE.md} "$app/AndroidRegex/"
 mkdir -p "$app/ChineseTransfer"
 cp Vendor/ChineseTransfer/{s2t.txt,t2s.txt,LICENSE,NOTICE.md} "$app/ChineseTransfer/"
+mkdir -p "$app/RuleParser"
+cp Vendor/JSRuleParser/{acorn.js,LICENSE,NOTICE.md} "$app/RuleParser/"
 plutil -lint "$app/Info.plist"
 # No signing identity or account is used. This package needs signing before installation.
 (cd "$output" && /usr/bin/ditto -c -k --keepParent Payload Yuedu-unsigned.ipa)

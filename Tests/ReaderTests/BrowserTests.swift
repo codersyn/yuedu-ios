@@ -47,6 +47,37 @@ extension ReaderTests {
         try check(books.count == 1 && books[0].title == "正确书" && text == "正确书的正文", "browser verification resumes the correct full reading chain")
         print("PASS confirmed browser-cookie search/detail/catalog/content flow")
 
+        // Keep the original source shape: a final if with no artificial else.
+        var originalShape = fields
+        var listRules = fields["ruleSearch"] as! [String: String]
+        listRules["bookList"] = "@js:c=java.getElement('.book');if(!c.length && result.includes('var buid')){java.startBrowserAwait('/login','网页验证');java.setContent(java.ajax('/search-data?q={{key}}'));java.getElement('.book');}"
+        originalShape["ruleSearch"] = listRules
+        let faithfulSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: originalShape)).sources[0]
+        let normalReader = BookReader(source: faithfulSource, fetch: { request in
+            let html: String
+            switch request.url!.path {
+            case "/search": html = "<div class=book><a href='/book'>正确书</a></div>"
+            case "/book": html = "<a href='/toc'>目录</a>"
+            case "/toc": html = "<a href='/chapter'>正确章</a>"
+            case "/chapter": html = "<p>没有验证码时仍能读取正确书的正文</p>"
+            default: throw ReaderError.invalidURL
+            }
+            return ReaderPage(html: html, url: request.url!)
+        })
+        let normalBooks = try await normalReader.search("正确书")
+        try check(normalBooks.count == 1 && normalBooks[0].title == "正确书", "original trailing-if list survives without challenge")
+        let normalChapters = try await normalReader.chapters(normalBooks[0])
+        let normalContent = try await normalReader.content(normalChapters[0])
+        try check(normalContent == "没有验证码时仍能读取正确书的正文", "original trailing-if search reaches actual content")
+        let verifiedReader = BookReader(source: faithfulSource, cookieStorage: storage, hostFetch: { request, _ in
+            return ReaderPage(html: "<div class=book><a href='/book'>正确书</a></div>", url: request.url!)
+        }, interaction: ReaderInteraction(present: { request, completion in
+            completion(.success(ReaderBrowserResult(page: ReaderPage(html: "已验证", url: request.request.url!), cookies: request.cookies)))
+        }, dismiss: { _ in }, notify: { _ in }), fetch: { ReaderPage(html: "<script>var buid='fixture';</script>", url: $0.url!) })
+        let verifiedBooks = try await verifiedReader.search("正确书")
+        try check(verifiedBooks.count == 1, "original trailing-if retains post-verification list")
+        print("PASS original trailing-if list, normal content and verification retry")
+
         let opened = DispatchSemaphore(value: 0)
         let cancelled = ReaderInteraction(present: { _, _ in opened.signal() }, dismiss: { _ in }, notify: { _ in })
         let waiting = BookReader(source: source, interaction: cancelled, fetch: { ReaderPage(html: "<script>var buid='fixture';</script>", url: $0.url!) })

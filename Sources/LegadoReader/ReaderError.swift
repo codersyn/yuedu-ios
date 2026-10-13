@@ -1,5 +1,12 @@
 import Foundation
 
+enum ReaderResponseError: Error, LocalizedError {
+    case expectedJSON
+    var errorDescription: String? {
+        "规则需要 JSON 数据，但本次响应为空白或其他格式。请检查接口、访问验证和请求配置。"
+    }
+}
+
 public enum ReaderError: Error, LocalizedError {
     case unsupported(String)
     case configuration(String)

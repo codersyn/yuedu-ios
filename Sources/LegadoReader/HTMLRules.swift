@@ -23,6 +23,13 @@ public enum HTMLRules {
 
     // Split only at unquoted @ outside selector brackets/parentheses.
     private static func parts(_ rule: String) throws -> [String] {
+        let extraction = try RuleSyntax.regexParts(rule)[0].trimmingCharacters(in: .whitespacesAndNewlines)
+        if extraction == "$" || extraction.hasPrefix("$.") || extraction.hasPrefix("$[") || extraction.lowercased().hasPrefix("@json:") {
+            // This is an execution on an HTML response, not a missing JSON rule feature.
+            // Validate first so genuinely unsupported syntax keeps its original category.
+            try ReaderRules.validate(rule)
+            throw ReaderResponseError.expectedJSON
+        }
         try validate(rule)
         var raw = rule.trimmingCharacters(in: .whitespacesAndNewlines)
         if raw.lowercased().hasPrefix("@css:") { raw = String(raw.dropFirst(5)) }
@@ -77,7 +84,7 @@ public enum HTMLRules {
         guard !rule.isEmpty else { throw ReaderError.missing("列表选择器") }
         if let js = try script(rule) {
             let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try nodes(js.prefix, in: root, context: context).map { try $0.outerHtml() }
-            guard let value = try evaluate(js.code, result: input, root: root, context: context) else { return [] }
+            guard let value = try evaluate(js.code, result: input, root: root, context: context, preserveListCompletion: true) else { return [] }
             let html: [String]
             if let array = value as? [String] { html = array }
             else if let text = value as? String { html = [text] }

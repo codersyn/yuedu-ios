@@ -51,10 +51,10 @@ struct ReaderTests {
         let htmlBody = try HTMLRules.document("<div id=body><p>甲</p><p>乙</p></div>", base: URL(string: "https://fixture.invalid")!)
         let plainBody = try HTMLRules.content("#body@html", in: htmlBody)
         try check(!plainBody.contains("<p>") && plainBody.contains("甲\n"), "HTML content renders plain paragraphs")
-        for rule in ["$.data", "@xpath:unknown-function()"] {
-            do { _ = try HTMLRules.string(rule, in: root); throw NSError(domain: "unsupported accepted", code: 1) }
-            catch ReaderError.unsupported { }
-        }
+        do { _ = try HTMLRules.string("$.data", in: root); throw NSError(domain: "JSON response mismatch accepted", code: 1) }
+        catch ReaderResponseError.expectedJSON { }
+        do { _ = try HTMLRules.string("@xpath:unknown-function()", in: root); throw NSError(domain: "unsupported accepted", code: 1) }
+        catch ReaderError.unsupported { }
         do { _ = try HTMLRules.string("{{java.get()}}", in: root); throw NSError(domain: "unsupported host API accepted", code: 1) }
         catch ScriptRuntime.ScriptError.failed { }
         print("PASS selector subset and unsupported rules")

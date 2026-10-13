@@ -16,6 +16,8 @@ xcrun swiftc -swift-version 5 -O -parse-as-library -I "$output" -L "$output" -lS
     -Xlinker -rpath -Xlinker "$output" -o "$output/reader-checks"
 mkdir -p "$output/ChineseTransfer"
 cp Vendor/ChineseTransfer/{s2t.txt,t2s.txt,LICENSE,NOTICE.md} "$output/ChineseTransfer/"
+mkdir -p "$output/RuleParser"
+cp Vendor/JSRuleParser/{acorn.js,LICENSE,NOTICE.md} "$output/RuleParser/"
 "$output/reader-checks"
 bash scripts/check-string-normalization-host.sh
 python3 scripts/check-webkit.py

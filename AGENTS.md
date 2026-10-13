@@ -26,6 +26,7 @@
 - `App/`：SwiftUI 入口、书源导入／阅读界面、源会话隔离的网页人工验证及设备包配置；不依赖上游应用账号服务。
 - `Sources/LegadoReader/`：HTML 规则、请求及受限 JS 阅读流程；支持边界和验证约定见 `docs/reader-engine.md`。
 - `Sources/CXPath/`：系统 libxml2 的有界 XPath 头文件桥与模块声明；不加载外部资源，不注册网络或文件函数。
+- `Vendor/JSRuleParser/`：未修改的 Acorn 分发与 MIT 许可，只为实际 HTML 列表末尾 if 的语句结果适配提供私有语法树；不执行书源，不修改分发文件，来源见 NOTICE.md。
 - `Vendor/SwiftSoup/`：固定版本 HTML/CSS 解析源码及 MIT 许可证，不直接修改；`scripts/check-reader.sh` 在现代 Swift 工具链运行离线阅读流程测试。
 - `Tests/SourceLibraryTests/`：本地保存和下载失败路径；`python3 scripts/check-library.py` 使用回环 HTTP 测试服务。
 - `scripts/check-signature-host.sh`：当前 Mac 可运行的独立签名桥检查，复用生产加密模块、`ReaderCharset` 字符编码及 `Tests/ReaderTests/SignatureChecks.swift`，不依赖 SwiftSoup。请求构造仍是脚手架，不代替完整 ScriptRuntime／阅读回归；输出的自产签名可由固定 JVM 参考执行器交叉验证。
@@ -51,6 +52,7 @@
 
 ## 工程边界
 
+- 当前优先修复用户正在失败的实际书源。每批以 App 的搜索、详情／目录、连续正文及换源结果验收；只补齐这些流程实际需要的规则与宿主。原解释器／通用 Java 边界实验保留为开发参考，不继续扩展无实际书源触发的能力，不用开发对照数量替代 App 改善。
 - 优先复用有明确许可证的现有 iOS 实现，保留上游版权和许可证；记录选用的精确提交。
 - 兼容性以规则输入、预期输出和完整阅读流程为依据；成功导入 JSON 不等于书源可用。
 - 必须区分本地规则测试、iOS 构建、签名安装和真机验收，不用其中一个代替另一个。
