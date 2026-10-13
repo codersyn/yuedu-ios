@@ -1,6 +1,6 @@
 # 原 Rhino 独立编译评估
 
-2026-10-13 08:29 最新完整 Rhino C 代码生成已通过（1202 类／11052 方法），但实际 C 编译失败，11 条错误涉及浮点宏的反射函数入口、无符号运算和运行时内部类型头文件；尚未执行完整 C 解释器。协程转换器原越界已经同输入修补，并固定独立开发回归。各基础库与原输出检查通过的范围见下。生产仍使用现有 JSC／原生类桥；本评估不代表原解释器、完整 Java／Android 或 iOS 已接入，也不改变兼容完成前不发包的条件。
+2026-10-13 12:41 完整 Rhino C 生成、语法及实际链接退出 0（1202 类／11052 方法／2175 警告），但最小入口首次运行退出 -6，未得到期望输出。原调用位置映射确认在 VMBridge.makeInstance 抛出原初始化失败；开发反射配置允许按名找到类，尚未保留仅通过名称装载的 VMBridge_jdk18 类，生成结果也确实缺失该类。正在补真实类保留与调试信息，再验原启动及 168 组冻结 UTC 日期输入；不能跳过 VMBridge 或改原 Rhino 入口。协程 10／数组元素边 16／恢复后 32 组独立回归通过。生产仍使用现有 JSC／原生类桥，未接入原解释器、完整 Java／Android 或 iOS；不发包。
 
 ## 固定范围
 
@@ -115,3 +115,17 @@ python3 scripts/check-rhino-aot-compiler.py \
   --repository /absolute/path/to/yuedu/.tmp/rhino-aot-proof/repository \
   --source-cache /absolute/path/to/yuedu/.tmp/rhino-aot-proof/toolchain/runtime-sources
 ```
+
+反射下一检查点：固定 Android Object 原公开构造／方法不含 TeaVM 的 getObjectClassInfo／monitor 辅助入口；临时 policy 只按原 Object 公开 API 登记，保留原数值 API，不把内部 helper 暴露为标准 Java。C 反射生成器当前直接取 intrinsic／Import 的函数地址，浮点宏及内联 unsigned 运算没有可寻址函数；临时修补为这些真实静态方法生成原 C AST 调用的 relay，返回值、参数签名和原元数据保持。不手写空头或恒定函数，不删真实原方法；尚未验证完整 C 编译、数值异常与反射调用前不算该检查点完成。
+
+2026-10-13 09:34 数组元素边独立检查正式固化：原 TypeInferer 仅按普通后继启动传播，直接只有元素边的 16 个一／二维基本／对象数组被原实现错判；修补真实传播条件，原源 EOF／SHA 保留。--arrays 新目录的原普通／double 组失败，16 组连续 5 次通过，故意错误／改源拒绝，无输入或期望修改；原协程 10 组新目录通过。初次 difflib 因原源无终止换行生成非法末尾 hunk，已保留失败并保持原 EOF 后复验。该证明不等于完整日期已修复。
+
+2026-10-13 09:34 临时反射 relay 使用真正 C AST 调用，引用真实全局 call-site，并分配／释放原 ShadowStack、登记引用参数；普通实例 intrinsic 的 intern 函数也有真实入口。缺失 ClassInfo.h／浮点宏／unsigned／intern 及 relay 自身位置／ShadowStack 编译错误已消除，未运行数值反射或验收零除。最新全文件 syntax-only 仍退出 1，24 日期错误／2190 警告保留。前阶段 makeTime／makeDate 的数组取值为 DOUBLE，但最终声明有指针／数值冲突；源码两阶段与 AST 身份诊断已核对，重复 VariableExpr 计数为 0，不按该猜测修补。继续追踪声明重排与类型，禁止强转／删函数／关闭线程；临时诊断不接入正式源码。
+
+数组检查沿用同一入口，增加 --arrays，原源码缓存改为提供 TypeInferer.java 的目录；详见 Tests/RhinoAOTTests/README.md。
+
+日期类型下一检查点：最新原 IR 已显示 Fiber.popObject 擦除数组静态类型，随后 `data ... as double`／double 取值却被 TypeInferer 推为 OBJECT_ARRAY，并被 ShadowStack 错当引用。先冻结 Object 输入／真实 popObject 方法签名、直接／unwrap 的 8 类共 32 组输入；按取值 opcode 确定原始数值类型，引用边仅保留可知的数组维度。必须保留既有 16 组输入及原失败，验证新旧修补、完整 C 编译与真实日期结果；不强转指针／关闭 GC 或协程。当前仍为进行中。
+
+2026-10-13 12:36 32 组独立输入在原实现失败为 OBJECT_ARRAY，累积修补连续 5 次、double 4 组、旧 16 组和两种负例通过；冻结输入、修补和原源 SHA，修改原源明确拒绝。三个入口默认／--arrays／--erased-arrays 各新目录通过，旧输入不改。完整同一最小 Rhino 生成 57.447 秒通过，语法检查 0 错误／2175 警告；原日期 24 条错误保留。真实 C 正在链接，不以语法成功替代运行。
+
+2026-10-13 12:41 链接 238.8 秒退出 0，最小实际 C 1.28 秒退出 -6；callsites.json 逐项解码确认 VMBridge 初始化路径，原 JVM 同输入仍输出 [3,2,"hello",[4,3]]。已核对实际 VMBridge 字节码、开发反射声明与生成类缺失，下一步只增加真实类保留，不替换初始化逻辑。168 组自产 UTC 日期原 JVM 输出冻结，C 尚未运行。

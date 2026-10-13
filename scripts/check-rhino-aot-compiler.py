@@ -24,11 +24,16 @@ def main():
     parser.add_argument("--java-home", type=Path, required=True)
     parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument("--source-cache", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--arrays", action="store_true", help="Check primitive/reference array element type propagation")
+    mode.add_argument("--erased-arrays", action="store_true", help="Check array reads after Object/Fiber type erasure")
     args = parser.parse_args()
     java_home = args.java_home.resolve()
     repository = args.repository.resolve()
     repository.relative_to(ROOT / ".tmp")
-    lock = json.loads((FIXTURES / "CompilerReference.lock.json").read_text())
+    lock_name = ("CompilerErasedArrayReference.lock.json" if args.erased_arrays else
+                 "CompilerArrayReference.lock.json" if args.arrays else "CompilerReference.lock.json")
+    lock = json.loads((FIXTURES / lock_name).read_text())
     for name, expected in lock["fixtureSHA256"].items():
         if digest(FIXTURES / name) != expected:
             raise RuntimeError("Frozen compiler input mismatch: " + name)
@@ -40,7 +45,7 @@ def main():
         jars.append(str(path))
     original = args.source_cache.resolve() / lock["source"]["file"]
     if digest(original) != lock["source"]["sha256"]:
-        raise RuntimeError("Fixed original coroutine source mismatch")
+        raise RuntimeError("Fixed original compiler source mismatch")
 
     parent = ROOT / ".tmp/rhino-aot-compiler"
     parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +69,9 @@ def main():
     version = run("java-version", [str(java_home / "bin/java"), "-version"])
     if not re.search(r'version "17[.\"]', version):
         raise RuntimeError("This fixed compiler reference requires JDK 17")
-    source = work / "CompilerCoroutineCheck.java"
+    array_mode = args.arrays or args.erased_arrays
+    checker = lock.get("checkerFile", "CompilerCoroutineCheck.java")[:-5]
+    source = work / (checker + ".java")
     shutil.copyfile(FIXTURES / source.name, source)
     classes = work / "checks"
     classes.mkdir()
@@ -72,31 +79,52 @@ def main():
     run("compile-checks", [str(java_home / "bin/javac"), "-cp", classpath,
                            "-d", str(classes), str(source)])
     command = [str(java_home / "bin/java"), "-cp", str(classes) + os.pathsep + classpath,
-               "CompilerCoroutineCheck"]
-    run("original-one-block", command, marker="ArrayIndexOutOfBoundsException", fails=True)
-    run("original-two-block", command + ["two"], marker="ArrayIndexOutOfBoundsException", fails=True)
+               checker]
+    original_marker = "actual OBJECT" if array_mode else "ArrayIndexOutOfBoundsException"
+    secondary_arg = "double" if array_mode else "two"
+    run("original-primary", command, marker=original_marker, fails=True)
+    run("original-secondary", command + [secondary_arg], marker=original_marker, fails=True)
 
-    patched_source = work / "CoroutineTransformation.java"
+    patched_source = work / lock["source"]["file"]
     shutil.copyfile(original, patched_source)
     run("apply-fixed-patch", ["patch", "--fuzz=0", "--batch", str(patched_source),
-                              str(FIXTURES / "Coroutine-liveness.patch")])
+                              str(FIXTURES / lock.get("patchFile", "Coroutine-liveness.patch"))])
     if digest(patched_source) != lock["source"]["patchedSHA256"]:
-        raise RuntimeError("Patched coroutine source mismatch")
+        raise RuntimeError("Patched compiler source mismatch")
     patched = work / "patched"
     patched.mkdir()
     run("compile-patch", [str(java_home / "bin/javac"), "-cp", classpath,
                           "-d", str(patched), str(patched_source)])
     command = [str(java_home / "bin/java"), "-cp",
-               os.pathsep.join([str(patched), str(classes), classpath]), "CompilerCoroutineCheck"]
-    marker = "PASS 10 typed entry initClass suspension frames and resume states"
+               os.pathsep.join([str(patched), str(classes), classpath]), checker]
+    marker = ("PASS 32 erased array opcode types" if args.erased_arrays else
+              "PASS 16 original array element-only type edges" if args.arrays else
+              "PASS 10 typed entry initClass suspension frames and resume states")
     for index in range(5):
         run("patched-typed-" + str(index + 1), command, marker=marker)
-    run("patched-two-block", command + ["two"], marker="PASS 5 typed entry initClass")
-    run("patched-negative", command + ["wrong"], marker="Intentional compiler frame mismatch", fails=True)
+    secondary_marker = ("PASS 4 erased array opcode types" if args.erased_arrays else
+                        "PASS 2 original array element-only" if args.arrays else "PASS 5 typed entry initClass")
+    run("patched-secondary", command + [secondary_arg], marker=secondary_marker)
+    negative_marker = ("Intentional erased array inference mismatch" if args.erased_arrays else
+                       "Intentional array inference mismatch" if args.arrays else "Intentional compiler frame mismatch")
+    run("patched-negative", command + ["wrong"], marker=negative_marker, fails=True)
+    if args.erased_arrays:
+        # Preserve the preceding array-only regression under the cumulative fix.
+        previous = json.loads((FIXTURES / "CompilerArrayReference.lock.json").read_text())
+        previous_checker = FIXTURES / previous["checkerFile"]
+        if digest(previous_checker) != previous["fixtureSHA256"][previous_checker.name]:
+            raise RuntimeError("Frozen preceding array input mismatch")
+        run("compile-preceding-array-checks", [str(java_home / "bin/javac"), "-cp", classpath,
+                                              "-d", str(classes), str(previous_checker)])
+        previous_command = command[:-1] + [previous_checker.stem]
+        run("patched-preceding-arrays", previous_command,
+            marker="PASS 16 original array element-only type edges")
+        run("patched-preceding-array-negative", previous_command + ["wrong"],
+            marker="Intentional array inference mismatch", fails=True)
     summary = {"scope": lock["scope"], "cases": lock["cases"], "repetitions": 5,
                "originalFailures": 2, "results": results}
     (work / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print("PASS fixed coroutine compiler source, two original failures and typed frames; " + str(work))
+    print("PASS fixed compiler source, two original failures and " + str(lock["cases"]) + " typed inputs; " + str(work))
 
 
 if __name__ == "__main__":

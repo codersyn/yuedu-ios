@@ -31,7 +31,7 @@
 - `scripts/check-signature-host.sh`：当前 Mac 可运行的独立签名桥检查，复用生产加密模块、`ReaderCharset` 字符编码及 `Tests/ReaderTests/SignatureChecks.swift`，不依赖 SwiftSoup。请求构造仍是脚手架，不代替完整 ScriptRuntime／阅读回归；输出的自产签名可由固定 JVM 参考执行器交叉验证。
 - `docs/java-types.md`：JavaImporter／Packages 的明确类与重载范围、原版作用域和测试依赖；`scripts/check-java-types-host.sh` 用实际 JSC 验证生产类桥，`scripts/check-java-types-reference.py` 重跑固定 Rhino／JDK／AOSP 参考，`scripts/check-java-string-android-reference.py` 保留 AOSP String 替换的原方法与桌面差异；均不能代替完整阅读／Android／设备验收。
 - `docs/rhino-aot-evaluation.md`：原 Rhino 独立编译的固定依赖、实际诊断和运行边界；实验不代替生产兼容，不以缺失接口占位换取成功。
-- `Tests/RhinoAOTTests/`：原解释器开发输入与源码锁；`scripts/check-rhino-aot-locks.py` 检查锁／monitor 的原失败与真实 C／JDK，`scripts/check-rhino-aot-compiler.py` 检查协程转换器的原越界和类型／活跃参数。均不属于应用源码或完整解释器验收。
+- `Tests/RhinoAOTTests/`：原解释器开发输入与源码锁；`scripts/check-rhino-aot-locks.py` 检查锁／monitor 的原失败与真实 C／JDK，`scripts/check-rhino-aot-compiler.py` 检查协程的原越界／活跃参数，`--arrays` 检查原数组元素类型传播，`--erased-arrays` 检查协程恢复后的数组类型。均不属于应用源码或完整解释器验收。
 - `docs/string-normalization.md`：String.normalize 的原参数顺序、固定 Android Unicode 数据、UTF-16 桥及独立平台验收边界。
 - `docs/generic-maps.md`：登录／请求头／表单 Map 的原类与键／方法／JSON 行为，生产接入前先复核原输出和旧测试差异。
 - `scripts/check-java-access-reference.py`：使用固定原阅读 ClassShutter／WrapFactory 等完整源码复核 JDK 对象的访问与返回包装，源码锁和输入在 `Tests/ReaderTests/JavaAccessReference*`；Android／Okio 仅类名元数据，不代替完整 Android 运行或默认 JVM 参考。
