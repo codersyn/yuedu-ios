@@ -70,3 +70,5 @@ python3 scripts/check-shared-scope-reference.py --java-home /absolute/path/to/jd
 2026-10-10 20:22 追加 16 项真实原调用输出，正式入口为 116 项／173 次调用，原 100 项输入与期望不改。库覆盖 Function.bind／apply／call、Array.slice／concat，或与临时函数名称冲突时，旧实验新增 10 项差异；使用初始化前捕获的私有调用包和 JSObjectCallAsFunction，并避免已存在的标识符前缀后，临时执行器为 113 项精确一致／3 项真实 Java 包不同。书源自身调用覆盖后的方法仍保持原输出。7 项独立引擎边界通过，123 个 Swift 包装上下文释放；不证明完整原生堆、全部描述符、缓存或生产接入。
 
 core-40 为真实密码／类型编码会话增加仅可信 Swift 可调用的规则开始入口；它只重置每规则的调用与参数字节计数，保留跨规则对象编号、消息、密钥及 32 对象容量。128 次调用、16 MiB 参数和跨重置对象上限有实际生产模块检查。当前新 VM 运行路径不使用该入口，持久宿主／共享缓存接入仍未完成；不能将接口准备认定为已支持跨规则 Java 对象。
+
+2026-10-13 21:46 原解释器开发 C 对照的既有 116 项／173 次调用全部匹配，原 JVM／实际 C 各连续 5 次，故意错误 1／-6 无结果。初次仅 JavaImporter 缺失，修复真实 ImporterTopLevel 懒加载反射入口后通过，原输入／expected 不改。独立入口 `scripts/check-rhino-aot-shared-scope.py` 校验原源和静态可信驱动；提供 C 时要求显式摘要且不证明重建。此结果仅原 ScriptBindings／getRuntimeScope／密封的开发对照，生产仍使用当前 VM 路径；完整安全包装、缓存、预算、持久宿主和 iOS 继续独立验收。

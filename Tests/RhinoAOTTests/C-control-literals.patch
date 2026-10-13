@@ -1,0 +1,14 @@
+--- a/StringPoolGenerator.java
++++ b/StringPoolGenerator.java
+@@ -119,8 +119,9 @@
+                         writer.print("\\?");
+                         break;
+                     default:
+-                        if (c < 32) {
+-                            writer.print("\\0" + Character.forDigit(c >> 3, 8) + Character.forDigit(c & 0x7, 8));
++                        if (c < 32 || (c >= 127 && c < 160)) {
++                            writer.print("\\" + Character.forDigit((c >> 6) & 7, 8)
++                                    + Character.forDigit((c >> 3) & 7, 8) + Character.forDigit(c & 7, 8));
+                         } else if (c > 127) {
+                             writer.print("\\u"
+                                     + Character.forDigit(c >> 12, 16)

@@ -1,6 +1,6 @@
 # 原 Rhino 独立编译评估
 
-2026-10-13 13:37 清除开发诊断后的原 Rhino 实际 C 日期结果通过：168 组与原 JVM 逐字一致、两端各连续 5 次，故意错误 JVM 1／C -6且无结果。正式日期入口锁定原 JAR／输入／期望，可核对提供的 C 二进制，不代替重建。稠密用法 ID 存储修补保持 32 组／2048 行定义及异常 spill 输出，64 MiB 原 OOM／新通过；完整重建回到原 2 GiB，1238 类／11610 方法、-O0 链接 0／2604 警告，日期重新通过。正在继续原 ClassShutter／WrapFactory 与宿主；完整包装、Java／Android、生产和 iOS 仍未接入或未验，不发包。
+2026-10-13 21:46 原 Rhino 实际 C 日期 168 组、固定原包装 Boolean 42 组及共享域 116 项／173 次分别与各自原 JVM 一致，各连续 5 次。共享域原 JavaImporter 懒加载入口缺失已修复，原失败保留；正式字符与共享域对照入口已保存。共享域 -O2 和真实线程 CPU 边界正在验证；完整包装、Java／Android、宿主、缓存、生产和 iOS 仍未验，不发包。
 
 ## 固定范围
 
@@ -137,3 +137,15 @@ python3 scripts/check-rhino-aot-compiler.py \
 编译内存下一检查点：原 AstDefinitionUsageAnalysis 为每个图节点保存稠密用法 ID 的 IntHashSet，完整编译已在 2 GiB 失败。临时 BitSet 仅替换该已访问集合，保留定义传播、异常／spill 结果；32 组原输出 2048 行一致，5000 定义在 64 MiB 原 OOM／新实现通过且只有最终赋值流向 return。下一步在原 2 GiB 下完整重编日期并核对 C 结果，不改任何生产／脚本资源预算，也不以小例替代完整构建。
 
 2026-10-13 13:37 168 UTC 日期原输入／期望正式固定；新目录日期入口校验原 JAR／输入、原 JVM 5 次／负例及两份单独 C 二进制各 5 次／负例均通过。错误二进制 SHA 和不完整参数在执行前拒绝。该入口只验证提供程序的输出，明确 rebuildVerified=false。稠密集合修补的正式新目录 32 组／2048 行原输出连续 5 次一致，原 64 MiB 大输入 OOM、新通过、故意错误及改源拒绝；初次脚本 classpath 索引错误已保留并改正，未改测试输入。完整默认 2 GiB 重建 2:32 分钟通过，C -O0 22.39 秒链接 0／2604 警告，日期两端和负例重新通过。仅开发构建内存改善，不改应用脚本预算；没有 -O2／原包装／iPhone 成功证据。
+
+2026-10-13 13:57 原包装层下一检查点：固定 6 个原 Kotlin 文件重新编译，62 个原 JavaAccess 输出通过；旧 42 个 Boolean 脚本完整保留，以相同 ClassShutter／WrapFactory／Map feature 的可信静态入口执行原 JVM，逐项匹配既有输出。首次 C 分析缺 java.io.ObjectInputStream；采用固定 JDK 17 jmod 的完整真实 stream／接口／嵌套类字节码，不改写方法、不加空类型，62 个类及原 jmod 摘要保存。它只用于原安全类型守卫，不验收序列化／JNI，Android／Okio 仍仅元数据。临时一次诊断与原构建重叠、JAR 更新导致旧构建 ZipException，失败保留；两任务结束后恢复已核对 v12 完整缓存，正在单独重新构建，不把并行输出或诊断生成计为验收。原 NativeJavaTopPackage 懒加载／init 反射范围已核对，C 输出尚未检查；包装、生产和设备保持进行中。
+
+2026-10-13 21:29 包装 C 检查点实际通过：固定 42 个原脚本、类型／身份／异常类别逐项与原 JVM 相同，连续 5 次；最终二进制 SHA-256 为 b5a2ba7ff2950f8d8d10c70441348fc9b1a8bd31f55a8d04ed8ad640ad5d3d3b。编译使用完整真实 JDK 守卫类字节码，不加空类；原 ClassShutter／WrapFactory 不改。实际 TClassLoader 的登记类查询、NativeJavaTopPackage／RegExpImpl 原反射入口和原四份消息资源进入临时链。序列化、动态类装载／父加载器、完整 Proxy、Android／Okio 行为、全 GC／预算仍未验；本组成功不能替代它们或应用接入。
+
+C 控制字符生成原先把 C1 字符写成非法 universal-character-name；只对 C0／DEL／C1 使用三位 octal escape，原转义和其他 BMP 输出保留。正式 `scripts/check-rhino-aot-literals.py` 锁定原源码、修补、4 JAR 和原检查输入，原编译必须失败；修补后的 63488 个非 surrogate BMP code unit、NUL／引号／反斜杠及 256 字符分段实际 -O2 C 连续 5 次，故意错误退出 -6／无 PASS。它不测试 surrogate 的 numeric-string 路径或全引擎 -O2。
+
+共享作用域下一检查点保持原 116 项／173 次输入和 expected 不变，将已校验的原 ScriptBindings 和 getRuntimeScope 原方法装入开发 JAR，可信静态夹具代替参考执行器的文件读取。先匹配原 JVM 再编译实际 C，不实现虚构的文件 API、不改写密封或声明结果；缓存／远程下载／完整原包装与生产宿主单独验收。
+
+2026-10-13 21:44 CPU 边界下一检查点只用于开发：原 ContextFactory instruction observer 保留真实指令计数，以当前线程 clock_gettime 的 CPU 检查已开始的执行帧，外层每次求值前后复核且同帧不重置。原解释器 Error 在未启用 enhanced-Java-access 时不进入 JS catch；检查普通错误仍可捕获、无限循环／嵌套 catch、同步宿主工作、跨调用累计、休眠不记 CPU 及后续规则恢复。实验使用 75 ms 明确测试预算，生产 0.5 秒不改；原生时钟失败须明确拒绝，不改用墙钟或返回零。当前仅 javac 检查，实际 C／GC／内存／生产宿主与设备均未验。
+
+2026-10-13 21:46 共享域实际 C 完成该组：初次 115／116，唯一 JavaImporter 为 undefined；固定原 ScriptRuntime 的懒加载声明与 ImporterTopLevel.init(Context,Scriptable,boolean) 已核对，临时编译保留实际类和该静态入口。原代码和 expected 不变，再生成实际 C 退出 0，-O0 链接 34.82 秒／2715 警告，116 项匹配；SHA-256 e24f5042be23119eb3a78b43ef01b2e9b214a6b9b191dda0193d273d120afffa，无运行诊断。正式 `scripts/check-rhino-aot-shared-scope.py` 在新目录重编原源、原 JVM／提供 C 各 5 次相同，负例 1／-6且无结果，错误 SHA 与缺参数拒绝；summary 明确不提供 C 重建证明。它只接受这组原绑定／密封行为，不包括原安全包装、全部懒加载内置对象、缓存／GC／宿主／设备；完整 -O2 正在实际链接。

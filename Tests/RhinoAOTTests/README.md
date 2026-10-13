@@ -14,6 +14,8 @@
 - `CompilerNamePropagationCheck.java`／`Named-class-propagation.patch`／`CompilerNamedClassReference.lock.json`：真实编译器依赖节点的早／晚发现与两种 forName 重载；只用自产方法声明隔离图传播，原类名元数据／结果丢失和错误 Boolean 重载必须失败，未允许类不能进入结果。
 - `ProofDateMain.java`／`RhinoDate.expected.json`／`RhinoDateReference.lock.json`：原 Rhino 的 168 组 UTC 日期修改、字段与错误输入；原始输入／期望固定，不使用原阅读包装或 Android 宿主。
 - `CompilerUsageSetCheck.java`／`Dense-usage-set.patch`／`CompilerUsageReference.lock.json`：32 组真实 AST 定义／用法与嵌套异常 spill 原输出，另有 64 MiB 下的 5000 定义稠密输入；只改变开发编译器的已访问集合存储，不改变图语义或应用预算。
+- `CompilerLiteralCheck.java`／`C-control-literals.patch`／`CompilerLiteralReference.lock.json`：C 字符串控制字符的原编译失败与局部修补；全部 63488 个非 surrogate BMP code unit、NUL 和 256 字符分段使用实际 C 检查，不代替 surrogate 的 numeric-string 路径。
+- `RhinoSharedScopeReference.lock.json`：固定既有 116 项／173 次共享域参考、原源／依赖锁及可信静态输入执行器的摘要；原包装、Android 缓存与宿主不在该输入范围。
 
 检查入口为 `scripts/check-rhino-aot-locks.py`；需要现有 JDK 17、Maven 3.9.9 和固定 TeaVM 0.16.0 开发仓库。所有生成文件和日志写入独立项目临时目录，不安装全局组件。原版两条中断路径必须失败、修补后的同一输入必须通过，故意错误必须非零且不输出 PASS。
 
@@ -28,5 +30,9 @@
 `scripts/check-rhino-aot-date-reference.py --java-home /absolute/path/to/jdk --rhino /absolute/path/to/rhino-1.8.1.jar` 校验固定原 JAR、输入／期望并运行 5 次原 JVM 与负例。可另传 `--c-binary /absolute/project/.tmp/path --c-sha256 <actual-digest>` 核对已单独构建的 C 输出与负例；该选项不构建或证明重建来源，摘要中的 rebuildVerified 始终为 false。日志和产物只写本项目独立临时目录。
 
 `scripts/check-rhino-aot-usage.py` 使用与编译器入口相同的三个路径参数；源码缓存提供原 AstDefinitionUsageAnalysis.java。32 组／2048 行先由原实现匹配固定摘要，修补后连续 5 次相同；64 MiB 大输入必须原 OOM／修补通过，故意错误及改源拒绝。完整 C 生成、运行和设备仍需独立验收。
+
+`scripts/check-rhino-aot-literals.py` 同样接收 `--java-home`、`--repository` 和 `--source-cache`，源码缓存提供原 StringPoolGenerator.java；使用系统 Clang，或显式 `--clang`。原生成 C 必须因控制字符 universal-character-name 失败，修补后生成摘要固定，实际 `-O2` C 连续运行 5 次且全部 code unit 相同，故意错误非零且无 PASS。每次日志与产物位于独立 `.tmp/rhino-aot-literals/`，不调用网络或 Maven，不验证完整引擎的 `-O2`。
+
+`scripts/check-rhino-aot-shared-scope.py --java-home /absolute/path/to/jdk-17` 先调用既有原参考，核对并重编原 ScriptBindings／getRuntimeScope，再从冻结夹具生成可信静态输入执行器，原 JVM 连续 5 次输出匹配，故意错误非零且无结果。可另传 `--c-binary /absolute/project/.tmp/path --c-sha256 <actual-digest>`，核对单独构建的实际 C 同输入／负例；该入口不构建 C，summary 的 rebuildVerified 为 false。它不代替完整原包装、缓存、宿主预算或生产共享域接入。
 
 源码与范围见 `docs/rhino-aot-evaluation.md`。开发 C 成功不能替代完整 Rhino、原阅读包装、原生线程、资源预算、iPhone SDK 或 iOS 27 设备验收。

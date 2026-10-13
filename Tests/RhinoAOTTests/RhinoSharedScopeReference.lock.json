@@ -1,0 +1,14 @@
+{
+  "cases": 116,
+  "ruleCalls": 173,
+  "fixtureSHA256": {
+    "Tests/ReaderTests/SharedScopeReference.java": "d253c0142384a8ee62b43367d6d526d4483863f12e8ff5f79f20cdab82e7ac7a",
+    "Tests/ReaderTests/SharedScopeReferenceCases.json": "dff0c8fb33529a04da1d0aa2f3d340e79dd8cd609a146986f89b6108338037ec",
+    "Tests/ReaderTests/SharedScopeReference.lock.json": "9f5aeacabfa5f8ba3a234d3f1b025554d131fdf43f6c0cad7f037d3a3df3b830",
+    "Tests/ReaderTests/JavaTypesReference.lock.json": "125213a40b038acd91d18869190f159969833669f6c34cd1b164bbe07231b6b3",
+    "Tests/ReaderTests/SourceRateReference.lock.json": "69ad4e6a7ab059d33d15a4e865f408a286658333bb2c6a5836ffe729fac3abff",
+    "scripts/check-shared-scope-reference.py": "3b90ba5618e22b5d1d298bb54b761c96487ed36bf0721b4d0de5063a6bea9d06"
+  },
+  "staticDriverSHA256": "5eeb5cab55f41a28f2c5010e9ee89ec95ed61db2a8cf111ed26c594f002e0b00",
+  "scope": "Original ScriptBindings/getRuntimeScope and Rhino sealing; no full reader wrappers, Android cache/network, production host or iOS acceptance"
+}
