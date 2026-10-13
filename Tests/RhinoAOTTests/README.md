@@ -11,6 +11,7 @@
 - `CompilerReference.lock.json`：原协程源码、4 个开发 JAR、修补后源码和自产输入摘要；与锁检查独立。
 - `CompilerArrayTypeCheck.java`／`Array-element-types.patch`／`CompilerArrayReference.lock.json`：16 组一／二维基本类型与对象数组，仅有元素边的原类型传播失败与真实修补；原输入、原源和修改后摘要独立冻结。
 - `CompilerErasedArrayTypeCheck.java`／`Erased-array-types.patch`／`CompilerErasedArrayReference.lock.json`：32 组 Object 输入／Fiber.popObject 恢复、直接／unwrap 后的基本类型及引用取值，按真实 opcode 恢复类型，未知引用维度不变成负数；累积修补必须同时通过旧 16 组。
+- `CompilerNamePropagationCheck.java`／`Named-class-propagation.patch`／`CompilerNamedClassReference.lock.json`：真实编译器依赖节点的早／晚发现与两种 forName 重载；只用自产方法声明隔离图传播，原类名元数据／结果丢失和错误 Boolean 重载必须失败，未允许类不能进入结果。
 
 检查入口为 `scripts/check-rhino-aot-locks.py`；需要现有 JDK 17、Maven 3.9.9 和固定 TeaVM 0.16.0 开发仓库。所有生成文件和日志写入独立项目临时目录，不安装全局组件。原版两条中断路径必须失败、修补后的同一输入必须通过，故意错误必须非零且不输出 PASS。
 
@@ -19,5 +20,7 @@
 同一入口的 `--arrays` 检查原 TypeInferer 的数组元素边，源码缓存须提供对应原文件。原全部／double 输入必须失败，修补后的 16 组连续 5 次通过，故意错误非零且无 PASS。它不代替完整日期、GC、反射、实际 C 解释器或设备验收。
 
 `--erased-arrays` 使用同一个原 TypeInferer 源码缓存，原普通／double 输入必须失败；32 组连续 5 次、double 4 组及原 16 组通过，两个故意错误均非零且无 PASS。它保留此前输入及期望，不能用独立 IR 类型检查代替实际解释器和内存管理验收。
+
+`--names` 的原源码缓存须提供 ReflectionDependencyListener.java，依赖按原官方 POM 的开发闭包锁定 20 个 JAR。4 组真实节点检查连续 5 次、长重载 2 组通过，原两条失败与负例保留；自产 native 方法声明不提供运行时实现，不代替 Proxy、真实类装载或 C／iOS 验收。
 
 源码与范围见 `docs/rhino-aot-evaluation.md`。开发 C 成功不能替代完整 Rhino、原阅读包装、原生线程、资源预算、iPhone SDK 或 iOS 27 设备验收。
