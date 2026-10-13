@@ -16,6 +16,7 @@
 - `CompilerUsageSetCheck.java`／`Dense-usage-set.patch`／`CompilerUsageReference.lock.json`：32 组真实 AST 定义／用法与嵌套异常 spill 原输出，另有 64 MiB 下的 5000 定义稠密输入；只改变开发编译器的已访问集合存储，不改变图语义或应用预算。
 - `CompilerLiteralCheck.java`／`C-control-literals.patch`／`CompilerLiteralReference.lock.json`：C 字符串控制字符的原编译失败与局部修补；全部 63488 个非 surrogate BMP code unit、NUL 和 256 字符分段使用实际 C 检查，不代替 surrogate 的 numeric-string 路径。
 - `RhinoSharedScopeReference.lock.json`：固定既有 116 项／173 次共享域参考、原源／依赖锁及可信静态输入执行器的摘要；原包装、Android 缓存与宿主不在该输入范围。
+- `ProofCpuBudgetMain.java`／`cpu-interop.h`／`RhinoCpuReference.lock.json`：实际线程 CPU 的 7 个开发边界和原生时钟故障注入；75 ms 仅为实验预算，生产预算不改，不验证完整原宿主或内存上限。
 
 检查入口为 `scripts/check-rhino-aot-locks.py`；需要现有 JDK 17、Maven 3.9.9 和固定 TeaVM 0.16.0 开发仓库。所有生成文件和日志写入独立项目临时目录，不安装全局组件。原版两条中断路径必须失败、修补后的同一输入必须通过，故意错误必须非零且不输出 PASS。
 
@@ -34,5 +35,7 @@
 `scripts/check-rhino-aot-literals.py` 同样接收 `--java-home`、`--repository` 和 `--source-cache`，源码缓存提供原 StringPoolGenerator.java；使用系统 Clang，或显式 `--clang`。原生成 C 必须因控制字符 universal-character-name 失败，修补后生成摘要固定，实际 `-O2` C 连续运行 5 次且全部 code unit 相同，故意错误非零且无 PASS。每次日志与产物位于独立 `.tmp/rhino-aot-literals/`，不调用网络或 Maven，不验证完整引擎的 `-O2`。
 
 `scripts/check-rhino-aot-shared-scope.py --java-home /absolute/path/to/jdk-17` 先调用既有原参考，核对并重编原 ScriptBindings／getRuntimeScope，再从冻结夹具生成可信静态输入执行器，原 JVM 连续 5 次输出匹配，故意错误非零且无结果。可另传 `--c-binary /absolute/project/.tmp/path --c-sha256 <actual-digest>`，核对单独构建的实际 C 同输入／负例；该入口不构建 C，summary 的 rebuildVerified 为 false。它不代替完整原包装、缓存、宿主预算或生产共享域接入。
+
+`scripts/check-rhino-aot-cpu.py` 接收 `--c-binary`／`--c-sha256` 和 `--clock-failure-binary`／`--clock-failure-sha256`；两端必须是项目 `.tmp/` 中不同的独立构建产物，原 Rhino 缓存和源输入摘要必须相同。普通 C 的死循环／catch／同步宿主 CPU／多次调用／休眠／恢复，与 `PROOF_CPU_FAULT` 时钟失效后的明确异常类型检查各连续 5 次；三条负例不得有输出。它不构建 C，不提供原 JVM 语义对照；冷启动、完整原生调用中断、内存／GC、生产和设备仍需验证。
 
 源码与范围见 `docs/rhino-aot-evaluation.md`。开发 C 成功不能替代完整 Rhino、原阅读包装、原生线程、资源预算、iPhone SDK 或 iOS 27 设备验收。

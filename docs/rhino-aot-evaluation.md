@@ -1,6 +1,6 @@
 # 原 Rhino 独立编译评估
 
-2026-10-13 21:46 原 Rhino 实际 C 日期 168 组、固定原包装 Boolean 42 组及共享域 116 项／173 次分别与各自原 JVM 一致，各连续 5 次。共享域原 JavaImporter 懒加载入口缺失已修复，原失败保留；正式字符与共享域对照入口已保存。共享域 -O2 和真实线程 CPU 边界正在验证；完整包装、Java／Android、宿主、缓存、生产和 iOS 仍未验，不发包。
+2026-10-13 22:11 原 Rhino 实际 C 日期 168 组、固定原包装 Boolean 42 组和共享域 116 项／173 次分别与各自原 JVM 一致，各连续 5 次；共享域完整 -O2 也同样通过。实际线程 CPU 7 项和明确时钟失效各 5 次、三条负例通过，已保存开发入口；不改生产预算。原 Map 82 项静态 JVM 已匹配，C 正在编译。完整包装、Java／Android、宿主、缓存／GC、生产和 iOS 仍未验，不发包。
 
 ## 固定范围
 
@@ -149,3 +149,9 @@ C 控制字符生成原先把 C1 字符写成非法 universal-character-name；�
 2026-10-13 21:44 CPU 边界下一检查点只用于开发：原 ContextFactory instruction observer 保留真实指令计数，以当前线程 clock_gettime 的 CPU 检查已开始的执行帧，外层每次求值前后复核且同帧不重置。原解释器 Error 在未启用 enhanced-Java-access 时不进入 JS catch；检查普通错误仍可捕获、无限循环／嵌套 catch、同步宿主工作、跨调用累计、休眠不记 CPU 及后续规则恢复。实验使用 75 ms 明确测试预算，生产 0.5 秒不改；原生时钟失败须明确拒绝，不改用墙钟或返回零。当前仅 javac 检查，实际 C／GC／内存／生产宿主与设备均未验。
 
 2026-10-13 21:46 共享域实际 C 完成该组：初次 115／116，唯一 JavaImporter 为 undefined；固定原 ScriptRuntime 的懒加载声明与 ImporterTopLevel.init(Context,Scriptable,boolean) 已核对，临时编译保留实际类和该静态入口。原代码和 expected 不变，再生成实际 C 退出 0，-O0 链接 34.82 秒／2715 警告，116 项匹配；SHA-256 e24f5042be23119eb3a78b43ef01b2e9b214a6b9b191dda0193d273d120afffa，无运行诊断。正式 `scripts/check-rhino-aot-shared-scope.py` 在新目录重编原源、原 JVM／提供 C 各 5 次相同，负例 1／-6且无结果，错误 SHA 与缺参数拒绝；summary 明确不提供 C 重建证明。它只接受这组原绑定／密封行为，不包括原安全包装、全部懒加载内置对象、缓存／GC／宿主／设备；完整 -O2 正在实际链接。
+
+2026-10-13 22:07 Map 下一开发检查点保持正式 GenericMap 的 82 个原脚本和 expected。以原 HashMap／LinkedHashMap 和固定 GSON LinkedTreeMap 的实际构造创建相同三个初始键及另一 Map，先与原 JVM 输出逐项核对，再编译真实 C；该数据设置不执行 GSON JSON／String adapter，也不验收全部 Map、Android 树桶或生产。反射登记实际 Map／集合类和原公开方法，新增缺失或顺序差异必须保留，不删除原用例换取通过。
+
+2026-10-13 22:11 完整共享域 -O2 链接退出 0／472.89 秒／2715 警告；无运行诊断，实际 C SHA-256 3a12c2edd0a2e3fd1fb26fb75cc00a3874aae41992de47755872c5fd4c543e55。新正式目录原 JVM／C 各 5 次完整 116 项／173 次相同，故意错误 1／-6 无输出；原 -O0、原 115／116 失败和输入不改。该优化验证只覆盖共享域这一组，不扩展为全部原包装或设备。
+
+CPU 的实际 C 检查已通过 7 项：死循环、普通 catch／嵌套 catch 不吞掉宿主 Error，同步 native CPU 在返回后复核，两个调用累计，休眠不按墙钟计入，普通 JS 错误可捕获且限额后同 Context 可恢复。普通／时钟故障 C 各 5 次；时钟故障返回 -1 后，由可信驱动明确捕获 CpuUnavailable，未执行脚本，不以非零退出猜测错误类型。三项负例均 -6／无输出，普通时钟不能通过故障模式、故障时钟不能成功执行脚本；正式 `scripts/check-rhino-aot-cpu.py` 保存源／原 JAR／产物摘要，错误 SHA 与同产物拒绝，summary 不提供重建或原 JVM 对照。实际正常／故障 SHA 分别 e90cf906f6a64c2d9a18c20a2a9335133fdc847f27d7ee1d85e52b482f9cee18 和 b7cd4ec73800a0e2457a4765f79800d570a31219a74973e3816ad7cf9f90c0c4；2711 警告保留。75 ms 只为开发测试，标准对象初始化在测试帧外；冷启动总预算、并发帧、任意 native 调用中断、内存／GC、完整原安全包装和生产仍未验。

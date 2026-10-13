@@ -36,6 +36,7 @@
 - `scripts/check-rhino-aot-usage.py`：开发编译器定义／用法与异常 spill 的原输出、稠密集合修补及固定 64 MiB 失败输入；不改变应用脚本的 CPU／内存预算。
 - `scripts/check-rhino-aot-literals.py`：固定 C 控制字符生成的原编译失败、63488 个非 surrogate BMP code unit 与实际 Clang 回归；不代替完整解释器或设备验收。
 - `scripts/check-rhino-aot-shared-scope.py`：原 ScriptBindings／getRuntimeScope 的固定 116 项／173 次调用及独立 C 对照；不构建 C，不代替原包装、缓存或生产共享域验收。
+- `scripts/check-rhino-aot-cpu.py`：独立 C 的线程 CPU、catch／跨调用／等待／恢复和明确时钟失效检查；不构建 C、不提供原 JVM 对照，不改生产预算。
 - `docs/string-normalization.md`：String.normalize 的原参数顺序、固定 Android Unicode 数据、UTF-16 桥及独立平台验收边界。
 - `docs/generic-maps.md`：登录／请求头／表单 Map 的原类与键／方法／JSON 行为，生产接入前先复核原输出和旧测试差异。
 - `scripts/check-java-access-reference.py`：使用固定原阅读 ClassShutter／WrapFactory 等完整源码复核 JDK 对象的访问与返回包装，源码锁和输入在 `Tests/ReaderTests/JavaAccessReference*`；Android／Okio 仅类名元数据，不代替完整 Android 运行或默认 JVM 参考。
