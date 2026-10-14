@@ -19,6 +19,8 @@
 
 ## 当前连续实施范围
 
+2026-10-15 02:07：core-59 精确 b9aba8f 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acfc04b546ce6236cee992e) 全部 11 步成功；现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11／iPhone 类型及设备编译通过，七猫原身份选择器 samplePassed／712 章／2522 和 1911 字不同。原 Gson 12、宽松网页参数和正文错误阶段已验。6 Map／12 Promise、晋江 CPU 与真实网站网页／全量书源、完整平台和真机仍未完成；首次旧 Mac CFNetwork 释放崩溃保留。原源不改，未发包。
+
 2026-10-15 01:45：core-59 最终原 Gson／当前 Import 各 12、导入 9／库 11、完整生产 128 PASS／0 FAIL／207.48 秒。思路客原源已越过参数错误，100 本／身份一致／1038 章，CLI 缺自动宿主在正文停下；该站 App 网页正文仍未验。阶段夹具失败实际为两个相同 URL 被去重成一章，修为不同链接后通过，生产去重／标准未改。core-58 云端 11 步／133 项与七猫及 iPhone 通过，59 现代待复验，仍不发包。
 
 2026-10-15 01:02 后续计划：思路客② 原 `chapterUrl` 生成 `{webView:“true”}`，固定 AnalyzeUrl 先严格 Gson、失败再宽松 Gson；原 useWebView 对除 null／空／false 外的值开启网页，弯引号保持原字符串，不改写成 ASCII 引号。复用已测试的 SourceStringMap 通用 JSON 元素解析，只补规范化入口与 SourceRuleJSON 的有界回退，JSON 导入和网站响应保持严格。验证普通／宽松参数、未知表达式不执行、大小／截断边界及实际 WebKit 全链路。检测保留请求字段但不把正文阶段的 chapterUrl 错误重新标成目录阶段。

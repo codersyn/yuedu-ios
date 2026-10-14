@@ -12,9 +12,9 @@
 
 ## 进行中
 
-- 2026-10-15 01:45：core-59 本机最终完整 128 PASS／0 FAIL／207.48 秒，原 Gson 12 项、当前生产 Import 12 项、导入 9 项和回环库 11 项通过。思路客原源越过宽松参数，100 本／身份一致／1038 章，CLI 自动网页宿主边界停在正文第一章；App 实际站点网页待验。阶段夹具先因相同链接正确去重而失败，唯一链接修正后通过，失败日志保留；现代／WebKit／iPhone 复验待运行，不发包。
+- 2026-10-15 01:45：core-59 本机最终完整 128 PASS／0 FAIL／207.48 秒，原 Gson 12 项、当前生产 Import 12 项、导入 9 项和回环库 11 项通过。思路客原源越过宽松参数，100 本／身份一致／1038 章，CLI 自动网页宿主边界停在正文第一章；App 实际站点网页待验。阶段夹具先因相同链接正确去重而失败，唯一链接修正后通过，失败日志保留；core-59 现代／实际 WebKit／iPhone 已完成，结果见下；不发包。
 
-- core-58／精确 76619d4 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acfb312546ce6236cee953a) 已全部 11 步成功，现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11 项、七猫 samplePassed／712 章／2522 与 1911 字不同、iPhone 类型／设备编译通过。[62 源记录](docs/live-source-checks.md) 的 SF 两章为部分身份验证，未代表全部书源。首次本机 CFNetwork -11／80 PASS 后原样复跑 128 项通过，根因未定位；签名／真机、完整平台及全部兼容保持未完成。
+- core-59／精确 b9aba8f4653e25bce7eb72c351376a923d15c62e 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acfc04b546ce6236cee992e) 已全部 11 步成功，现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11 项、七猫 samplePassed／712 章／2522 与 1911 字不同、iPhone 类型／设备编译通过。[62 源记录](docs/live-source-checks.md) 的 SF 两章为部分身份验证，未代表全部书源。首次本机 CFNetwork -11／80 PASS 后原样复跑 128 项通过，根因未定位；签名／真机、完整平台及全部兼容保持未完成。
 
 - 2026-10-14 19:38：真实起点仍需人工验证，原番茄参数拒绝／替代入口详情空响应仍未恢复。末尾无 else 列表结果和有效 JSON 遇非 JSON 的误报已修；旧 core-53／a49ebc7 的阅读／WebKit 124 PASS／0 FAIL及阅友 samplePassed 仅作为旧基线保留，该记录只作为旧检查点保留。
 
@@ -50,7 +50,7 @@
 
 ## 最近完成
 
-- 2026-10-15 01:45：core-59 复用有界通用 JSON 解析给静态请求参数补原严格 Gson→宽松 Gson 回退，保持弯引号原值和 webView 原启用语义；不把正文时 chapterUrl 错误标成目录。原 Gson 12 输出及当前 Import、唯一章节／自动网页和完整 128 项通过；不扩张书源导入、响应 JSON 或执行代码表达式，原限制保持，现代／真机待验。
+- 2026-10-15 01:45：core-59 复用有界通用 JSON 解析给静态请求参数补原严格 Gson→宽松 Gson 回退，保持弯引号原值和 webView 原启用语义；不把正文时 chapterUrl 错误标成目录。原 Gson 12 输出及当前 Import、唯一章节／自动网页和完整 128 项通过；不扩张书源导入、响应 JSON 或执行代码表达式，原限制保持，现代已验／真机待验。
 
 - 2026-10-14 20:15：core-55 修正实际现代 JSC 的 with 重复函数声明外部绑定与同位置编辑顺序，原六项期望保持；规则 VM 的临时 ObjC 包装对象在 context／VM 释放前清理。先前现代 first／last 差异、两次本机释放期 SIGSEGV 均保留，最终同产物两次完整 126 PASS／0 FAIL；原 CPU／网络／资源预算不改，现代复验与真机继续待验。
 
@@ -91,7 +91,9 @@
 - 2026-10-12 08:57：core-48 私有捕获 Proxy 构造与 revocable 调用，按原 NativeProxy 拒绝真实 Java／Symbol 包装 target／handler；Symbol 原型／普通继承者允许。弱引用代理登记使 Key 在撤销后仍保持原 InternalError／零 getter，内部 Java 字符串／整数／数组／正则／包／导入不受全局 Proxy 改写影响。120 项原输出及 118 项生产通过，旧 995／208／210 代码及原输出不改；Key 两项、类调用五项原缺口补齐，其他明确差异保留。完整阅读错误分类、参数快照／不同两章及原预算通过，指纹更新 core-48。
 ## 最近验证
 
-- 2026-10-15 01:45：core-59 最终精确生产代码全量退出 0／128 PASS／0 FAIL／207.48 秒；Gson 原 12 输出／当前 Import 模块 12、导入 9、库 11、自动网页／阶段集中回归通过。初始阶段夹具相同 URL 被正确去重，117 PASS 后失败；实际诊断为“目录／不足两章”，修为不同 URL 后正文阶段断言通过，旧失败保留。core-58 云端精确 76619d4／finished／11 步 success，现代 133 PASS／0 FAIL 与真实七猫／iPhone 通过；59 现代尚未验，CFNetwork 首次崩溃未定位。
+- 2026-10-15 02:07：MCP GET 200 核对 core-59 精确 b9aba8f4653e25bce7eb72c351376a923d15c62e／finished／11 步 success；现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11 项与 iPhone 类型／设备编译通过。原宽松 JSON／自动网页和阶段夹具通过；原身份选择器七猫 samplePassed／10 本／身份一致／712 章／2522 和 1911 字不同。6 Map／12 Promise 仍 UNVERIFIED，原 CPU／完整平台与真机未验；未下载、签名或发送安装包，首次旧 Mac CFNetwork 崩溃不视为已修。
+
+- 2026-10-15 01:45：core-59 最终精确生产代码全量退出 0／128 PASS／0 FAIL／207.48 秒；Gson 原 12 输出／当前 Import 模块 12、导入 9、库 11、自动网页／阶段集中回归通过。初始阶段夹具相同 URL 被正确去重，117 PASS 后失败；实际诊断为“目录／不足两章”，修为不同 URL 后正文阶段断言通过，旧失败保留。core-58 云端精确 76619d4／finished／11 步 success，现代 133 PASS／0 FAIL 与真实七猫／iPhone 通过；59 现代已验，CFNetwork 首次崩溃未定位。
 
 - 2026-10-15 00:40：core-58 真实同组 62 源重测完成；SF 原规则《斗罗大陆之极北传说》351 章、3383／3974 字不同，因缺详情身份字段为 partial；阅友 733 章、1966／4397 字不同为 samplePassed。看书神网从路径误报转为实际 404，两条番薯从参数解析失败转为 TLS；晋江 API 67 字节响应为 1055／没有更多小说，HTML 分支 CPU 边界保留。完整回归首次 -11／80 PASS／0 FAIL／152.95 秒，栈前两帧是 CFNetwork，后接 autorelease pool／Swift job；新夹具及同产物全量复跑 128 PASS／0 FAIL／214.61 秒；首次系统网络释放崩溃仍保留，现代／iPhone 未验。
 
@@ -128,5 +130,3 @@
 - 2026-10-13 07:30：实际 MCP 元数据和受控统计 GET 200，core-52 精确 485a585／11 步 success／M2／SSH false；阅读与真实 WebKit 122 PASS／0 FAIL、64 Error／125 预填／399300 和 4388108 检查、库 10 项／实际标量 HTTP 通过。真实阅友 samplePassed／身份一致、5 本／779 章／3299 和 2295 字不同，iPhone 类型／设备编译 success；12 Promise／6 Map 及实际 UI／签名／iOS 27 未验。只返回固定统计，未下载正文、原始完整日志、产物或公开链接。
 
 - 2026-10-13 00:29：MCP GET 200／core-51 精确 SHA，库步骤 failed／阅读与 iPhone skipped；受控只返回固定失败标签 0，确认 invalid static header accepted／SIGTRAP，本机同断言复现。原适配重编译执行 82／125／4 项、UTF-16 摘要通过，实际回环库 10 项退出 0；旧 Reader JSON 不改、diff 检查通过。core-52 最新私有远端只读核验 f8a269ace9adcfd9b7b7d6d288c1a1aef5bc1f84，未有新版现代／设备成功证据。
-
-- 2026-10-13 00:17：当前 core-52 本机 -O／WMO 完整退出 0，117 PASS／0 FAIL、254.99 秒；原三类预填拒绝已复现，125 原 String Map 选取与 UTF-16、容量／null／损坏／碰撞／字段隔离及登录搜索至不同两章通过。导入 9 项／0 失败、全部旧 Reader JSON 逐字不变、diff 检查通过；旧 Mac 两组 XPath／64 Error／12 Promise 和 6 Map 修改仍明确未验。core-51 最新 MCP GET 200／queued／全步骤未开始，新版现代／设备未验。
