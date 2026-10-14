@@ -63,11 +63,20 @@ enum ScriptCompletion {
         while(scan.length){
           var node=scan.pop();if(!node||typeof node!=='object')continue;
           if(node.type==='WithStatement'&&node.object.type==='Identifier'&&imports[node.object.name]&&node.body.type==='BlockStatement'){
+            var names=[],holder=name+'With'+node.start;
             node.body.body.forEach(function(fn){if(fn.type!=='FunctionDeclaration'||!fn.id)return;
               if(++count>4096)throw Error('YUEDU_PARSE_LIMIT');
               var body=code.slice(fn.start,fn.id.start)+code.slice(fn.id.end,fn.end);
               edits.push([fn.end,';'+fn.id.name+'=('+body+');',0]);
+              if(names.indexOf(fn.id.name)<0)names.push(fn.id.name);
             });
+            if(names.length){
+              // Modern block bindings and Annex B global copies can differ.
+              // Export the final captured function after leaving the with block.
+              edits.push([node.start,'{var '+holder+'={};',0]);
+              edits.push([node.body.end-1,';'+names.map(function(n){return holder+'['+JSON.stringify(n)+']='+n+';';}).join(''),-1]);
+              edits.push([node.end,';'+names.map(function(n){return n+'='+holder+'['+JSON.stringify(n)+'];';}).join('')+'}',0]);
+            }
           }
           Object.keys(node).forEach(function(key){var value=node[key];if(Array.isArray(value))value.forEach(function(v){scan.push(v);});else if(value&&typeof value==='object')scan.push(value);});
         }

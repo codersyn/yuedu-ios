@@ -19,6 +19,10 @@
 
 ## 当前连续实施范围
 
+2026-10-14 20:02：core-55 的两次同产物回归均通过导入函数／七猫解密夹具，随后分别在验证码段前后 SIGSEGV，原 82／78 PASS 与崩溃报告保留。栈位于 autorelease pool 的 JSValue／JSContext／JSVirtualMachine 释放，尚未证明具体平台根因；[WebKit 221107](https://bugs.webkit.org/show_bug.cgi?format=multiple&id=221107) 记录过相关 ObjC 包装对象与 VM 释放顺序。按该边界让每次求值的临时对象池先清理、context 保持到清理完成；仅返回已校验的 Foundation 数据，原 CPU／网络／大小预算不改。继续重编及完整重复检查，不用偶发通过掩盖可重复的崩溃。
+
+2026-10-14 19:44：a24561a 的 Codemagic 阅读检查在原导入函数第 2 项重复声明输出失败，后续实际探测／iPhone 步骤 skipped，原失败保留。已在现代 V8 用同一 AST 适配稳定复现返回 first 而原 Rhino／旧 JSC 为 last，定位为块内函数绑定与 Annex B 外部拷贝顺序；core-55 在 with 正常退出时导出最终捕获函数，保留原六项期望及预算。新版仅修该明确差异，继续完整本机与现代回归，不把旧 Mac 通过当作现代平台通过。
+
 2026-10-14 19:29：当前 69书吧.com 的搜索脚本原样在固定 Rhino／原 ClassShutter／WrapFactory 中也得到 EvaluatorException，与本机的正则 flag 语法错误一致；这一条已确认是当前源规则的脚本错误，不据此判断网站或全部其他规则永久失效。七猫两条原源已实际完成搜索、同书详情、712 章目录及不同两章；仅记录本次样本，未推广到全书／全源或 iPhone 验收。
 
 2026-10-14 19:14：两条七猫实测已到 10 本搜索／目标书名与详情一致／712 章目录，正文在 with 内声明、外部调用的 decode 函数找不到 Base64。固定原包装执行同形函数得到 fixture，直接 JSC 为 ReferenceError；类本身已经存在，不是增加 Base64 名称。复用私有 AST 仅处理代码内明确创建的 JavaImporter 的 with 块直接函数声明：在声明执行位置重新绑定捕获该 with 作用域的函数，不污染全局导入，不改原源或 CPU 预算。普通 with、复杂对象／动态导入来源不扩大；原始函数与递归／重复声明、导入歧义及容量失败一起验证，随后重跑真实两章。

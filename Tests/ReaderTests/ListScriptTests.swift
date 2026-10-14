@@ -87,8 +87,9 @@ extension ReaderTests {
         let rows=try JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:"Tests/ReaderTests/ImporterFunctionCases.json"))) as! [[String:Any]]
         try check(rows.count == 6,"fixed original importer closure cases")
         for row in rows {
-            try check(ScriptRuntime.evaluate(row["code"] as! String) as? String == row["expected"] as? String,
-                      "original importer function " + (row["id"] as! String))
+            let actual=try ScriptRuntime.evaluate(row["code"] as! String) as? String
+            try check(actual == row["expected"] as? String,
+                      "original importer function " + (row["id"] as! String) + " actual=" + (actual ?? "nil"))
         }
         print("PASS original importer function scope, recursion, replacement, isolation and AES decode")
     }

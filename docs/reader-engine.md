@@ -8,6 +8,10 @@ core-54 修复真实晋江与七猫触发的列表和字段脚本输入差异。
 
 每次 HTML 脚本求值内复用相同解析输入，缓存最多 32 项／2 MiB，退出即释放，不保存跨请求网页。请求头只额外放行 Connection 的 keep-alive／close，未知指令仍是兼容边界。无效源标识遇静态绝对 HTTP 搜索入口时只采用该入口的源站作为基址，不改去重／状态身份；相对或动态入口不能确定源站时明确报告边界。真实源、完整回归与设备状态以 ROADMAP.md 为准。
 
+core-55 针对现代 JSC 的块内函数绑定，在上述 with 正常退出时导出最终捕获函数，避免重复声明时外部仍使用首个版本。原六项导入函数期望不变；复杂声明绑定、提前退出、普通 with 与完整作用域仍不是此适配的完整承诺。
+
+每次规则求值在独立 autorelease pool 中清理临时 ObjC 包装对象，并保持 JSContext／VM 到清理完成；外部仅取得已有校验后的 Foundation 数据。该边界按实际释放期崩溃及 [WebKit 的相关释放顺序记录](https://bugs.webkit.org/show_bug.cgi?format=multiple&id=221107) 核对；不扩大上下文共享，不修改脚本 CPU／网络／容量预算，平台验证以 ROADMAP.md 为准。
+
 字符串 concurrentRate 已接入主阅读、脚本 HTTP、自动网页与登录响应重取，同源跨阅读器共享限流；原 Kotlin 动作对照及执行边界见 [请求频率](source-rate.md)。完整回归与设备验收状态见 ROADMAP.md，不把原生模块通过当作整套阅读已验证。
 
 0.11.0 接入自动 WebView 请求计划、网页／跳转宿主和正文默认 webJs，统一特殊变量与字节类型校验。范围与未完成资源嗅探见 [自动网页宿主](automatic-webview.md)，设备与回归状态以 ROADMAP.md 为准。

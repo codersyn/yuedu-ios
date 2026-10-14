@@ -67,6 +67,9 @@ enum ScriptRuntime {
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "JSContextGroupSetExecutionTimeLimit"),
               let clearSymbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "JSContextGroupClearExecutionTimeLimit"),
               let context = JSContext(virtualMachine: JSVirtualMachine()) else { throw ScriptError.unavailable }
+        // Drain temporary ObjC wrappers while their context/VM is still alive.
+        return try withExtendedLifetime(context) {
+        try autoreleasepool {
         let setLimit = unsafeBitCast(symbol, to: SetLimit.self)
         let clearLimit = unsafeBitCast(clearSymbol, to: ClearLimit.self), group = JSContextGetGroup(context.jsGlobalContextRef)
         let budget = try ExecutionBudget(), retainedBudget = Unmanaged.passRetained(budget)
@@ -808,5 +811,7 @@ enum ScriptRuntime {
         let output = tree.toObject()
         try budget.check()
         return output
+        }
+        }
     }
 }
