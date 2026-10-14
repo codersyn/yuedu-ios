@@ -2,6 +2,17 @@ import Foundation
 import CoreFoundation
 import SwiftSoup
 
+enum ScriptRuleList {
+    case html([String])
+    case json([Any])
+}
+
+private struct ScriptHTMLInput: Hashable {
+    let html: String
+    let element: Bool
+    let base: String
+}
+
 public struct RuleContext {
     var bindings: [String: Any] = [:]
     var library = ""
@@ -38,13 +49,23 @@ extension HTMLRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         let base = root.getBaseUri()
+        var parsed: [ScriptHTMLInput: RuleNode] = [:]
+        var cachedBytes = 0
         func parse(_ html: String, element: Bool, base: String) throws -> RuleNode {
-            if !element {
+            let trimmed = html.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !element, trimmed.hasPrefix("{") || trimmed.hasPrefix("[") {
                 guard let url = URL(string: base) else { throw ReaderError.invalidURL }
                 return try ReaderRules.document(html, base: url)
             }
+            let key = ScriptHTMLInput(html:html,element:element,base:base)
+            if let node = parsed[key] { return node }
             let doc = try SwiftSoup.parse(html, base)
-            return .html(doc.body()?.children().first() ?? doc)
+            let node = RuleNode.html(element ? (doc.body()?.children().first() ?? doc) : doc)
+            let bytes = html.utf8.count + base.utf8.count
+            if parsed.count < 32, bytes <= 2 * 1024 * 1024 - cachedBytes {
+                parsed[key] = node; cachedBytes += bytes
+            }
+            return node
         }
         var bindings = context.bindings
         bindings["src"] = try root.outerHtml()

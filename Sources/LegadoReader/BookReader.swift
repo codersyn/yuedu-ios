@@ -52,6 +52,15 @@ public struct BookReader {
     private var automaticCookies: Bool {
         source.fields["enabledCookieJar"] == nil || source.fields["enabledCookieJar"] as? Bool == true
     }
+    private func sourceBase() throws -> URL {
+        if let url = try? SourceLink.resolve(source.sourceURL) { return url }
+        if let search = source.fields["searchUrl"] as? String, !URLScripts.containsScript(search) {
+            let address = ReaderRequest.optionParts(search).address.trimmingCharacters(in:.whitespacesAndNewlines)
+            if let authority = address.range(of:#"(?i)^https?://[^/?#\s]+"#,options:.regularExpression),
+               let url = try? SourceLink.resolve(String(address[authority])) { return url }
+        }
+        throw ReaderError.unsupported("书源标识不能作为请求基址，且静态搜索入口没有提供有效 HTTP／HTTPS 源站")
+    }
     public init(source: SourceRecord,
                 cookieStorage: HTTPCookieStorage? = URLSessionConfiguration.ephemeral.httpCookieStorage,
                 stateStore: ScriptStateStore = .shared,
@@ -93,7 +102,7 @@ public struct BookReader {
         let headers = try headers(context: context)
         context.interaction?.headers = headers
         let headerContext = context
-        context.network = ScriptNetwork(base: try SourceLink.resolve(source.sourceURL), headers: headers,
+        context.network = ScriptNetwork(base: try sourceBase(), headers: headers,
             rateLimit: (source.sourceURL, rate),
             headersProvider: { try self.headers(context: headerContext) },
             directFetch: hostFetch ?? { try Self.downloadSynchronously($0, timeout: $1, cookieStorage: jar, followRedirects: false) },
@@ -191,7 +200,7 @@ public struct BookReader {
     private func context(book: ReaderBook? = nil, chapter: ReaderChapter? = nil) -> RuleContext {
         var context = RuleContext()
         context.jsonPaths = rulePaths
-        context.interaction = ScriptInteraction(host: interaction, base: try? SourceLink.resolve(source.sourceURL))
+        context.interaction = ScriptInteraction(host: interaction, base: try? sourceBase())
         let book = book ?? chapter?.book
         context.cookies = book?.sourceID == source.sourceURL ? book?.cookies : cookies
         context.variables = sourceVariables
@@ -383,7 +392,7 @@ public struct BookReader {
         ctx.bindings["page"] = page
         ctx = try readingContext(context: ctx)
         let request = try ReaderRequest.plan(template: template, keyword: keyword, page: page,
-            base: SourceLink.resolve(source.sourceURL), headers: headers(context: ctx), context: ctx, field: "searchUrl")
+            base: sourceBase(), headers: headers(context: ctx), context: ctx, field: "searchUrl")
         let response = try await fetchPage(request, context: ctx)
         let root = RuleNode.page(response.html, response.url)
         let found = try list("ruleSearch", "bookList", in: root, context: ctx)

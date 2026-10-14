@@ -9,6 +9,36 @@ enum RuleNode {
 }
 
 enum ReaderRules {
+    static func scriptCode(_ code: String, result: Any, node: RuleNode, context: RuleContext) throws -> String {
+        guard let parts = try RuleTemplate.parse(code) else { return code }
+        let nested = try RulePipeline.nested(context)
+        var values: [String] = []; var bytes = 0
+        // SourceRule.makeUpRule evaluates its parameters from right to left.
+        for part in parts.reversed() {
+            let value: String
+            switch part {
+            case .literal(let text): value = text
+            case .variable(let key): value = try context.variable(key)
+            case .expression(let expression):
+                if RuleTemplate.isRule(expression) { value = try string(expression, in: node, context: nested) }
+                else {
+                    let output: Any?
+                    switch node {
+                    case .html(let root): output = try HTMLRules.evaluate(expression, result: result, root: root, context: nested)
+                    case .json(let source, let base, _): output = try evaluateJSON(expression, result: result, base: base, context: nested, source: source)
+                    case .page(let text, let base): output = try evaluateText(expression, result: result, text: text, base: base, context: nested)
+                    case .captures(_, let base): output = try evaluateText(expression, result: result, text: "", base: base, context: nested)
+                    }
+                    value = try HTMLRules.scriptString(output)
+                }
+            }
+            bytes += value.utf8.count
+            guard bytes <= 8 * 1024 * 1024 else { throw ReaderError.unsupported("字段模板输出超过 8 MiB") }
+            values.append(value)
+        }
+        return values.reversed().joined()
+    }
+
     static func document(_ text: String, base: URL) throws -> RuleNode {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.hasPrefix("{") || trimmed.hasPrefix("[") {
@@ -77,13 +107,15 @@ enum ReaderRules {
         }
         if let chain = try RulePipeline.split(rule) {
             let nested = try RulePipeline.nested(context)
-            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
+            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested, listInput: true)
             return try nodes(chain.suffix, in: transformed, context: nested)
         }
         switch node {
         case .page: throw ReaderError.unsupported("未解析页面")
         case .captures: throw ReaderError.unsupported("捕获组的嵌套列表提取")
-        case .html(let element): return try HTMLRules.nodes(rule, in: element, context: context).map(RuleNode.html)
+        case .html(let element):
+            if let script = try HTMLRules.script(rule) { return try HTMLRules.scriptNodes(script, root: element, context: context) }
+            return try HTMLRules.nodes(rule, in: element, context: context).map(RuleNode.html)
         case .json(let value, let base, let order):
             guard !rule.isEmpty else { throw ReaderError.missing("JSON 列表规则") }
             let selected: [Any]
@@ -92,10 +124,10 @@ enum ReaderRules {
                 if js.prefix.isEmpty {
                     raw = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self)
                 } else {
-                    raw = try nodes(js.prefix, in: node, context: RulePipeline.nested(context)).map { selected -> Any in
+                    raw = ScriptRuleList.json(try nodes(js.prefix, in: node, context: RulePipeline.nested(context)).map { selected -> Any in
                         guard case .json(let item, _, _) = selected else { throw ReaderError.unsupported("JSON 列表前置规则返回 HTML") }
                         return item
-                    }
+                    })
                 }
                 let output = try evaluateJSON(js.code, result: raw, base: base, context: context, source: value)
                 selected = output.map { $0 as? [Any] ?? [$0] } ?? []
@@ -151,7 +183,8 @@ enum ReaderRules {
                 let input: String
                 if js.prefix.isEmpty { input = String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self) }
                 else { input = try string(js.prefix, in: node, context: context) }
-                return try HTMLRules.scriptString(evaluateJSON(js.code, result: input, base: base, context: context, source: value))
+                let code = try scriptCode(js.code, result: input, node: node, context: context)
+                return try HTMLRules.scriptString(evaluateJSON(code, result: input, base: base, context: context, source: value))
             }
             let regex = try RuleSyntax.regexParts(rule)
             if regex.count > 1 { return try RuleSyntax.replace(string(regex[0], in: node, context: context), parts: regex) }
@@ -217,7 +250,8 @@ enum ReaderRules {
         guard case .json(let value, let base, let order) = node else { return [] }
         if let js = try HTMLRules.script(rule) {
             let input = js.prefix.isEmpty ? String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]), as: UTF8.self) : try string(js.prefix, in: node, context: context)
-            guard let output = try evaluateJSON(js.code, result: input, base: base, context: context, source: value) else { return [] }
+            let code = try scriptCode(js.code, result: input, node: node, context: context)
+            guard let output = try evaluateJSON(code, result: input, base: base, context: context, source: value) else { return [] }
             if let array = output as? [Any] { return try array.map(HTMLRules.scriptString) }
             return try HTMLRules.scriptString(output).components(separatedBy: "\n")
         }

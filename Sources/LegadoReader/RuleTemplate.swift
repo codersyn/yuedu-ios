@@ -1,6 +1,6 @@
 import Foundation
 
-/// Field templates produce literal text; extracted values are never evaluated again.
+/// Field templates produce literal text. Explicit script rules insert their templates before execution.
 enum RuleTemplate {
     enum Part { case literal(String), expression(String), variable(String) }
 

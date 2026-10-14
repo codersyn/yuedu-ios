@@ -1,0 +1,32 @@
+[
+  {
+    "id": "importer-closure-0",
+    "code": "var i=new JavaImporter();i.importPackage(Packages.java.lang,Packages.java.util,Packages.javax.crypto.spec,Packages.javax.crypto);with(i){function decode(c){return String(Base64.getDecoder().decode(String(c)));}}String(decode('Zml4dHVyZQ=='))",
+    "expected": "fixture"
+  },
+  {
+    "id": "importer-closure-1",
+    "code": "var i=new JavaImporter();i.importPackage(Packages.java.lang,Packages.java.util,Packages.javax.crypto.spec,Packages.javax.crypto);with(i){function decode(n){return n?decode(n-1):String(Base64.getDecoder().decode('Zml4dHVyZQ=='));}}String(decode(2))",
+    "expected": "fixture"
+  },
+  {
+    "id": "importer-closure-2",
+    "code": "var i=new JavaImporter();i.importPackage(Packages.java.lang,Packages.java.util,Packages.javax.crypto.spec,Packages.javax.crypto);with(i){function decode(){return String(Base64.getDecoder().decode('Zmlyc3Q='));}function decode(){return String(Base64.getDecoder().decode('bGFzdA=='));}}String(decode())",
+    "expected": "last"
+  },
+  {
+    "id": "importer-closure-3",
+    "code": "var i=new JavaImporter();i.importPackage(Packages.java.lang,Packages.java.util,Packages.javax.crypto.spec,Packages.javax.crypto);with(i){function decode(n){return n?decode(n-1):String(Base64.getDecoder().decode('Zml4dHVyZQ=='));}var saved=decode;decode=function(){return 'new';}}String(saved(1))",
+    "expected": "new"
+  },
+  {
+    "id": "importer-closure-4",
+    "code": "var i=new JavaImporter();i.importPackage(Packages.java.lang,Packages.java.util,Packages.javax.crypto.spec,Packages.javax.crypto);with(i){function decode(c){var a=Base64.getDecoder().decode(String(c));return String(a);}}JSON.stringify([typeof String('x'),String(decode('Zml4dHVyZQ=='))])",
+    "expected": "[\"string\",\"fixture\"]"
+  },
+  {
+    "id": "importer-closure-5",
+    "code": "var i=new JavaImporter();i.importPackage(Packages.java.lang,Packages.java.util,Packages.javax.crypto.spec,Packages.javax.crypto);with(i){function decode(c){var a=Base64.getDecoder().decode(String(c));var key=SecretKeySpec(String('fixture-key-0001').getBytes(),'AES');var cipher=Cipher.getInstance('AES/CBC/PKCS5Padding');cipher.init(2,key,IvParameterSpec(Arrays.copyOfRange(a,0,16)));return String(cipher.doFinal(Arrays.copyOfRange(a,16,a.length)));}var key=SecretKeySpec(String('fixture-key-0001').getBytes(),'AES');var iv=String('fixture-iv-00001').getBytes();var cipher=Cipher.getInstance('AES/CBC/PKCS5Padding');cipher.init(1,key,IvParameterSpec(iv));var encrypted=cipher.doFinal(String('fixture正文').getBytes());var all=Arrays.copyOf(iv,iv.length+encrypted.length);for(var n=0;n<encrypted.length;n++)all[iv.length+n]=encrypted[n];var packed=Base64.getEncoder().encodeToString(all);}String(decode(packed))",
+    "expected": "fixture正文"
+  }
+]

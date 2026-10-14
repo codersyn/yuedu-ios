@@ -26,19 +26,24 @@ public enum SourceHeaders {
             if name == "proxy" { throw HeaderError.unsupportedProxy }
             guard !name.isEmpty, name.unicodeScalars.allSatisfy(allowed.contains),
                   !value.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
-                  !["host", "content-length", "transfer-encoding", "connection"].contains(name.lowercased()),
+                  !["host", "content-length", "transfer-encoding"].contains(name.lowercased()),
                   names.insert(name.lowercased()).inserted else { throw HeaderError.invalidField }
+            if name.lowercased() == "connection",
+               !["keep-alive", "close"].contains(value.trimmingCharacters(in: .whitespaces).lowercased()) {
+                throw HeaderError.unsupportedConnection
+            }
         }
         return map
     }
 
     public enum HeaderError: Error, LocalizedError {
-        case dynamicOrInvalid, invalidField, unsupportedProxy
+        case dynamicOrInvalid, invalidField, unsupportedProxy, unsupportedConnection
         public var errorDescription: String? {
             switch self {
             case .dynamicOrInvalid: return "请求头未能解析为字符串键值对象，可能包含不支持的语法或非字符串值。"
             case .invalidField: return "header 包含无效、重复或由网络库管理的字段。"
             case .unsupportedProxy: return "header.proxy 是阅读的代理配置，当前尚未实现；不会将代理地址作为请求头发送。"
+            case .unsupportedConnection: return "Connection 目前只支持 keep-alive 或 close；其他连接指令尚未兼容。"
             }
         }
     }

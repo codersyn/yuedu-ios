@@ -83,15 +83,9 @@ public enum HTMLRules {
         }
         guard !rule.isEmpty else { throw ReaderError.missing("列表选择器") }
         if let js = try script(rule) {
-            let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try nodes(js.prefix, in: root, context: context).map { try $0.outerHtml() }
-            guard let value = try evaluate(js.code, result: input, root: root, context: context, preserveListCompletion: true) else { return [] }
-            let html: [String]
-            if let array = value as? [String] { html = array }
-            else if let text = value as? String { html = [text] }
-            else { throw ReaderError.unsupported("JS 列表必须返回 HTML 字符串或数组") }
-            return try html.map { value in
-                let doc = try SwiftSoup.parse(value, root.getBaseUri())
-                return doc.body()?.children().first() ?? doc
+            return try scriptNodes(js, root: root, context: context).map { node in
+                guard case .html(let element) = node else { throw ReaderError.unsupported("HTML Element 宿主不能返回 JSON 节点") }
+                return element
             }
         }
         if rule.hasPrefix("-") { return try nodes(String(rule.dropFirst()), in: root, context: context).reversed() }
@@ -114,6 +108,25 @@ public enum HTMLRules {
         return try select(parts(rule), root: root, explicitCSS: rule.lowercased().hasPrefix("@css:"))
     }
 
+    static func scriptNodes(_ script: (prefix: String, code: String), root: Element, context: RuleContext) throws -> [RuleNode] {
+        let input: Any = script.prefix.isEmpty ? try root.outerHtml()
+            : ScriptRuleList.html(try nodes(script.prefix, in: root, context: context).map { try $0.outerHtml() })
+        guard let value = try evaluate(script.code, result: input, root: root, context: context, preserveListCompletion: true) else { return [] }
+        guard let base = URL(string: root.getBaseUri()) else { throw ReaderError.invalidURL }
+        let values: [Any]
+        if let list = value as? [Any] { values = list }
+        else if let html = value as? String { values = [html] }
+        else { throw ReaderError.unsupported("JS 列表必须返回 HTML 字符串或列表") }
+        guard values.count <= 10000 else { throw ReaderError.unsupported("JS 列表超过 10000 项") }
+        return try values.map { item in
+            if let html = item as? String {
+                let doc = try SwiftSoup.parse(html, root.getBaseUri())
+                return .html(doc.body()?.children().first() ?? doc)
+            }
+            return .json(item, base)
+        }
+    }
+
     private static func select(_ selectors: [String], root: Element, explicitCSS: Bool) throws -> [Element] {
         var elements = [root]
         for part in selectors where !part.isEmpty {
@@ -128,7 +141,8 @@ public enum HTMLRules {
         if try VariableRules.extract(rule).rule != rule { return try ReaderRules.string(rule, in: .html(root), context: context) }
         if let js = try script(rule) {
             let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context)
-            return try scriptString(evaluate(js.code, result: input, root: root, context: context))
+            let code = try ReaderRules.scriptCode(js.code, result: input, node: .html(root), context: context)
+            return try scriptString(evaluate(code, result: input, root: root, context: context))
         }
         let regex = try RuleSyntax.regexParts(rule)
         if regex.count > 1 {
@@ -168,7 +182,8 @@ public enum HTMLRules {
         guard !rule.isEmpty else { return [] }
         if let js = try script(rule) {
             let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context)
-            guard let value = try evaluate(js.code, result: input, root: root, context: context) else { return [] }
+            let code = try ReaderRules.scriptCode(js.code, result: input, node: .html(root), context: context)
+            guard let value = try evaluate(code, result: input, root: root, context: context) else { return [] }
             if let array = value as? [Any] { return try array.map(scriptString) }
             return try scriptString(value).components(separatedBy: "\n")
         }
@@ -214,7 +229,8 @@ public enum HTMLRules {
             case "outerHtml", "all": return try element.outerHtml()
             case "textNodes": return element.textNodes().map { $0.getWholeText() }.joined(separator: "\n")
             default:
-                guard !accessor.isEmpty, accessor.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
+                let name = accessor.hasPrefix("abs:") ? String(accessor.dropFirst(4)) : accessor
+                guard !name.isEmpty, name.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
                     throw ReaderError.unsupported("属性提取")
                 }
                 return try element.attr(accessor)

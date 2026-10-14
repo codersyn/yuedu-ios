@@ -10,6 +10,10 @@ HTML 列表脚本支持起点原规则末尾无 else 的 if：条件不成立时
 
 有效 JSON 规则收到空白或 HTML 等其他响应时，界面显示响应格式不符及原规则字段；不误报该 JSON 语法尚未兼容，也不据此认定整源失效。真正未知或非法语法仍分别报告兼容或配置问题。
 
+字段脚本支持执行前替换 `{{$.id}}` 和 `@get:{变量}`，用于七猫等源的逐书请求签名。代码内明确创建的 JavaImporter 的 with 块直接函数声明支持保留导入作用域；普通 with、动态导入来源和完整 Rhino 作用域不由此扩大，具体范围见 [引擎说明](docs/reader-engine.md) 。
+
+HTML／JSON 前置列表可作为集合传给脚本，支持无参 toArray；HTML 列表脚本也可返回 JSON 书籍记录。org.jsoup.Jsoup.parse 复用现有 HTML 解析器，提供已测 parse／select／text／attr 读取，不提供 Jsoup 网络或文件访问。Connection 请求头支持 keep-alive／close；源标识不能作为网址时，有效的静态绝对搜索入口可提供请求源站，源标识与存储键保持不变。
+
 登录预填复用原阅读保存 Map 的字符串转换，支持数值原文、布尔和嵌套 JSON、键值数组及原宽松语法；只读取 text／password 对应字段，空值与损坏保存值显示为空。选中值无法由 Swift 正确表示或输入名称发生原 UTF-16 冲突时，会报告兼容边界；接口和验证入口见 [登录 Map](docs/generic-maps.md) 。
 
 java／source.htmlFormat 提供原 HTML 段落、空白及图片标签格式化，返回已登记 Java String；保留图片地址与请求选项的原规则，具体语义及检查入口见 [HTML 格式化](docs/html-format.md) 。

@@ -2,13 +2,13 @@ import Foundation
 import JavaScriptCore
 import CryptoKit
 
-/// Only list rules ending in a bare if use the observed Rhino completion behavior.
+/// Bounded adapters for observed Rhino list completion and JavaImporter closures.
 enum ScriptCompletion {
     private static let lock = NSLock()
     private static var parser: JSContext?
     private static var transform: JSValue?
-    static func prepare(_ code: String, run: (JSContext, () -> JSValue?) throws -> JSValue?) throws -> String {
-        guard code.contains("if") else { return code }
+    static func prepare(_ code: String, preserveListCompletion: Bool = true, run: (JSContext, () -> JSValue?) throws -> JSValue?) throws -> String {
+        guard (preserveListCompletion && code.contains("if")) || (code.contains("JavaImporter") && code.contains("with")) else { return code }
         lock.lock(); defer { lock.unlock() }
         if parser == nil {
             let executable = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
@@ -28,7 +28,7 @@ enum ScriptCompletion {
         let context = parser!, function = transform!
         context.exception = nil
         let name = "__yueduCompletion" + UUID().uuidString.replacingOccurrences(of: "-", with: "")
-        let result = try run(context) { function.call(withArguments: [code, name]) }
+        let result = try run(context) { function.call(withArguments: [code, name, preserveListCompletion]) }
         if let error = context.exception {
             let text = error.toString() ?? "规则语法错误"
             if text.contains("YUEDU_PARSE_LIMIT") { throw ScriptRuntime.ScriptError.tooLarge }
@@ -50,10 +50,29 @@ enum ScriptCompletion {
           try{return fn.apply(this,arguments);}finally{this.depth--;}
         };
       });
-      return function(code,name){
+      return function(code,name,listCompletion){
         var tree=Bounded.parse(code,{ecmaVersion:'latest'}),last=tree.body[tree.body.length-1];
-        if(!last||last.type!=='IfStatement'||last.alternate)return code;
-        var edits=[],stack=tree.body.slice(),pos=0,initial='void 0',count=0;
+        var edits=[],imports=Object.create(null),scan=[tree],count=0;
+        while(scan.length){
+          var node=scan.pop();if(!node||typeof node!=='object')continue;
+          if(node.type==='VariableDeclarator'&&node.id.type==='Identifier'&&node.init&&
+             /^(NewExpression|CallExpression)$/.test(node.init.type)&&node.init.callee.type==='Identifier'&&node.init.callee.name==='JavaImporter')imports[node.id.name]=true;
+          Object.keys(node).forEach(function(key){var value=node[key];if(Array.isArray(value))value.forEach(function(v){scan.push(v);});else if(value&&typeof value==='object')scan.push(value);});
+        }
+        scan=[tree];
+        while(scan.length){
+          var node=scan.pop();if(!node||typeof node!=='object')continue;
+          if(node.type==='WithStatement'&&node.object.type==='Identifier'&&imports[node.object.name]&&node.body.type==='BlockStatement'){
+            node.body.body.forEach(function(fn){if(fn.type!=='FunctionDeclaration'||!fn.id)return;
+              if(++count>4096)throw Error('YUEDU_PARSE_LIMIT');
+              var body=code.slice(fn.start,fn.id.start)+code.slice(fn.id.end,fn.end);
+              edits.push([fn.end,';'+fn.id.name+'=('+body+');',0]);
+            });
+          }
+          Object.keys(node).forEach(function(key){var value=node[key];if(Array.isArray(value))value.forEach(function(v){scan.push(v);});else if(value&&typeof value==='object')scan.push(value);});
+        }
+        var complete=listCompletion&&last&&last.type==='IfStatement'&&!last.alternate;
+        var stack=complete?tree.body.slice():[],pos=0,initial='void 0';
         for(var i=0;i<tree.body.length&&tree.body[i].directive;i++){
           pos=tree.body[i].end;initial=code.slice(tree.body[i].expression.start,tree.body[i].expression.end);
         }
@@ -67,10 +86,10 @@ enum ScriptCompletion {
           Object.keys(n).forEach(function(k){var v=n[k];if(Array.isArray(v)){for(var j=0;j<v.length;j++)stack.push(v[j]);}
             else if(v&&typeof v==='object')stack.push(v);});
         }
-        edits.push([pos,';let '+name+'=('+initial+');\n',2]);
+        if(complete)edits.push([pos,';let '+name+'=('+initial+');\n',2]);
         edits.sort(function(a,b){return b[0]-a[0]||a[2]-b[2];});
         for(var e=0;e<edits.length;e++)code=code.slice(0,edits[e][0])+edits[e][1]+code.slice(edits[e][0]);
-        return code+'\n;'+name+';';
+        return complete?code+'\n;'+name+';':code;
       };
     })()
     """#

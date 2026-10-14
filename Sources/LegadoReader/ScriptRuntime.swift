@@ -1,6 +1,7 @@
 import Foundation
 import JavaScriptCore
 import Darwin
+import SwiftSoup
 #if canImport(LegadoImport)
 import LegadoImport
 #endif
@@ -123,7 +124,14 @@ enum ScriptRuntime {
           return root;
         };})(Object.keys,Array.isArray,Object.create)
         """)!
-        context.setObject(result, forKeyedSubscript: "result" as NSString)
+        let listInput = result as? ScriptRuleList
+        switch listInput {
+        case .html(let values):
+            guard values.count <= 10000, values.reduce(0, { $0 + $1.utf8.count }) <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
+            context.setObject(values, forKeyedSubscript: "result" as NSString)
+        case .json(let values): context.setObject(values, forKeyedSubscript: "result" as NSString)
+        case nil: context.setObject(result, forKeyedSubscript: "result" as NSString)
+        }
         context.setObject(baseURL, forKeyedSubscript: "baseUrl" as NSString)
         for (name, value) in bindings { context.setObject(value, forKeyedSubscript: name as NSString) }
         var nativeError: Error?
@@ -143,7 +151,7 @@ enum ScriptRuntime {
         }
         context.setObject(unsupported, forKeyedSubscript: "__unsupported" as NSString)
         ScriptJavaTypes.install(in: context) { name in unsupported("Java 类／对象 " + name) }
-        if bindings["src"] == nil { context.setObject(result, forKeyedSubscript: "src" as NSString) }
+        if bindings["src"] == nil { context.setObject(context.objectForKeyedSubscript("result"), forKeyedSubscript: "src" as NSString) }
         let setContent: @convention(block) (String, String) -> String = { [weak context] content, base in
             do {
                 guard content.utf8.count <= 8 * 1024 * 1024, base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
@@ -481,6 +489,16 @@ enum ScriptRuntime {
         context.setObject(resolve, forKeyedSubscript: "__resolve" as NSString)
         context.setObject(stringBlock, forKeyedSubscript: "__extract" as NSString)
         context.setObject(elementsBlock, forKeyedSubscript: "__elements" as NSString)
+        let parseDocument: @convention(block) (String, String) -> String = { html, base in
+            do {
+                try stateBudget()
+                guard html.utf8.count <= 8 * 1024 * 1024, base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
+                let text = try SwiftSoup.parse(html, base).outerHtml()
+                guard text.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
+                return text
+            } catch { fail(error); return "" }
+        }
+        context.setObject(parseDocument, forKeyedSubscript: "__parseDocument" as NSString)
         context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
         context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
         try evaluateScript("""
@@ -499,13 +517,22 @@ enum ScriptRuntime {
         Object.defineProperty(Array.prototype, 'size', {value:function(){return this.length;}});
         Object.defineProperty(Array.prototype, 'get', {value:function(i){return this[i];}});
         Object.defineProperty(Array.prototype, 'isEmpty', {value:function(){return this.length===0;}});
-        function __element(html) {
-          var base=__parseBase;
-          return {__html:html, text:function(){return __extract('text',html,true,base);},
-            html:function(){return __extract('html',html,true,base);},
-            attr:function(name){return __extract('@'+name,html,true,base);},
-            select:function(rule){return __collection(__elements(rule,html,true,base).map(__element));},
+        function __element(html,base,document) {
+          if(typeof base!=='string')base=__parseBase;
+          var element=!document;
+          return {__html:html, text:function(){return __extract('text',html,element,base);},
+            html:function(){return __extract('html',html,element,base);},
+            attr:function(name){return __extract('@'+name,html,element,base);},
+            select:function(rule){return __collection(__elements(rule,html,element,base).map(function(value){return __element(value,base);}));},
             toString:function(){return html;}};
+        }
+        function __document(html,base){return __element(__parseDocument(html,base),base,true);}
+        function __list(values) {
+          Object.defineProperty(values,'toArray',{value:function(){
+            if(arguments.length){__unsupported('集合 toArray 有参重载尚未实现');return [];}
+            return this.slice();
+          }});
+          return values;
         }
         function __collection(elements) {
           Object.defineProperties(elements, {
@@ -514,7 +541,7 @@ enum ScriptRuntime {
             attr:{value:function(name){return this.length ? this[0].attr(name) : '';}},
             toString:{value:function(){return this.map(String).join('\\n');}}
           });
-          return elements;
+          return __list(elements);
         }
         function __response(url,method,body,headers) {
           var value=JSON.parse(__network(String(url),method,String(body),JSON.stringify(headers || {}),__parseBase));
@@ -562,7 +589,7 @@ enum ScriptRuntime {
             if(isUrl===true){var seen=Object.create(null);values=values.map(function(text){return __resolve(text,__parseBase);}).filter(function(url){if(!url || seen[url])return false;seen[url]=true;return true;});}
             return values;
           },
-          getElements:function(rule){return __collection(__elements(String(rule),String(__parseContent),false,__parseBase).map(__element));},
+          getElements:function(rule){return __collection(__elements(String(rule),String(__parseContent),false,__parseBase).map(function(html){return __element(html);}));},
           getElement:function(rule){return java.getElements(rule);},
           startBrowserAwait:function(url,title,refetch){
             if(arguments.length<1 || arguments.length>3 || (arguments.length===3 && typeof refetch!=='boolean'))throw new Error('startBrowserAwait 需要 URL、可选标题及 Boolean 重取参数');
@@ -663,6 +690,12 @@ enum ScriptRuntime {
         });
         """)
         try budget.check()
+        if let listInput {
+            switch listInput {
+            case .html: try evaluateScript("result=__collection(result.map(function(html){return __element(html);}));")
+            case .json: try evaluateScript("result=__list(result);")
+            }
+        }
         guard context.exception == nil else { throw ScriptError.failed(context.exception.toString() ?? "初始化失败") }
         guard let initializeMaps = try evaluateScript(ScriptMaps.javascript) else { throw ScriptError.failed("Map 宿主初始化失败") }
         try evaluateScript(ScriptCryptoSession.javascript)
@@ -726,14 +759,14 @@ enum ScriptRuntime {
                 throw ScriptError.failed(exception.toString() ?? "jsLib 执行失败")
             }
         }
-        let executableCode = preserveListCompletion ? try ScriptCompletion.prepare(code) { parser, operation in
+        let executableCode = try ScriptCompletion.prepare(code, preserveListCompletion: preserveListCompletion) { parser, operation in
             let parserGroup = JSContextGetGroup(parser.jsGlobalContextRef)
             setLimit(parserGroup, try budget.remaining(), shouldTerminate, retainedBudget.toOpaque())
             defer { clearLimit(parserGroup) }
             let result = operation()
             try budget.check()
             return result
-        } : code
+        }
         let value = try evaluateScript(executableCode)
         if let hostBoundaryError { throw hostBoundaryError }
         try budget.check()

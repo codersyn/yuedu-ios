@@ -20,6 +20,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path == '/connection':
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps({k: self.headers.get(k, '') for k in ['Connection', 'X-Fixture']}).encode())
+            return
         if self.path == '/slow':
             time.sleep(1)
         if self.path == '/cookie-set':

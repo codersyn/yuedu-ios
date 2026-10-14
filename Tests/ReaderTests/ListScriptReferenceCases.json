@@ -1,0 +1,47 @@
+[
+  {
+    "id": "0",
+    "code": "var result=org.jsoup.Jsoup.parse(\"<h1 itemprop=\\\"name\\\">夹具书</h1><span itemprop=\\\"author\\\">作者</span><a href=\\\"/one\\\">甲</a><a href=\\\"/two\\\">乙</a>\").select(\"a\"); var list=result.toArray(); String(list.length)+\":\"+String(list[0].attr(\"href\"))+\":\"+String(list[1].text())",
+    "expected": "2:/one:乙"
+  },
+  {
+    "id": "1",
+    "code": "var J=org.jsoup.Jsoup.parse(\"<h1 itemprop=\\\"name\\\">夹具书</h1><span itemprop=\\\"author\\\">作者</span><a href=\\\"/one\\\">甲</a><a href=\\\"/two\\\">乙</a>\");String(J.select(\"h1[itemprop=name]\").text())+\":\"+String(J.select(\"span[itemprop=author]\").text())",
+    "expected": "夹具书:作者"
+  },
+  {
+    "id": "2",
+    "code": "String(org.jsoup.Jsoup.parse(\"<h1 itemprop=\\\"name\\\">夹具书</h1><span itemprop=\\\"author\\\">作者</span><a href=\\\"/one\\\">甲</a><a href=\\\"/two\\\">乙</a>\",\"https://fixture.invalid/base/\").select(\"a\").get(0).attr(\"abs:href\"))",
+    "expected": "https://fixture.invalid/one"
+  },
+  {
+    "id": "3",
+    "code": "typeof [].toArray",
+    "expected": "undefined"
+  },
+  {
+    "id": "4",
+    "code": "String(org.jsoup.Jsoup.parse(12).text())",
+    "expected": "12"
+  },
+  {
+    "id": "5",
+    "code": "String(org.jsoup.Jsoup.parse(undefined).text())",
+    "expected": "undefined"
+  },
+  {
+    "id": "6",
+    "code": "org.jsoup.Jsoup.parse(null)",
+    "expected": "error:EvaluatorException"
+  },
+  {
+    "id": "7",
+    "code": "org.jsoup.Jsoup.parse()",
+    "expected": "error:EvaluatorException"
+  },
+  {
+    "id": "8",
+    "code": "var result=new Packages.java.util.ArrayList(); var item=new Packages.java.util.LinkedHashMap(); item.put(\"novelid\",\"7\");result.add(item);String(result.toArray()[0].novelid)",
+    "expected": "7"
+  }
+]

@@ -516,11 +516,19 @@ enum ScriptJavaTypes {
       add('java.security.Signature',Signature);add('java.security.KeyFactory',KeyFactory);add('java.security.spec.PKCS8EncodedKeySpec',PKCS8EncodedKeySpec);add('java.security.spec.X509EncodedKeySpec',X509EncodedKeySpec);
       add('android.util.Base64',AndroidBase64);add('java.util.Base64',JavaBase64);add('java.util.Arrays',Arrays);
       add('java.util.regex.Pattern',Pattern);add('java.util.regex.Matcher',Matcher);
-      ['java.util.regex.Pattern','java.util.regex.Matcher'].forEach(function(name){classes[name]=new NativeProxy(classes[name],{get:function(target,key){
+      var parseDocument=typeof __document==='function'?__document:null;
+      function Jsoup(){unsupported('org.jsoup.Jsoup 构造函数尚未实现');}
+      Jsoup.parse=function(html,base){
+        if(arguments.length<1||arguments.length>2||html===null)javaAccessError();
+        if(!parseDocument){unsupported('Jsoup.parse HTML 解析宿主缺失');return null;}
+        return parseDocument(NativeString(html),arguments.length===2&&base!==null?NativeString(base):'');
+      };
+      add('org.jsoup.Jsoup',Jsoup);
+      ['java.util.regex.Pattern','java.util.regex.Matcher','org.jsoup.Jsoup'].forEach(function(name){classes[name]=new NativeProxy(classes[name],{get:function(target,key){
         if(key in target)return target[key];if(typeof key==='symbol'||key==='then'||key==='toJSON'||key==='__javaPackage'||key==='__html')return undefined;
         unsupported(name+'.'+key);
       },set:function(){unsupported(name+' 静态字段修改');}});});
-      javaObjectAdd(classes['java.util.regex.Pattern']);javaObjectAdd(classes['java.util.regex.Matcher']);
+      javaObjectAdd(classes['java.util.regex.Pattern']);javaObjectAdd(classes['java.util.regex.Matcher']);javaObjectAdd(classes['org.jsoup.Jsoup']);
       function namespace(name){if(packages[name])return packages[name];var target=Object.create(null);
         Object.defineProperty(target,'__javaPackage',{value:name});
         var prefix=name?name+'.':'';
@@ -541,7 +549,7 @@ enum ScriptJavaTypes {
         for(var i=0;i<arguments.length;i++){var value=arguments[i];if(value&&value.__javaPackage)this.importPackage(value);else this.importClass(value);}
         return new NativeProxy(target,{has:function(object,key){return typeof key==='string'&&lookup(key)!==undefined;},get:function(object,key){return typeof key==='string'?lookup(key):undefined;}});
       }
-      globalThis.Packages=namespace('');globalThis.android=namespace('android');globalThis.javax=namespace('javax');globalThis.JavaImporter=JavaImporter;
+      globalThis.Packages=namespace('');globalThis.android=namespace('android');globalThis.javax=namespace('javax');globalThis.org=namespace('org');globalThis.JavaImporter=JavaImporter;
       function readerProxyArguments(args){
         if(args.length<2)return;
         for(var i=0;i<2;i++){

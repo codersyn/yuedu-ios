@@ -190,6 +190,7 @@ struct ReaderTests {
         try await runStage("aggregation") { try await aggregation() }
         try await runStage("extractions") { try await extractions() }
         try await runStage("browsers") { try await browsers() }
+        try await runStage("listScripts") { try await listScripts() }
         try await runStage("verificationCodes") { try await verificationCodes() }
         try await runStage("fontRules") { try await fontRules() }
         try await runStage("chapterNumbers") { try await chapterNumbers() }

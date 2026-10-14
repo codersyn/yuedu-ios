@@ -106,6 +106,19 @@ struct LibraryTests {
             try require(echo == expectedEcho, "original scalar headers not sent as exact strings")
         }
         print("PASS original numeric, Boolean, nested and raw scalar headers through actual HTTP")
+        for value in ["keep-alive", "close", "Keep-Alive"] {
+            let connectionHeaders = try SourceHeaders.decode(["Connection":value,"X-Fixture":"connection"])
+            var connectionRequest = URLRequest(url:URL(string:base + "/connection")!)
+            connectionRequest.allHTTPHeaderFields = connectionHeaders
+            let loaded = try await SourceDownload.page(connectionRequest)
+            let echo = try JSONSerialization.jsonObject(with:loaded.data) as! [String:String]
+            try require(echo["Connection"]?.lowercased() == value.lowercased() && echo["X-Fixture"] == "connection", "supported source Connection directive reaches real HTTP")
+        }
+        for value in ["upgrade", "keep-alive, Upgrade"] {
+            do { _ = try SourceHeaders.decode(["Connection":value]); fatalError("unknown connection directive accepted") }
+            catch SourceHeaders.HeaderError.unsupportedConnection { }
+        }
+        print("PASS source keep-alive/close through actual HTTP and explicit unknown Connection boundary")
         for invalid in ["{'X-Fixture': 'unterminated}", "{'X-Fixture': function(){return 'x'}}", "{'X-Fixture': 'x\\r\\nInjected: yes'}", "{'Host': 'example.com'}", #"{'X-Fixture': '\x41'}"#, String(repeating: "x", count: 65537)] {
             do { _ = try SourceHeaders.decode(invalid); fatalError("invalid static header accepted") }
             catch is SourceHeaders.HeaderError { }

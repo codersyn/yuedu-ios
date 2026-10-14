@@ -15,7 +15,7 @@ public enum ReaderFailure: String {
     public static func classify(_ error: Error) -> ReaderFailure {
         if let header = error as? SourceHeaders.HeaderError {
             switch header {
-            case .unsupportedProxy: return .engine
+            case .unsupportedProxy, .unsupportedConnection: return .engine
             case .invalidField: return .configuration
             case .dynamicOrInvalid: return .uncertain
             }
