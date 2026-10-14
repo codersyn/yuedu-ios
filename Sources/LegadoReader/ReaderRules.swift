@@ -75,7 +75,18 @@ enum ReaderRules {
         }
         for op in ["||", "&&", "%%"] {
             let parts = RuleSyntax.split(extraction, by: op)
-            if parts.count > 1 { for part in parts { try validate(part, depth: depth + 1) }; return }
+            if parts.count > 1 {
+                var valid = false, firstFailure: Error?
+                for part in parts {
+                    do { try validate(part, depth: depth + 1); valid = true }
+                    catch let error as ReaderError {
+                        if op == "||", case .configuration = error { firstFailure = firstFailure ?? error }
+                        else { throw error }
+                    }
+                }
+                if !valid, let firstFailure { throw firstFailure }
+                return
+            }
         }
         if extraction.hasPrefix("$") || extraction.lowercased().hasPrefix("@json:") {
             for part in RuleSyntax.split(extraction, by: "||") { _ = try JSONPath.parse(part) }
@@ -135,15 +146,21 @@ enum ReaderRules {
                 for op in ["||", "&&", "%%"] {
                     let parts = RuleSyntax.split(rule, by: op)
                     if parts.count > 1 {
-                        var groups: [[RuleNode]] = []; var count = 0
+                        var groups: [[RuleNode]] = []; var count = 0; var firstFailure: Error?; var evaluated = false
                         for part in parts {
-                            let group = try nodes(part, in: node, context: context)
+                            let group: [RuleNode]
+                            do { group = try nodes(part, in: node, context: context) }
+                            catch let error as ReaderError {
+                                if op == "||", case .configuration = error { firstFailure = firstFailure ?? error; continue }
+                                throw error
+                            }
+                            evaluated = true
                             if op == "||", !group.isEmpty { return group }
                             count += group.count
                             guard count <= 10000 else { throw ReaderError.unsupported("JSON 列表过大") }
                             if !group.isEmpty { groups.append(group) }
                         }
-                        if op == "||" { return [] }
+                        if op == "||" { if !evaluated, let firstFailure { throw firstFailure }; return [] }
                         if op == "&&" { return groups.flatMap { $0 } }
                         return (0..<(groups.first?.count ?? 0)).flatMap { i in groups.compactMap { group -> RuleNode? in
                             guard i < group.count else { return nil }
@@ -162,22 +179,22 @@ enum ReaderRules {
             return selected.map { .json($0, base, order) }
         }
     }
-    static func string(_ rule: String, in node: RuleNode, context: RuleContext) throws -> String {
+    static func string(_ rule: String, in node: RuleNode, context: RuleContext, isURL: Bool = false) throws -> String {
         guard !rule.isEmpty else { return "" }
         let variables = try VariableRules.extract(rule)
         if variables.rule != rule {
             try VariableRules.apply(variables.values, in: node, context: context)
-            return try string(variables.rule, in: node, context: RulePipeline.nested(context))
+            return try string(variables.rule, in: node, context: RulePipeline.nested(context), isURL: isURL)
         }
         if let chain = try RulePipeline.split(rule) {
             let nested = try RulePipeline.nested(context)
-            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested)
-            return try string(chain.suffix, in: transformed, context: nested)
+            let transformed = try RulePipeline.transformed(chain.code, prefix: chain.prefix, node: node, context: nested, isURL: isURL)
+            return try string(chain.suffix, in: transformed, context: nested, isURL: isURL)
         }
         switch node {
-        case .page(let text, let base): return try string(rule, in: document(text, base: base), context: context)
+        case .page(let text, let base): return try string(rule, in: document(text, base: base), context: context, isURL: isURL)
         case .captures(let groups, let base): return try RegexRules.string(rule, groups: groups, base: base, context: context)
-        case .html(let element): return try HTMLRules.string(rule, in: element, context: context)
+        case .html(let element): return try HTMLRules.string(rule, in: element, context: context, isURL: isURL)
         case .json(let value, let base, let order):
             if let js = try HTMLRules.script(rule) {
                 let input: String
@@ -191,12 +208,19 @@ enum ReaderRules {
             for op in ["||", "&&"] {
                 let parts = RuleSyntax.split(rule, by: op)
                 if parts.count > 1 {
-                    var values: [String] = []
+                    var values: [String] = []; var firstFailure: Error?; var evaluated = false
                     for part in parts {
-                        let result = try string(part, in: node, context: context)
+                        let result: String
+                        do { result = try string(part, in: node, context: context) }
+                        catch let error as ReaderError {
+                            if op == "||", case .configuration = error { firstFailure = firstFailure ?? error; continue }
+                            throw error
+                        }
+                        evaluated = true
                         if op == "||", !result.isEmpty { return result }
                         if !result.isEmpty { values.append(result) }
                     }
+                    if op == "||", !evaluated, let firstFailure { throw firstFailure }
                     return op == "||" ? "" : values.joined(separator: "\n")
                 }
             }
@@ -218,13 +242,21 @@ enum ReaderRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         var bindings = context.bindings
+        let parser = ScriptParseCache()
         if let source { bindings["src"] = String(decoding: try JSONSerialization.data(withJSONObject: source, options: [.fragmentsAllowed]), as: UTF8.self) }
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base.absoluteString,
             bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
-            extract: { rule, text, _, currentBase in
-                return try string(rule, in: document(text, base: URL(string: currentBase) ?? base), context: nested)
-            }, strings: { rule, text, _, currentBase in
-                return try strings(rule, in: document(text, base: URL(string: currentBase) ?? base), context: nested)
+            extract: { rule, text, element, currentBase in
+                return try string(rule, in: parser.node(text, element: element, base: currentBase), context: nested)
+            }, extractURL: { rule, text, element, currentBase in
+                return try string(rule, in: parser.node(text, element: element, base: currentBase), context: nested, isURL: true)
+            }, strings: { rule, text, element, currentBase in
+                return try strings(rule, in: parser.node(text, element: element, base: currentBase), context: nested)
+            }, elements: { rule, text, element, currentBase in
+                guard case .html(let root) = try parser.node(text, element: element, base: currentBase) else {
+                    throw ScriptRuntime.ScriptError.unsupported("JSON Element 宿主尚未实现")
+                }
+                return try HTMLRules.nodes(rule, in: root, context: nested).map { try $0.outerHtml() }
             })
     }
 
@@ -260,15 +292,21 @@ enum ReaderRules {
         for op in ["||", "&&", "%%"] {
             let parts = RuleSyntax.split(rule, by: op)
             if parts.count > 1 {
-                var groups: [[String]] = []; var count = 0
+                var groups: [[String]] = []; var count = 0; var firstFailure: Error?; var evaluated = false
                 for part in parts {
-                    let values = try strings(part, in: node, context: context)
+                    let values: [String]
+                    do { values = try strings(part, in: node, context: context) }
+                    catch let error as ReaderError {
+                        if op == "||", case .configuration = error { firstFailure = firstFailure ?? error; continue }
+                        throw error
+                    }
+                    evaluated = true
                     if op == "||", !values.isEmpty { return values }
                     count += values.count
                     guard count <= 10000 else { throw ReaderError.unsupported("字符串列表超过 10000 项") }
                     if !values.isEmpty { groups.append(values) }
                 }
-                if op == "||" { return [] }
+                if op == "||" { if !evaluated, let firstFailure { throw firstFailure }; return [] }
                 if op == "&&" { return groups.flatMap { $0 } }
                 return (0..<(groups.first?.count ?? 0)).flatMap { i in groups.compactMap { i < $0.count ? $0[i] : nil } }
             }

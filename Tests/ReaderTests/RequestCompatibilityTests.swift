@@ -25,6 +25,18 @@ extension ReaderTests {
         let post = try ReaderRequest.search(template: postTemplate, keyword: "it's 中文", page: 2, base: base, headers: [:])
         let body = try JSONSerialization.jsonObject(with: post.httpBody!) as! [String: String]
         try check(body == ["q": "it's 中文", "page": "2"], "single-quoted JSON body preserves values after safe substitution")
+        let literalKeyword = "书名\"\\{{throw new Error('replayed')}}"
+        for template in [#"/search,{"method":"POST","body":{"keyword":{{key}},"page_index":{{page}},"quoted_page":"{{page}}"}}"#,
+                         #"/search,{'method':'POST','body':'{"keyword":"{{key}}","page_index":{{page}},"quoted_page":"{{page}}"}'}"#] {
+            let request = try ReaderRequest.search(template:template,keyword:literalKeyword,page:3,base:base,headers:[:])
+            let json = try JSONSerialization.jsonObject(with:request.httpBody!) as! [String:Any]
+            try check(json["keyword"] as? String == literalKeyword && (json["page_index"] as? NSNumber)?.intValue == 3
+                      && json["quoted_page"] as? String == "3", "unquoted key/page body parameters retain typed values and never replay keyword text")
+        }
+        do {
+            _ = try ReaderRequest.search(template:#"/search,{"method":"POST","body":{"page":{{unknownExpression()}}}}"#,keyword:"书",page:1,base:base,headers:[:])
+            throw NSError(domain:"unknown body expression accepted",code:1)
+        } catch ReaderError.rule { }
         for invalid in ["/search,{'method':'GET'", "/search,{'method':(()=> 'GET')()}"] {
             do {
                 _ = try ReaderRequest.search(template: invalid, keyword: "x", page: 1, base: base, headers: [:])

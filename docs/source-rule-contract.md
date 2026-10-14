@@ -48,7 +48,17 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 默认选择器可逐层 `@` 提取，包含 class／tag／id／text／children、正负索引、排除索引、区间与步长；末段可取 text／ownText／textNodes／html／all／属性。JSONPath 使用 Jayway，XPath 使用 JsoupXpath，均不能用当前子集测试声称完整等价。目录的 `-`／`+` 在目录汇总阶段处理；分页支持单下一页或多 URL，不等于通用选择器修饰。
 
+单 URL 的 `AnalyzeRule.getString(isUrl=true)` 仅在默认 HTML 模式使用 `AnalyzeByJSoup.getString0`，从该模式字符串列表取首值后才执行正则／脚本；模板里的提取参数、JSONPath、XPath 与 JS 返回值不统一改成首项。原属性列表跳过空白并按原顺序去重，text／ownText 跳过空文本。`BookList.getSearchItem` 先提取书名，空书名跳过整条；非空书名的空书籍 URL 回退到实际响应地址。不是任意提取／执行异常都可以忽略。
+
+未自定义 User-Agent 时，固定 [AppConfig.getPrefUserAgent](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/config/AppConfig.kt#L551) 使用桌面 Windows／Chrome；[gradle.properties](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/gradle.properties#L45) 固定 CronetMainVersion 为 128.0.0.0。2026-10-14 已核对 Git 树及文件 blob a1334bc6596f52b09124cde3f5e2a8f0fdfc3652／7bcd62a1b6d99fb5437b267f72d1fea6f0a6dac9。本项目使用该默认值，书源／请求／登录自定义头继续按既有覆盖顺序处理；不因设备是 iPhone 自动切换手机站，安全导入的 HTTPS 降级限制不改。
+
 ## 请求规则和 JS 宿主
+
+JSONPath 点后可以直接接括号，如 `$.[*]`、`$.items.[0]`、`$.['space key']`、过滤和索引并集；新增八项使用同一固定 Jayway 2.10.0 实际生成，原 178 项保持不变，输入／输出为 `Tests/ReaderTests/JSONPathDottedReferenceCases.json`。原 AnalyzeByJSonPath 的组合捕获读取错误后继续分支：本项目允许 `||` 的已知配置错误继续，存在有效解析分支（包括空列表）时返回结果；全部路径无法解析仍保留错误，执行／CPU／网络／未知能力不忽略。空响应只在适用分支均观察到空集合时作为无结果，缺失字段保持待确认。
+
+JSON 起始脚本在 `java.setContent` 或 Jsoup.parse 后可调用既有 HTML 元素／字符串接口，HTML 与 JSON 脚本共用每次求值独立的 32 项／2 MiB 解析缓存；不共享可变响应或扩大 CPU／网络上限。未实现的原 JSON Element 对象仍明确报边界。
+
+原 AnalyzeUrl 在解析请求参数前替换 key／page；本项目对 JSON 参数和 JSON 字符串请求体中的已知裸 `{{key}}`／`{{page}}` 适配，key 经既有单次字符串替换，page 保持数值或 null，引号内模板保持原安全替换。关键词中的引号、反斜线和嵌套模板不再次执行。未知裸表达式仍明确保留解析失败，不宣称全部动态参数语法已经等价。
 
 `AnalyzeUrl` 顺序为 JS 段、内嵌 `{{JS}}`、`<第一页,后续页>` 页码选择、绝对 URL 与逗号后的请求对象、请求参数编码。请求对象有 `method`、`headers`、`body`、`charset`、`js`、`webView`、`webJs`、`webViewDelayTime`、`retry`、`type`、`serverID` 等。静态对象可含单引号；字符串 body 与 JSON body 的编码规则不同。搜索 JS 环境有 key/page；详情、目录、正文请求也使用这套 URL 规则，不能仅在搜索实现 POST。
 

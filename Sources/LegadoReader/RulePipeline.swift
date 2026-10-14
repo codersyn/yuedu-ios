@@ -15,13 +15,13 @@ enum RulePipeline {
         return (opening[0], closing[0], suffix)
     }
 
-    static func transformed(_ code: String, prefix: String, node: RuleNode, context: RuleContext, listInput: Bool = false) throws -> RuleNode {
+    static func transformed(_ code: String, prefix: String, node: RuleNode, context: RuleContext, listInput: Bool = false, isURL: Bool = false) throws -> RuleNode {
         let output: Any?
         let base: URL
         switch node {
         case .page(let text, let url):
             base = url
-            let input = try prefix.isEmpty ? text : ReaderRules.string(prefix, in: node, context: context)
+            let input = try prefix.isEmpty ? text : ReaderRules.string(prefix, in: node, context: context, isURL: isURL)
             let script = try listInput ? code : ReaderRules.scriptCode(code, result: input, node: node, context: context)
             output = try ReaderRules.evaluateText(script, result: input, text: text, base: base, context: context)
         case .captures(let groups, let url):
@@ -35,7 +35,7 @@ enum RulePipeline {
             let input: Any
             if !prefix.isEmpty, listInput {
                 input = ScriptRuleList.html(try HTMLRules.nodes(prefix, in: element, context: context).map { try $0.outerHtml() })
-            } else { input = try prefix.isEmpty ? element.outerHtml() : ReaderRules.string(prefix, in: node, context: context) }
+            } else { input = try prefix.isEmpty ? element.outerHtml() : ReaderRules.string(prefix, in: node, context: context, isURL: isURL) }
             let script = try listInput ? code : ReaderRules.scriptCode(code, result: input, node: node, context: context)
             output = try HTMLRules.evaluate(script, result: input, root: element, context: context)
         case .json(let value, let url, _):

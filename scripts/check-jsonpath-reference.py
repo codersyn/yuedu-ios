@@ -41,14 +41,18 @@ classes = output / 'classes'
 classes.mkdir(exist_ok=True)
 subprocess.run([str(javac), '--release', '17', '-encoding', 'UTF-8', '-cp', classpath,
                 '-d', str(classes), str(root / 'Tests/ReaderTests/JSONPathReference.java')], check=True, timeout=60)
-fixture = root / 'Tests/ReaderTests/JSONPathReferenceCases.json'
-actual_file = output / 'actual.json'
-subprocess.run([str(java), '-cp', str(classes) + ':' + classpath, 'JSONPathReference',
-                str(fixture), str(actual_file)], check=True, timeout=60)
-expected = json.loads(fixture.read_text())
-actual = json.loads(actual_file.read_text())
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
-if canonical(expected) != canonical(actual):
-    raise SystemExit('Original parser output changed; inspect .tmp/jsonpath-reference/actual.json')
-print('PASS pinned original parser matches all ' + str(len(actual)) + ' committed oracle cases')
+total = 0
+for name, actual_name in [('JSONPathReferenceCases.json', 'actual.json'),
+                          ('JSONPathDottedReferenceCases.json', 'actual-dotted.json')]:
+    fixture = root / 'Tests/ReaderTests' / name
+    actual_file = output / actual_name
+    subprocess.run([str(java), '-cp', str(classes) + ':' + classpath, 'JSONPathReference',
+                    str(fixture), str(actual_file)], check=True, timeout=60)
+    expected = json.loads(fixture.read_text())
+    actual = json.loads(actual_file.read_text())
+    if canonical(expected) != canonical(actual):
+        raise SystemExit('Original parser output changed; inspect ' + str(actual_file.relative_to(root)))
+    total += len(actual)
+print('PASS pinned original parser matches all ' + str(total) + ' committed oracle cases')

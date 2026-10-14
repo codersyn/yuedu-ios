@@ -23,7 +23,7 @@ enum JSONPath {
             if chars[i] == "." {
                 i += 1; var deep = false
                 if i < chars.count, chars[i] == "." { deep = true; i += 1 }
-                if deep, i < chars.count, chars[i] == "[" { recursiveBracket = true; continue }
+                if i < chars.count, chars[i] == "[" { recursiveBracket = deep; continue }
                 let start = i
                 while i < chars.count && chars[i] != "." && chars[i] != "[" && chars[i] != "(" { i += 1 }
                 let key = String(chars[start..<i])

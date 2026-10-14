@@ -18,7 +18,7 @@ struct ReaderProbe {
                 print(String(decoding: data, as: UTF8.self)); return
             }
             guard CommandLine.arguments.count == 4 else {
-                print("Usage: reader-probe <source-pack-url> <exact-source-name[@hostname]> <search-keyword> | --audit <local-pack>")
+                print("Usage: reader-probe <source-pack-url> <exact-source-name[@hostname] or source:exact-source-id> <search-keyword> | --audit <local-pack>")
                 exit(2)
             }
             let data = try await SourceDownload.fetch(CommandLine.arguments[1])
@@ -29,8 +29,9 @@ struct ReaderProbe {
             for issue in findings.flatMap({ $0 }) { kinds[issue.kind.rawValue, default: 0] += 1 }
             print("Static finding counts: configuration=\(kinds["configuration", default: 0]), unsupported=\(kinds["unsupported", default: 0]), review=\(kinds["review", default: 0])")
             let selector = CommandLine.arguments[2]
-            var matches = sources.filter { $0.name == selector }
-            if matches.count != 1, let separator = selector.lastIndex(of: "@") {
+            let byIdentity = selector.hasPrefix("source:")
+            var matches = sources.filter { byIdentity ? $0.sourceURL == String(selector.dropFirst(7)) : $0.name == selector }
+            if !byIdentity, matches.count != 1, let separator = selector.lastIndex(of: "@") {
                 let name = String(selector[..<separator]), host = String(selector[selector.index(after: separator)...])
                 matches = sources.filter { $0.name == name && URL(string: $0.sourceURL)?.host == host }
             }

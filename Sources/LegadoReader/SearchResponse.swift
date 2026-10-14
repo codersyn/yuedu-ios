@@ -13,13 +13,28 @@ enum SearchResponseError: Error, LocalizedError {
             let reason = invalidParameters ? "书源接口拒绝了搜索参数" : "书源接口报告请求失败"
             let suffix = code.map { "（错误码 \($0)）" } ?? ""
             return "\(reason)\(suffix)。这不是没有搜索结果，请检查书源接口和请求配置。"
-        case .challenge: return "网站返回了访问验证页面，尚未取得搜索结果。可打开网页登录／验证后重试。"
+        case .challenge: return "网站返回了访问验证页面，尚未取得书籍数据。可打开网页登录／验证后重试。"
         case .unmatched: return "搜索规则未匹配到书籍，无法确认是否为空结果。可能是响应格式变化、访问限制或规则不兼容。"
         }
     }
 }
 
 enum SearchResponse {
+    static func checkEmptyContent(_ node: RuleNode) throws {
+        switch node {
+        case .page(let text, let base): return try checkEmptyContent(ReaderRules.document(text, base: base))
+        case .html(let root):
+            if try !root.select("script[src*='/cdn-cgi/challenge-platform/'], #cf-challenge-running, #challenge-form").isEmpty() {
+                throw SearchResponseError.challenge
+            }
+            if try root.select("title").text() == "出错了", try root.text().contains("章节内容当前不可用") {
+                throw ReaderResponseError.chapterUnavailable
+            }
+        case .json(let value, _, _): if let error = apiFailure(value) { throw error }
+        case .captures: break
+        }
+    }
+
     // Only inspect an empty extraction: book records may legitimately have code/message fields.
     static func checkEmpty(_ node: RuleNode, rule: String) throws {
         switch node {
@@ -69,7 +84,17 @@ enum SearchResponse {
             if parts.count > 1 {
                 // Every branch must have an observed empty collection. A missing branch
                 // can be a schema/rule mismatch even when another branch is empty.
-                return try parts.allSatisfy { try hasEmptyArray($0, value: value) }
+                var evaluated = false
+                for part in parts {
+                    do {
+                        if try !hasEmptyArray(part, value: value) { return false }
+                        evaluated = true
+                    } catch let error as ReaderError {
+                        if op == "||", case .configuration = error { continue }
+                        throw error
+                    }
+                }
+                return evaluated
             }
         }
         return try JSONPath.selectsEmptyArray(rule, in: value)

@@ -2,8 +2,12 @@ import Foundation
 
 enum ReaderResponseError: Error, LocalizedError {
     case expectedJSON
+    case chapterUnavailable
     var errorDescription: String? {
-        "规则需要 JSON 数据，但本次响应为空白或其他格式。请检查接口、访问验证和请求配置。"
+        switch self {
+        case .expectedJSON: return "规则需要 JSON 数据，但本次响应为空白或其他格式。请检查接口、访问验证和请求配置。"
+        case .chapterUnavailable: return "网站返回“出错了”页面，并明确提示“章节内容当前不可用”。本次没有取得正文；不是仅凭选择器未匹配判断网站失败，也不能据此认定整源永久失效。"
+        }
     }
 }
 

@@ -13,6 +13,28 @@ private struct ScriptHTMLInput: Hashable {
     let base: String
 }
 
+final class ScriptParseCache {
+    private var parsed: [ScriptHTMLInput: RuleNode] = [:]
+    private var cachedBytes = 0
+
+    func node(_ text: String, element: Bool, base: String) throws -> RuleNode {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !element, trimmed.hasPrefix("{") || trimmed.hasPrefix("[") {
+            guard let url = URL(string: base) else { throw ReaderError.invalidURL }
+            return try ReaderRules.document(text, base: url)
+        }
+        let key = ScriptHTMLInput(html: text, element: element, base: base)
+        if let node = parsed[key] { return node }
+        let doc = try SwiftSoup.parse(text, base)
+        let node = RuleNode.html(element ? (doc.body()?.children().first() ?? doc) : doc)
+        let bytes = text.utf8.count + base.utf8.count
+        if parsed.count < 32, bytes <= 2 * 1024 * 1024 - cachedBytes {
+            parsed[key] = node; cachedBytes += bytes
+        }
+        return node
+    }
+}
+
 public struct RuleContext {
     var bindings: [String: Any] = [:]
     var library = ""
@@ -49,32 +71,16 @@ extension HTMLRules {
         guard context.depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
         var nested = context; nested.depth += 1
         let base = root.getBaseUri()
-        var parsed: [ScriptHTMLInput: RuleNode] = [:]
-        var cachedBytes = 0
-        func parse(_ html: String, element: Bool, base: String) throws -> RuleNode {
-            let trimmed = html.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !element, trimmed.hasPrefix("{") || trimmed.hasPrefix("[") {
-                guard let url = URL(string: base) else { throw ReaderError.invalidURL }
-                return try ReaderRules.document(html, base: url)
-            }
-            let key = ScriptHTMLInput(html:html,element:element,base:base)
-            if let node = parsed[key] { return node }
-            let doc = try SwiftSoup.parse(html, base)
-            let node = RuleNode.html(element ? (doc.body()?.children().first() ?? doc) : doc)
-            let bytes = html.utf8.count + base.utf8.count
-            if parsed.count < 32, bytes <= 2 * 1024 * 1024 - cachedBytes {
-                parsed[key] = node; cachedBytes += bytes
-            }
-            return node
-        }
+        let parser = ScriptParseCache()
         var bindings = context.bindings
         bindings["src"] = try root.outerHtml()
         return try ScriptRuntime.evaluate(code, result: result, baseURL: base,
             bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction,
-            extract: { rule, html, element, base in try ReaderRules.string(rule, in: parse(html, element: element, base: base), context: nested) },
-            strings: { rule, html, element, base in try ReaderRules.strings(rule, in: parse(html, element: element, base: base), context: nested) },
+            extract: { rule, html, element, base in try ReaderRules.string(rule, in: parser.node(html, element: element, base: base), context: nested) },
+            extractURL: { rule, html, element, base in try ReaderRules.string(rule, in: parser.node(html, element: element, base: base), context: nested, isURL: true) },
+            strings: { rule, html, element, base in try ReaderRules.strings(rule, in: parser.node(html, element: element, base: base), context: nested) },
             elements: { rule, html, element, base in
-                guard case .html(let root) = try parse(html, element: element, base: base) else { throw ScriptRuntime.ScriptError.unsupported("JSON Element 宿主尚未实现") }
+                guard case .html(let root) = try parser.node(html, element: element, base: base) else { throw ScriptRuntime.ScriptError.unsupported("JSON Element 宿主尚未实现") }
                 return try nodes(rule, in: root, context: nested).map { try $0.outerHtml() }
             }, preserveListCompletion: preserveListCompletion)
     }

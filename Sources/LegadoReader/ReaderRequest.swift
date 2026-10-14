@@ -30,6 +30,34 @@ enum ReaderRequest {
         throw ReaderError.encoding
     }
 
+    private static func jsonParameters(_ text: String, page: Int?) -> String {
+        // Preserve quoted templates for the existing single-pass substitution.
+        // Bare page placeholders are numeric; bare key placeholders are strings.
+        var output = "", index = text.startIndex
+        var quote: Character?, escaped = false
+        while index < text.endIndex {
+            let char = text[index]
+            if let current = quote {
+                output.append(char)
+                if escaped { escaped = false }
+                else if char == "\\" { escaped = true }
+                else if char == current { quote = nil }
+                index = text.index(after: index)
+            } else if text[index...].hasPrefix("{{page}}") {
+                output += page.map(String.init) ?? "null"
+                index = text.index(index, offsetBy: 8)
+            } else if text[index...].hasPrefix("{{key}}") {
+                output += "\"{{key}}\""
+                index = text.index(index, offsetBy: 7)
+            } else {
+                output.append(char)
+                if char == "\"" || char == "'" { quote = char }
+                index = text.index(after: index)
+            }
+        }
+        return output
+    }
+
     static func search(template: String, keyword: String, page: Int, base: URL, headers: [String: String], context: RuleContext = RuleContext()) throws -> URLRequest {
         try make(template: template, keyword: keyword, page: page, base: base, headers: headers, context: context, field: "searchUrl")
     }
@@ -54,7 +82,7 @@ enum ReaderRequest {
         if !parts.suffix.isEmpty {
             let json = String(parts.suffix.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines)
             do {
-                guard let object = try SourceRuleJSON.decode(json) as? [String: Any] else { throw SourceRuleJSON.ParseError.invalid }
+                guard let object = try SourceRuleJSON.decode(jsonParameters(json, page: page)) as? [String: Any] else { throw SourceRuleJSON.ParseError.invalid }
                 options = object
             } catch { throw ReaderError.rule(field + " 请求参数", error) }
         }
@@ -116,7 +144,7 @@ enum ReaderRequest {
             if isJSON {
                 let object: Any
                 if let text = body as? String {
-                    do { object = try SourceRuleJSON.decode(text, maximumBytes: 1024 * 1024, fragmentsAllowed: true) }
+                    do { object = try SourceRuleJSON.decode(jsonParameters(text, page: page), maximumBytes: 1024 * 1024, fragmentsAllowed: true) }
                     catch { throw ReaderError.rule(field + ".body", error) }
                 }
                 else { object = body }

@@ -14,6 +14,10 @@ HTML 列表脚本支持起点原规则末尾无 else 的 if：条件不成立时
 
 HTML／JSON 前置列表可作为集合传给脚本，支持无参 toArray；HTML 列表脚本也可返回 JSON 书籍记录。org.jsoup.Jsoup.parse 复用现有 HTML 解析器，提供已测 parse／select／text／attr 读取，不提供 Jsoup 网络或文件访问。Connection 请求头支持 keep-alive／close；源标识不能作为网址时，有效的静态绝对搜索入口可提供请求源站，源标识与存储键保持不变。
 
+单书籍／目录链接的默认 HTML 规则取首个非空属性值，属性去重；普通文字提取保留多个结果，空书名节点不影响其他书籍。默认 User-Agent 沿用固定原阅读的桌面 Chrome，书源自定义请求头继续覆盖。JSONPath 支持 `$.[*]`、`$.items.[0]` 等点后括号写法；JSON 的 `||` 分支能继续有效路径，JSON 脚本切换 HTML 后可使用已有元素接口。请求体支持已知未加引号的 key／page 参数，保持字符串与数值类型，并保留原单次安全替换。
+
+正文为空时会核对网站验证页、明确的“章节内容当前不可用”错误页和接口错误；有效正文中的同名词语不据此被判成错误。完整阅读检测继续区分身份核对、两章正文、网站响应和引擎边界，规则行为依据见 [执行约定](docs/source-rule-contract.md) 。
+
 登录预填复用原阅读保存 Map 的字符串转换，支持数值原文、布尔和嵌套 JSON、键值数组及原宽松语法；只读取 text／password 对应字段，空值与损坏保存值显示为空。选中值无法由 Swift 正确表示或输入名称发生原 UTF-16 冲突时，会报告兼容边界；接口和验证入口见 [登录 Map](docs/generic-maps.md) 。
 
 java／source.htmlFormat 提供原 HTML 段落、空白及图片标签格式化，返回已登记 Java String；保留图片地址与请求选项的原规则，具体语义及检查入口见 [HTML 格式化](docs/html-format.md) 。

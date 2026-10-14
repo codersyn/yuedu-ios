@@ -3,9 +3,10 @@ import CoreFoundation
 
 extension ReaderTests {
     static func jsonPathReference() throws {
-        let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            .appendingPathComponent("Tests/ReaderTests/JSONPathReferenceCases.json")
-        let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [[String: Any]]
+        let directory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Tests/ReaderTests")
+        let rows = try ["JSONPathReferenceCases.json", "JSONPathDottedReferenceCases.json"].flatMap { name in
+            try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent(name))) as! [[String: Any]]
+        }
         for row in rows {
             let text = row["documentJSON"] as! String, path = row["path"] as! String
             let value = try JSONSerialization.jsonObject(with: Data(text.utf8), options: .mutableContainers)

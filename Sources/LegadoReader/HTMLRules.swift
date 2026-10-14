@@ -136,18 +136,23 @@ public enum HTMLRules {
         return elements
     }
 
-    public static func string(_ rule: String, in root: Element, context: RuleContext = RuleContext()) throws -> String {
+    public static func string(_ rule: String, in root: Element, context: RuleContext = RuleContext(), isURL: Bool = false) throws -> String {
         guard !rule.isEmpty else { return "" }
-        if try VariableRules.extract(rule).rule != rule { return try ReaderRules.string(rule, in: .html(root), context: context) }
+        if try VariableRules.extract(rule).rule != rule { return try ReaderRules.string(rule, in: .html(root), context: context, isURL: isURL) }
         if let js = try script(rule) {
-            let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context)
+            let input: Any = js.prefix.isEmpty ? try root.outerHtml() : try string(js.prefix, in: root, context: context, isURL: isURL)
             let code = try ReaderRules.scriptCode(js.code, result: input, node: .html(root), context: context)
             return try scriptString(evaluate(code, result: input, root: root, context: context))
         }
         let regex = try RuleSyntax.regexParts(rule)
         if regex.count > 1 {
-            let text = try (regex[0].isEmpty ? root.text() : string(regex[0], in: root, context: context))
+            let text = try (regex[0].isEmpty ? root.text() : string(regex[0], in: root, context: context, isURL: isURL))
             return try RuleSyntax.replace(text, parts: regex)
+        }
+        // AnalyzeRule's URL flag uses Jsoup.getString0 for the default mode;
+        // scripts, templates, JSONPath and XPath keep their own string result.
+        if isURL, try RuleTemplate.parse(rule) == nil, XPathRules.expression(rule) == nil {
+            return try strings(rule, in: root, context: context).first ?? ""
         }
         for op in ["||", "&&", "%%"] {
             let rules = RuleSyntax.split(rule, by: op)
@@ -221,10 +226,11 @@ public enum HTMLRules {
             accessor = tokens.removeLast()
         } else { accessor = "text" }
         let elements = try select(tokens, root: root, explicitCSS: rule.lowercased().hasPrefix("@css:"))
-        return try elements.map { element in
+        var seenAttributes = Set<String>()
+        return try elements.compactMap { element -> String? in
             switch accessor {
-            case "text": return try element.text()
-            case "ownText": return element.ownText()
+            case "text": let text = try element.text(); return text.isEmpty ? nil : text
+            case "ownText": let text = element.ownText(); return text.isEmpty ? nil : text
             case "html": return try element.html()
             case "outerHtml", "all": return try element.outerHtml()
             case "textNodes": return element.textNodes().map { $0.getWholeText() }.joined(separator: "\n")
@@ -233,7 +239,9 @@ public enum HTMLRules {
                 guard !name.isEmpty, name.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
                     throw ReaderError.unsupported("属性提取")
                 }
-                return try element.attr(accessor)
+                let value = try element.attr(accessor)
+                guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, seenAttributes.insert(value).inserted else { return nil }
+                return value
             }
         }
     }

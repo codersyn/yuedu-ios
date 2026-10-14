@@ -4,8 +4,8 @@ import LegadoImport
 #endif
 
 enum ScriptHeaders {
-    // No Android AppConfig exists on iOS. This default is explicit rather than an empty UA.
-    static let userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1"
+    // Fixed Legado AppConfig.getPrefUserAgent and CronetMainVersion.
+    static let userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
     static func map(source: [String: Any], bindings: [String: Any], variables: RuleVariables,
                     library: String, loader: ScriptLibraryLoader?, cookies: HTTPCookieStorage?,
                     interaction: ScriptInteraction?, login: Bool) throws -> [String: String] {

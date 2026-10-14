@@ -1,0 +1,105 @@
+[
+  {
+    "id": "dot-0",
+    "path": "$.[*]",
+    "documentJSON": "[{\"name\":\"甲\"},{\"name\":\"乙\"}]",
+    "values": [
+      {
+        "name": "甲"
+      },
+      {
+        "name": "乙"
+      }
+    ],
+    "strings": [
+      "{name=甲}",
+      "{name=乙}"
+    ],
+    "string": "{name=甲}\n{name=乙}",
+    "elements": [
+      {
+        "name": "甲"
+      },
+      {
+        "name": "乙"
+      }
+    ]
+  },
+  {
+    "id": "dot-1",
+    "path": "$.items.[0]",
+    "documentJSON": "{\"items\":[\"a\",\"b\"]}",
+    "values": [
+      "a"
+    ],
+    "strings": [
+      "a"
+    ],
+    "string": "a",
+    "elements": []
+  },
+  {
+    "id": "dot-2",
+    "path": "$.['space key']",
+    "documentJSON": "{\"space key\":\"v\"}",
+    "values": [
+      "v"
+    ],
+    "strings": [
+      "v"
+    ],
+    "string": "v",
+    "elements": []
+  },
+  {
+    "id": "dot-3",
+    "path": "$.[?(@.id == 2)].name",
+    "documentJSON": "[{\"id\":1,\"name\":\"甲\"},{\"id\":2,\"name\":\"乙\"}]",
+    "values": [
+      "乙"
+    ],
+    "strings": [
+      "乙"
+    ],
+    "string": "乙",
+    "elements": [
+      "乙"
+    ]
+  },
+  {
+    "id": "dot-4",
+    "path": "$.[0,1]",
+    "documentJSON": "[10,20,30]",
+    "values": [
+      10,
+      20
+    ],
+    "strings": [
+      "10",
+      "20"
+    ],
+    "string": "10\n20",
+    "elements": [
+      10,
+      20
+    ]
+  },
+  {
+    "id": "dot-5",
+    "path": "$.[",
+    "documentJSON": "[1,2]",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "dot-6",
+    "path": "$.[ ]",
+    "documentJSON": "[1,2]",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "dot-7",
+    "path": "$.",
+    "documentJSON": "[1,2]",
+    "error": "InvalidPathException"
+  }
+]

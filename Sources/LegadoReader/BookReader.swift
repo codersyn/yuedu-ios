@@ -243,9 +243,11 @@ public struct BookReader {
     }
 
     private func link(_ group: String, _ key: String, in node: RuleNode, context: RuleContext, base: URL) throws -> ReaderLink? {
-        let value = try field(group, key, in: node, context: context)
-        guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-        do { return try ReaderLink(value, base: base) }
+        do {
+            let value = try ReaderRules.string(rule(group, key), in: node, context: context, isURL: true)
+            guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            return try ReaderLink(value, base: base)
+        }
         catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
@@ -403,11 +405,12 @@ public struct BookReader {
             itemContext.variables = RuleVariables(parent: ctx.variables, owner: "book")
             itemContext.bindings["book"] = ["name": "", "author": "", "bookUrl": ""]
             let title = try field("ruleSearch", "name", in: node, context: itemContext, required: true)
+            if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
             itemContext.bindings["book"] = ["name": title, "author": "", "bookUrl": ""]
             let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
             itemContext.bindings["book"] = ["name": title, "author": author, "bookUrl": ""]
-            guard let link = try link("ruleSearch", "bookUrl", in: node, context: itemContext, base: response.url) else { throw ReaderError.rule("ruleSearch.bookUrl", ReaderError.invalidURL) }
-            guard !title.isEmpty else { throw ReaderError.empty("书名") }
+            let link = try link("ruleSearch", "bookUrl", in: node, context: itemContext, base: response.url)
+                ?? ReaderLink(response.url.absoluteString, base: response.url)
             try itemContext.variables.bind(ScriptStateStore.namespace("book", source.sourceURL, link.id))
             itemContext.bindings["book"] = ["name": title, "author": author, "bookUrl": link.template]
             if seen.insert(link.id).inserted {
@@ -553,7 +556,10 @@ public struct BookReader {
             let body: String
             do { body = try ReaderRules.content(required("ruleContent", "content"), in: document, context: ctx) }
             catch { throw ReaderError.rule("ruleContent.content", error) }
-            guard !body.isEmpty else { throw ReaderError.empty("正文") }
+            if body.isEmpty {
+                try SearchResponse.checkEmptyContent(document)
+                throw ReaderError.empty("正文")
+            }
             bytes += body.utf8.count
             guard bytes <= 8 * 1024 * 1024 else { throw ReaderError.unsupported("正文汇总超过 8 MiB") }
             result.append(body)

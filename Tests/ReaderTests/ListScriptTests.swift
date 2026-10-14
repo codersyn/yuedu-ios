@@ -81,6 +81,120 @@ extension ReaderTests {
         print("PASS opaque source identity with explicit HTTP search origin and unresolved-origin boundaries")
         try importerFunctions()
         try await scriptTemplates()
+        try await searchLinks()
+        try await jsonHTMLFallback()
+    }
+
+    static func jsonHTMLFallback() async throws {
+        let base=URL(string:"https://fixture.invalid/")!,ctx=RuleContext()
+        let node=try ReaderRules.document(#"{"items":[{"name":"夹具书","url":"/book"}]}"#,base:base)
+        let mixed="class.cytable@tag.tr[1:20]@tag.a[1]||$.items[:20]"
+        try ReaderRules.validate(mixed)
+        let selected=try ReaderRules.nodes(mixed,in:node,context:ctx)
+        try check(selected.count == 1,"JSON response reaches valid alternative after incompatible HTML selector")
+        let field="tag.a[1]@text||$.name"
+        try check(ReaderRules.string(field,in:selected[0],context:ctx) == "夹具书"
+                  && ReaderRules.strings(field,in:selected[0],context:ctx) == ["夹具书"],"single/list string JSON alternatives share deferred configuration failures")
+        for rule in ["$.[||$.items[*]",String(repeating:".k",count:66)+"||$.items[*]"] {
+            do {
+                _=try ReaderRules.nodes(rule,in:node,context:ctx)
+                throw NSError(domain:"non-configuration boundary hidden by fallback",code:1)
+            } catch ReaderError.unsupported { }
+            catch ReaderError.configuration where rule.hasPrefix("$.[") { }
+        }
+        let empty=try ReaderRules.document(#"{"items":[]}"#,base:base)
+        try check(ReaderRules.nodes(mixed,in:empty,context:ctx).isEmpty,"valid empty JSON alternative does not become a configuration error")
+        do { _=try ReaderRules.nodes("$.unknownFunction()||$.secondUnknown()",in:empty,context:ctx);throw NSError(domain:"all-invalid fallback hid invalid path",code:1) }
+        catch ReaderError.configuration { }
+        try SearchResponse.checkEmpty(empty,rule:mixed)
+        let scope=try ReaderRules.evaluateJSON("var J=org.jsoup.Jsoup.parse('<section><a>甲</a><a>乙</a></section>');String(J.select('a').get(0).text())",result:"",base:base,context:ctx) as? String
+        try check(scope == "甲","JSON script HTML element callback retains selected fragment scope")
+        let source=try SourcePack.decode(JSONSerialization.data(withJSONObject:["bookSourceUrl":base.absoluteString,"bookSourceName":"晋江 API 形状夹具","searchUrl":"/search?q={{key}}",
+            "ruleSearch":["bookList":mixed+"<js>result.toArray().map(function(e){var html=String(java.ajax(e.url));java.setContent(html);var J=org.jsoup.Jsoup.parse(html);return {name:J.select('h1').text(),url:e.url,toc:java.getElement('.toc').attr('href')};})</js>","name":"name","bookUrl":"url"],
+            "ruleBookInfo":["name":"h1@text","tocUrl":".toc@href"],"ruleToc":["chapterList":"a","chapterName":"text","chapterUrl":"href"],"ruleContent":["content":"#body@text"]])).sources[0]
+        func fetch(_ request:URLRequest)throws->ReaderPage {
+            let url=request.url!,text:String
+            switch url.path {
+            case "/search":text=#"{"items":[{"url":"/book"}]}"#
+            case "/book":text="<h1>夹具书</h1><a class=toc href='/toc'>目录</a>"
+            case "/toc":text="<a href='/read/1'>第一章</a><a href='/read/2'>第二章</a>"
+            case "/read/1","/read/2":text="<div id=body>"+String(repeating:url.lastPathComponent+"自产正文。",count:40)+"</div>"
+            default:throw ReaderError.invalidURL
+            }
+            return ReaderPage(html:text,url:url)
+        }
+        let report=await SourceValidator.check(source,keyword:"夹具书",expectedTitle:"夹具书",fetch:fetch,hostFetch:{request,_ in try fetch(request)})
+        try check(report.outcome == .samplePassed,"JSON initial response, mixed fallback, Jsoup/setContent metadata and two distinct chapters")
+        print("PASS JSON/HTML fallback, selected DOM scope and API-shaped full reading flow")
+    }
+
+    static func searchLinks() async throws {
+        let base = URL(string:"https://fixture.invalid/search")!
+        let html = "<ul><a href='/book'>夹具书</a><a href='/wrong'>备用链接</a></ul><ul></ul>"
+        let root = try HTMLRules.document(html,base:base)
+        let ctx = RuleContext()
+        try check(ReaderRules.string("tag.a@href",in:.html(root),context:ctx) == "/book\n/wrong", "ordinary strings retain all HTML matches")
+        for rule in ["tag.a@href", "tag.a@href##book##detail", "tag.a@href<js>result</js>",
+                     "tag.a@href<js>({url:result})</js>$.url", "@put:{saved:tag.a@text}tag.a@href"] {
+            let expected = rule.contains("##") ? "/detail" : "/book"
+            try check(ReaderRules.string(rule,in:.html(root),context:ctx,isURL:true) == expected, "HTML URL first value before regex/script/variable/pipeline: " + rule)
+        }
+        try check(ReaderRules.string("tag.a@href&&tag.a@text",in:.html(root),context:ctx,isURL:true) == "/book", "URL default combination selects first value")
+        try check(ReaderRules.string("{{@@tag.a@href}}",in:.html(root),context:ctx,isURL:true) == "/book\n/wrong", "template parameters retain ordinary extraction mode")
+        let missing = try HTMLRules.document("<a>空链接</a><a href='/book'>后项</a>",base:base)
+        try check(ReaderRules.string("tag.a@href",in:.html(missing),context:ctx,isURL:true) == "/book", "original attribute extraction skips blank matches before choosing first value")
+        let duplicate = try HTMLRules.document("<a href='/book'>甲</a><a href=' '>空</a><a href='/book'>乙</a><a href='/wrong'>丙</a>",base:base)
+        try check(ReaderRules.strings("tag.a@href",in:.html(duplicate),context:ctx) == ["/book","/wrong"], "original attribute extraction removes duplicate and blank values in order")
+        let json = try ReaderRules.document(#"{"urls":["/book","/wrong"]}"#,base:base)
+        try check(ReaderRules.string("$.urls[*]",in:json,context:ctx,isURL:true) == "/book\n/wrong", "JSON URL mode retains original joined-string semantics")
+        let value = try HTMLRules.evaluate("java.getString('tag.a@href',null,true)",result:html,root:root,context:ctx) as? String
+        try check(value == "https://fixture.invalid/book", "java.getString URL overload shares first-match extraction")
+        try check(ReaderRules.evaluateJSON("java.getString('tag.a@href','<a href=\"/book\">书</a><a href=\"/wrong\">备用</a>',true)",result:"",base:base,context:ctx) as? String == value, "JSON-script host supports HTML URL extraction")
+
+        var fields:[String:Any] = ["bookSourceUrl":"https://fixture.invalid/","bookSourceName":"SF 形状链接夹具","searchUrl":"/search?q={{key}}",
+            "ruleSearch":["bookList":"tag.ul","name":"tag.a.0@text","bookUrl":"tag.a@href","author":"@js:if(!book.name)throw new Error('empty node executed');''"],
+            "ruleBookInfo":["name":"h1@text","tocUrl":".toc@href"],
+            "ruleToc":["chapterList":"a","chapterName":"text","chapterUrl":"href"],"ruleContent":["content":"#body@text"]]
+        func fetch(_ request:URLRequest) throws -> ReaderPage {
+            try check(request.value(forHTTPHeaderField:"User-Agent") == "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36", "default source UA follows fixed original desktop configuration")
+            let url=request.url!; let body:String
+            switch url.path {
+            case "/search":body=html
+            case "/book":body="<h1>夹具书</h1><a class=toc href='/toc'>目录</a><a class=toc href='/wrong'>备用目录</a>"
+            case "/toc":body="<a href='/read/1'>第一章</a><a href='/read/2'>第二章</a>"
+            case "/read/1", "/read/2":body="<div id=body>"+String(repeating:url.lastPathComponent+"自产正文。",count:45)+"</div>"
+            default:throw ReaderError.invalidURL
+            }
+            return ReaderPage(html:body,url:url)
+        }
+        let source=try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let report=await SourceValidator.check(source,keyword:"夹具书",expectedTitle:"夹具书",fetch:fetch)
+        try check(report.outcome == .samplePassed, "SF-shaped empty trailing row and multiple book/toc links reach two distinct chapters")
+        for (page, expected) in [("<title>出错了</title><p>章节内容当前不可用</p>", SourceCheckReport.Outcome.response),
+                                 ("<title>未知页面</title><p>待确认</p>", .uncertain),
+                                 ("<form id='challenge-form'></form>", .interaction)] {
+            let failed=await SourceValidator.check(source,keyword:"夹具书",expectedTitle:"夹具书",fetch:{request in
+                if request.url!.path.hasPrefix("/read/") { return ReaderPage(html:page,url:request.url!) }
+                return try fetch(request)
+            })
+            try check(failed.outcome == expected && failed.stage == "正文第 1 章", "empty content preserves observed website/challenge/unknown evidence")
+        }
+        let ordinary=await SourceValidator.check(source,keyword:"夹具书",expectedTitle:"夹具书",fetch:{request in
+            if request.url!.path.hasPrefix("/read/") {
+                return ReaderPage(html:"<title>出错了</title><div id=body>章节内容当前不可用"+String(repeating:request.url!.lastPathComponent+"正常自产小说。",count:35)+"</div>",url:request.url!)
+            }
+            return try fetch(request)
+        })
+        try check(ordinary.outcome == .samplePassed, "populated content takes precedence over error-page words")
+        fields["ruleSearch"]=["bookList":"tag.ul","name":"tag.a.0@text","bookUrl":".missing@href"]
+        let fallback=try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        let books=try await BookReader(source:fallback,fetch:fetch).search("夹具书")
+        try check(books.count == 1 && books[0].url.path == base.path && books[0].url.query?.hasPrefix("q=") == true, "named search row with empty URL falls back to response address including query")
+        fields["ruleSearch"]=["bookList":"tag.ul","name":"tag.a.0@text","bookUrl":"@js:'javascript:alert(1)'"]
+        let unsafe=try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
+        do { _=try await BookReader(source:unsafe,fetch:fetch).search("夹具书");throw NSError(domain:"unsafe book URL hidden",code:1) }
+        catch ReaderError.rule { }
+        print("PASS original single-HTML-URL extraction, host overload, empty search rows and distinct chapters")
     }
 
     static func importerFunctions() throws {

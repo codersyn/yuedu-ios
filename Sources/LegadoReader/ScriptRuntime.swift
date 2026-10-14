@@ -50,6 +50,7 @@ enum ScriptRuntime {
                          bindings: [String: Any] = [:], library: String = "", libraryLoader: ScriptLibraryLoader? = nil, variables: RuleVariables = RuleVariables(), network: ScriptNetwork? = nil, cookies: HTTPCookieStorage? = nil, interaction: ScriptInteraction? = nil,
                          reload: ((String?, String?) throws -> ReaderPage)? = nil,
                          extract: ((String, String, Bool, String) throws -> String)? = nil,
+                         extractURL: ((String, String, Bool, String) throws -> String)? = nil,
                          strings: ((String, String, Bool, String) throws -> [String])? = nil,
                          elements: ((String, String, Bool, String) throws -> [String])? = nil,
                          preserveListCompletion: Bool = false) throws -> Any? {
@@ -491,6 +492,14 @@ enum ScriptRuntime {
         }
         context.setObject(resolve, forKeyedSubscript: "__resolve" as NSString)
         context.setObject(stringBlock, forKeyedSubscript: "__extract" as NSString)
+        let urlStringBlock: @convention(block) (String, String, Bool, String) -> String = { rule, html, element, base in
+            do {
+                guard html.utf8.count <= 8 * 1024 * 1024, rule.utf8.count <= 32 * 1024 else { throw ScriptError.tooLarge }
+                guard let extractURL else { throw ScriptError.unsupported("当前阶段没有 URL 字符串解析上下文") }
+                return try extractURL(rule, html, element, base)
+            } catch { fail(error); return "" }
+        }
+        context.setObject(urlStringBlock, forKeyedSubscript: "__extractURL" as NSString)
         context.setObject(elementsBlock, forKeyedSubscript: "__elements" as NSString)
         let parseDocument: @convention(block) (String, String) -> String = { html, base in
             do {
@@ -574,7 +583,7 @@ enum ScriptRuntime {
             if(native){
               if(native.value!==null && typeof native.value==='object'){__unsupported('NativeObject 复杂返回值尚未实现');return '';}
               text=native.value===null || native.value===undefined ? '' : String(native.value);
-            }else{var input=__parseInput(content);text=__extract(String(rule),input.text,input.element,__parseBase);}
+            }else{var input=__parseInput(content);text=(isUrl===true ? __extractURL : __extract)(String(rule),input.text,input.element,__parseBase);}
             if(decode)text=__unescape(text);
             return isUrl===true ? (text.trim() ? __resolve(text,__parseBase) : __parseBase) : text;
           },
