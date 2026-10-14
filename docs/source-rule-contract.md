@@ -70,6 +70,8 @@ Rhino 绑定 `java`、`source`、`book`、`chapter`、`cookie`、`cache`、`resu
 
 ## 本次实现与验收约定
 
+静态请求对象按原 AnalyzeUrl 的严格 Gson→宽松 Gson 顺序处理。严格 JSON／原单引号转换失败后，复用 SourceStringMap 的有界通用元素解析，支持裸键／字符串、注释、分号、重复键末项和原数组空项，不执行代码表达式；书源 JSON 导入与网站响应不使用此回退。弯引号 `“true”` 是原宽松解析得到的字符串，不被改成布尔 true；固定 UrlOption.useWebView 对除 null／空字符串／false／"false" 外的值开启网页。12 项实际 Gson 2.13.2 输出在 `Tests/ReaderTests/RuleJSONReferenceCases.json`，重跑为 `scripts/check-rule-json-reference.py --java-home <existing-jdk>`；仅开发依赖，不进入应用。输入大小及原解析节点／深度限制保留。
+
 0.9.0 集中实施目录／正文汇总、正则捕获、默认索引、末端属性映射、URL 连续脚本及 connect/head。普通目录全局去重保留末项；`-` 保留首项再整体反转，`+` 去除后继续普通顺序。formatJs 共享 gInt／index，显式刷新触发 preUpdateJs；仅支持 tocUrl 和变量更新，完整原 Book 可变对象未复刻。卷、VIP／已购和时间字段保留，卷不进入正文检测。单分页递归、多 URL 按列表合并但不跟随子分页；正文遇下一章停止，合并后替换。格式异常严格报告而不是照搬原实现的忽略行为。原 regex／Jayway／Rhino 平台差异保持边界；完整回归、设备构建和真实探测证据见 ROADMAP.md，不以语法检查认定完成。
 
 0.8.1 已实现的请求兼容范围：复用请求解析器处理搜索、书籍详情、目录和正文链接，保留原始请求选项及提取时基址，不在显示书籍／章节时执行链接脚本。支持已有 GET／POST、单引号选项、请求头、字符串／JSON 请求体，并核对内嵌表达式、搜索页码选择和选项 js 的执行顺序。请求身份同时包含地址、方法和请求体，避免将同一 POST 端点的不同章节误去重；失败保留原始字段与类别。未知请求选项、自动 WebView、重试／服务器设置及完整 Rhino URL 脚本链仍单独报告边界。验收使用生产完整阅读检测、普通 GET 回归、分页循环、取消和非法／超限输入；仅源码检查或包构建不代表站点全部可用；40 组完整回归、真实阅友抽查及 iPhone 构建已通过，交付与真机状态见 ROADMAP.md。

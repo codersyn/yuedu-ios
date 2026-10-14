@@ -3,6 +3,17 @@ import Foundation
 /// The original Kotlin String adapter inside Gson's saved Map<String,String> data.
 /// Pairs preserve declaration order, numeric spellings and raw UTF-16, including lone surrogates.
 public enum SourceStringMap {
+    /// Normalize Gson-compatible static JSON without converting its values to String.
+    public static func normalizedJSON(_ text: String, maximumBytes: Int = 65536) throws -> String {
+        guard text.utf8.count <= maximumBytes else { throw ParseError.tooLarge }
+        var parser = Parser(units: Array(text.utf16))
+        if parser.units.first == 0xfeff { parser.position = 1 }
+        let value = try parser.element(depth: 0)
+        try parser.space()
+        guard parser.position == parser.units.count else { throw ParseError.invalid }
+        return try string(value)
+    }
+
     public static func pairsJSON(_ text: String, maximumBytes: Int = 65536) throws -> String? {
         guard text.utf8.count <= maximumBytes else { throw ParseError.tooLarge }
         var parser = Parser(units: Array(text.utf16))

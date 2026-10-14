@@ -1,0 +1,50 @@
+[
+  {
+    "input": "{webView:“true”}",
+    "normalized": "{\"webView\":\"“true”\"}"
+  },
+  {
+    "input": "{method:'POST',body:{keyword:'自产书',page:2}}",
+    "normalized": "{\"method\":\"POST\",\"body\":{\"keyword\":\"自产书\",\"page\":2}}"
+  },
+  {
+    "input": "{webView:false}",
+    "normalized": "{\"webView\":false}"
+  },
+  {
+    "input": "{webView:\"false\"}",
+    "normalized": "{\"webView\":\"false\"}"
+  },
+  {
+    "input": "{headers:{XFixture:bare}, body:[1,true,null]}",
+    "normalized": "{\"headers\":{\"XFixture\":\"bare\"},\"body\":[1,true,null]}"
+  },
+  {
+    "input": "/* fixture */ {a:1;b:2}",
+    "normalized": "{\"a\":1,\"b\":2}"
+  },
+  {
+    "input": "{a:1,a:2}",
+    "normalized": "{\"a\":2}"
+  },
+  {
+    "input": "[1,,2,]",
+    "normalized": "[1,null,2,null]"
+  },
+  {
+    "input": "{n:1e+7,z:-0,h:0x12}",
+    "normalized": "{\"n\":1e+7,\"z\":-0,\"h\":\"0x12\"}"
+  },
+  {
+    "input": "{method:(()=> 'GET')()}",
+    "error": "JsonSyntaxException"
+  },
+  {
+    "input": "{a:",
+    "error": "JsonSyntaxException"
+  },
+  {
+    "input": "{a:1} trailing",
+    "error": "JsonSyntaxException"
+  }
+]

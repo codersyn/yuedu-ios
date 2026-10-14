@@ -125,7 +125,7 @@ public enum SourceValidator {
             report.stage = "搜索→详情→目录→两章正文"
             report.detail = "仅证明所列书籍和两章的本次结果，不代表整源、其他章节或所有规则已兼容。静态引用和未实现配置见下方。"
         } catch {
-            if let wrapped = error as? ReaderError, case .rule(let field, _) = wrapped {
+            if !report.stage.hasPrefix("正文"), let wrapped = error as? ReaderError, case .rule(let field, _) = wrapped {
                 if field.hasPrefix("ruleToc.") { report.stage = "目录" }
                 else if field.hasPrefix("ruleBookInfo.") { report.stage = "详情" }
             }

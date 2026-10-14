@@ -40,6 +40,10 @@ extension ReaderTests {
             try check(failed.outcome == outcome && failed.stage == stage, "\(mode) cannot become usable or be called a dead source")
         }
         let absentKeyword = await SourceValidator.check(record, keyword: "", fetch: { _ in throw NSError(domain:"must not request",code:1) })
+        var malformedChapter = fields
+        malformedChapter["ruleToc"] = ["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":#"$.url@js:result+",{method:(()=> 'GET')()}""#]
+        let chapterFailure = await SourceValidator.check(try source(malformedChapter),keyword:"正确书",fetch:fetch())
+        try check(chapterFailure.outcome == .uncertain && chapterFailure.stage == "正文第 1 章", "chapter request error retains content stage: " + chapterFailure.outcome.rawValue + " / " + chapterFailure.stage + " / " + chapterFailure.detail)
         try check(absentKeyword.outcome == .notRun && absentKeyword.observations.isEmpty, "missing test input is not an invalid source")
         var htmlFields = fields
         htmlFields["ruleSearch"] = ["bookList":".book", "name":"a@text", "bookUrl":"a@href"]

@@ -8,6 +8,8 @@ extension ReaderTests {
                                                overrideURLRegex: "https://automatic.invalid/(a|ab)")
             try check(options.matchesOverride("https://automatic.invalid/ab") && !options.matchesOverride("https://automatic.invalid/ab/extra"), "override regex uses full matching with alternative backtracking")
             let context = RuleContext()
+            let originalLoose = try ReaderRequest.plan(template:"/chapter,{webView:“true”}",base:base,headers:[:],context:context,field:"ruleToc.chapterUrl")
+            try check(originalLoose.web != nil,"original Gson bare key and literal curved-quote value enable automatic WebView")
             for value in ["false", "", false] as [Any] {
                 let suffix = String(decoding: try JSONSerialization.data(withJSONObject: ["webView": value]), as: UTF8.self)
                 try check(ReaderRequest.plan(template: "/x," + suffix, base: base, headers: [:], context: context, field: "url").web == nil, "original false/empty webView options disable rendering")

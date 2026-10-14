@@ -12,21 +12,17 @@
 
 ## 进行中
 
-- 2026-10-15 00:40：core-58 已完成新的单链接／桌面 UA／JSON 请求体、点后括号／混合回退和 JSON 脚本 DOM 修复，新增夹具通过；[62 条原源真实检查](docs/live-source-checks.md) 完成，阅友完整、SF 两章部分验证，其余 32 网络／18 响应／8 待确认／1 缺搜索／1 CLI 界面边界。最终完整本机在验证码前出现 CFNetwork／autorelease pool SIGSEGV（80 PASS、152.95 秒），同产物原样复跑退出 0／128 PASS／0 FAIL／214.61 秒；首次 CFNetwork 崩溃未定位，不同于先前 JSC 释放栈，未臆断根因或宣称已修复。先前 core-56／57 两次检查点各 127 PASS／0 FAIL（57 为 208.49 秒）不代替当前；现代／iPhone 复验待运行，未发包。
+- 2026-10-15 01:45：core-59 本机最终完整 128 PASS／0 FAIL／207.48 秒，原 Gson 12 项、当前生产 Import 12 项、导入 9 项和回环库 11 项通过。思路客原源越过宽松参数，100 本／身份一致／1038 章，CLI 自动网页宿主边界停在正文第一章；App 实际站点网页待验。阶段夹具先因相同链接正确去重而失败，唯一链接修正后通过，失败日志保留；现代／WebKit／iPhone 复验待运行，不发包。
 
-- 2026-10-14 20:38：core-55 已通过本机连续两次完整 126 PASS／0 FAIL，以及 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acf731c546ce6236cee7f8d) 精确 bfca2bf94f420b9b8b01dd0d63faa69ada35ec01／finished／11 步 success；现代阅读／实际 WebKit 131 PASS／0 FAIL、库 11 项／iPhone 类型与设备编译通过。真实七猫通过同 App 检测器精确匹配《斗罗大陆》，10 本／完整书名与作者身份一致／712 章／2522 和 1911 字不同；两条源本机样本保留。未知其他源、完整 Java／Android／共享域、6 Map 修改／12 Promise 接口及真机仍未完成，不发包。前次重复声明失败和两次释放崩溃保留，未用旧平台结果代替。
+- core-58／精确 76619d4 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acfb312546ce6236cee953a) 已全部 11 步成功，现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11 项、七猫 samplePassed／712 章／2522 与 1911 字不同、iPhone 类型／设备编译通过。[62 源记录](docs/live-source-checks.md) 的 SF 两章为部分身份验证，未代表全部书源。首次本机 CFNetwork -11／80 PASS 后原样复跑 128 项通过，根因未定位；签名／真机、完整平台及全部兼容保持未完成。
 
-- 2026-10-14 19:30：晋江越过 toArray 后仍触发原 CPU 限制，书香之家与带标签笔趣阁仍网络失败，SF 未提取有效书籍链接；69书吧.com 当前搜索脚本在原 Rhino 也无法执行，确认规则错误而不是据此判网站失效。其余真实失败仍保留当前证据与平台边界；范围见 [施工清单](docs/compatibility-work.md)。
-
-- 2026-10-14 19:38：真实起点仍需人工验证，原番茄参数拒绝／替代入口详情空响应仍未恢复。末尾无 else 列表结果和有效 JSON 遇非 JSON 的误报已修；旧 core-53／a49ebc7 的阅读／WebKit 124 PASS／0 FAIL及阅友 samplePassed 仅作为旧基线保留，当前平台以 core-55 为准。
+- 2026-10-14 19:38：真实起点仍需人工验证，原番茄参数拒绝／替代入口详情空响应仍未恢复。末尾无 else 列表结果和有效 JSON 遇非 JSON 的误报已修；旧 core-53／a49ebc7 的阅读／WebKit 124 PASS／0 FAIL及阅友 samplePassed 仅作为旧基线保留，该记录只作为旧检查点保留。
 
 - 2026-10-13 22:29：用户纠正目标为可正常使用原阅读书源的阅读软件，并指定“先修当前失败的书源”。最新公开总包已只读获取，与既有 3907 条／20987130 字节快照逐字相同；原源身份与规则保持不变。只补 App 实际阅读阻塞，原包发送限制与签名／真机边界仍保留。
 
 - 2026-10-13 22:29：原解释器实验保留为开发参考，当前不继续扩大。既有日期／Boolean／共享域／CPU 已测结果不代替 App 接入；Map 82 项仅静态 JVM 相同，实际 C 为 76／82，六项集合视图／迭代器 TypeError 未修复，原失败保留。完整 Java／Android／缓存／GC／生产仍未验；67f261e 私有推送已核对，详见 [原解释器评估](docs/rhino-aot-evaluation.md)。
 
 - 2026-10-13 07:30：core-52 已接通原登录预填的标量／嵌套／数组与宽松语法，一次解析只选择 text／password 原名；null／损坏值空预填，无关 UTF-16 不阻塞。原 125 输出保留，完整本机 117 PASS／0 FAIL、254.99 秒、导入 9 项／库 10 项通过；现代阅读／实际 WebKit 122 PASS／0 FAIL 与 iPhone 编译已验。选中未配对字符、Swift 等价名称冲突、6 Map 数值／Boolean修改、树桶／跨类／完整 Map、source.getHeaderMap 原回退和表单顺序、其余 Java／Android 与实际 UI／真机继续进行，不发包。
-
-- 2026-10-14 20:38：最新全部 11 步成功的平台基线为 [Codemagic core-55](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acf731c546ce6236cee7f8d) ／精确 bfca2bf94f420b9b8b01dd0d63faa69ada35ec01；逐步状态、131 PASS／0 FAIL／实际 WebKit、原导入函数和 AES 夹具、七猫 samplePassed／两章与 iPhone 编译已验。64 Error 输入通过；12 Promise 接口与 6 Map 修改仍未验，签名／真机与全部兼容继续待验。
 
 - 2026-10-12 10:34：core-50 规范化顺序／固定 Unicode 16／原始 UTF-16 与 Java String 转换赋值错误的完整本机检查完成，113 PASS／0 FAIL、210.9 秒；76 项原输出、399300 次实际 JSC 转换及全部未列出码点的 4388108 次原生身份转换通过。旧 995／208／210／120／76 输入及期望不改，原 CPU 保留，预算仅追加至 46 项。旧 Mac 两组 XPath、Error／Promise 品牌未验；core-50 现代／iPhone 检查通过，iOS 27 真机未验；四项旧 Key、普通代理额外调用／new、Java 包／共享域／其余 Java／Android 和真机继续施工，不发包。core-50 精确 ce56ff9 已私有推送并只读核验远端；现代任务已完成，状态见上。
 
@@ -53,6 +49,8 @@
 - 内部无签名应用的设备编译需要后续自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新全部 11 步成功的平台基线为 [Codemagic core-55／bfca2bf](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acf731c546ce6236cee7f8d) ，逐步状态、现代阅读／WebKit与真实七猫已验；本轮未下载或核验产物元数据，未发送。先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证；不能代替全部兼容、签名安装和真机验收。
 
 ## 最近完成
+
+- 2026-10-15 01:45：core-59 复用有界通用 JSON 解析给静态请求参数补原严格 Gson→宽松 Gson 回退，保持弯引号原值和 webView 原启用语义；不把正文时 chapterUrl 错误标成目录。原 Gson 12 输出及当前 Import、唯一章节／自动网页和完整 128 项通过；不扩张书源导入、响应 JSON 或执行代码表达式，原限制保持，现代／真机待验。
 
 - 2026-10-14 20:15：core-55 修正实际现代 JSC 的 with 重复函数声明外部绑定与同位置编辑顺序，原六项期望保持；规则 VM 的临时 ObjC 包装对象在 context／VM 释放前清理。先前现代 first／last 差异、两次本机释放期 SIGSEGV 均保留，最终同产物两次完整 126 PASS／0 FAIL；原 CPU／网络／资源预算不改，现代复验与真机继续待验。
 
@@ -91,10 +89,9 @@
 - 2026-10-12 09:19：固定 76 项品牌原输入及 UTF-16 摘要，原默认／原 ClassShutter／WrapFactory 分别复验通过，18 项包装差异不合并。新增独立品牌参考入口和按真实系统能力运行的生产回归；旧 995／208／210／120 输入、期望及标志逐项不变。系统接口缺失时明确 UNVERIFIED，最新代码指纹 core-49；完整旧系统阅读恢复和后续原生超限已验，现代品牌分支仍在进行中。
 
 - 2026-10-12 08:57：core-48 私有捕获 Proxy 构造与 revocable 调用，按原 NativeProxy 拒绝真实 Java／Symbol 包装 target／handler；Symbol 原型／普通继承者允许。弱引用代理登记使 Key 在撤销后仍保持原 InternalError／零 getter，内部 Java 字符串／整数／数组／正则／包／导入不受全局 Proxy 改写影响。120 项原输出及 118 项生产通过，旧 995／208／210 代码及原输出不改；Key 两项、类调用五项原缺口补齐，其他明确差异保留。完整阅读错误分类、参数快照／不同两章及原预算通过，指纹更新 core-48。
-
-- 2026-10-12 02:30：core-47 用私有弱引用登记真实 Java 实例所属类，九个既有具体／工具类的调用与 new 分别遵循原输出；类调用沿原型返回原包装实例，instanceof 仅接受直接真实实例，伪造属性／非法数量／类型保持 InternalError。210 项原参考冻结，205 项生产通过，五项 Java Proxy 目标拒绝保留未实现；旧 995 类型／208 Key 输入和期望不改。完整阅读的错误分类、五类身份／参数快照／不同两章和后续对象容量通过，引擎指纹更新 core-47；现代／设备本轮未验。
-
 ## 最近验证
+
+- 2026-10-15 01:45：core-59 最终精确生产代码全量退出 0／128 PASS／0 FAIL／207.48 秒；Gson 原 12 输出／当前 Import 模块 12、导入 9、库 11、自动网页／阶段集中回归通过。初始阶段夹具相同 URL 被正确去重，117 PASS 后失败；实际诊断为“目录／不足两章”，修为不同 URL 后正文阶段断言通过，旧失败保留。core-58 云端精确 76619d4／finished／11 步 success，现代 133 PASS／0 FAIL 与真实七猫／iPhone 通过；59 现代尚未验，CFNetwork 首次崩溃未定位。
 
 - 2026-10-15 00:40：core-58 真实同组 62 源重测完成；SF 原规则《斗罗大陆之极北传说》351 章、3383／3974 字不同，因缺详情身份字段为 partial；阅友 733 章、1966／4397 字不同为 samplePassed。看书神网从路径误报转为实际 404，两条番薯从参数解析失败转为 TLS；晋江 API 67 字节响应为 1055／没有更多小说，HTML 分支 CPU 边界保留。完整回归首次 -11／80 PASS／0 FAIL／152.95 秒，栈前两帧是 CFNetwork，后接 autorelease pool／Swift job；新夹具及同产物全量复跑 128 PASS／0 FAIL／214.61 秒；首次系统网络释放崩溃仍保留，现代／iPhone 未验。
 
@@ -133,5 +130,3 @@
 - 2026-10-13 00:29：MCP GET 200／core-51 精确 SHA，库步骤 failed／阅读与 iPhone skipped；受控只返回固定失败标签 0，确认 invalid static header accepted／SIGTRAP，本机同断言复现。原适配重编译执行 82／125／4 项、UTF-16 摘要通过，实际回环库 10 项退出 0；旧 Reader JSON 不改、diff 检查通过。core-52 最新私有远端只读核验 f8a269ace9adcfd9b7b7d6d288c1a1aef5bc1f84，未有新版现代／设备成功证据。
 
 - 2026-10-13 00:17：当前 core-52 本机 -O／WMO 完整退出 0，117 PASS／0 FAIL、254.99 秒；原三类预填拒绝已复现，125 原 String Map 选取与 UTF-16、容量／null／损坏／碰撞／字段隔离及登录搜索至不同两章通过。导入 9 项／0 失败、全部旧 Reader JSON 逐字不变、diff 检查通过；旧 Mac 两组 XPath／64 Error／12 Promise 和 6 Map 修改仍明确未验。core-51 最新 MCP GET 200／queued／全步骤未开始，新版现代／设备未验。
-
-- 2026-10-13 00:01：新独立目录完整开发回归退出 0：原 JDK／JVM 锁 564 断言、monitor 7 项与原版 C 两个非零复现通过；修补后实际 C 两组各连续 5 次成功，故意错误均非零／无 PASS。源／依赖／输入 SHA、零上下文 patch 的源等价、Python／diff 检查通过，72／77 警告保留。完整 Rhino 实际仍退出 1，7 条／6 类；core-51 最新 MCP GET 200／精确 3c3b2c7／queued／全部未开始，不计现代或设备通过。

@@ -22,10 +22,15 @@ public enum SourceRuleJSON {
                 output.append("\""); quote = character
             } else { output.append(character) }
         }
-        guard quote == nil, !escaped,
-              let object = try? JSONSerialization.jsonObject(with: Data(output.utf8),
-                  options: fragmentsAllowed ? [.fragmentsAllowed] : []) else { throw ParseError.invalid }
-        return object
+        if quote == nil, !escaped,
+           let object = try? JSONSerialization.jsonObject(with: Data(output.utf8),
+               options: fragmentsAllowed ? [.fragmentsAllowed] : []) { return object }
+        do {
+            let normalized = try SourceStringMap.normalizedJSON(text, maximumBytes: maximumBytes)
+            return try JSONSerialization.jsonObject(with: Data(normalized.utf8),
+                options: fragmentsAllowed ? [.fragmentsAllowed] : [])
+        } catch SourceStringMap.ParseError.tooLarge { throw ParseError.tooLarge }
+        catch { throw ParseError.invalid }
     }
 
     public enum ParseError: Error, LocalizedError {

@@ -2,6 +2,19 @@ import Foundation
 
 extension ReaderTests {
     static func requestCompatibility() async throws {
+        let rows=try JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:"Tests/ReaderTests/RuleJSONReferenceCases.json"))) as! [[String:String]]
+        for row in rows {
+            if let expected=row["normalized"] {
+                let actual=try SourceRuleJSON.decode(row["input"]!,fragmentsAllowed:true)
+                let value=try JSONSerialization.jsonObject(with:Data(expected.utf8),options:[.fragmentsAllowed])
+                try check(NSDictionary(dictionary:["value":actual]).isEqual(to:["value":value]),"original Gson static JSON: "+row["input"]!)
+            } else {
+                do { _=try SourceRuleJSON.decode(row["input"]!,fragmentsAllowed:true);throw NSError(domain:"invalid static JSON accepted",code:1) }
+                catch SourceRuleJSON.ParseError.invalid { }
+            }
+        }
+        do { _=try SourceRuleJSON.decode("{field:'"+String(repeating:"x",count:100)+"'}",maximumBytes:16);throw NSError(domain:"static JSON size limit hidden",code:1) }
+        catch SourceRuleJSON.ParseError.tooLarge { }
         let base = URL(string: "https://fixture.invalid")!
         let context = RuleContext()
         let template = #"@js:url=baseUrl+"/so/{{key}}.html,{'method':'GET','headers':{'User-Agent':'FixtureAgent','Referer':'https://fixture.invalid/'}}";java.put('url',url);result=url;"#
