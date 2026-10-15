@@ -12,7 +12,9 @@
 
 ## 进行中
 
-- 2026-10-15 01:45：core-59 本机最终完整 128 PASS／0 FAIL／207.48 秒，原 Gson 12 项、当前生产 Import 12 项、导入 9 项和回环库 11 项通过。思路客原源越过宽松参数，100 本／身份一致／1038 章，CLI 自动网页宿主边界停在正文第一章；App 实际站点网页待验。阶段夹具先因相同链接正确去重而失败，唯一链接修正后通过，失败日志保留；core-59 现代／实际 WebKit／iPhone 已完成，结果见下；不发包。
+- 2026-10-15 20:38：core-60 修复酷匠触发的正常同站 Host 误拒绝，最终主机／有效端口、脚本追加头、登录重取和网页入口统一核对，异站 Host 为兼容边界。原源已越过头校验，实际返回非 JSON；尚未读通。导入 9 项、回环库 12 项通过；集中回归发现旧 Mac 的 URL／URLComponents IPv6 方括号表示不同，统一使用组件比较后五组独立请求通过，最终本机完整 129 PASS／0 FAIL／221.67 秒，现代／iPhone 待验。原失败日志保留，不发包。
+
+- 2026-10-15 20:38：思路客② 未改原源通过 App 实际 ReaderAutomaticBrowser／macOS WKWebView，全链路 samplePassed：精确《万族之劫》、100 本／身份一致／1038 章、3212 与 3491 字不同；不再是 CLI 缺自动宿主的待验状态，iPhone 实际网页仍未验。追书前五章均为同一 99 字版本／下载提示，未降低标准；四条空搜索在原 Jsoup 同样零匹配，文趣阁原 Rhino 同样 SyntaxError。另增 24 源阶段检查，结果见逐源记录。
 
 - core-59／精确 b9aba8f4653e25bce7eb72c351376a923d15c62e 的 [Codemagic](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acfc04b546ce6236cee992e) 已全部 11 步成功，现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11 项、七猫 samplePassed／712 章／2522 与 1911 字不同、iPhone 类型／设备编译通过。[62 源记录](docs/live-source-checks.md) 的 SF 两章为部分身份验证，未代表全部书源。首次本机 CFNetwork -11／80 PASS 后原样复跑 128 项通过，根因未定位；签名／真机、完整平台及全部兼容保持未完成。
 
@@ -46,7 +48,7 @@
 - 首次运行前用户确认账单显示 `0 min used / 2,000 min included`；首次作业约 18 秒。用户继续指示推进应用，第二次标准 runner 作业约 60 秒，已构建设备包，云端产物仅在私有仓库保留 1 天，本地副本位于 `build/ios/`；未修改付费设置。
 - 当前 SwiftPM 无法加载 `PackageDescription`，XCTest 也不可用。已用 `swiftc` 直接编译导入模块和独立检查程序，未修改系统工具链。
 - 真机签名与安装环境尚未确定；不擅自修改系统、证书或外部构建配置。
-- 内部无签名应用的设备编译需要后续自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新全部 11 步成功的平台基线为 [Codemagic core-55／bfca2bf](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acf731c546ce6236cee7f8d) ，逐步状态、现代阅读／WebKit与真实七猫已验；本轮未下载或核验产物元数据，未发送。先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证；不能代替全部兼容、签名安装和真机验收。
+- 内部无签名应用的设备编译需要后续自签安装；模拟器交互与 iOS 27 完整真机验收未完成。最新全部 11 步成功的平台基线为 [Codemagic core-59／b9aba8f](https://codemagic.io/app/6ac379190c739db2611bd261/build/6acfc04b546ce6236cee992e) ，2026-10-15 再次只读核对精确 SHA／finished／11 步成功，现代阅读／WebKit 与真实七猫已验；core-60 继续待验，本轮未下载或核验产物元数据，未发送。先前本地副本 `build/reader-0.14.0-final/Yuedu-unsigned.ipa` 仍只供内部验证；不能代替全部兼容、签名安装和真机验收。
 
 ## 最近完成
 
@@ -91,6 +93,8 @@
 - 2026-10-12 08:57：core-48 私有捕获 Proxy 构造与 revocable 调用，按原 NativeProxy 拒绝真实 Java／Symbol 包装 target／handler；Symbol 原型／普通继承者允许。弱引用代理登记使 Key 在撤销后仍保持原 InternalError／零 getter，内部 Java 字符串／整数／数组／正则／包／导入不受全局 Proxy 改写影响。120 项原输出及 118 项生产通过，旧 995／208／210 代码及原输出不改；Key 两项、类调用五项原缺口补齐，其他明确差异保留。完整阅读错误分类、参数快照／不同两章及原预算通过，指纹更新 core-48。
 ## 最近验证
 
+- 2026-10-15 20:49：core-60 最终生产／原测试全量退出 0，129 PASS／0 FAIL／221.67 秒；新增 Host／端口／IPv6、最终覆盖／脚本头、完整身份与两章及旧预算通过。导入 9、回环库 12、集中阅读／自动宿主通过；旧测试编译错误及 IPv6 初次失败均保留，修后复验通过。原酷匠源为 response／非 JSON，思路客生产 macOS WKWebView 两章通过；新增 24＋10 源未代表全包。现代／iPhone 待验；6 Map、旧 Mac XPath／品牌接口和真机仍未验，不发包。
+
 - 2026-10-15 02:07：MCP GET 200 核对 core-59 精确 b9aba8f4653e25bce7eb72c351376a923d15c62e／finished／11 步 success；现代阅读／真实 WebKit 133 PASS／0 FAIL、库 11 项与 iPhone 类型／设备编译通过。原宽松 JSON／自动网页和阶段夹具通过；原身份选择器七猫 samplePassed／10 本／身份一致／712 章／2522 和 1911 字不同。6 Map／12 Promise 仍 UNVERIFIED，原 CPU／完整平台与真机未验；未下载、签名或发送安装包，首次旧 Mac CFNetwork 崩溃不视为已修。
 
 - 2026-10-15 01:45：core-59 最终精确生产代码全量退出 0／128 PASS／0 FAIL／207.48 秒；Gson 原 12 输出／当前 Import 模块 12、导入 9、库 11、自动网页／阶段集中回归通过。初始阶段夹具相同 URL 被正确去重，117 PASS 后失败；实际诊断为“目录／不足两章”，修为不同 URL 后正文阶段断言通过，旧失败保留。core-58 云端精确 76619d4／finished／11 步 success，现代 133 PASS／0 FAIL 与真实七猫／iPhone 通过；59 现代已验，CFNetwork 首次崩溃未定位。
@@ -128,5 +132,3 @@
 - 2026-10-13 08:02：原 Android 旧权限／domain 选定构造的同输入原 JVM／自产 JVM／实际 C 逐字一致，故意错误 1／1／-6、51 警告保留；旧 null cast C 失败未删除。固定 Collator 方法／ICU4J 与 C ICU 76.1 的 11 locale／2200 比较输出逐字一致，配置／空参数及负例拒绝，72 警告保留；完整 Rhino 只剩 Locale 一条，仍退出 1。语言标签 390 原新旧 SDK 分支与负例已跑，ICU 原字段 155 差异保留；新 C 校准尚未验，不计生产／ART／设备通过。
 
 - 2026-10-13 07:30：实际 MCP 元数据和受控统计 GET 200，core-52 精确 485a585／11 步 success／M2／SSH false；阅读与真实 WebKit 122 PASS／0 FAIL、64 Error／125 预填／399300 和 4388108 检查、库 10 项／实际标量 HTTP 通过。真实阅友 samplePassed／身份一致、5 本／779 章／3299 和 2295 字不同，iPhone 类型／设备编译 success；12 Promise／6 Map 及实际 UI／签名／iOS 27 未验。只返回固定统计，未下载正文、原始完整日志、产物或公开链接。
-
-- 2026-10-13 00:29：MCP GET 200／core-51 精确 SHA，库步骤 failed／阅读与 iPhone skipped；受控只返回固定失败标签 0，确认 invalid static header accepted／SIGTRAP，本机同断言复现。原适配重编译执行 82／125／4 项、UTF-16 摘要通过，实际回环库 10 项退出 0；旧 Reader JSON 不改、diff 检查通过。core-52 最新私有远端只读核验 f8a269ace9adcfd9b7b7d6d288c1a1aef5bc1f84，未有新版现代／设备成功证据。

@@ -34,6 +34,8 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 原实体反序列化器还接受 `ruleSearch`、`ruleBookInfo`、`ruleToc`、`ruleContent` 是序列化 JSON 对象的字符串形式。当前导入保留原形式，运行时解码，不应静默读成空对象。
 
+固定 `AnalyzeUrl` 初始化将 `getHeaderMap` 的字段合入 `headerMap`，只把 `proxy` 作为独立传输配置移出；URL 选项头随后覆盖。普通 Host 不等于无效书源配置。core-60 支持与最终 URL 主机及有效端口一致的 Host，原源 Map 保留该字段，最末请求检查大小写／默认端口／IPv6；不同 authority 仍属传输兼容边界。正文、脚本二进制／HTTP、登录重取及人工／自动网页统一核对，保留现有 framing 字段、注入及跨源清除限制，不宣称完整自定义虚拟主机等价。
+
 `concurrentRate` 的 nullable String 字段使用原 GsonExtensions 的自定义 String 适配器，不能按 Foundation 数字格式化代替。已测转换、原始 JSON 保存和原 Kotlin 限流语义统一见 [请求频率约定](source-rate.md)。每条源编码保留字段顺序和数字字面量，只压紧字符串外空白；规则指纹据此保守失效，字段重排也可能要求重新检测，不将旧报告沿用到不同原始输入。
 
 ## 提取语法与顺序

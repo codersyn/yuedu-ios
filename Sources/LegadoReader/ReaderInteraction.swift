@@ -128,6 +128,7 @@ final class ScriptInteraction {
         if url.scheme == origin.scheme, url.host == origin.host, url.port == origin.port {
             for (key, value) in try SourceHeaders.decode(headers) { urlRequest.setValue(value, forHTTPHeaderField: key) }
         }
+        try SourceHeaders.validateRequest(urlRequest)
         let snapshot = try Self.checkedCookies(storage.cookies ?? [])
         lock.lock()
         if cancelled { lock.unlock(); throw ReaderInteractionError.cancelled }
@@ -162,7 +163,7 @@ final class ScriptInteraction {
         guard let host, let automatic = host.automatic else { throw ReaderInteractionError.unavailable }
         guard let storage, let url = request.url, (try? SourceLink.resolve(url.absoluteString)) != nil,
               (html?.utf8.count ?? 0) <= 8 * 1024 * 1024 else { throw ReaderInteractionError.invalid }
-        _ = try SourceHeaders.decode(request.allHTTPHeaderFields)
+        try SourceHeaders.validateRequest(request)
         let snapshot = try Self.checkedCookies(storage.cookies ?? [])
         lock.lock()
         if cancelled { lock.unlock(); throw ReaderInteractionError.cancelled }
@@ -202,7 +203,7 @@ final class ScriptInteraction {
         switch image {
         case .remote(let request):
             guard let url = request.url, (try? SourceLink.resolve(url.absoluteString)) != nil else { throw ReaderError.invalidURL }
-            _ = try SourceHeaders.decode(request.allHTTPHeaderFields)
+            try SourceHeaders.validateRequest(request)
         case .embedded(let data):
             guard data.count <= ReaderVerificationImage.maximumBytes else { throw ReaderError.unsupported("图片验证码超过 2 MiB") }
         }

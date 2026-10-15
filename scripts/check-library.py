@@ -20,6 +20,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self.path in ('/host-same-origin', '/host-cross-origin'):
+            self.send_response(302)
+            self.send_header('Location', '/host-echo' if self.path == '/host-same-origin' else f'http://localhost:{self.server.server_port}/host-echo')
+            self.end_headers()
+            return
+        if self.path == '/host-echo':
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps({k: self.headers.get(k, '') for k in ['Host', 'X-Fixture']}).encode())
+            return
         if self.path == '/connection':
             self.send_response(200)
             self.end_headers()

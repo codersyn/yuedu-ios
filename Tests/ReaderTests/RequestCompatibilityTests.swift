@@ -17,6 +17,34 @@ extension ReaderTests {
         catch SourceRuleJSON.ParseError.tooLarge { }
         let base = URL(string: "https://fixture.invalid")!
         let context = RuleContext()
+        for (address, host) in [("https://fixture.invalid/a", "FIXTURE.invalid"), ("https://fixture.invalid/a", "fixture.invalid:443"),
+            ("http://fixture.invalid:80/a", "fixture.invalid"), ("http://fixture.invalid:8080/a", "fixture.invalid:8080"),
+            ("https://[::1]/a", "[::1]:443")] {
+            let request = try ReaderRequest.plan(template:address,base:base,headers:["Host":host],context:context,field:"url").request
+            try check(request.value(forHTTPHeaderField:"Host") == host,"same-authority source Host is preserved")
+        }
+        for host in ["other.invalid", "fixture.invalid:80", "fixture.invalid:8443"] {
+            do { _ = try ReaderRequest.plan(template:"/a",base:base,headers:["Host":host],context:context,field:"url");throw NSError(domain:"different Host silently accepted",code:1) }
+            catch SourceHeaders.HeaderError.unsupportedHost { }
+        }
+        for host in ["", "fixture.invalid/path", "user@fixture.invalid", "fixture.invalid?x", "fixture.invalid#x", "fixture.invalid:65536", "fixture.invalid\r\nInjected: yes", "fixture.invalid other.invalid"] {
+            do { _ = try SourceHeaders.decode(["Host":host]);throw NSError(domain:"malformed Host accepted",code:1) }
+            catch SourceHeaders.HeaderError.invalidField { }
+        }
+        for name in ["Content-Length","Transfer-Encoding"] {
+            do { _ = try SourceHeaders.decode([name:"1"]);throw NSError(domain:"managed framing header accepted",code:1) }
+            catch SourceHeaders.HeaderError.invalidField { }
+        }
+        let hostOverride = try ReaderRequest.plan(template:#"/a,{headers:{Host:'fixture.invalid'}}"#,base:base,headers:["Host":"old.invalid"],context:context,field:"url")
+        try check(hostOverride.request.value(forHTTPHeaderField:"Host") == "fixture.invalid","Host is checked after request-specific overrides")
+        try await Task.detached {
+            let network = ScriptNetwork(base:base,headers:["Host":"other.invalid"],bytesFetch:{ _,_ in throw NSError(domain:"must not fetch bytes",code:1) },fetch:{ _,_ in throw NSError(domain:"must not fetch",code:1) })
+            do { _ = try network.request("/a",method:"AUTO",body:"",headersJSON:"{}");throw NSError(domain:"late source Host accepted",code:1) }
+            catch SourceHeaders.HeaderError.unsupportedHost { }
+            do { _ = try network.binary("/font",context:RuleContext());throw NSError(domain:"late binary Host accepted",code:1) }
+            catch SourceHeaders.HeaderError.unsupportedHost { }
+        }.value
+        print("PASS same-authority Host, default ports and IPv6, malformed/framing rejection and late script headers")
         let template = #"@js:url=baseUrl+"/so/{{key}}.html,{'method':'GET','headers':{'User-Agent':'FixtureAgent','Referer':'https://fixture.invalid/'}}";java.put('url',url);result=url;"#
         let request = try ReaderRequest.search(template: template, keyword: "测试 &", page: 1,
             base: base, headers: [:], context: context)

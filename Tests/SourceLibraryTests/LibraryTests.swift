@@ -119,7 +119,7 @@ struct LibraryTests {
             catch SourceHeaders.HeaderError.unsupportedConnection { }
         }
         print("PASS source keep-alive/close through actual HTTP and explicit unknown Connection boundary")
-        for invalid in ["{'X-Fixture': 'unterminated}", "{'X-Fixture': function(){return 'x'}}", "{'X-Fixture': 'x\\r\\nInjected: yes'}", "{'Host': 'example.com'}", #"{'X-Fixture': '\x41'}"#, String(repeating: "x", count: 65537)] {
+        for invalid in ["{'X-Fixture': 'unterminated}", "{'X-Fixture': function(){return 'x'}}", "{'X-Fixture': 'x\\r\\nInjected: yes'}", #"{'X-Fixture': '\x41'}"#, String(repeating: "x", count: 65537)] {
             do { _ = try SourceHeaders.decode(invalid); fatalError("invalid static header accepted") }
             catch is SourceHeaders.HeaderError { }
         }
@@ -134,11 +134,33 @@ struct LibraryTests {
         let redirected = try await SourceDownload.page(request)
         let stripped = try JSONSerialization.jsonObject(with: redirected.data) as! [String: String]
         try require(stripped.values.allSatisfy { $0.isEmpty }, "headers leaked across origin")
-        for invalid: Any in [#"{"User-Agent":"x\r\nInjected: yes"}"#, #"{"Host":"example.com"}"#, "@js:java.get()"] {
+        for invalid: Any in [#"{"User-Agent":"x\r\nInjected: yes"}"#, "@js:java.get()"] {
             do { _ = try SourceHeaders.decode(invalid); fatalError("unsafe header accepted") }
             catch is SourceHeaders.HeaderError { }
         }
         print("PASS static headers, invalid input and cross-origin stripping")
+        let authority = URL(string:base)!.host! + ":" + String(URL(string:base)!.port!)
+        for path in ["/host-echo", "/host-same-origin", "/host-cross-origin"] {
+            var hostRequest = URLRequest(url:URL(string:base + path)!)
+            hostRequest.allHTTPHeaderFields = try SourceHeaders.decode(["Host":authority,"X-Fixture":"host-fixture"])
+            let page = try await SourceDownload.page(hostRequest)
+            let echo = try JSONSerialization.jsonObject(with:page.data) as! [String:String]
+            let cross = path == "/host-cross-origin"
+            try require(echo["Host"] == (cross ? "localhost:" + String(URL(string:base)!.port!) : authority), "HTTP Host follows actual request authority")
+            try require(echo["X-Fixture"] == (cross ? "" : "host-fixture"), "custom Host preserves same-origin fields and strips cross-origin fields")
+        }
+        for legacy in ["{'Host': 'example.com'}", #"{"Host":"example.com"}"#] {
+            var badHost = URLRequest(url:URL(string:base + "/host-echo")!)
+            badHost.allHTTPHeaderFields = try SourceHeaders.decode(legacy)
+            do { _ = try await SourceDownload.page(badHost); fatalError("different Host sent") }
+            catch SourceHeaders.HeaderError.unsupportedHost { }
+            let synchronousHost = badHost
+            try await Task.detached {
+                do { _ = try SourceDownload.pageSynchronously(synchronousHost); fatalError("different synchronous Host sent") }
+                catch SourceHeaders.HeaderError.unsupportedHost { }
+            }.value
+        }
+        print("PASS same-authority Host through real HTTP, redirects and async/sync different-host rejection")
         try await Task.detached {
             var syncRequest = URLRequest(url: URL(string: base + "/redirect")!)
             let page = try SourceDownload.pageSynchronously(syncRequest)

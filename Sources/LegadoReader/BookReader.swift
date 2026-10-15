@@ -300,6 +300,7 @@ public struct BookReader {
                             currentRequest.setValue(value, forHTTPHeaderField: key)
                         }
                     }
+                    try SourceHeaders.validateRequest(currentRequest)
                     let ticket = try SourceRateLimiter.shared.acquireBlocking(key: source.sourceURL,
                         rate: source.concurrentRateValue(),
                         checkCancellation: { try context.interaction?.checkCancellation() })

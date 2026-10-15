@@ -33,6 +33,12 @@ extension ReaderTests {
         try check(SourceCompatibility.inspect(record).isEmpty, "ordinary supported syntax has no known finding, but is untested")
         let report = await SourceValidator.check(record, keyword: "正确书", expectedTitle: "正确书", fetch: fetch())
         try check(report.outcome == .samplePassed && report.observations.count == 5 && report.isCurrent(for: record), "search, identity, catalog and two distinct chapters required for sample pass")
+        var authorityFields = fields; authorityFields["header"] = #"{"Host":"fixture.invalid"}"#
+        let hostReadingReport = await SourceValidator.check(try source(authorityFields),keyword:"正确书",fetch:fetch())
+        try check(hostReadingReport.outcome == .samplePassed && hostReadingReport.issues.isEmpty,"normal source Host does not invalidate an otherwise complete reading flow")
+        authorityFields["header"] = #"{"Host":"other.invalid"}"#
+        let hostBoundary = await SourceValidator.check(try source(authorityFields),keyword:"正确书",fetch:{ _ in throw NSError(domain:"different host must not request",code:1) })
+        try check(hostBoundary.outcome == .compatibility && hostBoundary.stage == "搜索", "different virtual Host is a transport boundary, not invalid source configuration")
         for (mode, outcome, stage) in [("empty", SourceCheckReport.Outcome.noResults, "搜索"),
             ("schema", .uncertain, "搜索"), ("identity", .uncertain, "详情"), ("short", .uncertain, "正文第 1 章"),
             ("duplicate", .uncertain, "正文第 2 章"), ("http", .response, "搜索"), ("network", .network, "搜索")] {
