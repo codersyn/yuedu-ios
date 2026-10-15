@@ -2,6 +2,19 @@ import Foundation
 
 extension ReaderTests {
     static func loginUI() async throws {
+        let metadata = ReaderPage(html:"fixture",url:URL(string:"https://fixture.invalid")!,headers:["Content-Length":"7","Transfer-Encoding":"chunked","Connection":"upgrade","Proxy-Authenticate":"fixture","proxy":"response-metadata"])
+        try check(ScriptResponse.page(ScriptResponse.value(metadata)).headers == metadata.headers,"response headers round-trip without request-only field restrictions")
+        for name in ["Content-Length","Transfer-Encoding"] {
+            do { _ = try SourceHeaders.decode([name:"7"]);throw NSError(domain:"response headers weakened request framing checks",code:1) }
+            catch SourceHeaders.HeaderError.invalidField { }
+        }
+        var tooLarge = ScriptResponse.value(metadata); tooLarge["headers"] = ["X-Fixture":String(repeating:"x",count:65536)]
+        do { _ = try ScriptResponse.page(tooLarge);throw NSError(domain:"unbounded response headers accepted",code:1) }
+        catch ReaderError.unsupported { }
+        var malformed = ScriptResponse.value(metadata);malformed["headers"] = ["Content-Length":7]
+        do { _ = try ScriptResponse.page(malformed);throw NSError(domain:"malformed response header accepted",code:1) }
+        catch ScriptRuntime.ScriptError.failed { }
+        print("PASS response metadata headers, unchanged framing rejection, bounded and malformed hook returns")
         let store = try ScriptStateStore()
         let ui = """
         [{"name":"username","type":"text"},{"name":"password","type":"password"},
@@ -17,6 +30,7 @@ extension ReaderTests {
             "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url"],"ruleContent":["content":"$.body@js:var m=source.getLoginInfoMap(),get=m.get;if(typeof get.call(m,'username')!=='object'||get.call(m,'username').length()!==1)throw new Error('login String wrapper');m.put('get','literal');delete m.username;if(String(get.call(m,'get'))!=='literal'||!m.containsKey('username'))throw new Error('login Map precedence');var v=m.values();m.put('extra','value');if(v.size()!==4||!v.contains('value'))throw new Error('live Java collection');result;"]]
         let source = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
         let page: (URLRequest)throws->ReaderPage = { request in
+            try check(request.value(forHTTPHeaderField:"Content-Length") == nil && request.value(forHTTPHeaderField:"Proxy-Authenticate") == nil,"response metadata is never replayed as request headers")
             let value: [String:Any]
             switch request.url!.path {
             case "/search": value = ["books":[["name":"登录书","author":"自产作者","url":"/book"]]]
@@ -24,7 +38,8 @@ extension ReaderTests {
             case "/toc": value = ["chapters":[["name":"一","url":"/c1"],["name":"二","url":"/c2"]]]
             default: value = ["body":String(repeating:"登录测试正文"+request.url!.lastPathComponent,count:30)]
             }
-            return ReaderPage(html:String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self),url:request.url!)
+            let text = String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self)
+            return ReaderPage(html:text,url:request.url!,headers:["Content-Length":String(text.utf8.count),"Connection":"keep-alive","Proxy-Authenticate":"response-only-fixture"])
         }
         var retries = 0
         let reader = BookReader(source:source,stateStore:store,hostFetch:{ request,_ in

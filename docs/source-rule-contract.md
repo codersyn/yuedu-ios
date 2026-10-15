@@ -38,6 +38,12 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 2026-10-15 另核对固定 [HttpHelper.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/http/HttpHelper.kt) 与 [SSLHelper.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/http/SSLHelper.kt) ，Git blob 为 `1efd9e8c511d559b90250280ce4c086a1c915030`／`e540282c7ab1aa16d3dc5323430c7c2c14aab1a4`。原默认 OkHttp builder 安装接受证书的 TrustManager 和忽略主机名的 verifier；本项目仍使用系统严格校验。因此旧源 TLS／证书失败可能涉及行为差异，不能用来断言源网站失效。是否加入默认关闭、仅用户逐源手动开启的无效证书选项正在单独确认；当前未实现、未关闭系统校验，原源 JSON 不能自行改变信任策略。
 
+固定 `BookChapterList` 在标题／URL／更新时间／卷字段求值后，只把非空标题加入目录。长佩 API 的 type=more 是这类空提示；core-63 跳过它，仍求值现有前置字段及更新时间以保留异常，不把真实章节／卷删掉，全空目录仍不能通过。完整原章名脚本及正则的正常节点在修复前已经通过，未按错误猜测修改规则流水线。静态检查复用支持的规则链分段递归扫描，修正单脚本识别器对 JS 后续规则的误报，后段未实现宿主继续报告。
+
+`loginCheckJs` 返回 StrResponse 的 headers 是响应元数据，不能复用请求头的 framing／代理／连接字段拒绝。core-62／63 保留字符串响应头及 64 KiB 总量边界，格式损坏或超限仍失败；未自动转发到下一次请求，也未放松请求头校验。
+
+Cookie 原语义另核对 `CookieStore.kt`／`CookieManager.kt` 的 Git blob `63ee8a943ecd334824dabe92e4c07be90040828d`／`5d90e52d008f7b71540a402d3e6dec4d6e501dba`。原 setCookie 保存原始文本，replaceCookie 才按 Map 合并，cookieToMap 会略过无等号项；当前 HTTPCookie 模型尚未对齐这套原文／会话缓存行为。黑粉触发的“Cookie 需要 name=value”保留引擎边界，不由放宽或吞掉异常伪装已兼容；空值本身不是已确认根因，生产代码未修改。
+
 `concurrentRate` 的 nullable String 字段使用原 GsonExtensions 的自定义 String 适配器，不能按 Foundation 数字格式化代替。已测转换、原始 JSON 保存和原 Kotlin 限流语义统一见 [请求频率约定](source-rate.md)。每条源编码保留字段顺序和数字字面量，只压紧字符串外空白；规则指纹据此保守失效，字段重排也可能要求重新检测，不将旧报告沿用到不同原始输入。
 
 ## 提取语法与顺序

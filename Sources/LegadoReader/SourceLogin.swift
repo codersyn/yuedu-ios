@@ -55,7 +55,12 @@ enum ScriptResponse {
               (100...599).contains(code), let headers = map["headers"] as? [String: String] else {
             throw ScriptRuntime.ScriptError.failed("loginCheckJs 必须返回 StrResponse 响应对象")
         }
-        return ReaderPage(html: body, url: try SourceLink.resolve(url), status: code, headers: try SourceHeaders.decode(headers))
+        guard headers.reduce(0, { $0 + $1.key.utf8.count + $1.value.utf8.count }) <= 65536 else {
+            throw ReaderError.unsupported("登录检查返回的响应头超过 64 KiB")
+        }
+        // Response metadata is not an outgoing request: framing and server
+        // authentication fields must survive an unchanged StrResponse return.
+        return ReaderPage(html: body, url: try SourceLink.resolve(url), status: code, headers: headers)
     }
     static let javascript = #"""
     function __wrapResponse(value){

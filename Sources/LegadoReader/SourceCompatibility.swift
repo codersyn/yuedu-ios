@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.14.0-core-61"
+    public static let engineRevision = "0.14.0-core-63"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -65,6 +65,17 @@ public enum SourceCompatibility {
                 add(field, .review, "含 Java／Rhino 互操作；常用字符串、密码、字节类已有桥接，任意类型与完整作用域仍须实测")
             }
         }
+        func ruleScripts(_ text: String, field: String, depth: Int = 0) throws {
+            guard depth < 8 else { throw ReaderError.unsupported("规则递归超过 8 层") }
+            if let chain = try RulePipeline.split(text) {
+                if !chain.prefix.isEmpty { try ruleScripts(chain.prefix, field: field, depth: depth + 1) }
+                script(chain.code, field: field)
+                try ruleScripts(chain.suffix, field: field, depth: depth + 1)
+            } else if let js = try HTMLRules.script(text) { script(js.code, field: field) }
+            if let template = try RuleTemplate.parse(text) {
+                for case .expression(let expression) in template where !RuleTemplate.isRule(expression) { script(expression, field: field) }
+            }
+        }
         if let type = source.fields["bookSourceType"] as? Int, type != 0 { add("bookSourceType", .unsupported, "当前只实现文本阅读") }
         if (source.fields["searchUrl"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != false {
             add("searchUrl", .configuration, "缺少搜索请求；发现入口不由本次检测覆盖")
@@ -78,10 +89,7 @@ public enum SourceCompatibility {
                         let text = try SourceRuleFields.string(source, group, key)
                         if text.isEmpty, required[group]?.contains(key) == true { add(field, .configuration, "缺少必要提取规则"); continue }
                         try ReaderRules.validate(key == "chapterList" ? ReaderFlow.listRule(text).rule : text)
-                        if let js = try HTMLRules.script(text) { script(js.code, field: field) }
-                        if let template = try RuleTemplate.parse(text) {
-                            for case .expression(let expression) in template where !RuleTemplate.isRule(expression) { script(expression, field: field) }
-                        }
+                        try ruleScripts(text, field: field)
                     } catch { add(field, kind(error), error.localizedDescription) }
                 }
                 let unsupportedFields = group == "ruleContent" ? ["imageDecode", "payAction"] : []

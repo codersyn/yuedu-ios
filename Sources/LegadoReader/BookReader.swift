@@ -498,7 +498,10 @@ public struct BookReader {
                 chapterValue["title"] = title; itemContext.bindings["chapter"] = chapterValue
                 let volume = ReaderFlow.truth(try field("ruleToc", "isVolume", in: node, context: itemContext))
                 let chapterLink = try link("ruleToc", "chapterUrl", in: node, context: itemContext, base: page.url)
-                guard !title.isEmpty else { throw ReaderError.empty("章节名") }
+                if title.isEmpty {
+                    _ = try field("ruleToc", "updateTime", in: node, context: itemContext)
+                    continue
+                }
                 let chapterID = volume ? book.id + "#volume-\(chapters.count)-" + title : chapterLink?.id ?? page.url.absoluteString
                 try itemContext.variables.bind(ScriptStateStore.namespace("chapter", source.sourceURL, book.id, chapterID))
                 chapterValue["url"] = chapterLink?.template ?? page.url.absoluteString

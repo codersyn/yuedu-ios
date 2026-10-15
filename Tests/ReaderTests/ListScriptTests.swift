@@ -83,6 +83,41 @@ extension ReaderTests {
         try await scriptTemplates()
         try await searchLinks()
         try await jsonHTMLFallback()
+        try await unnamedChapters()
+    }
+
+    static func unnamedChapters() async throws {
+        var fields: [String:Any] = ["bookSourceUrl":"https://unnamed.invalid","bookSourceName":"空目录节点夹具","searchUrl":"/search",
+            "ruleSearch":["bookList":"$.books","name":"$.name","author":"$.author","bookUrl":"$.url"],
+            "ruleBookInfo":["name":"$.name","author":"$.author","tocUrl":"$.toc"],
+            "ruleToc":["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url","isVolume":"$.volume"],"ruleContent":["content":"$.body"]]
+        func source() throws -> SourceRecord { try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0] }
+        func page(_ allBlank: Bool = false) -> BookReader.Fetch { { request in
+            try check(request.url?.path != "/ignored","unnamed catalog row must never be fetched as a chapter")
+            let value: [String:Any]
+            switch request.url!.path {
+            case "/search": value = ["books":[["name":"目录书","author":"夹具作者","url":"/book"]]]
+            case "/book": value = ["name":"目录书","author":"夹具作者","toc":"/toc"]
+            case "/toc":
+                let blank: [String:Any] = ["type":"more","url":"/ignored"]
+                value = ["chapters":allBlank ? [blank] : [["name":"分卷标题","volume":true],blank,["name":"第一章","url":"/c1"],["name":"第二章","url":"/c2"]]]
+            default: value = ["body":String(repeating:"自产测试正文" + request.url!.path,count:40)]
+            }
+            return ReaderPage(html:String(decoding:try JSONSerialization.data(withJSONObject:value),as:UTF8.self),url:request.url!)
+        } }
+        let record = try source()
+        let report = await SourceValidator.check(record,keyword:"目录书",expectedTitle:"目录书",fetch:page())
+        try check(report.outcome == .samplePassed && report.observations.contains { $0.stage == "目录" && $0.detail == "解析到 3 章" },"original empty-title skip retains the volume and two actual chapters")
+        let empty = await SourceValidator.check(record,keyword:"目录书",fetch:page(true))
+        try check(empty.outcome == .uncertain && empty.stage == "目录","all-unnamed catalog cannot become a passing reading sample")
+        fields["ruleToc"] = ["chapterList":"$.chapters","chapterName":"$.name","chapterUrl":"$.url","isVolume":"$.volume", "updateTime":"@js:if(java.getString('$.type')==='more')book.getReadConfig();''"]
+        let failed = await SourceValidator.check(try source(),keyword:"目录书",fetch:page())
+        try check(failed.outcome == .compatibility && failed.stage == "目录","original metadata evaluation before unnamed-row removal retains actual engine failures")
+        fields["ruleToc"] = ["chapterList":"$.chapters","chapterName":"$.name<js>result</js>##第章\\s*","chapterUrl":"$.url"]
+        try check(!SourceCompatibility.inspect(try source()).contains { $0.field == "ruleToc.chapterName" && $0.kind == .unsupported },"supported script plus regex chain is not a static unsupported finding")
+        fields["ruleToc"] = ["chapterList":"$.chapters","chapterName":"$.name<js>result</js>$.name<js>book.getReadConfig()</js>","chapterUrl":"$.url"]
+        try check(SourceCompatibility.inspect(try source()).contains { $0.field == "ruleToc.chapterName" && $0.kind == .unsupported && $0.detail.contains("book.getReadConfig") },"static inspection still finds unavailable hosts in a later script stage")
+        print("PASS original unnamed catalog removal, volume/two-chapter proof, metadata failures and complete chain inspection")
     }
 
     static func jsonHTMLFallback() async throws {
