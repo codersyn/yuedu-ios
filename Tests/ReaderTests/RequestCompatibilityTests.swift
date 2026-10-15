@@ -37,6 +37,10 @@ extension ReaderTests {
         }
         let hostOverride = try ReaderRequest.plan(template:#"/a,{headers:{Host:'fixture.invalid'}}"#,base:base,headers:["Host":"old.invalid"],context:context,field:"url")
         try check(hostOverride.request.value(forHTTPHeaderField:"Host") == "fixture.invalid","Host is checked after request-specific overrides")
+        let virtual = try ReaderRequest.plan(template:"http://127.0.0.1:8123/a",base:base,headers:["Host":"virtual.fixture.invalid"],context:context,field:"url")
+        try check(virtual.request.url?.host == "127.0.0.1" && virtual.request.value(forHTTPHeaderField:"Host") == "virtual.fixture.invalid", "native HTTP retains separate connection destination and virtual Host")
+        do { _ = try ReaderRequest.plan(template:#"http://127.0.0.1:8123/a,{webView:true}"#,base:base,headers:["Host":"virtual.fixture.invalid"],context:context,field:"url");throw NSError(domain:"unverified browser virtual Host accepted",code:1) }
+        catch SourceHeaders.HeaderError.unsupportedHost { }
         try await Task.detached {
             let network = ScriptNetwork(base:base,headers:["Host":"other.invalid"],bytesFetch:{ _,_ in throw NSError(domain:"must not fetch bytes",code:1) },fetch:{ _,_ in throw NSError(domain:"must not fetch",code:1) })
             do { _ = try network.request("/a",method:"AUTO",body:"",headersJSON:"{}");throw NSError(domain:"late source Host accepted",code:1) }

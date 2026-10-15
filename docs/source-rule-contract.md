@@ -34,7 +34,9 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 原实体反序列化器还接受 `ruleSearch`、`ruleBookInfo`、`ruleToc`、`ruleContent` 是序列化 JSON 对象的字符串形式。当前导入保留原形式，运行时解码，不应静默读成空对象。
 
-固定 `AnalyzeUrl` 初始化将 `getHeaderMap` 的字段合入 `headerMap`，只把 `proxy` 作为独立传输配置移出；URL 选项头随后覆盖。普通 Host 不等于无效书源配置。core-60 支持与最终 URL 主机及有效端口一致的 Host，原源 Map 保留该字段，最末请求检查大小写／默认端口／IPv6；不同 authority 仍属传输兼容边界。正文、脚本二进制／HTTP、登录重取及人工／自动网页统一核对，保留现有 framing 字段、注入及跨源清除限制，不宣称完整自定义虚拟主机等价。
+固定 `AnalyzeUrl` 初始化将 `getHeaderMap` 的字段合入 `headerMap`，只把 `proxy` 作为独立传输配置移出；URL 选项头随后覆盖。普通 Host 不等于无效书源配置。core-60 支持与最终 URL 主机及有效端口一致的 Host，原源 Map 保留该字段，最末请求检查大小写／默认端口／IPv6；core-61 为原生 HTTP 明确放行不同 authority，保留 URL 连接目标和原 Host，同源跳转保持、跨源清除，异步与同步回环验证实际传输。HTTPS／网页仍保留异站 Host 边界。正文、脚本二进制／HTTP、登录重取及人工／自动网页统一按传输核对，保留现有 framing 字段、注入及跨源清除限制，不宣称完整自定义虚拟主机等价。
+
+2026-10-15 另核对固定 [HttpHelper.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/http/HttpHelper.kt) 与 [SSLHelper.kt](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/http/SSLHelper.kt) ，Git blob 为 `1efd9e8c511d559b90250280ce4c086a1c915030`／`e540282c7ab1aa16d3dc5323430c7c2c14aab1a4`。原默认 OkHttp builder 安装接受证书的 TrustManager 和忽略主机名的 verifier；本项目仍使用系统严格校验。因此旧源 TLS／证书失败可能涉及行为差异，不能用来断言源网站失效。是否加入默认关闭、仅用户逐源手动开启的无效证书选项正在单独确认；当前未实现、未关闭系统校验，原源 JSON 不能自行改变信任策略。
 
 `concurrentRate` 的 nullable String 字段使用原 GsonExtensions 的自定义 String 适配器，不能按 Foundation 数字格式化代替。已测转换、原始 JSON 保存和原 Kotlin 限流语义统一见 [请求频率约定](source-rate.md)。每条源编码保留字段顺序和数字字面量，只压紧字符串外空白；规则指纹据此保守失效，字段重排也可能要求重新检测，不将旧报告沿用到不同原始输入。
 

@@ -150,7 +150,8 @@ struct LibraryTests {
             try require(echo["X-Fixture"] == (cross ? "" : "host-fixture"), "custom Host preserves same-origin fields and strips cross-origin fields")
         }
         for legacy in ["{'Host': 'example.com'}", #"{"Host":"example.com"}"#] {
-            var badHost = URLRequest(url:URL(string:base + "/host-echo")!)
+            var secure = URLComponents(string:base + "/host-echo")!; secure.scheme = "https"
+            var badHost = URLRequest(url:secure.url!)
             badHost.allHTTPHeaderFields = try SourceHeaders.decode(legacy)
             do { _ = try await SourceDownload.page(badHost); fatalError("different Host sent") }
             catch SourceHeaders.HeaderError.unsupportedHost { }
@@ -161,6 +162,23 @@ struct LibraryTests {
             }.value
         }
         print("PASS same-authority Host through real HTTP, redirects and async/sync different-host rejection")
+        for path in ["/host-echo", "/host-same-origin", "/host-cross-origin"] {
+            var virtual = URLRequest(url:URL(string:base + path)!)
+            virtual.allHTTPHeaderFields = try SourceHeaders.decode(["Host":"virtual.fixture.invalid","X-Fixture":"virtual-host"])
+            let page = try await SourceDownload.page(virtual)
+            let echo = try JSONSerialization.jsonObject(with:page.data) as! [String:String]
+            let cross = path == "/host-cross-origin"
+            try require(echo["Host"] == (cross ? "localhost:" + String(URL(string:base)!.port!) : "virtual.fixture.invalid"), "native HTTP virtual Host is actually sent, retained on same origin and stripped on cross origin")
+            try require(echo["X-Fixture"] == (cross ? "" : "virtual-host"), "virtual Host does not weaken cross-origin field stripping")
+        }
+        try await Task.detached {
+            var virtual = URLRequest(url:URL(string:base + "/host-echo")!)
+            virtual.setValue("virtual.fixture.invalid",forHTTPHeaderField:"Host")
+            let page = try SourceDownload.pageSynchronously(virtual)
+            let echo = try JSONSerialization.jsonObject(with:page.data) as! [String:String]
+            try require(echo["Host"] == "virtual.fixture.invalid", "synchronous native HTTP sends virtual Host to actual URL destination")
+        }.value
+        print("PASS native HTTP virtual Host actual transmission, same-origin preservation and cross-origin isolation")
         try await Task.detached {
             var syncRequest = URLRequest(url: URL(string: base + "/redirect")!)
             let page = try SourceDownload.pageSynchronously(syncRequest)

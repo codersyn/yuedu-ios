@@ -52,7 +52,7 @@ final class ScriptNetwork {
         remaining = 30 - (clock() - started!)
         guard remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
         request.timeoutInterval = min(15, remaining)
-        try SourceHeaders.validateRequest(request)
+        try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: true)
         let data: Data
         do { data = try bytesFetch(request, request.timeoutInterval) }
         catch SourceDownloadError.tooLarge { throw ReaderError.unsupported("脚本二进制响应超过 8 MiB") }
@@ -100,7 +100,7 @@ final class ScriptNetwork {
         remaining = 30 - (clock() - started!)
         guard remaining > 0 else { throw ReaderError.unsupported("脚本网络请求超过 8 次或 30 秒") }
         request.timeoutInterval = min(15, remaining)
-        try SourceHeaders.validateRequest(request)
+        try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: plan.web == nil)
         let response: ReaderPage
         if let web = plan.web {
             guard method == "AUTO" || method == "CONNECT" else { throw ReaderError.unsupported("直连 HTTP 宿主不支持 webView 选项") }

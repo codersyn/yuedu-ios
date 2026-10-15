@@ -47,7 +47,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil, acceptHTTPError: Bool = false) async throws -> Page {
         guard let url = request.url else { throw SourceImportError.invalidLink }
         _ = try SourceLink.resolve(url.absoluteString)
-        try SourceHeaders.validateRequest(request)
+        try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: true)
         let delegate = SourceDownload()
         delegate.cookieStorage = cookieStorage
         delegate.acceptHTTPError = acceptHTTPError
@@ -67,7 +67,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
                                         followRedirects: Bool = true) throws -> Page {
         guard !Thread.isMainThread, timeout > 0, timeout <= 15, let url = request.url else { throw URLError(.cannotLoadFromNetwork) }
         _ = try SourceLink.resolve(url.absoluteString)
-        try SourceHeaders.validateRequest(request)
+        try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: true)
         let delegate = SourceDownload()
         guard maximumBytes > 0, maximumBytes <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
         delegate.maximumBytes = maximumBytes

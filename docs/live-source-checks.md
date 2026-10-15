@@ -129,3 +129,7 @@
 另查包含静态 Host 的 10 条原源（core-60）：754／1108 到达实际非书籍响应，454／985 为网络失败；1013／1285／1574／1684／2349 使用 IP URL 与另一个域名的 Host，保留自定义虚拟主机兼容边界。1442 淘小说的标识含 `#旭`，本机旧 Foundation 对该地址构造 URLComponents 失败；ASCII fragment 对照成功，现代系统／iPhone 此路径尚未验证，未误判网站失效。这批没有完整阅读通过，不将正常 Host 修复换算为十条源恢复。
 
 Apple 的 [NSURLRequest 保留头文档](https://developer.apple.com/documentation/foundation/nsurlrequest) 明确说明 Host 等字段可能被系统忽略、覆盖或不发送，且行为可变。当前只验证同一请求 authority 的 Host；IP／不同域名虚拟主机仍需独立传输与目标系统证据，不以设置 URLRequest 字段代替已兼容。
+
+core-61 随后以当前原生 HTTP 传输完成真实回环：不同域名 Host 原值到达 URL 指定的本机 IP／端口，同源跳转保持，跨源跳转清除，异步及同步均通过。1013／1285 两条 HTTP 西红柿原源均越过 Host 拒绝，实际为 HTTP 200／4671 字节，标题为域名官网首页而非书籍列表；固定原 Jsoup 1.16.2 的 `.bookbox` 同样零匹配。当前生产报告为 uncertain／搜索，未宣称恢复阅读。1574／1684／2349 是 HTTPS，网页与 HTTPS 虚拟 Host 缺口没有由 HTTP 结果抹去。
+
+上述依赖版本已重新核对固定上游 `libs.versions.toml` 的 Git blob `95a03f4a42d4d517d7357926b4cc0a70efe9091b`，Jsoup 1.16.2 JAR SHA-256 为 `a73a1eb5d02b51490547c46485e30f4f14e68af3624840b57abe8c4580a00b83`。默认 TLS 行为的原源码差异另见 [规则执行约定](source-rule-contract.md) ，没有将 TLS 失败混称为网站永久失效。

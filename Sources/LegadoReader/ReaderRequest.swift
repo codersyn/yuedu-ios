@@ -190,7 +190,7 @@ enum ReaderRequest {
             } else { delay = 0 }
             web = try ReaderWebOptions(javascript: stringOption("webJs"), delayMilliseconds: delay)
         }
-        try SourceHeaders.validateRequest(request)
+        try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: web == nil)
         return ReaderRequestPlan(request: request, web: web, field: field, headerOverrides:Set(requestHeaders.keys.map { $0.lowercased() }))
     }
 }

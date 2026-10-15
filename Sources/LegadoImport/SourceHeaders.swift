@@ -37,14 +37,15 @@ public enum SourceHeaders {
         return map
     }
 
-    /// A source may repeat its request authority. Different virtual hosts need
-    /// separate transport support; never silently send them or call the source invalid.
-    public static func validateRequest(_ request: URLRequest) throws {
+    /// Native plain HTTP can send a virtual Host; TLS and browser transports
+    /// require separate verification. All paths retain field syntax checks.
+    public static func validateRequest(_ request: URLRequest, allowHTTPVirtualHost: Bool = false) throws {
         let fields = try decode(request.allHTTPHeaderFields)
         guard let value = fields.first(where: { $0.key.lowercased() == "host" })?.value else { return }
         let specified = try authority(value)
         guard let url = request.url,
               let target = URLComponents(url: url, resolvingAgainstBaseURL: false)?.host else { throw HeaderError.invalidField }
+        if allowHTTPVirtualHost, url.scheme?.lowercased() == "http" { return }
         let defaultPort = url.scheme?.lowercased() == "https" ? 443 : 80
         guard specified.host?.lowercased() == target.lowercased(),
               (specified.port ?? defaultPort) == (url.port ?? defaultPort) else { throw HeaderError.unsupportedHost }
@@ -68,7 +69,7 @@ public enum SourceHeaders {
             case .invalidField: return "header 包含无效、重复或由网络库管理的字段。"
             case .unsupportedProxy: return "header.proxy 是阅读的代理配置，当前尚未实现；不会将代理地址作为请求头发送。"
             case .unsupportedConnection: return "Connection 目前只支持 keep-alive 或 close；其他连接指令尚未兼容。"
-            case .unsupportedHost: return "Host 与最终请求主机或端口不同；自定义虚拟主机尚未兼容，不能据此判定书源规则无效。"
+            case .unsupportedHost: return "Host 与最终请求主机或端口不同；HTTPS 或网页宿主的自定义虚拟主机尚未兼容，不能据此判定书源规则无效。"
             }
         }
     }

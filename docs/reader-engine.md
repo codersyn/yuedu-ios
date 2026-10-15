@@ -4,6 +4,8 @@
 
 core-60 允许源头中与最终请求主机／有效端口一致的 Host，保留源 Map 和请求原值；默认端口、主机大小写及 IPv6 由回归约束。请求选项覆盖后、脚本头追加后及登录重取后检查最终请求，网络和网页宿主也检查。异站 Host 保留引擎边界，非坏书源配置；Content-Length／Transfer-Encoding、注入／重复头拒绝和跨源清除不变。
 
+core-61 扩展原生 HTTP 的不同域名 Host，URL 的 IP／端口仍决定连接目标；异步、同步、脚本及二进制请求共用该明确能力，同源跳转保留 Host，跨源清除。HTTPS 和人工／自动网页不由此开放不同域名 Host，仍报告传输兼容边界，不以原生 HTTP 回环证据代替 TLS／WebKit／iPhone 验收。
+
 core-54 修复真实晋江与七猫触发的列表和字段脚本输入差异。HTML／JSON 前置列表分别传入元素集合／数据记录集合，集合自身提供无参 toArray，普通 JS 数组不因此获得 toArray。HTML 列表脚本返回 JSON 对象时继续使用 JSON 字段提取；有参 toArray 明确报告边界。org.jsoup.Jsoup.parse 复用 SwiftSoup，提供已测一／二参数解析及 select／text／attr，支持显式基址的 abs 属性；输入／输出限 8 MiB，纯解析不联网、不读文件。Jsoup 构造、connect 和其他接口不冒充实现；JSON VM 的完整 DOM 宿主及原 Jsoup 行为仍需逐项验证。
 
 字段／字符串列表与其转换段按原 makeUpRule 先展开脚本内模板，从右向左求值；提取表达式读取原节点，JS 表达式读取当前段 result。模板解析／递归／输出沿用现有预算，不递归解释抽取出的普通字段文字。原 getElements 列表与 AnalyzeUrl 请求脚本保持各自顺序。代码内可静态识别的 JavaImporter 创建与 with 块直接函数声明，在声明执行位置补回捕获导入作用域的函数；使用同一私有 AST 与原 CPU 预算，不把导入类放入全局。动态来源、复杂 with／声明绑定、库的完整作用域及完整 Rhino 仍未覆盖。
