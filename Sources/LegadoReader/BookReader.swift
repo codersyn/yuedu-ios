@@ -54,6 +54,8 @@ public struct BookReader {
     }
     private func sourceBase() throws -> URL {
         if let url = try? SourceLink.resolve(source.sourceURL) { return url }
+        if let fragment = source.sourceURL.firstIndex(of: "#"),
+           let url = try? SourceLink.resolve(String(source.sourceURL[..<fragment])) { return url }
         if let search = source.fields["searchUrl"] as? String, !URLScripts.containsScript(search) {
             let address = ReaderRequest.optionParts(search).address.trimmingCharacters(in:.whitespacesAndNewlines)
             if let authority = address.range(of:#"(?i)^https?://[^/?#\s]+"#,options:.regularExpression),

@@ -24,6 +24,8 @@ core-55 针对现代 JSC 的块内函数绑定，在上述 with 正常退出时�
 
 每次规则求值在独立 autorelease pool 中清理临时 ObjC 包装对象，并保持 JSContext／VM 到清理完成；外部仅取得已有校验后的 Foundation 数据。该边界按实际释放期崩溃及 [WebKit 的相关释放顺序记录](https://bugs.webkit.org/show_bug.cgi?format=multiple&id=221107) 核对；不扩大上下文共享，不修改脚本 CPU／网络／容量预算，平台验证以 ROADMAP.md 为准。
 
+书源基址先按原有完整地址解析；仅当失败且包含 `#` 时，再尝试备注前的同一地址。有效路径／查询保持，原始 bookSourceUrl、源脚本字段、状态命名空间和去重标识不变；无效协议、用户凭据及无法恢复的地址继续拒绝，静态绝对搜索入口的已有回退保持。SourceBaseFragmentTests 覆盖五条严格两章流程及四种拒绝输入；原构造依据和实际源记录见 [执行约定](source-rule-contract.md) 与 [逐源检查](live-source-checks.md) 。
+
 原生返回值桥接只读取私有 JSON 副本的自有数据：源库加载前捕获原型设置函数，在既有节点／深度校验时清除副本各对象与数组的原型，避免 JSValue.toObject 再次枚举源添加的继承 getter。书源自己的对象／原型、JSON 序列化中的自有 getter、UTF-16／BOM 和原预算保持；回归入口为 ScriptResultPrototypeTests。此修复已通过同一 HTTP 回环的错误头 403→严格身份／两章对照，不代表旧 Mac 释放期崩溃的根因已解决。
 
 字符串 concurrentRate 已接入主阅读、脚本 HTTP、自动网页与登录响应重取，同源跨阅读器共享限流；原 Kotlin 动作对照及执行边界见 [请求频率](source-rate.md)。完整回归与设备验收状态见 ROADMAP.md，不把原生模块通过当作整套阅读已验证。

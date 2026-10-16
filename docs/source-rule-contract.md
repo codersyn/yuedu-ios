@@ -36,6 +36,8 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 原实体反序列化器还接受 `ruleSearch`、`ruleBookInfo`、`ruleToc`、`ruleContent` 是序列化 JSON 对象的字符串形式。当前导入保留原形式，运行时解码，不应静默读成空对象。
 
+固定 [NetworkUtils.getAbsoluteURL](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/utils/NetworkUtils.kt) 的 blob 为 `0be4bda13e7e00d030d444c9670235fb4c6e808e`，字符串基址先经 java.net.URL 构造，相对地址再经 URL(base, relative) 合并。网址 fragment 的中文、多个 # 或空格备注不会进入普通相对请求。core-77 仅在现有完整基址解析失败时尝试 # 前的原地址，保留路径／查询及源原始标识；不猜任意文字标识的动态源站，也不放宽协议／凭据校验。四个相同 JDK 构造输出和生产五个两章流程／四个拒绝输入通过；构造输出不作为完整 Android 或 iPhone 证明。
+
 固定 AnalyzeRule.getElement 的默认 HTML 分支返回完整 Elements，详情 init 不能只取首节点。当前普通 HTML 多节点保留顺序和基址，汇总最多 8 MiB；原 raw 目录页不因此换成 init 片段。固定 BookChapterList.analyzeChapterList 对 nextTocUrl 先排除 redirectUrl，再按剩余数量判断单／多页，当前仅排除完整链接文本等于当前响应 URL 的自身链接；带不同 POST 选项的请求和真正的跨页循环不合并。
 
 固定 `AnalyzeUrl` 初始化将 `getHeaderMap` 的字段合入 `headerMap`，只把 `proxy` 作为独立传输配置移出；URL 选项头随后覆盖。普通 Host 不等于无效书源配置。core-60 支持与最终 URL 主机及有效端口一致的 Host，原源 Map 保留该字段，最末请求检查大小写／默认端口／IPv6；core-61 为原生 HTTP 明确放行不同 authority，保留 URL 连接目标和原 Host，同源跳转保持、跨源清除，异步与同步回环验证实际传输。HTTPS／网页仍保留异站 Host 边界。正文、脚本二进制／HTTP、登录重取及人工／自动网页统一按传输核对，保留现有 framing 字段、注入及跨源清除限制，不宣称完整自定义虚拟主机等价。
