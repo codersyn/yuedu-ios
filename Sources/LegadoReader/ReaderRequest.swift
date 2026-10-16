@@ -19,12 +19,13 @@ enum ReaderRequest {
     static func decoded(_ data: Data, charset: String) throws -> String? { try ReaderCharset.decoded(data, charset: charset) }
 
     static func decode(_ data: Data, declared: String?) throws -> String {
-        if let declared, !declared.isEmpty, let decoded = try decoded(data, charset: declared) { return decoded }
+        let data = data.starts(with: [0xef, 0xbb, 0xbf]) ? Data(data.dropFirst(3)) : data
+        if let declared, !declared.isEmpty { return try ReaderHTTPText.decode(data, charset: declared) }
         let prefix = String(decoding: data.prefix(4096), as: UTF8.self)
         let regex = try NSRegularExpression(pattern: #"(?i)<meta\b[^>]*charset\s*=\s*["']?\s*([a-zA-Z0-9_-]+)"#)
         if let match = regex.firstMatch(in: prefix, range: NSRange(prefix.startIndex..., in: prefix)) {
             let charset = (prefix as NSString).substring(with: match.range(at: 1))
-            if let decoded = try decoded(data, charset: charset) { return decoded }
+            return try ReaderHTTPText.decode(data, charset: charset)
         }
         if let decoded = String(data: data, encoding: .utf8) { return decoded }
         throw ReaderError.encoding
@@ -93,18 +94,24 @@ enum ReaderRequest {
             return text.isEmpty ? fallback : text
         }
         let charset = try stringOption("charset", default: "utf-8")
-        let bytes = try encoded(keyword ?? "", charset: charset)
-        let escaped = bytes.map { b -> String in
-            if (65...90).contains(b) || (97...122).contains(b) || (48...57).contains(b) || [45,46,95,126].contains(b) {
-                return String(UnicodeScalar(b))
-            }
-            return String(format: "%%%02X", b)
-        }.joined()
+        var escapedKey: String?
+        func encodedKeyword() throws -> String {
+            if let escapedKey { return escapedKey }
+            let bytes = try encoded(keyword ?? "", charset: charset)
+            let value = bytes.map { b -> String in
+                if (65...90).contains(b) || (97...122).contains(b) || (48...57).contains(b) || [45,46,95,126].contains(b) {
+                    return String(UnicodeScalar(b))
+                }
+                return String(format: "%%%02X", b)
+            }.joined()
+            escapedKey = value
+            return value
+        }
         func expand(_ text: String, encodedKey: Bool = true) throws -> String {
             var value = text
             if let parts = try RuleTemplate.parse(text) {
                 value = try RuleTemplate.render(parts, variable: context.variable) { code in
-                    if code == "key" { return encodedKey ? escaped : keyword ?? "" }
+                    if code == "key" { return encodedKey ? try encodedKeyword() : keyword ?? "" }
                     if code == "page" { return page.map(String.init) ?? "" }
                     let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings, library: context.library, libraryLoader: context.libraryLoader, variables: context.variables, network: context.network, cookies: context.cookies, interaction: context.interaction)
                     return try HTMLRules.scriptString(result)

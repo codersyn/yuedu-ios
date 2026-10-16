@@ -4,7 +4,7 @@ import CoreFoundation
 extension ReaderTests {
     static func jsonPathReference() throws {
         let directory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Tests/ReaderTests")
-        let rows = try ["JSONPathReferenceCases.json", "JSONPathDottedReferenceCases.json"].flatMap { name in
+        let rows = try ["JSONPathReferenceCases.json", "JSONPathDottedReferenceCases.json", "JSONPathRelativeReferenceCases.json"].flatMap { name in
             try JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent(name))) as! [[String: Any]]
         }
         for row in rows {

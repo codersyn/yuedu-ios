@@ -110,7 +110,7 @@ enum ScriptRuntime {
         };})(Array.isArray,Object.defineProperty)
         """)!
         let validateTree = try evaluateScript("""
-        (function(keys,isArray,create){return function(root){
+        (function(keys,isArray,create,setPrototype){return function(root){
           var stack=create(null),pending=1,count=0;
           stack[0]={value:root,depth:0};
           while(pending){
@@ -118,6 +118,8 @@ enum ScriptRuntime {
             delete stack[pending];
             if(++count>1000000 || depth>512)throw new Error('脚本 JSON 返回值超过节点／嵌套限制');
             if(value!==null && typeof value==='object'){
+              // This is a private JSON.parse clone; bridging must not execute inherited getters.
+              setPrototype(value,null);
               var room=1000000-count-pending;
               if(isArray(value) && value.length>room)throw new Error('脚本 JSON 返回值超过节点限制');
               var names=keys(value);
@@ -126,7 +128,7 @@ enum ScriptRuntime {
             }
           }
           return root;
-        };})(Object.keys,Array.isArray,Object.create)
+        };})(Object.keys,Array.isArray,Object.create,Object.setPrototypeOf)
         """)!
         let listInput = result as? ScriptRuleList
         switch listInput {

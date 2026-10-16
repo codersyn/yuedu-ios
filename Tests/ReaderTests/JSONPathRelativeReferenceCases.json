@@ -1,0 +1,419 @@
+[
+  {
+    "id": "relative-0",
+    "path": "title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根标题"
+    ],
+    "strings": [
+      "根标题"
+    ],
+    "string": "根标题",
+    "elements": []
+  },
+  {
+    "id": "relative-1",
+    "path": ".title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根标题",
+      "子标题",
+      "书一",
+      "书二",
+      "根书"
+    ],
+    "strings": [
+      "根标题",
+      "子标题",
+      "书一",
+      "书二",
+      "根书"
+    ],
+    "string": "根标题\n子标题\n书一\n书二\n根书",
+    "elements": [
+      "根标题",
+      "子标题",
+      "书一",
+      "书二",
+      "根书"
+    ]
+  },
+  {
+    "id": "relative-2",
+    "path": "$.title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根标题"
+    ],
+    "strings": [
+      "根标题"
+    ],
+    "string": "根标题",
+    "elements": []
+  },
+  {
+    "id": "relative-3",
+    "path": "author",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根作者"
+    ],
+    "strings": [
+      "根作者"
+    ],
+    "string": "根作者",
+    "elements": []
+  },
+  {
+    "id": "relative-4",
+    "path": ".author",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根作者",
+      "子作者"
+    ],
+    "strings": [
+      "根作者",
+      "子作者"
+    ],
+    "string": "根作者\n子作者",
+    "elements": [
+      "根作者",
+      "子作者"
+    ]
+  },
+  {
+    "id": "relative-5",
+    "path": "bookList[*]",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      {
+        "id": 0,
+        "title": "根书"
+      }
+    ],
+    "strings": [
+      "{id=0, title=根书}"
+    ],
+    "string": "{id=0, title=根书}",
+    "elements": [
+      {
+        "id": 0,
+        "title": "根书"
+      }
+    ]
+  },
+  {
+    "id": "relative-6",
+    "path": ".bookList[*]",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      {
+        "id": 0,
+        "title": "根书"
+      },
+      {
+        "id": 1,
+        "title": "书一"
+      },
+      {
+        "id": 2,
+        "title": "书二"
+      }
+    ],
+    "strings": [
+      "{id=0, title=根书}",
+      "{id=1, title=书一}",
+      "{id=2, title=书二}"
+    ],
+    "string": "{id=0, title=根书}\n{id=1, title=书一}\n{id=2, title=书二}",
+    "elements": [
+      {
+        "id": 0,
+        "title": "根书"
+      },
+      {
+        "id": 1,
+        "title": "书一"
+      },
+      {
+        "id": 2,
+        "title": "书二"
+      }
+    ]
+  },
+  {
+    "id": "relative-7",
+    "path": "$.bookList[*]",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      {
+        "id": 0,
+        "title": "根书"
+      }
+    ],
+    "strings": [
+      "{id=0, title=根书}"
+    ],
+    "string": "{id=0, title=根书}",
+    "elements": [
+      {
+        "id": 0,
+        "title": "根书"
+      }
+    ]
+  },
+  {
+    "id": "relative-8",
+    "path": ".bookList[0].title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根书",
+      "书一"
+    ],
+    "strings": [
+      "根书",
+      "书一"
+    ],
+    "string": "根书\n书一",
+    "elements": [
+      "根书",
+      "书一"
+    ]
+  },
+  {
+    "id": "relative-9",
+    "path": ".bookList[*].title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根书",
+      "书一",
+      "书二"
+    ],
+    "strings": [
+      "根书",
+      "书一",
+      "书二"
+    ],
+    "string": "根书\n书一\n书二",
+    "elements": [
+      "根书",
+      "书一",
+      "书二"
+    ]
+  },
+  {
+    "id": "relative-10",
+    "path": "['title']",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根标题"
+    ],
+    "strings": [
+      "根标题"
+    ],
+    "string": "根标题",
+    "elements": []
+  },
+  {
+    "id": "relative-11",
+    "path": ".['title']",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根标题",
+      "子标题",
+      "书一",
+      "书二",
+      "根书"
+    ],
+    "strings": [
+      "根标题",
+      "子标题",
+      "书一",
+      "书二",
+      "根书"
+    ],
+    "string": "根标题\n子标题\n书一\n书二\n根书",
+    "elements": [
+      "根标题",
+      "子标题",
+      "书一",
+      "书二",
+      "根书"
+    ]
+  },
+  {
+    "id": "relative-12",
+    "path": "['title','absent']",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      {
+        "title": "根标题"
+      }
+    ],
+    "strings": [
+      "{title=根标题}"
+    ],
+    "string": "{title=根标题}",
+    "elements": []
+  },
+  {
+    "id": "relative-13",
+    "path": ".['title','absent']",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "relative-14",
+    "path": ".items[?(@.enabled == true)].name",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "一"
+    ],
+    "strings": [
+      "一"
+    ],
+    "string": "一",
+    "elements": [
+      "一"
+    ]
+  },
+  {
+    "id": "relative-15",
+    "path": "@.title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      "根标题"
+    ],
+    "strings": [
+      "根标题"
+    ],
+    "string": "根标题",
+    "elements": []
+  },
+  {
+    "id": "relative-16",
+    "path": "@",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      {
+        "author": "根作者",
+        "title": "根标题",
+        "items": [
+          {
+            "name": "一",
+            "enabled": true
+          },
+          {
+            "name": "二",
+            "enabled": false
+          }
+        ],
+        "child": {
+          "author": "子作者",
+          "title": "子标题",
+          "bookList": [
+            {
+              "id": 1,
+              "title": "书一"
+            },
+            {
+              "id": 2,
+              "title": "书二"
+            }
+          ]
+        },
+        "bookList": [
+          {
+            "id": 0,
+            "title": "根书"
+          }
+        ]
+      }
+    ],
+    "strings": [
+      "{author=根作者, title=根标题, items=[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}], child={author=子作者, title=子标题, bookList=[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]}, bookList=[{\"id\":0,\"title\":\"根书\"}]}"
+    ],
+    "string": "{author=根作者, title=根标题, items=[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}], child={author=子作者, title=子标题, bookList=[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]}, bookList=[{\"id\":0,\"title\":\"根书\"}]}",
+    "elements": []
+  },
+  {
+    "id": "relative-17",
+    "path": ".",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "relative-18",
+    "path": "..title",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "error": "InvalidPathException"
+  },
+  {
+    "id": "relative-19",
+    "path": ".missing",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [],
+    "strings": [],
+    "string": "",
+    "elements": []
+  },
+  {
+    "id": "relative-20",
+    "path": ".bookList.length()",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      3
+    ],
+    "strings": [
+      "3"
+    ],
+    "string": "3",
+    "elements": []
+  },
+  {
+    "id": "relative-21",
+    "path": "bookList.length()",
+    "documentJSON": "{\"author\":\"根作者\",\"title\":\"根标题\",\"items\":[{\"name\":\"一\",\"enabled\":true},{\"name\":\"二\",\"enabled\":false}],\"child\":{\"author\":\"子作者\",\"title\":\"子标题\",\"bookList\":[{\"id\":1,\"title\":\"书一\"},{\"id\":2,\"title\":\"书二\"}]},\"bookList\":[{\"id\":0,\"title\":\"根书\"}]}",
+    "values": [
+      1
+    ],
+    "strings": [
+      "1"
+    ],
+    "string": "1",
+    "elements": []
+  },
+  {
+    "id": "relative-22",
+    "path": ".[0].name",
+    "documentJSON": "[{\"name\":\"数组项\"}]",
+    "values": [
+      "数组项"
+    ],
+    "strings": [
+      "数组项"
+    ],
+    "string": "数组项",
+    "elements": [
+      "数组项"
+    ]
+  },
+  {
+    "id": "relative-23",
+    "path": "[0].name",
+    "documentJSON": "[{\"name\":\"数组项\"}]",
+    "values": [
+      "数组项"
+    ],
+    "strings": [
+      "数组项"
+    ],
+    "string": "数组项",
+    "elements": []
+  }
+]

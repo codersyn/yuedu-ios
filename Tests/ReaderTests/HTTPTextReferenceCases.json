@@ -1,0 +1,300 @@
+[
+  {
+    "id": "empty",
+    "charset": "UTF-8",
+    "bytes": [],
+    "expected": []
+  },
+  {
+    "id": "ascii",
+    "charset": "US-ASCII",
+    "bytes": [
+      65,
+      128,
+      255,
+      66
+    ],
+    "expected": [
+      65,
+      65533,
+      65533,
+      66
+    ]
+  },
+  {
+    "id": "utf8-text",
+    "charset": "UTF-8",
+    "bytes": [
+      228,
+      184,
+      173,
+      230,
+      150,
+      135,
+      240,
+      159,
+      152,
+      128
+    ],
+    "expected": [
+      20013,
+      25991,
+      55357,
+      56832
+    ]
+  },
+  {
+    "id": "utf8-tail",
+    "charset": "UTF-8",
+    "bytes": [
+      65,
+      229,
+      133
+    ],
+    "expected": [
+      65,
+      65533
+    ]
+  },
+  {
+    "id": "utf8-middle",
+    "charset": "UTF-8",
+    "bytes": [
+      226,
+      65,
+      232,
+      128,
+      66
+    ],
+    "expected": [
+      65533,
+      65,
+      65533,
+      66
+    ]
+  },
+  {
+    "id": "utf8-surrogate",
+    "charset": "UTF-8",
+    "bytes": [
+      237,
+      160,
+      128
+    ],
+    "expected": [
+      65533,
+      65533,
+      65533
+    ]
+  },
+  {
+    "id": "utf8-overlong",
+    "charset": "UTF-8",
+    "bytes": [
+      192,
+      175
+    ],
+    "expected": [
+      65533,
+      65533
+    ]
+  },
+  {
+    "id": "gbk-euro",
+    "charset": "GBK",
+    "bytes": [
+      214,
+      208,
+      128,
+      206,
+      196
+    ],
+    "expected": [
+      20013,
+      8364,
+      25991
+    ]
+  },
+  {
+    "id": "gbk-tail",
+    "charset": "GBK",
+    "bytes": [
+      214,
+      208,
+      163,
+      32
+    ],
+    "expected": [
+      20013,
+      65533,
+      32
+    ]
+  },
+  {
+    "id": "gb2312-tail",
+    "charset": "GB2312",
+    "bytes": [
+      214,
+      208,
+      196,
+      60
+    ],
+    "expected": [
+      20013,
+      65533,
+      60
+    ]
+  },
+  {
+    "id": "gb2312-extension",
+    "charset": "GB2312",
+    "bytes": [
+      129,
+      64,
+      254,
+      254
+    ],
+    "expected": [
+      129,
+      64,
+      9660
+    ]
+  },
+  {
+    "id": "gb18030-four",
+    "charset": "GB18030",
+    "bytes": [
+      148,
+      57,
+      252,
+      54
+    ],
+    "expected": [
+      55357,
+      56832
+    ]
+  },
+  {
+    "id": "big5-tail",
+    "charset": "Big5",
+    "bytes": [
+      164,
+      164,
+      164
+    ],
+    "expected": [
+      20013,
+      65533
+    ]
+  },
+  {
+    "id": "shift-jis-tail",
+    "charset": "Shift_JIS",
+    "bytes": [
+      130,
+      160,
+      130
+    ],
+    "expected": [
+      12354,
+      65533
+    ]
+  },
+  {
+    "id": "euc-jp-tail",
+    "charset": "EUC-JP",
+    "bytes": [
+      164,
+      162,
+      164
+    ],
+    "expected": [
+      12354,
+      65533
+    ]
+  },
+  {
+    "id": "latin1",
+    "charset": "ISO-8859-1",
+    "bytes": [
+      0,
+      128,
+      255
+    ],
+    "expected": [
+      0,
+      128,
+      255
+    ]
+  },
+  {
+    "id": "cp1252",
+    "charset": "windows-1252",
+    "bytes": [
+      128,
+      129,
+      144,
+      145
+    ],
+    "expected": [
+      8364,
+      129,
+      144,
+      8216
+    ]
+  },
+  {
+    "id": "utf16-be",
+    "charset": "UTF-16BE",
+    "bytes": [
+      0,
+      65,
+      216,
+      0,
+      0,
+      66,
+      255
+    ],
+    "expected": [
+      65,
+      65533,
+      66,
+      65533
+    ]
+  },
+  {
+    "id": "utf16-le",
+    "charset": "UTF-16LE",
+    "bytes": [
+      65,
+      0,
+      0,
+      216,
+      66,
+      0,
+      255
+    ],
+    "expected": [
+      65,
+      65533,
+      66,
+      65533
+    ]
+  },
+  {
+    "id": "utf16-bom",
+    "charset": "UTF-16",
+    "bytes": [
+      255,
+      254,
+      65,
+      0,
+      66,
+      0
+    ],
+    "expected": [
+      65,
+      66
+    ]
+  }
+]

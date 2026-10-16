@@ -45,7 +45,8 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
 total = 0
 for name, actual_name in [('JSONPathReferenceCases.json', 'actual.json'),
-                          ('JSONPathDottedReferenceCases.json', 'actual-dotted.json')]:
+                          ('JSONPathDottedReferenceCases.json', 'actual-dotted.json'),
+                          ('JSONPathRelativeReferenceCases.json', 'actual-relative.json')]:
     fixture = root / 'Tests/ReaderTests' / name
     actual_file = output / actual_name
     subprocess.run([str(java), '-cp', str(classes) + ':' + classpath, 'JSONPathReference',

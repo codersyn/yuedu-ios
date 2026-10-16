@@ -2,6 +2,8 @@
 
 ## 当前兼容范围
 
+core-72／73 的页面解码使用现有固定 ICU 的 U+FFFD 替换，HTTP 声明优先于 meta，并移除 UTF-8 BOM；脚本／签名 ReaderCharset 不变。关键词只在实际插入编码后的 key 时转换，s2t 等模板表达式、JSON raw key 不再被无关的提前编码阻塞。core-74 保留普通 HTML init 选择的多个节点，按顺序序列化、保留基址并限制累计 8 MiB；单节点、JSON／脚本／正则／XPath 路径不扩张，原始目录页不被选中详情覆盖。原方法和当前验证边界见 [执行约定](source-rule-contract.md) 与 [逐源记录](live-source-checks.md) 。
+
 core-66 至 69 统一字段／URL 的原 JS_PATTERN 标签分段，JS 正则中的引号不再误吞闭合标签；原模式本身会截断字符串中的 `</js>`，不改变为另一个 JS 词法规则。搜索列表去除一次 `-`／`+`，字段按原节点顺序执行、去重后再反转。GET 忽略 body 选项，不把它改成查询参数；URL 模板展开后去除首尾空白，正文和头字段不随之 trim。原生字符串／元素列表以 JSON 字符串传入 JSC，使用源库加载前捕获的解码器恢复原集合；CPU 预算保持 0.5 秒，避免旧系统在终止时进行 ObjC 数组转换而崩溃。
 
 core-70／71 的空前置 `##` 替换保留原页面源码，已选 HTML 节点使用其序列化内容，非空前置规则仍提取指定字段；标量按原默认做 HTML4 实体解码，字符串列表保留原结果并按换行拆分。搜索和详情的书名／作者均按固定 BookHelp 的两条模式清理，首尾只去除 <= U+0020，不把不同姓名当作同一人。42 个原 Kotlin／JDK 与固定 AOSP Pattern／JNI 输入保留两个桌面空白差异；独立参考入口为 `scripts/check-book-metadata-reference.py`，`--android-reference-root` 复用既有原正则 JNI 检查产物。该开发绑定不代替完整 Android／ART 或 iPhone。
@@ -22,6 +24,8 @@ core-55 针对现代 JSC 的块内函数绑定，在上述 with 正常退出时�
 
 每次规则求值在独立 autorelease pool 中清理临时 ObjC 包装对象，并保持 JSContext／VM 到清理完成；外部仅取得已有校验后的 Foundation 数据。该边界按实际释放期崩溃及 [WebKit 的相关释放顺序记录](https://bugs.webkit.org/show_bug.cgi?format=multiple&id=221107) 核对；不扩大上下文共享，不修改脚本 CPU／网络／容量预算，平台验证以 ROADMAP.md 为准。
 
+原生返回值桥接只读取私有 JSON 副本的自有数据：源库加载前捕获原型设置函数，在既有节点／深度校验时清除副本各对象与数组的原型，避免 JSValue.toObject 再次枚举源添加的继承 getter。书源自己的对象／原型、JSON 序列化中的自有 getter、UTF-16／BOM 和原预算保持；回归入口为 ScriptResultPrototypeTests。此修复已通过同一 HTTP 回环的错误头 403→严格身份／两章对照，不代表旧 Mac 释放期崩溃的根因已解决。
+
 字符串 concurrentRate 已接入主阅读、脚本 HTTP、自动网页与登录响应重取，同源跨阅读器共享限流；原 Kotlin 动作对照及执行边界见 [请求频率](source-rate.md)。完整回归与设备验收状态见 ROADMAP.md，不把原生模块通过当作整套阅读已验证。
 
 0.11.0 接入自动 WebView 请求计划、网页／跳转宿主和正文默认 webJs，统一特殊变量与字节类型校验。范围与未完成资源嗅探见 [自动网页宿主](automatic-webview.md)，设备与回归状态以 ROADMAP.md 为准。
@@ -37,6 +41,8 @@ Packages／JavaImporter／android／javax 的常用字符串、密码、签名�
 目录 `-`／`+` 在全部分页汇总后处理；普通顺序保留最后一个重复章节，反序保留首项再整体反转。保留卷、VIP／已购和更新时间，卷不作为正文抽查。formatJs 在同一次执行中共享 gInt，index 从 1 开始；每个章节记录 0 起始索引。显式目录重试执行 preUpdateJs，支持改变 book.tocUrl 和保存变量，但不提供完整原 Book 可变对象／持久化。格式和更新脚本失败严格保留字段；原格式脚本忽略异常的行为未照搬，避免掩盖失败。
 
 目录／正文分页支持单链接递归与多链接顺序汇总；多链接子页面不再跟随其分页。目录最多 256 页／原始响应累计 64 MiB／50000 项，正文最多 10 页／汇总文本 8 MiB；循环、取消及超限明确返回，不返回截断目录。正文不会跟随已知下一章节请求，首页面 title 用于本次脚本绑定，标题持久更新仍未实现。正文合并后执行 replaceRegex 的 ## 替换或整段 JS，模板按合并文本展开；合法空结果不冒充正文成功。JS 替换可调用当前宿主，其他前置提取替换链仍有边界。
+
+目录先排除与当前响应 URL 完全相同的下一页链接，再判断单页递归或多页汇总；同 URL 的不同 POST body 仍是不同请求，A→B→A 等真正循环仍失败。JSONPath 非 $／@ 开头按原 Jayway 入口补 `$.`，因此 `.bookList` 是递归查找；详情普通 HTML init 多节点按原集合语义保留顺序、基址及所有选中内容，累计 8 MiB，raw 目录页面保持不变。分别由 CatalogSelfLinkTests、原 210 项 JSONPath／JSONPathRelativeFlowTests 和 HTMLInitTests 验证。
 
 冒号正则列表支持连续 && 匹配和捕获组字段；原始响应文本进入匹配，不先经 HTML 序列化。捕获文本不会再次执行其中的模板。默认选择器 [] 区间含两端，支持步长、逆序和排除；点后冒号是索引列表。JSONPath 末端属性并集返回合并对象，默认略过缺失属性、保留 null，全部缺失仍产生空对象。完整 Java 正则、Jayway 异常和对象顺序仍有差异。
 

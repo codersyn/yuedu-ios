@@ -15,8 +15,8 @@ enum JSONPath {
         guard input.utf8.count <= 16384 else { throw ReaderError.unsupported("JSONPath 超过 16 KiB") }
         var path = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if path.lowercased().hasPrefix("@json:") { path = String(path.dropFirst(6)) }
-        if !path.hasPrefix("$") {
-            path = (path.hasPrefix("[") || path.hasPrefix(".") ? "$" : "$.") + path
+        if !path.hasPrefix("$"), !path.hasPrefix("@") {
+            path = "$." + path
         }
         let chars = Array(path); var i = 1; var steps: [Step] = []; var recursiveBracket = false
         while i < chars.count {

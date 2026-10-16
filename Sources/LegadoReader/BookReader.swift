@@ -519,6 +519,7 @@ public struct BookReader {
             }
             if follow {
                 let next = try links("ruleToc", "nextTocUrl", in: document, context: ctx, base: page.url)
+                    .filter { $0.template != page.url.absoluteString }
                 guard next.count <= maximumPages - queue.count else { throw ReaderError.unsupported("目录分页超过 256 页") }
                 queue += next.map { (Optional($0), next.count == 1, "ruleToc.nextTocUrl") }
             }

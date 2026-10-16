@@ -11,7 +11,7 @@ extension ReaderTests {
         }
         let arrayRoot = try ReaderRules.initialized("$.data", in: json, context: RuleContext())
         try check(ReaderRules.string("[0].name", in: arrayRoot, context: RuleContext()) == "目标书", "init retains array root")
-        try check(ReaderRules.string(".outside", in: json, context: RuleContext()) == "保留", "leading dot selects child, not recursive descent")
+        try check(ReaderRules.string(".outside", in: json, context: RuleContext()) == "保留", "original leading-dot path finds the matching property")
         let html = try ReaderRules.document("<section><a href='/toc'>目录</a></section>", base: base)
         let scoped = try ReaderRules.initialized("tag.section", in: html, context: RuleContext())
         try check(ReaderRules.string("a@href", in: scoped, context: RuleContext()) == "/toc", "HTML init keeps element and base")

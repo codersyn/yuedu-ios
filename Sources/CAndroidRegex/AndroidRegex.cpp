@@ -10,6 +10,9 @@
 #include <unicode/uclean.h>
 #include <unicode/uversion.h>
 #include <unicode/unorm2.h>
+#include <unicode/ucnv.h>
+#include <unicode/ucnv_err.h>
+#include <unicode/ucnv_cb.h>
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
@@ -72,6 +75,14 @@ YRResult result(UErrorCode status, int32_t value = 0, int32_t index = -1, bool s
     return {kind, static_cast<int32_t>(status), value, index};
 }
 YRResult boundary() { return {3, U_REGEX_STOPPED_BY_CALLER, 0, -1}; }
+void U_CALLCONV replaceHTTPByte(const void *, UConverterToUnicodeArgs *args, const char *, int32_t,
+                              UConverterCallbackReason reason, UErrorCode *error) {
+    if(reason<=UCNV_IRREGULAR) {
+        const UChar replacement=0xfffd;
+        *error=U_ZERO_ERROR;
+        ucnv_cbToUWriteUChars(args,&replacement,1,0,error);
+    }
+}
 }
 
 struct YRSession {
@@ -225,6 +236,24 @@ YRResult yr_normalize(int32_t form, const uint16_t *input, int32_t length, uint1
     int32_t needed=unorm2_normalize(normalizer,input?reinterpret_cast<const UChar *>(input):&empty,length,
         reinterpret_cast<UChar *>(output),capacity,&error);
     if(budget.exhausted || needed>maxInput)return boundary();
+    if(capacity==0 && error==U_BUFFER_OVERFLOW_ERROR)error=U_ZERO_ERROR;
+    return result(error,needed);
+}
+YRResult yr_decode_http(const char *charset, const uint8_t *input, int32_t length, uint16_t *output, int32_t capacity) {
+    constexpr int32_t maximum = 33554432;
+    if(!charset || length<0 || capacity<0 || (!input && length) || (!output && capacity))return result(U_ILLEGAL_ARGUMENT_ERROR);
+    if(length>maximum || capacity>maximum || !initialize())return boundary();
+    Budget budget;
+    AllocationScope scope(budget);
+    UErrorCode error=U_ZERO_ERROR;
+    UConverter *converter=ucnv_open(charset,&error);
+    if(U_FAILURE(error) || !converter)return result(error==U_ZERO_ERROR?U_INTERNAL_PROGRAM_ERROR:error);
+    ucnv_setToUCallBack(converter,replaceHTTPByte,nullptr,nullptr,nullptr,&error);
+    int32_t needed=0;
+    if(U_SUCCESS(error))needed=ucnv_toUChars(converter,reinterpret_cast<UChar *>(output),capacity,
+        input?reinterpret_cast<const char *>(input):"",length,&error);
+    ucnv_close(converter);
+    if(budget.exhausted || needed>maximum)return boundary();
     if(capacity==0 && error==U_BUFFER_OVERFLOW_ERROR)error=U_ZERO_ERROR;
     return result(error,needed);
 }

@@ -18,6 +18,8 @@ void yr_release(YRSession *, int32_t id);
 const char *yr_description(int32_t status);
 /* form: 0 NFC, 1 NFD, 2 NFKC, 3 NFKD. capacity 0 preflights the UTF-16 length. */
 YRResult yr_normalize(int32_t form, const uint16_t *, int32_t length, uint16_t *, int32_t capacity);
+/* HTTP text only: replace malformed bytes; capacity 0 preflights UTF-16 length. */
+YRResult yr_decode_http(const char *charset, const uint8_t *, int32_t length, uint16_t *, int32_t capacity);
 #ifdef __cplusplus
 }
 #endif

@@ -366,7 +366,19 @@ enum ReaderRules {
             }
             return .json(selected, base, order)
         }
-        guard let selected = try nodes(rule, in: node, context: context).first else { throw ReaderError.empty("详情初始化") }
-        return selected
+        let selected = try nodes(rule, in: node, context: context)
+        guard let first = selected.first else { throw ReaderError.empty("详情初始化") }
+        guard selected.count > 1, case .html(let root) = node, XPathRules.expression(rule) == nil else { return first }
+        var html = "", bytes = 0
+        for item in selected {
+            guard case .html(let element) = item else { return first }
+            let part = try element.outerHtml()
+            let addition = part.utf8.count + (html.isEmpty ? 0 : 1)
+            guard addition <= 8 * 1024 * 1024 - bytes else { throw ReaderError.unsupported("详情初始化 HTML 汇总超过 8 MiB") }
+            if !html.isEmpty { html += "\n" }
+            html += part; bytes += addition
+        }
+        guard let base = URL(string: root.getBaseUri()) else { throw ReaderError.invalidURL }
+        return .page(html, base)
     }
 }

@@ -17,6 +17,8 @@
 
 JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/ValueNodes.java)、[EvaluatorFactory](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/filter/EvaluatorFactory.java)、[PropertyPathToken](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/path/PropertyPathToken.java)、[PathToken](https://github.com/json-path/JsonPath/blob/json-path-2.10.0/json-path/src/main/java/com/jayway/jsonpath/internal/path/PathToken.java) 和同版本测试。末端多属性选择合并成对象；默认缺失属性略过、null 保留，全部缺失也产生空对象；非末端则逐属性继续遍历。不能用其他版本 README 替代具体实现；普通相等允许方向性的数字／字符串转换，类型安全相等区分类型，存在不等于 JS 真值，正则使用全文匹配。HTML 实体采用 [W3C HTML 4 清单](https://www.w3.org/TR/html4/sgml/entities.html)，不能直接以 HTML 5 全集替代。
 
+固定 Jayway PathCompiler 对非 `$`／`@` 开头的路径先补 `$.`，因此 `.bookList` 成为递归路径 `$..bookList`；不能按普通根属性处理。当前入口已对齐，原 186 项不改，追加 24 项裸路径／前导点／括号／@／函数与错误，共 210 项由 `scripts/check-jsonpath-reference.py` 核验。
+
 ## 书源 JSON 的字段与阶段
 
 书源为对象；源包可含多个对象。唯一标识是 `bookSourceUrl`，并不要求它就是搜索网站首页。未知字段保留。`bookSourceType` 为 0 文本、1 音频、2 图片、3 文件，当前应用只阅读文本。`enabled` 是启用开关，`enabledExplore` 是发现开关，`weight`、`respondTime`、`lastUpdateTime` 是排序或历史数据，不能导入后转成可用标签。
@@ -33,6 +35,8 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 |正文 `ruleContent`|`content`、`title`、`nextContentUrl`、`replaceRegex`、`webJs`、`sourceRegex`、`imageStyle`、`imageDecode`、`payAction`|获取／必要时 WebView 处理页面，解析正文、分页、替换；图片解密和购买是独立能力|
 
 原实体反序列化器还接受 `ruleSearch`、`ruleBookInfo`、`ruleToc`、`ruleContent` 是序列化 JSON 对象的字符串形式。当前导入保留原形式，运行时解码，不应静默读成空对象。
+
+固定 AnalyzeRule.getElement 的默认 HTML 分支返回完整 Elements，详情 init 不能只取首节点。当前普通 HTML 多节点保留顺序和基址，汇总最多 8 MiB；原 raw 目录页不因此换成 init 片段。固定 BookChapterList.analyzeChapterList 对 nextTocUrl 先排除 redirectUrl，再按剩余数量判断单／多页，当前仅排除完整链接文本等于当前响应 URL 的自身链接；带不同 POST 选项的请求和真正的跨页循环不合并。
 
 固定 `AnalyzeUrl` 初始化将 `getHeaderMap` 的字段合入 `headerMap`，只把 `proxy` 作为独立传输配置移出；URL 选项头随后覆盖。普通 Host 不等于无效书源配置。core-60 支持与最终 URL 主机及有效端口一致的 Host，原源 Map 保留该字段，最末请求检查大小写／默认端口／IPv6；core-61 为原生 HTTP 明确放行不同 authority，保留 URL 连接目标和原 Host，同源跳转保持、跨源清除，异步与同步回环验证实际传输。HTTPS／网页仍保留异站 Host 边界。正文、脚本二进制／HTTP、登录重取及人工／自动网页统一按传输核对，保留现有 framing 字段、注入及跨源清除限制，不宣称完整自定义虚拟主机等价。
 
@@ -67,6 +71,8 @@ BookList 与 BookInfo 都调用固定 [BookHelp](https://github.com/galaxypluto/
 未自定义 User-Agent 时，固定 [AppConfig.getPrefUserAgent](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/config/AppConfig.kt#L551) 使用桌面 Windows／Chrome；[gradle.properties](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/gradle.properties#L45) 固定 CronetMainVersion 为 128.0.0.0。2026-10-14 已核对 Git 树及文件 blob a1334bc6596f52b09124cde3f5e2a8f0fdfc3652／7bcd62a1b6d99fb5437b267f72d1fea6f0a6dac9。本项目使用该默认值，书源／请求／登录自定义头继续按既有覆盖顺序处理；不因设备是 iPhone 自动切换手机站，安全导入的 HTTPS 降级限制不改。
 
 ## 请求规则和 JS 宿主
+
+固定 OkHttpUtils.text 先移除 UTF-8 BOM，再优先按 HTTP 声明字符集、否则按页面内容选择字符集，使用 Java String 解码；字符转换中的坏字节会被替换。core-72 只为页面读取复用已有固定 ICU 的替换解码，HTTP 声明仍优先于 meta；原脚本／签名 ReaderCharset 的严格读取和请求编码不变，未知字符集及 32 MiB 输入、33554432 个 UTF-16 单元（64 MiB）输出边界保留。20 组输出由固定 Android 16 NativeConverter 的原替换回调与 ICU 76.1 生成，脚本为 `scripts/check-http-text-reference.py --reference-root <verified-source-directory>`，输入／源码锁为 HTTPTextReferenceCases／HTTPTextReference.lock。该独立原生对照不等于 ART 或完整 Android HTTP 运行；无声明时的原统计编码识别、其余字符集及别名差异仍未完成。
 
 JSONPath 点后可以直接接括号，如 `$.[*]`、`$.items.[0]`、`$.['space key']`、过滤和索引并集；新增八项使用同一固定 Jayway 2.10.0 实际生成，原 178 项保持不变，输入／输出为 `Tests/ReaderTests/JSONPathDottedReferenceCases.json`。原 AnalyzeByJSonPath 的组合捕获读取错误后继续分支：本项目允许 `||` 的已知配置错误继续，存在有效解析分支（包括空列表）时返回结果；全部路径无法解析仍保留错误，执行／CPU／网络／未知能力不忽略。空响应只在适用分支均观察到空集合时作为无结果，缺失字段保持待确认。
 

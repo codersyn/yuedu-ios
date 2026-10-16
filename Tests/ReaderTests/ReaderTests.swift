@@ -170,6 +170,7 @@ struct ReaderTests {
         try await runStage("variables") { try await variables() }
         try await runStage("stateStore") { try stateStore() }
         try await runStage("scriptState") { try await scriptState() }
+        try await runStage("scriptResultPrototypes") { try await scriptResultPrototypes() }
         try await runStage("genericMaps") { try GenericMapChecks.run() }
         try await runStage("loginHosts") { try await loginHosts() }
         try await runStage("loginUI") { try await loginUI() }
@@ -203,6 +204,11 @@ struct ReaderTests {
         try await runStage("automaticBrowsers") { try await automaticBrowsers() }
         try await runStage("resources") { try await resources() }
         try await runStage("rawReplacement") { try await rawReplacement() }
+        try await runStage("httpText") { try await httpText() }
+        try await runStage("requestKeywordEncoding") { try await requestKeywordEncoding() }
+        try await runStage("htmlInitialization") { try await htmlInitialization() }
+        try await runStage("catalogSelfLinks") { try await catalogSelfLinks() }
+        try await runStage("jsonPathRelativeFlow") { try await jsonPathRelativeFlow() }
         try await runStage("sourceValidation") { try await sourceValidation() }
         try await runStage("ruleCompatibility") { try await ruleCompatibility() }
         try await runStage("jsonPathReference") { try jsonPathReference() }
