@@ -53,18 +53,11 @@ public struct RuleContext {
 
 extension HTMLRules {
     static func script(_ rule: String) throws -> (prefix: String, code: String)? {
-        for marker in ["@js:", "<js>"] {
-            let parts = RuleSyntax.split(rule, by: marker, limit: 2)
-            if parts.count == 2 {
-                var code = parts[1]
-                if marker == "<js>" {
-                    guard code.hasSuffix("</js>") else { throw ReaderError.unsupported("JS 标签之后的规则链") }
-                    code = String(code.dropLast(5))
-                }
-                return (parts[0], code)
-            }
+        guard let script = RuleSyntax.firstScript(rule) else { return nil }
+        guard script.suffix.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw ReaderError.unsupported("JS 标签之后的规则链")
         }
-        return nil
+        return (script.prefix, script.code)
     }
 
     static func evaluate(_ code: String, result: Any, root: Element, context: RuleContext, preserveListCompletion: Bool = false) throws -> Any? {

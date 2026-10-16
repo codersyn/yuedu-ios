@@ -18,7 +18,10 @@ extension ReaderTests {
         let converted = "<js>({data:{body:'<p>甲</p><p>乙</p>'}})</js>$.data.body"
         try check(ReaderRules.content(converted, in: html, context: RuleContext()).contains("甲\n"), "HTML to JSON content chain preserves paragraphs")
         try check(ReaderRules.string("<js>'<b>转成网页</b>'</js>b@text", in: json, context: RuleContext()) == "转成网页", "JSON to HTML chain")
-        try check(ReaderRules.string("<js>({text:`</js>`, value:'正确'})</js>$.value", in: json, context: RuleContext()) == "正确", "quoted closing tag")
+        do {
+            _ = try ReaderRules.string("<js>({text:`</js>`, value:'正确'})</js>$.value", in: json, context: RuleContext())
+            throw NSError(domain: "original first closing tag was ignored", code: 1)
+        } catch ScriptRuntime.ScriptError.failed { }
         let list = try ReaderRules.nodes("$.data[*]@js:result.filter(x => x.name === '目标书')", in: json, context: RuleContext())
         try check(list.count == 1 && ReaderRules.string("$.name", in: list[0], context: RuleContext()) == "目标书", "JSON list prefix passes structured nodes")
         let chained = try ReaderRules.nodes("<js>JSON.parse(result)</js>$.data[*]", in: json, context: RuleContext())
@@ -29,10 +32,8 @@ extension ReaderTests {
                 throw NSError(domain: "empty init accepted", code: 1)
             } catch ReaderError.empty { }
         }
-        do {
-            try ReaderRules.validate("<js>1")
-            throw NSError(domain: "unclosed script accepted", code: 1)
-        } catch ReaderError.unsupported { }
+        try check(HTMLRules.script("<js>1") == nil && !URLScripts.containsScript("<js>1"),
+                  "The fixed original pattern leaves an unclosed marker as literal rule text")
         do {
             _ = try ReaderRules.string(String(repeating: "<js>result</js>", count: 10) + "$.data", in: json, context: RuleContext())
             throw NSError(domain: "unbounded chain accepted", code: 1)

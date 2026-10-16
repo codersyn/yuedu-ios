@@ -1,0 +1,316 @@
+[
+  {
+    "name": "plain",
+    "input": "a@href",
+    "expected": []
+  },
+  {
+    "name": "inline",
+    "input": "@js:result+1",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "result+1",
+        "suffix": "",
+        "inline": true
+      }
+    ]
+  },
+  {
+    "name": "tag",
+    "input": "<js>result</js>",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "result",
+        "suffix": "",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "chain",
+    "input": "a@text<js>result</js>b@text",
+    "expected": [
+      {
+        "prefix": "a@text",
+        "code": "result",
+        "suffix": "b@text",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "quoted-regex",
+    "input": "<js>var re=/data-id=\"([^\"]+)\"/;result;</js>.book",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "var re=/data-id=\"([^\"]+)\"/;result;",
+        "suffix": ".book",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "regex-brace",
+    "input": "<js>var re=/[}]/;result;</js>$.value",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "var re=/[}]/;result;",
+        "suffix": "$.value",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "regex-parenthesis",
+    "input": "<js>var re=/[)]/;result;</js>$.value",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "var re=/[)]/;result;",
+        "suffix": "$.value",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "comment-quote",
+    "input": "<js>// a quote: '\nresult</js>$.value",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "// a quote: '\nresult",
+        "suffix": "$.value",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "upper",
+    "input": "<JS>result</JS>",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "result",
+        "suffix": "",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "mixed-case",
+    "input": "<jS>result</Js>$.value",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "result",
+        "suffix": "$.value",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "literal-close",
+    "input": "<js>({text:`</js>`, value:\"correct\"})</js>$.value",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "({text:`",
+        "suffix": "`, value:\"correct\"})</js>$.value",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "literal-inline",
+    "input": "<js>var text=\"@js:\";result</js>",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "var text=\"@js:\";result",
+        "suffix": "",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "inline-owns-tag",
+    "input": "@js:\"<js>result</js>\"",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "\"<js>result</js>\"",
+        "suffix": "",
+        "inline": true
+      }
+    ]
+  },
+  {
+    "name": "multiple",
+    "input": "before<js>result+1</js>middle<js>result+2</js>after",
+    "expected": [
+      {
+        "prefix": "before",
+        "code": "result+1",
+        "suffix": "middle<js>result+2</js>after",
+        "inline": false
+      },
+      {
+        "prefix": "middle",
+        "code": "result+2",
+        "suffix": "after",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "stray-close",
+    "input": "before</js>after",
+    "expected": []
+  },
+  {
+    "name": "unclosed",
+    "input": "before<js>result",
+    "expected": []
+  },
+  {
+    "name": "unclosed-inline",
+    "input": "before<js>result@js:result",
+    "expected": [
+      {
+        "prefix": "before<js>result",
+        "code": "result",
+        "suffix": "",
+        "inline": true
+      }
+    ]
+  },
+  {
+    "name": "nested-opening",
+    "input": "<js>\"<js>\";result</js>after",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "\"<js>\";result",
+        "suffix": "after",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "quoted-selector",
+    "input": "a[href=\"<js>result</js>\"]",
+    "expected": [
+      {
+        "prefix": "a[href=\"",
+        "code": "result",
+        "suffix": "\"]",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "non-tag",
+    "input": "<jsx>result</jsx>",
+    "expected": []
+  },
+  {
+    "name": "upper-inline",
+    "input": "@JS:result",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "result",
+        "suffix": "",
+        "inline": true
+      }
+    ]
+  },
+  {
+    "name": "unicode-prefix",
+    "input": "书📚<Js>result</jS>结束",
+    "expected": [
+      {
+        "prefix": "书📚",
+        "code": "result",
+        "suffix": "结束",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "empty-tag",
+    "input": "<js></js>after",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "",
+        "suffix": "after",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "empty-inline",
+    "input": "@js:",
+    "expected": [
+      {
+        "prefix": "",
+        "code": "",
+        "suffix": "",
+        "inline": true
+      }
+    ]
+  },
+  {
+    "name": "whitespace",
+    "input": " \n<js>result</js> \n",
+    "expected": [
+      {
+        "prefix": " \n",
+        "code": "result",
+        "suffix": " \n",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "escaped-opening",
+    "input": "before\\<js>result</js>after",
+    "expected": [
+      {
+        "prefix": "before\\",
+        "code": "result",
+        "suffix": "after",
+        "inline": false
+      }
+    ]
+  },
+  {
+    "name": "inline-before-tag",
+    "input": "first@js:result+\"<js>x</js>\"",
+    "expected": [
+      {
+        "prefix": "first",
+        "code": "result+\"<js>x</js>\"",
+        "suffix": "",
+        "inline": true
+      }
+    ]
+  },
+  {
+    "name": "incomplete-tag-before-complete",
+    "input": "<js> first <JS> second </JS>tail",
+    "expected": [
+      {
+        "prefix": "",
+        "code": " first <JS> second ",
+        "suffix": "tail",
+        "inline": false
+      }
+    ]
+  }
+]

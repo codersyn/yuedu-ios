@@ -13,7 +13,7 @@ public struct SourceCompatibilityIssue: Codable, Equatable, Identifiable, Sendab
 
 /// Non-executing inspection. Absence of findings never proves runtime compatibility.
 public enum SourceCompatibility {
-    public static let engineRevision = "0.14.0-core-65"
+    public static let engineRevision = "0.14.0-core-71"
     static let readingFields: [String: [String]] = [
         "ruleSearch": ["bookList", "name", "author", "bookUrl"],
         "ruleBookInfo": ["init", "name", "author", "tocUrl"],
@@ -88,7 +88,7 @@ public enum SourceCompatibility {
                     do {
                         let text = try SourceRuleFields.string(source, group, key)
                         if text.isEmpty, required[group]?.contains(key) == true { add(field, .configuration, "缺少必要提取规则"); continue }
-                        try ReaderRules.validate(key == "chapterList" ? ReaderFlow.listRule(text).rule : text)
+                        try ReaderRules.validate(key == "chapterList" || (group == "ruleSearch" && key == "bookList") ? ReaderFlow.listRule(text).rule : text)
                         try ruleScripts(text, field: field)
                     } catch { add(field, kind(error), error.localizedDescription) }
                 }

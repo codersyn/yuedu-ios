@@ -1,0 +1,17 @@
+{
+  "source": {
+    "file": "BookHelp.kt",
+    "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/book/BookHelp.kt",
+    "sha256": "891de9f6c67087d03a8c3ed1f0890b419f5dc4fbce3779e63b1cbfcf3bdc9630",
+    "gitBlob": "ea4a5b035002bdfb350b9fcae8336fc536eb794e"
+  },
+  "patterns": {
+    "file": "AppPattern.kt",
+    "url": "https://raw.githubusercontent.com/galaxypluto/legado-book/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/constant/AppPattern.kt",
+    "gitBlob": "b38cc313cad6364206447097b47ee9c91f516e74",
+    "sha256": "ace06b9e100d411ddbfcaeda63082cf81780d83c0b978169e5d40bd8b4e4ed02"
+  },
+  "dependenciesLockSHA256": "69ad4e6a7ab059d33d15a4e865f408a286658333bb2c6a5836ffe729fac3abff",
+  "scope": "Pinned original BookHelp method bodies and AppPattern on JVM; not Android or device acceptance",
+  "inputsSHA256": "9c32653e55adb77dc546c4707be2bf109453e2b75dd8d62b3647470019565081"
+}

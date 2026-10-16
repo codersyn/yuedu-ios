@@ -457,23 +457,28 @@ enum ScriptRuntime {
                 return ""
             }
         }
-        let elementsBlock: @convention(block) (String, String, Bool, String) -> [String] = { rule, html, element, base in
+        func listJSON(_ values: [String]) throws -> String {
+            String(decoding: try JSONSerialization.data(withJSONObject: values), as: UTF8.self)
+        }
+        // ObjC NSArray conversion can crash JSC when a host callback exhausts its
+        // CPU deadline. Return a scalar and decode inside the guarded JS entry.
+        let elementsBlock: @convention(block) (String, String, Bool, String) -> String = { rule, html, element, base in
             do {
                 guard let elements else { throw ScriptError.failed("当前阶段没有 java.getElements 解析上下文") }
-                return try elements(rule, html, element, base)
+                return try listJSON(elements(rule, html, element, base))
             } catch {
                 fail(error)
-                return []
+                return "[]"
             }
         }
-        let stringsBlock: @convention(block) (String, String, Bool, String) -> [String] = { rule, text, element, base in
+        let stringsBlock: @convention(block) (String, String, Bool, String) -> String = { rule, text, element, base in
             do {
                 guard text.utf8.count <= 8 * 1024 * 1024, rule.utf8.count <= 32 * 1024 else { throw ScriptError.tooLarge }
-                if let strings { return try strings(rule, text, element, base) }
+                if let strings { return try listJSON(strings(rule, text, element, base)) }
                 guard let extract else { throw ScriptError.unsupported("当前阶段没有字符串列表解析上下文") }
                 let value = try extract(rule, text, element, base)
-                return value.isEmpty ? [] : value.components(separatedBy: "\n")
-            } catch { fail(error); return [] }
+                return try listJSON(value.isEmpty ? [] : value.components(separatedBy: "\n"))
+            } catch { fail(error); return "[]" }
         }
         let unescape: @convention(block) (String) -> String = { text in
             do { return try HTML4Entities.unescape(text) }
@@ -514,6 +519,10 @@ enum ScriptRuntime {
         context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
         context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
         try evaluateScript("""
+        (function(parse,elements,strings){
+          globalThis.__elements=function(rule,html,element,base){return parse(elements(rule,html,element,base));};
+          globalThis.__strings=function(rule,text,element,base){return parse(strings(rule,text,element,base));};
+        })(JSON.parse,__elements,__strings);
         var __parseContent=src, __parseBase=baseUrl;
         function __parseInput(content) {
           if(content===undefined || content===null)content=__parseContent;

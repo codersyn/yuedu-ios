@@ -2,6 +2,39 @@ import Foundation
 import Darwin
 
 extension ReaderTests {
+    static func hostListExecutionBudgets() throws {
+        func burn() throws {
+            func cpu() throws -> Double {
+                var time = timespec()
+                guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) == 0 else { throw ScriptRuntime.ScriptError.unavailable }
+                return Double(time.tv_sec) + Double(time.tv_nsec) / 1_000_000_000
+            }
+            let end = try cpu() + 0.6
+            while try cpu() < end { }
+        }
+        let calls = ["java.getStringList('fixture','input')", "java.getElements('fixture')",
+                     "org.jsoup.Jsoup.parse('input').select('fixture')"]
+        for code in calls {
+            for caught in [false, true] {
+                do {
+                    _ = try ScriptRuntime.evaluate(caught ? "try{" + code + "}catch(e){}'accepted'" : code,
+                        strings: { _, _, _, _ in try burn(); return ["first", "second"] },
+                        elements: { _, _, _, _ in try burn(); return ["<b>first</b>", "<b>second</b>"] })
+                    throw NSError(domain: "Host list CPU expiry accepted", code: 1)
+                } catch ScriptRuntime.ScriptError.executionLimit { }
+                try check(ScriptRuntime.evaluate("1+2") as? Int == 3, "Host list expiry preserves the next VM")
+            }
+        }
+        let library = "JSON.parse=function(){throw new Error('source parser must not decode host lists')};"
+        try check(ScriptRuntime.evaluate("java.getStringList('fixture','input')", library: library,
+            strings: { _, _, _, _ in ["first\n\"quoted\"", "第二项😀"] }) as? [String] == ["first\n\"quoted\"", "第二项😀"],
+                  "Host string lists preserve text and the trusted decoder")
+        try check(ScriptRuntime.evaluate("java.getElements('fixture').toArray()", library: library,
+            elements: { _, _, _, _ in ["<b>first</b>", "<b>第二项😀</b>"] }) as? [String] == ["<b>first</b>", "<b>第二项😀</b>"],
+                  "Host element lists retain collection wrappers and the trusted decoder")
+        print("PASS host string/element/Jsoup list CPU expiry, catch isolation, fresh VM and trusted list decoding")
+    }
+
     static func executionBudgets() throws {
         for code in [
             "while(true){}",
@@ -34,6 +67,7 @@ extension ReaderTests {
     }
 
     static func cumulativeExecutionBudgets() throws {
+        try hostListExecutionBudgets()
         func cpu() throws -> Double {
             var value = timespec()
             guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) == 0 else { throw NSError(domain: "Thread CPU unavailable in budget regression", code: 1) }

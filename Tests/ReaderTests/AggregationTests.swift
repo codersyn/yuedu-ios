@@ -2,6 +2,7 @@ import Foundation
 
 extension ReaderTests {
     static func aggregation() async throws {
+        try await catalogPagination()
         let base = URL(string: "https://fixture.invalid")!
         func json(_ value: [String: Any]) throws -> String { String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self) }
         let fields: [String: Any] = ["bookSourceUrl": base.absoluteString, "bookSourceName": "汇总夹具", "searchUrl": "/search",

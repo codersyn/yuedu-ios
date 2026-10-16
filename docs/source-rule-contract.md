@@ -58,7 +58,11 @@ Cookie 原语义另核对 `CookieStore.kt`／`CookieManager.kt` 的 Git blob `63
 
 默认选择器可逐层 `@` 提取，包含 class／tag／id／text／children、正负索引、排除索引、区间与步长；末段可取 text／ownText／textNodes／html／all／属性。JSONPath 使用 Jayway，XPath 使用 JsoupXpath，均不能用当前子集测试声称完整等价。目录的 `-`／`+` 在目录汇总阶段处理；分页支持单下一页或多 URL，不等于通用选择器修饰。
 
-单 URL 的 `AnalyzeRule.getString(isUrl=true)` 仅在默认 HTML 模式使用 `AnalyzeByJSoup.getString0`，从该模式字符串列表取首值后才执行正则／脚本；模板里的提取参数、JSONPath、XPath 与 JS 返回值不统一改成首项。原属性列表跳过空白并按原顺序去重，text／ownText 跳过空文本。`BookList.getSearchItem` 先提取书名，空书名跳过整条；非空书名的空书籍 URL 回退到实际响应地址。不是任意提取／执行异常都可以忽略。
+单 URL 的 `AnalyzeRule.getString(isUrl=true)` 仅在默认 HTML 模式使用 `AnalyzeByJSoup.getString0`，从该模式字符串列表取首值后才执行正则／脚本；模板里的提取参数、JSONPath、XPath 与 JS 返回值不统一改成首项。原属性列表跳过空白并按原顺序去重，text／ownText 跳过空文本。`BookList.getSearchItem` 先提取书名，空书名跳过整条；非空书名的空书籍 URL 回退到实际响应地址。BookList 去除一次开头 `-`，再去一次 `+`；字段按原节点顺序提取、去重，最后才反转书籍。不是任意提取／执行异常都可以忽略。
+
+固定 AppPattern.JS_PATTERN 为 `<js>([\w\W]*?)</js>|@js:([\w\W]*)`，忽略大小写，不是 JS 引号／正则词法分析器。标签内的正则引号不隐藏闭合标签，字符串内的闭合标签仍被原模式截断；未闭合标签本身不匹配脚本。28 个原分段输入与 `scripts/check-script-segments-reference.py` 保留此约定。AnalyzeRule 的 `getString`／`getStringList` 在空前置规则有替换时，不进行 Jsoup 文本提取；直接对原 content 的字符串执行替换。原响应元标签、属性排版不能先丢失；最终标量 getString 默认做 HTML4 实体解码，getStringList 不统一做该解码。
+
+BookList 与 BookInfo 都调用固定 [BookHelp](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/book/BookHelp.kt#L477) 的书名／作者格式化，分别用 AppPattern 的 `\s+作\s*者.*|\s+\S+\s+著` 和 `^\s*作\s*者[:：\s]+|\s+著` 替换为空，再执行 `trim { it <= ' ' }`。搜索的 book 字段绑定使用清理后的结果；不能只在检测器里忽略前缀而改变实际书籍身份。42 项原方法、JDK 与原 AOSP Pattern／JNI 输出分别冻结于 BookMetadataReferenceCases，两个空白差异以 Android 结果进入生产测试；参考 JNI 沿用既有 JDK 存储绑定，不作 ART 或完整 Android 声明。
 
 未自定义 User-Agent 时，固定 [AppConfig.getPrefUserAgent](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/app/src/main/java/io/legado/app/help/config/AppConfig.kt#L551) 使用桌面 Windows／Chrome；[gradle.properties](https://github.com/galaxypluto/legado-book/blob/46a70d6d3aff72df13a0310ae6184a7f0839ab4a/gradle.properties#L45) 固定 CronetMainVersion 为 128.0.0.0。2026-10-14 已核对 Git 树及文件 blob a1334bc6596f52b09124cde3f5e2a8f0fdfc3652／7bcd62a1b6d99fb5437b267f72d1fea6f0a6dac9。本项目使用该默认值，书源／请求／登录自定义头继续按既有覆盖顺序处理；不因设备是 iPhone 自动切换手机站，安全导入的 HTTPS 降级限制不改。
 

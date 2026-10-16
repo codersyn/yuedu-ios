@@ -1,0 +1,254 @@
+[
+  {
+    "kind": "name",
+    "input": "",
+    "expected": "",
+    "androidExpected": ""
+  },
+  {
+    "kind": "name",
+    "input": "  正确书  ",
+    "expected": "正确书",
+    "androidExpected": "正确书"
+  },
+  {
+    "kind": "name",
+    "input": " 作者：甲",
+    "expected": "",
+    "androidExpected": ""
+  },
+  {
+    "kind": "name",
+    "input": "作 者: 甲",
+    "expected": "作 者: 甲",
+    "androidExpected": "作 者: 甲"
+  },
+  {
+    "kind": "name",
+    "input": "作者 甲",
+    "expected": "作者 甲",
+    "androidExpected": "作者 甲"
+  },
+  {
+    "kind": "name",
+    "input": "甲 著",
+    "expected": "甲 著",
+    "androidExpected": "甲 著"
+  },
+  {
+    "kind": "name",
+    "input": "作者甲",
+    "expected": "作者甲",
+    "androidExpected": "作者甲"
+  },
+  {
+    "kind": "name",
+    "input": "作者：甲 著",
+    "expected": "作者：甲 著",
+    "androidExpected": "作者：甲 著"
+  },
+  {
+    "kind": "name",
+    "input": "作者：甲\n乙",
+    "expected": "作者：甲\n乙",
+    "androidExpected": "作者：甲\n乙"
+  },
+  {
+    "kind": "name",
+    "input": "作者 甲",
+    "expected": "作者 甲",
+    "androidExpected": "作者 甲"
+  },
+  {
+    "kind": "name",
+    "input": "作者 甲",
+    "expected": "作者 甲",
+    "androidExpected": "作者 甲"
+  },
+  {
+    "kind": "name",
+    "input": " 甲 ",
+    "expected": " 甲 ",
+    "androidExpected": " 甲 "
+  },
+  {
+    "kind": "name",
+    "input": "\u0000甲\u001f",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "name",
+    "input": "书名 作者：甲",
+    "expected": "书名",
+    "androidExpected": "书名"
+  },
+  {
+    "kind": "name",
+    "input": "书名 作 者 甲",
+    "expected": "书名",
+    "androidExpected": "书名"
+  },
+  {
+    "kind": "name",
+    "input": "书名 甲 著",
+    "expected": "书名",
+    "androidExpected": "书名"
+  },
+  {
+    "kind": "name",
+    "input": "书名\n甲 著",
+    "expected": "书名",
+    "androidExpected": "书名"
+  },
+  {
+    "kind": "name",
+    "input": "书名 甲 著 续",
+    "expected": "书名 续",
+    "androidExpected": "书名 续"
+  },
+  {
+    "kind": "name",
+    "input": "😀 甲 著",
+    "expected": "😀",
+    "androidExpected": "😀"
+  },
+  {
+    "kind": "name",
+    "input": "作者：😀",
+    "expected": "作者：😀",
+    "androidExpected": "作者：😀"
+  },
+  {
+    "kind": "name",
+    "input": "甲\r\n乙 著",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "",
+    "expected": "",
+    "androidExpected": ""
+  },
+  {
+    "kind": "author",
+    "input": "  正确书  ",
+    "expected": "正确书",
+    "androidExpected": "正确书"
+  },
+  {
+    "kind": "author",
+    "input": " 作者：甲",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "作 者: 甲",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "作者 甲",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "甲 著",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "作者甲",
+    "expected": "作者甲",
+    "androidExpected": "作者甲"
+  },
+  {
+    "kind": "author",
+    "input": "作者：甲 著",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "作者：甲\n乙",
+    "expected": "甲\n乙",
+    "androidExpected": "甲\n乙"
+  },
+  {
+    "kind": "author",
+    "input": "作者 甲",
+    "expected": "作者 甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "作者 甲",
+    "expected": "作者 甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": " 甲 ",
+    "expected": " 甲 ",
+    "androidExpected": " 甲 "
+  },
+  {
+    "kind": "author",
+    "input": "\u0000甲\u001f",
+    "expected": "甲",
+    "androidExpected": "甲"
+  },
+  {
+    "kind": "author",
+    "input": "书名 作者：甲",
+    "expected": "书名 作者：甲",
+    "androidExpected": "书名 作者：甲"
+  },
+  {
+    "kind": "author",
+    "input": "书名 作 者 甲",
+    "expected": "书名 作 者 甲",
+    "androidExpected": "书名 作 者 甲"
+  },
+  {
+    "kind": "author",
+    "input": "书名 甲 著",
+    "expected": "书名 甲",
+    "androidExpected": "书名 甲"
+  },
+  {
+    "kind": "author",
+    "input": "书名\n甲 著",
+    "expected": "书名\n甲",
+    "androidExpected": "书名\n甲"
+  },
+  {
+    "kind": "author",
+    "input": "书名 甲 著 续",
+    "expected": "书名 甲 续",
+    "androidExpected": "书名 甲 续"
+  },
+  {
+    "kind": "author",
+    "input": "😀 甲 著",
+    "expected": "😀 甲",
+    "androidExpected": "😀 甲"
+  },
+  {
+    "kind": "author",
+    "input": "作者：😀",
+    "expected": "😀",
+    "androidExpected": "😀"
+  },
+  {
+    "kind": "author",
+    "input": "甲\r\n乙 著",
+    "expected": "甲\r\n乙",
+    "androidExpected": "甲\r\n乙"
+  }
+]

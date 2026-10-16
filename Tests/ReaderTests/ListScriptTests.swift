@@ -2,6 +2,8 @@ import Foundation
 
 extension ReaderTests {
     static func listScripts() async throws {
+        try await scriptSegments()
+        try await searchOrdering()
         let base = URL(string: "https://fixture.invalid/base/")!
         let html = #"<h1 itemprop="name">夹具书</h1><span itemprop="author">作者</span><a href="/one">甲</a><a href="/two">乙</a>"#
         let root = try HTMLRules.document(html, base: base)

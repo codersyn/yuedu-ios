@@ -4,15 +4,10 @@ import SwiftSoup
 /// A tagged script can transform the input type before the next extraction rule.
 enum RulePipeline {
     static func split(_ rule: String) throws -> (prefix: String, code: String, suffix: String)? {
-        let opening = RuleSyntax.split(rule, by: "<js>", limit: 2)
-        guard opening.count == 2 else { return nil }
-        // An @js: expression owns the rest of the rule, including string literals.
-        guard RuleSyntax.split(opening[0], by: "@js:", limit: 2).count == 1 else { return nil }
-        let closing = RuleSyntax.split(opening[1], by: "</js>", limit: 2)
-        guard closing.count == 2 else { throw ReaderError.unsupported("JS 标签未闭合") }
-        let suffix = closing[1].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let script = RuleSyntax.firstScript(rule), !script.isInline else { return nil }
+        let suffix = script.suffix.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !suffix.isEmpty else { return nil }
-        return (opening[0], closing[0], suffix)
+        return (script.prefix, script.code, suffix)
     }
 
     static func transformed(_ code: String, prefix: String, node: RuleNode, context: RuleContext, listInput: Bool = false, isURL: Bool = false) throws -> RuleNode {

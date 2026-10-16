@@ -128,7 +128,9 @@ enum ReaderRequest {
             if let map = value as? [String: Any] { return try map.mapValues(expandJSON) }
             return value
         }
-        var request = URLRequest(url: try BookReader.resolve(expand(urlText.trimmingCharacters(in: .whitespacesAndNewlines)), base: base))
+        let address = try expand(urlText.trimmingCharacters(in: .whitespacesAndNewlines))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        var request = URLRequest(url: try BookReader.resolve(address, base: base))
         let method = try stringOption("method", default: "GET").uppercased()
         guard ["GET", "POST"].contains(method) else { throw ReaderError.unsupported("HTTP 方法 \(method)") }
         request.httpMethod = method
@@ -136,8 +138,7 @@ enum ReaderRequest {
         var requestHeaders: [String: String] = [:]
         for (key, value) in try SourceHeaders.decode(options["headers"]) { requestHeaders[key] = try expand(value, encodedKey: false) }
         for (key, value) in try SourceHeaders.decode(requestHeaders) { request.setValue(value, forHTTPHeaderField: key) }
-        if let body = options["body"], !(body is NSNull) {
-            guard method == "POST" else { throw ReaderError.unsupported("GET 请求体") }
+        if method == "POST", let body = options["body"], !(body is NSNull) {
             let isJSON = !(body is String) || (request.value(forHTTPHeaderField: "Content-Type")?.lowercased().contains("application/json") ?? false)
                 || (body as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("{") == true
                 || (body as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("[") == true

@@ -192,7 +192,9 @@ enum ReaderRules {
             return try string(chain.suffix, in: transformed, context: nested, isURL: isURL)
         }
         switch node {
-        case .page(let text, let base): return try string(rule, in: document(text, base: base), context: context, isURL: isURL)
+        case .page(let text, let base):
+            if let value = try RuleSyntax.rawReplacement(rule, text: text) { return try HTML4Entities.unescape(value) }
+            return try string(rule, in: document(text, base: base), context: context, isURL: isURL)
         case .captures(let groups, let base): return try RegexRules.string(rule, groups: groups, base: base, context: context)
         case .html(let element): return try HTMLRules.string(rule, in: element, context: context, isURL: isURL)
         case .json(let value, let base, let order):
@@ -267,7 +269,10 @@ enum ReaderRules {
 
     static func strings(_ rule: String, in node: RuleNode, context: RuleContext) throws -> [String] {
         guard !rule.isEmpty else { return [] }
-        if case .page(let text, let base) = node { return try strings(rule, in: document(text, base: base), context: context) }
+        if case .page(let text, let base) = node {
+            if let value = try RuleSyntax.rawReplacement(rule, text: text) { return value.components(separatedBy: "\n") }
+            return try strings(rule, in: document(text, base: base), context: context)
+        }
         if case .captures = node { return try string(rule, in: node, context: context).components(separatedBy: "\n") }
         let variables = try VariableRules.extract(rule)
         if variables.rule != rule {

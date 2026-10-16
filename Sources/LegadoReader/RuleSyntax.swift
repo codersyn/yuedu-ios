@@ -2,6 +2,33 @@ import Foundation
 
 /// Split operators outside quoted selectors and bracketed expressions.
 enum RuleSyntax {
+    private static let scriptMarker = try! NSRegularExpression(pattern: "<[jJ][sS]>|@[jJ][sS]:")
+    private static let scriptEnd = try! NSRegularExpression(pattern: "</[jJ][sS]>")
+    private static let scriptInline = try! NSRegularExpression(pattern: "@[jJ][sS]:")
+
+    /// Match the original JS_PATTERN delimiters, not JS or selector quoting.
+    /// Searching fixed markers also avoids rescanning every unclosed opening tag.
+    static func firstScript(_ text: String) -> (prefix: String, code: String, suffix: String, isInline: Bool)? {
+        let value = text as NSString
+        guard let opening = scriptMarker.firstMatch(in: text, range: NSRange(location: 0, length: value.length)) else { return nil }
+        var marker = opening.range
+        var inline = value.character(at: marker.location) == 64
+        var codeEnd = value.length, suffixStart = value.length
+        if !inline {
+            let rest = NSRange(location: NSMaxRange(marker), length: value.length - NSMaxRange(marker))
+            if let closing = scriptEnd.firstMatch(in: text, range: rest) {
+                codeEnd = closing.range.location; suffixStart = NSMaxRange(closing.range)
+            } else {
+                // An unclosed <js> is literal text. A later @js: can still match.
+                guard let fallback = scriptInline.firstMatch(in: text, range: rest) else { return nil }
+                marker = fallback.range; inline = true
+            }
+        }
+        return (value.substring(to: marker.location),
+                value.substring(with: NSRange(location: NSMaxRange(marker), length: codeEnd - NSMaxRange(marker))),
+                value.substring(from: suffixStart), inline)
+    }
+
     static func split(_ text: String, by separator: String, limit: Int = Int.max) -> [String] {
         let chars = Array(text), token = Array(separator)
         var result: [String] = []; var start = 0; var i = 0
@@ -29,6 +56,11 @@ enum RuleSyntax {
         let parts = [first[0]] + first[1].components(separatedBy: "##")
         guard parts.count <= 4 else { throw ReaderError.unsupported("正则替换分隔符") }
         return parts
+    }
+
+    static func rawReplacement(_ rule: String, text: String) throws -> String? {
+        guard rule.hasPrefix("##"), firstScript(rule) == nil else { return nil }
+        return try replace(text, parts: regexParts(rule))
     }
 
     static func replace(_ text: String, parts: [String]) throws -> String {

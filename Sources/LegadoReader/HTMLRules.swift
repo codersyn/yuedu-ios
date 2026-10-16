@@ -146,8 +146,9 @@ public enum HTMLRules {
         }
         let regex = try RuleSyntax.regexParts(rule)
         if regex.count > 1 {
-            let text = try (regex[0].isEmpty ? root.text() : string(regex[0], in: root, context: context, isURL: isURL))
-            return try RuleSyntax.replace(text, parts: regex)
+            let text = try (regex[0].isEmpty ? root.outerHtml() : string(regex[0], in: root, context: context, isURL: isURL))
+            let value = try RuleSyntax.replace(text, parts: regex)
+            return try regex[0].isEmpty ? HTML4Entities.unescape(value) : value
         }
         // AnalyzeRule's URL flag uses Jsoup.getString0 for the default mode;
         // scripts, templates, JSONPath and XPath keep their own string result.
@@ -194,7 +195,8 @@ public enum HTMLRules {
         }
         let regex = try RuleSyntax.regexParts(rule)
         if regex.count > 1 {
-            let values = regex[0].isEmpty ? [try root.text()] : try strings(regex[0], in: root, context: context)
+            if regex[0].isEmpty { return try RuleSyntax.replace(root.outerHtml(), parts: regex).components(separatedBy: "\n") }
+            let values = try strings(regex[0], in: root, context: context)
             return try values.map { try RuleSyntax.replace($0, parts: regex) }
         }
         for op in ["||", "&&", "%%"] {

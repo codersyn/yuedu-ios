@@ -2,6 +2,7 @@ import Foundation
 
 extension ReaderTests {
     static func requestCompatibility() async throws {
+        try await requestURLWhitespace()
         let rows=try JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:"Tests/ReaderTests/RuleJSONReferenceCases.json"))) as! [[String:String]]
         for row in rows {
             if let expected=row["normalized"] {
@@ -63,8 +64,28 @@ extension ReaderTests {
         try check(postponed.url == base && context.variables.get("urlExecuted").isEmpty, "mixed link scripts are retained without execution while listing")
         let absent = try ReaderRequest.make(template: "@js:if(key!==null||page!==null)throw new Error('unexpected defaults');'/no-search';", base: base, headers: [:], field: "ruleToc.chapterUrl")
         try check(absent.url?.path == "/no-search", "non-search URL bindings preserve absent key and page")
-        do { _ = try ReaderRequest.make(template: "/before<js>result", base: base, headers: [:], field: "ruleToc.chapterUrl"); throw NSError(domain: "unclosed URL script accepted", code: 1) }
-        catch ReaderError.unsupported { }
+        let unclosed = "/before<js>result"
+        try check(!URLScripts.containsScript(unclosed), "original pattern does not execute an unclosed tag")
+        if let supported = URL(string: unclosed, relativeTo: base)?.absoluteURL {
+            let literal = try ReaderRequest.make(template: unclosed, base: base, headers: [:], field: "ruleToc.chapterUrl")
+            try check(literal.url == supported, "unclosed URL marker remains a literal transport address")
+        } else {
+            do { _ = try ReaderRequest.make(template: unclosed, base: base, headers: [:], field: "ruleToc.chapterUrl"); throw NSError(domain: "invalid literal URL accepted", code: 1) }
+            catch ReaderError.invalidURL { }
+        }
+        for body: Any in ["ignored={{key}}", "", ["nested": "unused"]] {
+            let options: [String: Any] = ["method": "get", "body": body]
+            let text = "/search?q={{key}}," + String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
+            let ignored = try ReaderRequest.search(template: text, keyword: "测试 &", page: 1, base: base, headers: [:])
+            try check(ignored.httpMethod == "GET" && ignored.httpBody == nil && ignored.value(forHTTPHeaderField: "Content-Type") == nil
+                      && URLComponents(url: ignored.url!, resolvingAgainstBaseURL: false)?.queryItems?.first?.value == "测试 &",
+                      "original GET body is ignored without changing its URL query or synthesizing entity headers")
+        }
+        do {
+            _ = try ReaderRequest.make(template: #"/search,{method:'get',body:'unused'}"#, base: base,
+                headers: ["Content-Length": "3"], field: "searchUrl")
+            throw NSError(domain: "ignored GET body bypassed header validation", code: 1)
+        } catch SourceHeaders.HeaderError.invalidField { }
         let options: [String: Any] = ["method": "POST", "body": "{'q':'{{key}}','page':'{{page}}'}"]
         let postTemplate = "/search," + String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
         let post = try ReaderRequest.search(template: postTemplate, keyword: "it's 中文", page: 2, base: base, headers: [:])

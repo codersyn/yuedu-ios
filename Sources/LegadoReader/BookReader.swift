@@ -189,7 +189,7 @@ public struct BookReader {
             for key in keys {
                 do {
                     let value = try rule(group, key)
-                    let extraction = key == "chapterList" ? ReaderFlow.listRule(value).rule : value
+                    let extraction = key == "chapterList" || (group == "ruleSearch" && key == "bookList") ? ReaderFlow.listRule(value).rule : value
                     try ReaderRules.validate(extraction)
                 }
                 catch { throw ReaderError.rule(group + "." + key, error) }
@@ -364,11 +364,6 @@ public struct BookReader {
         } catch { throw ReaderError.rule(group + "." + key, error) }
     }
 
-    private func list(_ group: String, _ key: String, in node: RuleNode, context: RuleContext) throws -> [RuleNode] {
-        do { return try ReaderRules.nodes(required(group, key), in: node, context: context) }
-        catch { throw ReaderError.rule(group + "." + key, error) }
-    }
-
     public static func resolve(_ value: String, base: URL) throws -> URL {
         guard !value.isEmpty, !value.contains("\n"),
               let url = URL(string: value, relativeTo: base)?.absoluteURL,
@@ -398,17 +393,20 @@ public struct BookReader {
             base: sourceBase(), headers: headers(context: ctx), context: ctx, field: "searchUrl")
         let response = try await fetchPage(request, context: ctx)
         let root = RuleNode.page(response.html, response.url)
-        let found = try list("ruleSearch", "bookList", in: root, context: ctx)
-        if found.isEmpty { try SearchResponse.checkEmpty(root, rule: required("ruleSearch", "bookList")) }
+        let listRule = ReaderFlow.listRule(try required("ruleSearch", "bookList"))
+        let found: [RuleNode]
+        do { found = try ReaderRules.nodes(listRule.rule, in: root, context: ctx) }
+        catch { throw ReaderError.rule("ruleSearch.bookList", error) }
+        if found.isEmpty { try SearchResponse.checkEmpty(root, rule: listRule.rule) }
         var seen = Set<String>(); var books: [ReaderBook] = []
         for node in found {
             var itemContext = ctx
             itemContext.variables = RuleVariables(parent: ctx.variables, owner: "book")
             itemContext.bindings["book"] = ["name": "", "author": "", "bookUrl": ""]
-            let title = try field("ruleSearch", "name", in: node, context: itemContext, required: true)
+            let title = try ReaderBookMetadata.name(field("ruleSearch", "name", in: node, context: itemContext, required: true))
             if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
             itemContext.bindings["book"] = ["name": title, "author": "", "bookUrl": ""]
-            let author = try field("ruleSearch", "author", in: node, context: itemContext, required: false)
+            let author = try ReaderBookMetadata.author(field("ruleSearch", "author", in: node, context: itemContext, required: false))
             itemContext.bindings["book"] = ["name": title, "author": author, "bookUrl": ""]
             let link = try link("ruleSearch", "bookUrl", in: node, context: itemContext, base: response.url)
                 ?? ReaderLink(response.url.absoluteString, base: response.url)
@@ -420,7 +418,7 @@ public struct BookReader {
                     sourceID: source.sourceURL, cookies: ctx.cookies))
             }
         }
-        return books
+        return listRule.reverse ? Array(books.reversed()) : books
     }
 
     public func chapters(_ book: ReaderBook, refresh: Bool = false) async throws -> [ReaderChapter] {
@@ -443,8 +441,8 @@ public struct BookReader {
                 in: .page(detail.html, detail.url), context: ctx)
         } catch { throw ReaderError.rule("ruleBookInfo.init", error) }
         let nameRule = try rule("ruleBookInfo", "name"), authorRule = try rule("ruleBookInfo", "author")
-        let name = try field("ruleBookInfo", "name", in: root, context: ctx)
-        let author = try field("ruleBookInfo", "author", in: root, context: ctx)
+        let name = try ReaderBookMetadata.name(field("ruleBookInfo", "name", in: root, context: ctx))
+        let author = try ReaderBookMetadata.author(field("ruleBookInfo", "author", in: root, context: ctx))
         let tocRule = try rule("ruleBookInfo", "tocUrl")
         var tocLink = try tocRule.isEmpty ? nil : link("ruleBookInfo", "tocUrl", in: root, context: ctx, base: detail.url)
         if refresh {
@@ -463,13 +461,14 @@ public struct BookReader {
             }
         }
         let listRule = ReaderFlow.listRule(try required("ruleToc", "chapterList"))
+        let maximumPages = 256, maximumBytes = 64 * 1024 * 1024
         var queue: [(ReaderLink?, Bool, String)] = [(tocLink, true, "ruleBookInfo.tocUrl")]
         var visited = Set<ReaderRequestIdentity>(); var chapters: [ReaderChapter] = []
         progress?("目录")
-        var cursor = 0
+        var cursor = 0, bytes = 0
         while cursor < queue.count {
             try Task.checkCancellation()
-            guard cursor < 10 else { throw ReaderError.paginationLimit }
+            guard cursor < maximumPages else { throw ReaderError.unsupported("目录分页超过 256 页") }
             let (tocLink, follow, requestField) = queue[cursor]
             let pageRequest: URLRequest
             let page: ReaderPage
@@ -483,6 +482,9 @@ public struct BookReader {
                 page = try await fetchPage(plan, context: ctx)
             }
             guard visited.insert(ReaderRequestIdentity(pageRequest)).inserted else { throw ReaderError.paginationLimit }
+            let pageBytes = page.html.utf8.count
+            guard pageBytes <= maximumBytes - bytes else { throw ReaderError.unsupported("目录页面汇总超过 64 MiB") }
+            bytes += pageBytes
             let document = RuleNode.page(page.html, page.url)
             let nodes: [RuleNode]
             do { nodes = try ReaderRules.nodes(listRule.rule, in: document, context: ctx) }
@@ -517,7 +519,7 @@ public struct BookReader {
             }
             if follow {
                 let next = try links("ruleToc", "nextTocUrl", in: document, context: ctx, base: page.url)
-                guard next.count <= 10 - queue.count else { throw ReaderError.paginationLimit }
+                guard next.count <= maximumPages - queue.count else { throw ReaderError.unsupported("目录分页超过 256 页") }
                 queue += next.map { (Optional($0), next.count == 1, "ruleToc.nextTocUrl") }
             }
             cursor += 1

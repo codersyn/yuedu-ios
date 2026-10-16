@@ -202,6 +202,7 @@ struct ReaderTests {
         try await runStage("javaRegex") { try await javaRegex() }
         try await runStage("automaticBrowsers") { try await automaticBrowsers() }
         try await runStage("resources") { try await resources() }
+        try await runStage("rawReplacement") { try await rawReplacement() }
         try await runStage("sourceValidation") { try await sourceValidation() }
         try await runStage("ruleCompatibility") { try await ruleCompatibility() }
         try await runStage("jsonPathReference") { try jsonPathReference() }
