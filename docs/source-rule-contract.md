@@ -42,7 +42,7 @@ JSONPath 对照 [2.10.0 的 ValueNodes](https://github.com/json-path/JsonPath/bl
 
 `loginCheckJs` 返回 StrResponse 的 headers 是响应元数据，不能复用请求头的 framing／代理／连接字段拒绝。core-62／63 保留字符串响应头及 64 KiB 总量边界，格式损坏或超限仍失败；未自动转发到下一次请求，也未放松请求头校验。
 
-Cookie 原语义另核对 `CookieStore.kt`／`CookieManager.kt` 的 Git blob `63ee8a943ecd334824dabe92e4c07be90040828d`／`5d90e52d008f7b71540a402d3e6dec4d6e501dba`。原 setCookie 保存原始文本，replaceCookie 才按 Map 合并，cookieToMap 会略过无等号项；当前 HTTPCookie 模型尚未对齐这套原文／会话缓存行为。黑粉触发的“Cookie 需要 name=value”保留引擎边界，不由放宽或吞掉异常伪装已兼容；空值本身不是已确认根因，生产代码未修改。
+Cookie 原语义另核对 `CookieStore.kt`／`CookieManager.kt` 的 Git blob `63ee8a943ecd334824dabe92e4c07be90040828d`／`5d90e52d008f7b71540a402d3e6dec4d6e501dba`，分隔正则来自 AppPattern 的 `b38cc313cad6364206447097b47ee9c91f516e74`。原 setCookie 保存原始文本，replaceCookie 才按 Map 合并，cookieToMap 略过无等号项和空值。core-64 针对黑粉实际登录脚本删除 sotime=1 后留下的纯空白片段，在手动转换时按原方法略过无等号项／空值；10 个自产输入由固定原方法核对，注入、非法名称及原大小／数量边界仍拒绝。当前 HTTPCookie 的原文保存、set／replace 和持久／会话缓存模型仍有差异，不宣称整套 Cookie 等价。黑粉越过解析中止后仍无搜索列表，同响应在原 Jsoup 也为零匹配，未恢复阅读。
 
 `concurrentRate` 的 nullable String 字段使用原 GsonExtensions 的自定义 String 适配器，不能按 Foundation 数字格式化代替。已测转换、原始 JSON 保存和原 Kotlin 限流语义统一见 [请求频率约定](source-rate.md)。每条源编码保留字段顺序和数字字面量，只压紧字符串外空白；规则指纹据此保守失效，字段重排也可能要求重新检测，不将旧报告沿用到不同原始输入。
 

@@ -16,8 +16,28 @@ extension ReaderTests {
             _ = try ScriptCookies.call("set", url: "https://fixture.invalid", value: "x=1\r\nInjected:yes", storage: jar)
             throw NSError(domain: "cookie header injection accepted", code: 1)
         } catch is SourceHeaders.HeaderError { }
+        let tokens = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/CookieTokenCases.json"))) as! [[String: Any]]
+        for item in tokens {
+            let tokenJar = URLSessionConfiguration.ephemeral.httpCookieStorage!
+            _ = try ScriptCookies.call("set", url: "https://fixture.invalid", value: item["input"] as! String, storage: tokenJar)
+            let expected = item["expected"] as! [String: String]
+            let actual = Dictionary(uniqueKeysWithValues: (tokenJar.cookies ?? []).map { ($0.name, $0.value) })
+            try check(actual == expected, "original CookieStore token conversion")
+        }
+        for method in ["set", "replace"] {
+            for invalid in ["valid=one; \r\nInjected:yes", "=bad", String(repeating: "x", count: 65537), (0...128).map { "n\($0)=v" }.joined(separator: ";")] {
+                let unsafeJar = URLSessionConfiguration.ephemeral.httpCookieStorage!
+                do {
+                    _ = try ScriptCookies.call(method, url: "https://fixture.invalid", value: invalid, storage: unsafeJar)
+                    throw NSError(domain: "unsafe cookie input accepted", code: 1)
+                } catch is SourceHeaders.HeaderError { }
+                  catch is ReaderError { }
+                try check((unsafeJar.cookies ?? []).isEmpty, "cookie validation precedes mutation")
+            }
+        }
         let fields: [String: Any] = [
             "bookSourceUrl": "https://fixture.invalid", "bookSourceName": "会话夹具", "searchUrl": "/search?q={{key}}",
+            "loginCheckJs": "SU=source.getKey();cookies=cookie.getCookie(SU);cookies=String(cookies).replace(/sotime=1;*/,'').replace(/;$/,'');cookie.removeCookie(SU);cookie.setCookie(SU,cookies);result",
             "ruleSearch": ["bookList": "$.books[*]", "name": "@js:cookie.set(baseUrl,'book=shared');JSON.parse(result).name", "bookUrl": "$.url"],
             "ruleBookInfo": ["tocUrl": "@js:'/toc/'+cookie.getKey(baseUrl,'book')"],
             "ruleToc": ["chapterList": "$.chapters[*]", "chapterName": "$.name", "chapterUrl": "$.url"],
@@ -29,16 +49,19 @@ extension ReaderTests {
             switch request.url!.path {
             case "/search": text = #"{"books":[{"name":"目标书","url":"/book"}]}"#
             case "/book": text = "{}"
-            case "/toc/shared": text = #"{"chapters":[{"name":"第一章","url":"/read"}]}"#
+            case "/toc/shared": text = #"{"chapters":[{"name":"第一章","url":"/read"},{"name":"第二章","url":"/read2"}]}"#
             case "/read": text = #"{"text":"正文"}"#
+            case "/read2": text = #"{"text":"后续正文"}"#
             default: throw ReaderError.invalidURL
             }
             return ReaderPage(html: text, url: request.url!)
         }
-        let books = try await BookReader(source: source, fetch: fetch).search("目标书")
+        _ = try ScriptCookies.call("set", url: "https://fixture.invalid", value: "session=fixture; sotime=1", storage: jar)
+        let books = try await BookReader(source: source, cookieStorage: jar, fetch: fetch).search("目标书")
         let chapters = try await BookReader(source: source, fetch: fetch).chapters(books[0])
         let body = try await BookReader(source: source, fetch: fetch).content(chapters[0])
-        try check(body == "shared-正文", "source cookie session survives reader recreation across stages")
+        let nextBody = try await BookReader(source: source, fetch: fetch).content(chapters[1])
+        try check(body == "shared-正文" && nextBody == "shared-后续正文", "original login Cookie cleanup survives reader recreation and two chapters")
         var manual = fields; manual["enabledCookieJar"] = false
         let manualSource = try SourcePack.decode(JSONSerialization.data(withJSONObject: manual)).sources[0]
         let manualReader = BookReader(source: manualSource, fetch: fetch)
