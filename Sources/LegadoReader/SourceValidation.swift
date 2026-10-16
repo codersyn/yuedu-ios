@@ -54,6 +54,16 @@ public enum SourceValidator {
         SHA256.hash(data: Data(source.sourceURL.utf8)).map { String(format: "%02x", $0) }.joined()
     }
     private static func normalized(_ text: String) -> String { text.filter { !$0.isWhitespace } }
+    private static func matchingBook(_ books: [ReaderBook], keyword: String, simplify: Bool = false) throws -> ReaderBook? {
+        func key(_ text: String) throws -> String {
+            normalized(simplify ? try ReaderChinese.convert("t2s", text) : text).lowercased()
+        }
+        let query = try key(keyword)
+        let candidates = try books.map { (book: $0, title: try key($0.title), author: try key($0.author)) }
+        return candidates.first { $0.title == query }?.book
+            ?? candidates.first { $0.title.contains(query) }?.book
+            ?? candidates.first { $0.author.contains(query) }?.book
+    }
 
     public static func check(_ source: SourceRecord, keyword: String, expectedTitle: String? = nil,
                              interaction: ReaderInteraction? = nil, fetch: BookReader.Fetch? = nil,
@@ -91,7 +101,15 @@ public enum SourceValidator {
                     throw ReaderError.empty("搜索结果没有精确匹配指定书名")
                 }
                 book = matched
-            } else { book = books[0] }
+            } else if let matched = try matchingBook(books, keyword: keyword)
+                        ?? matchingBook(books, keyword: keyword, simplify: true) {
+                book = matched
+            } else {
+                report.outcome = .uncertain
+                report.detail = "已解析到搜索结果，但书名和作者均未确认与关键词相关；未读取无关书籍。可能是网站忽略了关键词、搜索规则不匹配或需要其他检索词，不能据此认定书源失效。"
+                record("搜索", report.detail)
+                return report
+            }
             report.bookName = String(book.title.prefix(200))
             report.stage = "详情"; progress?(report.stage)
             let details = try await reader.details(book, progress: { stage in report.stage = stage; progress?(stage) })

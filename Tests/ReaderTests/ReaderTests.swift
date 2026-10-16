@@ -211,6 +211,7 @@ struct ReaderTests {
         try await runStage("catalogSelfLinks") { try await catalogSelfLinks() }
         try await runStage("jsonPathRelativeFlow") { try await jsonPathRelativeFlow() }
         try await runStage("sourceValidation") { try await sourceValidation() }
+        try await runStage("sourceSearchSelection") { try await sourceSearchSelection() }
         try await runStage("ruleCompatibility") { try await ruleCompatibility() }
         try await runStage("jsonPathReference") { try jsonPathReference() }
         try await runStage("jsonPathFlow") { try await jsonPathFlow() }

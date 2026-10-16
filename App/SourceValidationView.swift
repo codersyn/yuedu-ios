@@ -19,7 +19,7 @@ struct SourceValidationView: View {
         List {
             Section("实测设置") {
                 TextField("检测关键词；留空用源内 checkKeyWord", text: $keyword).disabled(running)
-                Text("没有指定关键词的源不会联网检测。搜索首项只作为抽查样本；每条源依次验证详情身份、目录和前两章。")
+                Text("没有指定关键词的源不会联网检测。先选取书名或作者与关键词相关的样本，再验证详情身份、目录和前两章；无关搜索结果不能判为通过。")
                     .font(.footnote).foregroundColor(.secondary)
                 Button(running ? "正在检测 \(completed)／\(sources.count)" : "开始检测 \(sources.count) 条源") { start() }.disabled(running || inspections.count != sources.count)
                 if !inspectionError.isEmpty { Text(inspectionError).font(.footnote) }
