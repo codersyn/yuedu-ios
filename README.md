@@ -70,7 +70,7 @@ Charset／StandardCharsets 提供六种标准字符集及已登记别名，Strin
 
 脚本网络提供 `java.ajax/ajaxAll/connect`、双参数 `java.get/head` 和 `java.post`；`ajaxAll` 返回响应对象数组，响应对象提供 `body()`、`code()`、`header()`、`headers()`、`url()`。get／head／post 保留重定向状态和 Location，HEAD 不返回正文；connect 接受可选 JSON 请求头字符串，有显式头时替代源默认头。单参数 `java.get` 仍读取变量，`java.put` 返回保存值。请求限 HTTP／HTTPS，并限制时长、次数和响应大小；ajax 和无显式头的 connect 仅向同源地址附加默认源请求头。原 Rhino／Jsoup 完整响应类型和同名属性重载仍有边界。
 
-每个书源阅读会话使用独立的内存 Cookie 容器，普通下载与脚本请求共享，并随书籍进入目录和正文。`enabledCookieJar` 关闭时停止自动收发 Cookie，显式 Cookie 请求头和脚本手动读写仍保留。脚本手动设置时略过无等号／空白片段及空值，避免登录清理留下空白时中止；整串注入与数量限制仍校验。脚本另提供日期格式化、MD5、十六进制、字节数组和 AES 的 ECB／CBC 解密工具；详细限制见引擎说明。
+每个书源阅读会话使用独立的内存 Cookie 容器，普通下载与脚本请求共享，并随书籍进入目录和正文。`enabledCookieJar` 关闭时停止自动收发 Cookie，显式 Cookie 请求头和脚本手动读写仍保留。脚本手动设置时略过无等号／空白片段，避免登录清理留下空白时中止；整串注入与数量限制仍校验。脚本另提供日期格式化、MD5、十六进制、字节数组和 AES 的 ECB／CBC 解密工具；详细限制见引擎说明。
 
 静态请求选项、嵌套请求头与 JSON 请求体支持单引号字符串，非法参数会标明失败阶段。`java.getElement` 返回元素集合，提供长度、索引及 text／attr 等方法；`java.setContent` 更新脚本解析内容与链接基址。
 

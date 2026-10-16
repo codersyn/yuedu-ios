@@ -30,7 +30,6 @@ enum ScriptCookies {
                 guard let host = url.host else { throw ReaderError.invalidURL }
                 let name = parts[0].trimmingCharacters(in: .whitespaces)
                 let content = parts[1].trimmingCharacters(in: .whitespaces)
-                guard !content.isEmpty else { continue }
                 var properties: [HTTPCookiePropertyKey: Any] = [.name: name, .value: content, .domain: host, .path: "/"]
                 if url.scheme == "https" { properties[.secure] = "TRUE" }
                 guard !name.isEmpty, name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "!#$%&'*+-.^_`|~".contains($0)) }),

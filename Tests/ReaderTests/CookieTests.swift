@@ -24,6 +24,10 @@ extension ReaderTests {
             let actual = Dictionary(uniqueKeysWithValues: (tokenJar.cookies ?? []).map { ($0.name, $0.value) })
             try check(actual == expected, "original CookieStore token conversion")
         }
+        _ = try ScriptCookies.call("set", url: "https://fixture.invalid", value: "session=old", storage: jar)
+        _ = try ScriptCookies.call("set", url: "https://fixture.invalid", value: "session=", storage: jar)
+        try check(ScriptCookies.call("getKey", url: "https://fixture.invalid", value: "session", storage: jar).isEmpty,
+                  "empty value still clears the previous native session value")
         for method in ["set", "replace"] {
             for invalid in ["valid=one; \r\nInjected:yes", "=bad", String(repeating: "x", count: 65537), (0...128).map { "n\($0)=v" }.joined(separator: ";")] {
                 let unsafeJar = URLSessionConfiguration.ephemeral.httpCookieStorage!

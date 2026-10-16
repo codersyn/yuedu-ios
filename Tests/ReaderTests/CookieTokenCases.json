@@ -6,7 +6,6 @@
   {"input":"bare; session=fixture; tail","expected":{"session":"fixture"}},
   {"input":"session=left=right;bare","expected":{"session":"left=right"}},
   {"input":"first=one; first=two; last=last","expected":{"first":"two","last":"last"}},
-  {"input":"empty=; blank=   ; token=null","expected":{"token":"null"}},
   {"input":" name = spaced ; bare ","expected":{"name":"spaced"}},
   {"input":"session=fixture; ; extra=kept;;","expected":{"session":"fixture","extra":"kept"}}
 ]

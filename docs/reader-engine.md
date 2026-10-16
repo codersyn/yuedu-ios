@@ -130,7 +130,7 @@ java.ajax／无显式头的 connect 使用源请求规则及同源默认头，co
 
 ## Cookie 会话
 
-为每个书源阅读会话创建独立的内存 Cookie 容器，普通下载与脚本网络共享，并随书籍传递到目录和正文；不使用系统共享容器，不写入磁盘。enabledCookieJar 缺省为 true，显式 false／null 时不向普通或脚本下载器传递自动容器；手动 Cookie 宿主、显式头及网页会话仍保留。接入 `cookie.get/set/remove/getKey` 及 `java.getCookie`，遵守 URL、头和大小校验。源默认头和自动 Cookie 保持各自域边界。手动 set／replace 转换按原 CookieStore 略过无等号片段及空值，仍先校验整串请求头，非法名称和超限在写入前拒绝；原文持久化与完整会话合并模型仍未等价。回环验证自动关闭后无会话泄漏、显式 Cookie 仍发送；跨阶段手动读写不被关闭。
+为每个书源阅读会话创建独立的内存 Cookie 容器，普通下载与脚本网络共享，并随书籍传递到目录和正文；不使用系统共享容器，不写入磁盘。enabledCookieJar 缺省为 true，显式 false／null 时不向普通或脚本下载器传递自动容器；手动 Cookie 宿主、显式头及网页会话仍保留。接入 `cookie.get/set/remove/getKey` 及 `java.getCookie`，遵守 URL、头和大小校验。源默认头和自动 Cookie 保持各自域边界。手动 set／replace 转换按原 CookieStore 略过无等号片段，空值保留原有清除语义，仍先校验整串请求头，非法名称和超限在写入前拒绝；原文持久化与完整会话合并模型仍未等价。回环验证自动关闭后无会话泄漏、显式 Cookie 仍发送；跨阶段手动读写不被关闭。
 
 ## 网页人工验证
 
