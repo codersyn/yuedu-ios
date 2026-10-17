@@ -190,6 +190,7 @@ struct ReaderTests {
         try await runStage("requestCompatibility") { try await requestCompatibility() }
         try await runStage("stageRequests") { try await stageRequests() }
         try await runStage("aggregation") { try await aggregation() }
+        try await runStage("contentPagination") { try await contentPagination() }
         try await runStage("extractions") { try await extractions() }
         try await runStage("browsers") { try await browsers() }
         try await runStage("listScripts") { try await listScripts() }

@@ -28,7 +28,7 @@ public enum ReaderError: Error, LocalizedError {
         case .missing(let field): return "书源缺少必要规则：\(field)。"
         case .invalidURL: return "规则没有得到有效的 HTTP／HTTPS 地址。"
         case .empty(let stage): return "\(stage)没有解析出内容，请检查书源规则或网站状态。"
-        case .paginationLimit: return "分页出现循环或达到执行上限，已停止，避免显示不完整内容。"
+        case .paginationLimit: return "分页请求重复，已停止，避免重复读取或显示不完整内容。"
         case .encoding: return "页面内容与声明的字符编码不匹配，无法可靠解码。"
         }
     }

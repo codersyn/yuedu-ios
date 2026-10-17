@@ -540,6 +540,7 @@ public struct BookReader {
         return try await perform(context: ctx) { try await content(chapter, context: ctx) }
     }
     private func content(_ chapter: ReaderChapter, context: RuleContext) async throws -> String {
+        let maximumPages = 256
         var ctx = try readingContext(context: context)
         let first = try chapter.requestLink ?? ReaderLink(chapter.url.absoluteString, base: chapter.url)
         var queue: [(ReaderLink, Bool, String)] = [(first, true, "ruleToc.chapterUrl")]
@@ -547,7 +548,7 @@ public struct BookReader {
         var cursor = 0; var bytes = 0; var base = chapter.url
         while cursor < queue.count {
             try Task.checkCancellation()
-            guard cursor < 10 else { throw ReaderError.paginationLimit }
+            guard cursor < maximumPages else { throw ReaderError.unsupported("正文分页超过 256 页") }
             let (contentLink, follow, requestField) = queue[cursor]
             let pageRequest = try request(contentLink, context: ctx, field: requestField)
             guard visited.insert(ReaderRequestIdentity(pageRequest.request)).inserted else { throw ReaderError.paginationLimit }
@@ -569,13 +570,13 @@ public struct BookReader {
                 try SearchResponse.checkEmptyContent(document)
                 throw ReaderError.empty("正文")
             }
-            bytes += body.utf8.count
+            bytes += body.utf8.count + (result.isEmpty ? 0 : 2)
             guard bytes <= 8 * 1024 * 1024 else { throw ReaderError.unsupported("正文汇总超过 8 MiB") }
             result.append(body)
             if follow {
                 let next = try links("ruleContent", "nextContentUrl", in: document, context: ctx, base: page.url)
                     .filter { $0.id != chapter.nextChapterLink?.id }
-                guard next.count <= 10 - queue.count else { throw ReaderError.paginationLimit }
+                guard next.count <= maximumPages - queue.count else { throw ReaderError.unsupported("正文分页超过 256 页") }
                 queue += next.map { ($0, next.count == 1, "ruleContent.nextContentUrl") }
             }
             cursor += 1
