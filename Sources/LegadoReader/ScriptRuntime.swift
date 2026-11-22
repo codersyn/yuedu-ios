@@ -508,23 +508,71 @@ enum ScriptRuntime {
         }
         context.setObject(urlStringBlock, forKeyedSubscript: "__extractURL" as NSString)
         context.setObject(elementsBlock, forKeyedSubscript: "__elements" as NSString)
+        var documentNodes: [String: Element] = [:]
+        var documentIdentities: [ObjectIdentifier: String] = [:]
+        var documentBytes = 0
+        func documentKey(_ node: Element) throws -> String {
+            let identity = ObjectIdentifier(node)
+            if let key = documentIdentities[identity] { return key }
+            guard documentNodes.count < 20000 else { throw ScriptError.tooLarge }
+            let key = String(documentNodes.count)
+            documentNodes[key] = node; documentIdentities[identity] = key
+            return key
+        }
         let parseDocument: @convention(block) (String, String) -> String = { html, base in
             do {
-                try stateBudget()
-                guard html.utf8.count <= 8 * 1024 * 1024, base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
-                let text = try SwiftSoup.parse(html, base).outerHtml()
+                try stateBudget(); try budget.check()
+                let bytes = html.utf8.count
+                guard bytes <= 8 * 1024 * 1024 - documentBytes, base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
+                let document = try SwiftSoup.parse(html, base), text = try document.outerHtml()
                 guard text.utf8.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
-                return text
-            } catch { fail(error); return "" }
+                documentBytes += bytes
+                let data = try JSONSerialization.data(withJSONObject: ["html": text, "key": try documentKey(document)])
+                try budget.check()
+                return String(decoding: data, as: UTF8.self)
+            } catch { fail(error); return "null" }
         }
         context.setObject(parseDocument, forKeyedSubscript: "__parseDocument" as NSString)
+        let documentValue: @convention(block) (String, String, String, Bool, String) -> String = { operation, argument, html, element, base in
+            do {
+                try stateBudget(); try budget.check()
+                guard html.utf8.count <= 8 * 1024 * 1024, argument.utf8.count <= 32 * 1024,
+                      base.utf8.count <= 65536 else { throw ScriptError.tooLarge }
+                guard let root = documentNodes[html] else { throw ScriptError.unsupported("Jsoup 文档节点不属于当前脚本") }
+                let value: Any
+                switch operation {
+                case "text": value = try root.text()
+                case "html": value = try root.html()
+                case "attr": value = try root.attr(argument)
+                case "select":
+                    let selected = try root.select(argument).array()
+                    guard selected.count <= 10000 else { throw ScriptError.tooLarge }
+                    var rows: [[String: String]] = [], bytes = 0
+                    for node in selected {
+                        try budget.check()
+                        let text = try node.outerHtml(), count = text.utf8.count
+                        guard count <= 8 * 1024 * 1024 - bytes else { throw ScriptError.tooLarge }
+                        bytes += count; rows.append(["html": text, "key": try documentKey(node)])
+                    }
+                    value = rows
+                default: throw ScriptError.unsupported("Jsoup 文档操作尚未实现")
+                }
+                let data = try JSONSerialization.data(withJSONObject: ["value": value])
+                guard data.count <= 8 * 1024 * 1024 else { throw ScriptError.tooLarge }
+                try budget.check()
+                return String(decoding: data, as: UTF8.self)
+            } catch { fail(error); return "{\"value\":null}" }
+        }
+        context.setObject(documentValue, forKeyedSubscript: "__documentValue" as NSString)
         context.setObject(stringsBlock, forKeyedSubscript: "__strings" as NSString)
         context.setObject(unescape, forKeyedSubscript: "__unescape" as NSString)
         try evaluateScript("""
-        (function(parse,elements,strings){
+        (function(parse,elements,strings,documentValue,parseDocument){
           globalThis.__elements=function(rule,html,element,base){return parse(elements(rule,html,element,base));};
           globalThis.__strings=function(rule,text,element,base){return parse(strings(rule,text,element,base));};
-        })(JSON.parse,__elements,__strings);
+          globalThis.__documentValue=function(operation,argument,html,element,base){return parse(documentValue(operation,argument,html,element,base)).value;};
+          globalThis.__parseDocument=function(html,base){return parse(parseDocument(html,base));};
+        })(JSON.parse,__elements,__strings,__documentValue,__parseDocument);
         var __parseContent=src, __parseBase=baseUrl;
         function __parseInput(content) {
           if(content===undefined || content===null)content=__parseContent;
@@ -540,16 +588,18 @@ enum ScriptRuntime {
         Object.defineProperty(Array.prototype, 'size', {value:function(){return this.length;}});
         Object.defineProperty(Array.prototype, 'get', {value:function(i){return this[i];}});
         Object.defineProperty(Array.prototype, 'isEmpty', {value:function(){return this.length===0;}});
-        function __element(html,base,document) {
+        function __element(html,base,document,standalone) {
           if(typeof base!=='string')base=__parseBase;
           var element=!document;
-          return {__html:html, text:function(){return __extract('text',html,element,base);},
-            html:function(){return __extract('html',html,element,base);},
-            attr:function(name){return __extract('@'+name,html,element,base);},
-            select:function(rule){return __collection(__elements(rule,html,element,base).map(function(value){return __element(value,base);}));},
+          var value={__html:html, text:function(){return standalone!==undefined?__documentValue('text','',standalone,element,base):__extract('text',html,element,base);},
+            html:function(){return standalone!==undefined?__documentValue('html','',standalone,element,base):__extract('html',html,element,base);},
+            attr:function(name){return standalone!==undefined?__documentValue('attr',String(name),standalone,element,base):__extract('@'+name,html,element,base);},
+            select:function(rule){var values=standalone!==undefined?__documentValue('select',String(rule),standalone,element,base):__elements(rule,html,element,base);return __collection(values.map(function(value){return standalone!==undefined?__element(value.html,base,false,value.key):__element(value,base);}));},
             toString:function(){return html;}};
+          if(standalone!==undefined)Object.defineProperty(value,'__documentKey',{value:standalone});
+          return value;
         }
-        function __document(html,base){return __element(__parseDocument(html,base),base,true);}
+        function __document(html,base){var value=__parseDocument(html,base);return __element(value.html,base,true,value.key);}
         function __list(values) {
           Object.defineProperty(values,'toArray',{value:function(){
             if(arguments.length){__unsupported('集合 toArray 有参重载尚未实现');return [];}
@@ -562,6 +612,10 @@ enum ScriptRuntime {
             text:{value:function(){return this.map(function(e){return e.text();}).join(' ');}},
             html:{value:function(){return this.map(function(e){return e.html();}).join('\\n');}},
             attr:{value:function(name){return this.length ? this[0].attr(name) : '';}},
+            select:{value:function(rule){var found=[],keys=Object.create(null);this.forEach(function(element){
+              if(element.__documentKey===undefined){__unsupported('规则元素集合的 select 尚未实现');return;}
+              element.select(rule).forEach(function(value){var key=value.__documentKey;if(!keys[key]){keys[key]=true;found.push(value);}});
+            });return __collection(found);}},
             toString:{value:function(){return this.map(String).join('\\n');}}
           });
           return __list(elements);
@@ -736,7 +790,7 @@ enum ScriptRuntime {
           ['getLoginHeader','getLoginHeaderMap','getLoginInfo','getLoginInfoMap'].forEach(function(method){source[method]=function(){var value=parse(headers(method,''));return /Map$/.test(method)?map(value):value;};});
         })
         """) else { throw ScriptError.failed("Map 方法初始化失败") }
-        try call(initializeSourceMaps, [mapFactory, context.objectForKeyedSubscript("__headers")!])
+        _ = try call(initializeSourceMaps, [mapFactory, context.objectForKeyedSubscript("__headers")!])
         if bindings["__loginForm"] as? Bool == true {
             let form = try call(mapFactory, [context.objectForKeyedSubscript("result")!, "hash"])
             context.setObject(form, forKeyedSubscript: "result" as NSString)
@@ -751,7 +805,7 @@ enum ScriptRuntime {
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("繁简转换宿主初始化失败") }
         guard let initializeURL = try evaluateScript(ReaderSourceURL.javascript) else { throw ScriptError.failed("URL 宿主初始化失败") }
-        try call(initializeURL, [javaObjectWrapper])
+        _ = try call(initializeURL, [javaObjectWrapper])
         try budget.check()
         if context.exception != nil { throw ScriptError.failed("URL 宿主初始化失败") }
         try evaluateScript(ScriptFontHost.javascript)

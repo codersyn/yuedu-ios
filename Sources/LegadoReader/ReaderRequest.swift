@@ -6,6 +6,7 @@ import LegadoImport
 
 enum ReaderRequest {
     static let supportedOptions: Set<String> = ["method", "body", "headers", "charset", "js", "webView", "webJs", "webViewDelayTime"]
+    static let originalOptions = supportedOptions.union(["origin", "retry", "type", "serverID"])
     private static let optionMarker = try! NSRegularExpression(pattern: #",\s*(?=\{)"#)
     private static let pageMarker = try! NSRegularExpression(pattern: #"<([^<>]*?)>"#)
 
@@ -78,22 +79,51 @@ enum ReaderRequest {
         if URLScripts.containsScript(template) { template = try URLScripts.evaluate(template, base: base, bindings: bindings, context: context) }
         guard template.utf8.count <= 1024 * 1024 else { throw ReaderError.unsupported(field + " 请求规则超过 1 MiB") }
         let parts = optionParts(template)
-        let urlText = parts.address
+        let tokenPrefix = "\u{e000}" + UUID().uuidString + ":"
+        let tokenPattern = try NSRegularExpression(pattern: NSRegularExpression.escapedPattern(for: tokenPrefix) + #"\d+\x{e001}"#)
+        var values: [String: String] = [:]
+        var valueBytes = 0
+        func prepare(_ text: String) throws -> String {
+            guard let parts = try RuleTemplate.parse(text) else { return text }
+            func store(_ value: String) throws -> String {
+                let bytes = value.utf8.count
+                guard values.count < 128, bytes <= 1024 * 1024 - valueBytes else {
+                    throw ReaderError.unsupported(field + " 请求模板求值超过限制")
+                }
+                let token = tokenPrefix + String(values.count) + "\u{e001}"
+                valueBytes += bytes; values[token] = value; return token
+            }
+            return try RuleTemplate.render(parts, variable: { try store(context.variable($0)) }) { code in
+                if code == "key" || code == "page" { return "{{" + code + "}}" }
+                let result = try ScriptRuntime.evaluate(code, baseURL: base.absoluteString, bindings: bindings,
+                    library: context.library, libraryLoader: context.libraryLoader, variables: context.variables,
+                    network: context.network, cookies: context.cookies, interaction: context.interaction)
+                return try store(HTMLRules.scriptString(result))
+            }
+        }
+        func restore(_ text: String) -> String {
+            let original = text as NSString, output = NSMutableString(string: text)
+            for match in tokenPattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
+                if let value = values[original.substring(with: match.range)] { output.replaceCharacters(in: match.range, with: value) }
+            }
+            return output as String
+        }
+        let urlText = try prepare(parts.address)
         var options: [String: Any] = [:]
         if !parts.suffix.isEmpty {
             let json = String(parts.suffix.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines)
             do {
-                guard let object = try SourceRuleJSON.decode(jsonParameters(json, page: page)) as? [String: Any] else { throw SourceRuleJSON.ParseError.invalid }
+                guard let object = try SourceRuleJSON.decode(jsonParameters(json, page: page), transformString: prepare) as? [String: Any] else { throw SourceRuleJSON.ParseError.invalid }
                 options = object
             } catch { throw ReaderError.rule(field + " 请求参数", error) }
         }
-        for key in options.keys.sorted() where !supportedOptions.contains(key) { throw ReaderError.unsupported(field + "." + key) }
+        for key in options.keys.sorted() where originalOptions.contains(key) && !supportedOptions.contains(key) { throw ReaderError.unsupported(field + "." + key) }
+        var charset = "utf-8"
         func stringOption(_ key: String, default fallback: String = "") throws -> String {
             guard let value = options[key], !(value is NSNull) else { return fallback }
             guard let text = value as? String else { throw ReaderError.configuration(field + "." + key + " 必须是字符串") }
-            return text.isEmpty ? fallback : text
+            return text.isEmpty ? fallback : try expand(text, encodedKey: false)
         }
-        let charset = try stringOption("charset", default: "utf-8")
         var escapedKey: String?
         func encodedKeyword() throws -> String {
             if let escapedKey { return escapedKey }
@@ -117,6 +147,7 @@ enum ReaderRequest {
                     return try HTMLRules.scriptString(result)
                 }
             }
+            value = restore(value)
             if let page {
                 let original = value as NSString
                 let expanded = NSMutableString(string: value)
@@ -135,6 +166,7 @@ enum ReaderRequest {
             if let map = value as? [String: Any] { return try map.mapValues(expandJSON) }
             return value
         }
+        charset = try stringOption("charset", default: "utf-8")
         let address = try expand(urlText.trimmingCharacters(in: .whitespacesAndNewlines))
             .trimmingCharacters(in: .whitespacesAndNewlines)
         var request = URLRequest(url: try BookReader.resolve(address, base: base))
@@ -183,14 +215,17 @@ enum ReaderRequest {
         let enabled: Bool
         if let value = options["webView"], !(value is NSNull) {
             if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { enabled = number.boolValue }
-            else if let text = value as? String { enabled = text != "" && text != "false" }
+            else if let text = value as? String {
+                let text = try expand(text, encodedKey: false)
+                enabled = text != "" && text != "false"
+            }
             else { enabled = true }
         } else { enabled = false }
         var web: ReaderWebOptions?
         if enabled {
             let delay: Int
             if let value = options["webViewDelayTime"], !(value is NSNull) {
-                if let text = value as? String, let parsed = Int(text) { delay = parsed }
+                if let text = value as? String, let parsed = Int(try expand(text, encodedKey: false)) { delay = parsed }
                 else if let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
                         number.doubleValue.isFinite, number.doubleValue.rounded() == number.doubleValue,
                         number.doubleValue >= Double(Int32.min), number.doubleValue <= Double(Int32.max) { delay = number.intValue }

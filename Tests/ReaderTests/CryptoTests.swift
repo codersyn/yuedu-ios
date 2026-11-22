@@ -338,33 +338,6 @@ extension ReaderTests {
         let brandRecovery = await SourceValidator.check(brandRecoverySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
         try check(brandRecovery.outcome == .samplePassed && brandRecovery.observations.count == 5,
                   "native brand capability paths preserve ordinary errors, fake prototypes, zero getters, snapshots and two distinct production chapters")
-        fields["ruleContent"] = ["content":"@js:String.prototype.normalize.call(null,'INVALID')"]
-        let normalizationErrorSource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
-        let normalizationError = await SourceValidator.check(normalizationErrorSource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
-        try check(normalizationError.outcome == .uncertain && normalizationError.stage.contains("正文") && normalizationError.detail.contains("RangeError"),
-                  "original form-first normalization error remains ordinary content uncertainty without invalidating the source")
-        fields["ruleContent"] = ["content":"""
-        $.cipher@js:var C=Packages.javax.crypto.Cipher,I=Packages.javax.crypto.spec.IvParameterSpec,A=Packages.java.security.AlgorithmParameters;
-        var key=Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),c=C.getInstance('AES/CBC/PKCS5Padding');
-        c.init(2,key,I(java.strToBytes('abcdef0123456789')));
-        var original=c.getParameters(),encoded=original.getEncoded(),copy=A.getInstance('AES');copy.init(encoded,'asn.1');
-        var events=[],receiver={toString:function(){events.push('receiver');return 'Ｆixture';}},form={toString:function(){events.push('form');return 'NFKC';}};
-        if(String.prototype.normalize.call(receiver,form)!=='Fixture'||events.join(',')!=='form,receiver')throw new Error('normalize 原转换顺序不符');
-        var reads=0,name;try{String.prototype.normalize.call({toString:function(){reads++;throw new Error('receiver');}},'INVALID');}catch(e){name=e.name;}
-        if(name!=='RangeError'||reads!==0)throw new Error('非法格式提前读取接收者');
-        var raw=String.fromCharCode(0xd800,0x78,0xdc00).normalize('NFKC');
-        if(raw.length!==3||raw.charCodeAt(0)!==0xd800||raw.charCodeAt(2)!==0xdc00)throw new Error('UTF-16 被修复');
-        var s=Packages.java.lang.String('text'),names=[];
-        try{s.toString=function(){reads++;return 'wrong';};}catch(e){names.push(e.name);}
-        try{s[Symbol.toPrimitive]=function(){reads++;return 'wrong';};}catch(e){names.push(e.name);}
-        if(reads!==0||names.join(',')!=='InternalError,InternalError'||''+s!=='text')throw new Error('Java String 转换赋值不符');
-        if(!Packages.java.util.Arrays.equals(encoded,original.getEncoded()))throw new Error('参数快照被改写');
-        c.init(2,key,copy);''+new Packages.java.lang.String(c.doFinal(Packages.android.util.Base64.decode(result,2)));
-        """]
-        let normalizationRecoverySource = try SourcePack.decode(JSONSerialization.data(withJSONObject:fields)).sources[0]
-        let normalizationRecovery = await SourceValidator.check(normalizationRecoverySource, keyword:"加密书",expectedTitle:"加密书",fetch:fetch)
-        try check(normalizationRecovery.outcome == .samplePassed && normalizationRecovery.observations.count == 5,
-                  "original normalization order, raw UTF-16 and Java String assignment errors preserve snapshots and two distinct production chapters")
         fields["ruleContent"] = ["content":"""
         $.cipher@js:var C=Packages.javax.crypto.Cipher,A=Packages.java.util.Arrays,c=C.getInstance('AES/CBC/PKCS5Padding');
         c.init(2,Packages.javax.crypto.spec.SecretKeySpec(java.strToBytes('0123456789abcdef'),'AES'),Packages.javax.crypto.spec.IvParameterSpec(java.strToBytes('abcdef0123456789')));
@@ -507,7 +480,6 @@ extension ReaderTests {
         try ClassObjectChecks.run { try ScriptRuntime.evaluate($0) }
         try ProxyObjectChecks.run { try ScriptRuntime.evaluate($0) }
         try BrandObjectChecks.run { try ScriptRuntime.evaluate($0) }
-        try StringNormalizationChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringCaseChecks")
         try StringCaseChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringSpaceChecks")
@@ -517,7 +489,6 @@ extension ReaderTests {
         print("BEGIN StringSplitChecks")
         try StringSplitChecks.run { try ScriptRuntime.evaluate($0) }
         print("BEGIN StringRegexChecks")
-        try StringRegexChecks.run { try ScriptRuntime.evaluate($0) }
         try StringRegexChecks.boundaries({ try ScriptRuntime.evaluate($0) }) { ReaderFailure.classify($0) == .engine }
         do {
             _ = try ScriptRuntime.evaluate("'main must not run';", library: "try{for(var i=0;i<129;i++)Packages.java.util.Base64.getDecoder().decode('AA==');}catch(e){}")

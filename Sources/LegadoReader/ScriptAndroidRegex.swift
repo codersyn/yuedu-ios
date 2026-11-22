@@ -1,21 +1,316 @@
-/*
- * Copyright (C) 2014 The Android Open Source Project
- * Copyright (c) 1999, 2021, Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 1999, 2020, Oracle and/or its affiliates. All rights reserved.
- * SPDX-License-Identifier: GPL-2.0-only WITH Classpath-exception-2.0
- * Modified 2026-10-08: bounded JSC / UTF-16 adaptation of Pattern / Matcher.
- * The Classpath exception is retained. See Vendor/AndroidRegex for full terms.
- */
 import Foundation
 import JavaScriptCore
-import CAndroidRegex
 
-/// Private per-VM handles. Text never crosses the Swift String / JSON bridge.
+/// Pure Swift NSRegularExpression bridge for Java Pattern / Matcher and String regex methods.
+/// Uses Apple's built-in system ICU regex engine with per-VM resource and time bounds.
 enum ScriptAndroidRegex {
     private final class Session {
-        let pointer: OpaquePointer?
-        init() { pointer = yr_create() }
-        deinit { yr_destroy(pointer) }
+        final class PatternEntry {
+            let pattern: String
+            let options: NSRegularExpression.Options
+            let regex: NSRegularExpression
+            let groupNames: [String: Int]
+            private var cachedFullMatch: NSRegularExpression?
+
+            init(pattern: String, options: NSRegularExpression.Options, regex: NSRegularExpression, groupNames: [String: Int]) {
+                self.pattern = pattern
+                self.options = options
+                self.regex = regex
+                self.groupNames = groupNames
+            }
+
+            func fullMatchRegex() -> NSRegularExpression {
+                if let cached = cachedFullMatch { return cached }
+                let effective = pattern.isEmpty ? "(?:)" : pattern
+                let anchored = options.contains(.ignoreMetacharacters)
+                    ? "\\A\\Q" + pattern.replacingOccurrences(of: "\\E", with: "\\E\\\\E\\Q") + "\\E\\z"
+                    : "\\A(?:" + effective + (options.contains(.allowCommentsAndWhitespace) ? "\n" : "") + ")\\z"
+                var fullOpts = options
+                fullOpts.remove(.ignoreMetacharacters)
+                let compiled = (try? NSRegularExpression(pattern: anchored, options: fullOpts)) ?? regex
+                cachedFullMatch = compiled
+                return compiled
+            }
+        }
+
+        final class MatcherEntry {
+            var pattern: PatternEntry
+            let text: NSString
+            var region: NSRange
+            var cursor: Int
+            var lastRanges: [NSRange]?
+            var anchoringBounds = true
+            var transparentBounds = false
+            var hitEnd = false
+            var requireEnd = false
+
+            init(pattern: PatternEntry, text: NSString) {
+                self.pattern = pattern
+                self.text = text
+                self.region = NSRange(location: 0, length: text.length)
+                self.cursor = 0
+            }
+
+            func record(_ match: NSTextCheckingResult?, offset: Int = 0) {
+                guard let match else { lastRanges = nil; return }
+                var ranges: [NSRange] = []
+                ranges.reserveCapacity(match.numberOfRanges)
+                for i in 0..<match.numberOfRanges {
+                    let r = match.range(at: i)
+                    if r.location == NSNotFound { ranges.append(r) }
+                    else { ranges.append(NSRange(location: r.location + offset, length: r.length)) }
+                }
+                lastRanges = ranges
+            }
+        }
+
+        private let maxPattern = 8192
+        private let maxInput = 4_194_304
+        private let maxObjects = 4096
+        private let maxWork: UInt64 = 67_108_864
+        private let maxAllocation: UInt64 = 67_108_864
+        private let maxCalls = 65536
+        private var nextID: Int32 = 1
+        private var created = 0
+        private var calls = 0
+        private var work: UInt64 = 0
+        private var allocated: UInt64 = 0
+        private var nativeTime: TimeInterval = 0
+        private var exhausted = false
+        private var patterns: [Int32: PatternEntry] = [:]
+        private var matchers: [Int32: MatcherEntry] = [:]
+
+        struct Reply {
+            let kind: Int32      // 0 = ok, 1 = syntax error, 2 = argument error, 3 = resource boundary
+            let status: Int32
+            let value: Int32
+            let index: Int32
+            let message: String
+        }
+
+        private func ok(_ value: Int32 = 0) -> Reply { Reply(kind: 0, status: 0, value: value, index: -1, message: "") }
+        private func syntax(_ message: String, index: Int32 = -1) -> Reply { Reply(kind: 1, status: 1, value: 0, index: index, message: message) }
+        private func illegal(_ message: String) -> Reply { Reply(kind: 2, status: 2, value: 0, index: -1, message: message) }
+        private func boundary() -> Reply { exhausted = true; return Reply(kind: 3, status: 3, value: 0, index: -1, message: "resource limit") }
+
+        private func charge(_ amount: Int) -> (start: TimeInterval, deadline: TimeInterval)? {
+            if exhausted || calls >= maxCalls || UInt64(max(0, amount)) > maxWork - work {
+                exhausted = true
+                return nil
+            }
+            calls += 1
+            work += UInt64(max(0, amount))
+            let start = ProcessInfo.processInfo.systemUptime
+            let remaining = 0.5 - nativeTime
+            if remaining <= 0 { exhausted = true; return nil }
+            let deadline = start + min(0.15, remaining)
+            return (start, deadline)
+        }
+
+        private func finish(_ start: TimeInterval, _ deadline: TimeInterval, _ reply: Reply) -> Reply {
+            let now = ProcessInfo.processInfo.systemUptime
+            nativeTime += max(0, now - start)
+            if now >= deadline || nativeTime >= 0.5 || exhausted {
+                return boundary()
+            }
+            return reply
+        }
+
+        func compile(_ patternNS: NSString, flags: Int32) -> Reply {
+            let length = patternNS.length
+            guard length <= maxPattern, created < maxObjects, let window = charge(length) else { return boundary() }
+            var depth = 0
+            for i in 0..<length {
+                let unit = patternNS.character(at: i)
+                if unit == 40 || unit == 91 { depth += 1; if depth > 128 { return boundary() } }
+                else if unit == 41 || unit == 93 { if depth > 0 { depth -= 1 } }
+            }
+            var options: NSRegularExpression.Options = []
+            if (flags & 1) != 0 { options.insert(.useUnixLineSeparators) }
+            if (flags & 2) != 0 { options.insert(.caseInsensitive) }
+            if (flags & 4) != 0 { options.insert(.allowCommentsAndWhitespace) }
+            if (flags & 8) != 0 { options.insert(.anchorsMatchLines) }
+            if (flags & 16) != 0 { options.insert(.ignoreMetacharacters) }
+            if (flags & 32) != 0 { options.insert(.dotMatchesLineSeparators) }
+
+            let pattern = patternNS as String
+            let effective = pattern.isEmpty ? "(?:)" : pattern
+            let regex: NSRegularExpression
+            do {
+                regex = try NSRegularExpression(pattern: effective, options: options)
+            } catch {
+                return finish(window.start, window.deadline, syntax(error.localizedDescription))
+            }
+            if regex.numberOfCaptureGroups > 256 { return boundary() }
+            let names = JavaRegexReplacement.pattern(pattern).names
+            let id = nextID; nextID += 1; created += 1
+            patterns[id] = PatternEntry(pattern: pattern, options: options, regex: regex, groupNames: names)
+            return finish(window.start, window.deadline, ok(id))
+        }
+
+        func matcher(patternID: Int32, text: NSString) -> Reply {
+            guard let pattern = patterns[patternID] else { return illegal("Invalid pattern handle") }
+            let length = text.length
+            let bytes = UInt64(length + 1) * 2
+            guard length <= maxInput, created < maxObjects, bytes <= maxAllocation - allocated, let window = charge(length) else { return boundary() }
+            allocated += bytes
+            let id = nextID; nextID += 1; created += 1
+            matchers[id] = MatcherEntry(pattern: pattern, text: text)
+            return finish(window.start, window.deadline, ok(id))
+        }
+
+        func groupName(id: Int32, name: String) -> Reply {
+            guard let matcher = matchers[id] else { return illegal("Invalid matcher handle") }
+            guard name.utf16.count <= maxPattern, let window = charge(name.utf16.count) else { return boundary() }
+            let index = matcher.pattern.groupNames[name] ?? -1
+            return finish(window.start, window.deadline, ok(Int32(index)))
+        }
+
+        func release(id: Int32) {
+            patterns.removeValue(forKey: id)
+            matchers.removeValue(forKey: id)
+        }
+
+        func action(id: Int32, op: Int32, a: Int32, b: Int32) -> Reply {
+            guard let m = matchers[id] else {
+                if op == 6, let p = patterns[id] { return ok(Int32(p.regex.numberOfCaptureGroups)) }
+                return illegal("Invalid matcher handle")
+            }
+            let matching = op >= 0 && op <= 3
+            guard let window = charge(matching ? m.text.length : 1) else { return boundary() }
+            func baseOptions() -> NSRegularExpression.MatchingOptions {
+                var opts: NSRegularExpression.MatchingOptions = [.reportProgress]
+                if m.transparentBounds { opts.insert(.withTransparentBounds) }
+                if !m.anchoringBounds { opts.insert(.withoutAnchoringBounds) }
+                return opts
+            }
+            switch op {
+            case 0: // matches()
+                var matched: NSTextCheckingResult?
+                var timedOut = false
+                var hitEnd = false
+                var requireEnd = false
+                let isFullString = m.region.location == 0 && m.region.length == m.text.length
+                if isFullString || !m.transparentBounds {
+                    let target = isFullString ? (m.text as String) : m.text.substring(with: m.region)
+                    let targetRange = NSRange(location: 0, length: (target as NSString).length)
+                    var opts = baseOptions()
+                    opts.insert(.anchored)
+                    m.pattern.fullMatchRegex().enumerateMatches(in: target, options: opts, range: targetRange) { result, flags, stop in
+                        if ProcessInfo.processInfo.systemUptime >= window.deadline { timedOut = true; stop.pointee = true; return }
+                        if flags.contains(.hitEnd) { hitEnd = true }
+                        if flags.contains(.requiredEnd) { requireEnd = true }
+                        if let result {
+                            if result.range == targetRange { matched = result }
+                            stop.pointee = true
+                        }
+                    }
+                    if timedOut { return boundary() }
+                    m.record(matched, offset: isFullString ? 0 : m.region.location)
+                } else {
+                    var opts = baseOptions()
+                    opts.insert(.anchored)
+                    m.pattern.regex.enumerateMatches(in: m.text as String, options: opts, range: m.region) { result, flags, stop in
+                        if ProcessInfo.processInfo.systemUptime >= window.deadline { timedOut = true; stop.pointee = true; return }
+                        if flags.contains(.hitEnd) { hitEnd = true }
+                        if flags.contains(.requiredEnd) { requireEnd = true }
+                        if let result {
+                            if result.range == m.region { matched = result }
+                            stop.pointee = true
+                        }
+                    }
+                    if timedOut { return boundary() }
+                    m.record(matched)
+                }
+                m.hitEnd = hitEnd
+                m.requireEnd = requireEnd
+                return finish(window.start, window.deadline, ok(matched != nil ? 1 : 0))
+            case 1: // lookingAt()
+                var matched: NSTextCheckingResult?
+                var timedOut = false
+                var hitEnd = false
+                var requireEnd = false
+                var opts = baseOptions()
+                opts.insert(.anchored)
+                m.pattern.regex.enumerateMatches(in: m.text as String, options: opts, range: m.region) { result, flags, stop in
+                    if ProcessInfo.processInfo.systemUptime >= window.deadline { timedOut = true; stop.pointee = true; return }
+                    if flags.contains(.hitEnd) { hitEnd = true }
+                    if flags.contains(.requiredEnd) { requireEnd = true }
+                    if let result { matched = result; stop.pointee = true }
+                }
+                if timedOut { return boundary() }
+                m.record(matched)
+                m.hitEnd = hitEnd
+                m.requireEnd = requireEnd
+                if let matched {
+                    m.cursor = matched.range.length == 0 ? matched.range.location + 1 : NSMaxRange(matched.range)
+                }
+                return finish(window.start, window.deadline, ok(matched != nil ? 1 : 0))
+            case 2, 3: // find() / find(start)
+                let startPos = op == 3 ? Int(a) : m.cursor
+                let regionEnd = NSMaxRange(m.region)
+                if startPos < m.region.location || startPos > regionEnd {
+                    m.lastRanges = nil
+                    return finish(window.start, window.deadline, ok(0))
+                }
+                var matched: NSTextCheckingResult?
+                var timedOut = false
+                var hitEnd = false
+                var requireEnd = false
+                let opts = baseOptions()
+                m.pattern.regex.enumerateMatches(in: m.text as String, options: opts, range: m.region) { result, flags, stop in
+                    if ProcessInfo.processInfo.systemUptime >= window.deadline { timedOut = true; stop.pointee = true; return }
+                    if flags.contains(.hitEnd) { hitEnd = true }
+                    if flags.contains(.requiredEnd) { requireEnd = true }
+                    if let result, result.range.location >= startPos {
+                        matched = result
+                        stop.pointee = true
+                    }
+                }
+                if timedOut { return boundary() }
+                m.record(matched)
+                m.hitEnd = hitEnd
+                m.requireEnd = requireEnd
+                if let matched {
+                    m.cursor = matched.range.length == 0 ? matched.range.location + 1 : NSMaxRange(matched.range)
+                } else {
+                    m.cursor = regionEnd + 1
+                }
+                return finish(window.start, window.deadline, ok(matched != nil ? 1 : 0))
+            case 4: // start(group)
+                guard let ranges = m.lastRanges, Int(a) >= 0, Int(a) < ranges.count else { return illegal("Invalid group") }
+                let range = ranges[Int(a)]
+                return finish(window.start, window.deadline, ok(range.location == NSNotFound ? -1 : Int32(range.location)))
+            case 5: // end(group)
+                guard let ranges = m.lastRanges, Int(a) >= 0, Int(a) < ranges.count else { return illegal("Invalid group") }
+                let range = ranges[Int(a)]
+                return finish(window.start, window.deadline, ok(range.location == NSNotFound ? -1 : Int32(NSMaxRange(range))))
+            case 6: // groupCount()
+                return finish(window.start, window.deadline, ok(Int32(m.pattern.regex.numberOfCaptureGroups)))
+            case 7: // region(start, end)
+                m.region = NSRange(location: Int(a), length: Int(b - a))
+                m.cursor = Int(a)
+                m.lastRanges = nil
+                return finish(window.start, window.deadline, ok())
+            case 8: return finish(window.start, window.deadline, ok(Int32(m.region.location)))
+            case 9: return finish(window.start, window.deadline, ok(Int32(NSMaxRange(m.region))))
+            case 10: return finish(window.start, window.deadline, ok(m.hitEnd ? 1 : 0))
+            case 11: return finish(window.start, window.deadline, ok(m.requireEnd ? 1 : 0))
+            case 12: m.anchoringBounds = a != 0; return finish(window.start, window.deadline, ok())
+            case 13: m.transparentBounds = a != 0; return finish(window.start, window.deadline, ok())
+            case 14: return finish(window.start, window.deadline, ok(m.anchoringBounds ? 1 : 0))
+            case 15: return finish(window.start, window.deadline, ok(m.transparentBounds ? 1 : 0))
+            case 16: // reset()
+                m.region = NSRange(location: 0, length: m.text.length)
+                m.cursor = 0
+                m.lastRanges = nil
+                m.hitEnd = false
+                m.requireEnd = false
+                return finish(window.start, window.deadline, ok())
+            default:
+                return illegal("Unknown regex action")
+            }
+        }
     }
 
     static func install(in context: JSContext, failure: @escaping (String) -> Void) {
@@ -27,51 +322,47 @@ enum ScriptAndroidRegex {
                 return nil
             }
             guard arguments.isArray, let operation = arguments.atIndex(0), operation.isNumber else { return invalid() }
-            guard let pointer = session.pointer else {
-                failure("固定 Android 正则内核初始化或版本校验失败")
-                return nil
-            }
             func number(_ index: Int) -> Int32? {
                 guard let value = arguments.atIndex(index), value.isNumber else { return nil }
                 let n = value.toDouble()
                 guard n.isFinite, n.rounded(.towardZero) == n, n >= Double(Int32.min), n <= Double(Int32.max) else { return nil }
                 return Int32(n)
             }
-            func text(_ index: Int, _ body: (UnsafePointer<UInt16>?, Int32) -> YRResult) -> YRResult? {
+            func rawString(_ index: Int) -> NSString? {
                 guard let value = arguments.atIndex(index), value.isString,
                       let raw = JSValueToStringCopy(context.jsGlobalContextRef, value.jsValueRef, nil) else { return nil }
                 defer { JSStringRelease(raw) }
                 let length = JSStringGetLength(raw)
-                guard length <= Int(Int32.max) else { return nil }
-                return body(JSStringGetCharactersPtr(raw), Int32(length))
+                if length == 0 { return "" }
+                guard let ptr = JSStringGetCharactersPtr(raw) else { return "" }
+                return NSString(characters: ptr, length: length)
             }
-            let reply: YRResult?
+            let reply: Session.Reply
             switch number(0) {
             case 0:
-                guard let flags = number(2) else { return invalid() }
-                reply = text(1) { yr_compile(pointer, $0, $1, flags) }
+                guard let pattern = rawString(1), let flags = number(2) else { return invalid() }
+                reply = session.compile(pattern, flags: flags)
             case 1:
-                guard let id = number(1) else { return invalid() }
-                reply = text(2) { yr_matcher(pointer, id, $0, $1) }
+                guard let id = number(1), let input = rawString(2) else { return invalid() }
+                reply = session.matcher(patternID: id, text: input)
             case 2:
                 guard let id = number(1), let action = number(2), let a = number(3), let b = number(4) else { return invalid() }
-                reply = yr_action(pointer, id, action, a, b)
+                reply = session.action(id: id, op: action, a: a, b: b)
             case 3:
-                guard let id = number(1) else { return invalid() }
-                reply = text(2) { yr_group_name(pointer, id, $0, $1) }
+                guard let id = number(1), let name = rawString(2) else { return invalid() }
+                reply = session.groupName(id: id, name: name as String)
             case 4:
                 guard let id = number(1) else { return invalid() }
-                yr_release(pointer, id)
+                session.release(id: id)
                 return JSValue(int32: 0, in: context)
             default: return invalid()
             }
-            guard let reply else { return invalid() }
             if reply.kind == 3 {
-                failure("Android 正则超过模式结构、原生分配、匹配或累计资源限制")
+                failure("正则超过模式结构、匹配或累计资源限制")
                 return nil
             }
             let rawContext = context.jsGlobalContextRef!
-            guard let description = JSStringCreateWithUTF8CString(yr_description(reply.status)) else { return nil }
+            guard let description = JSStringCreateWithUTF8CString(reply.message) else { return nil }
             defer { JSStringRelease(description) }
             var values: [JSValueRef?] = [
                 JSValueMakeNumber(rawContext, Double(reply.kind)),
@@ -81,15 +372,13 @@ enum ScriptAndroidRegex {
                 JSValueMakeString(rawContext, description)
             ]
             var exception: JSValueRef?
-            // NSArray conversion creates an empty JS array, then sets properties without
-            // checking failed allocation / pending termination. Build it atomically instead.
             let array = JSObjectMakeArray(rawContext, values.count, &values, &exception)
             if let exception {
                 context.exception = JSValue(jsValueRef: exception, in: context)
                 return nil
             }
             guard let array else {
-                failure("Android 正则返回数组分配失败")
+                failure("正则返回数组分配失败")
                 return nil
             }
             return JSValue(jsValueRef: array, in: context)
@@ -113,7 +402,7 @@ enum ScriptAndroidRegex {
       function regexInt(value){try{return rhinoInt(value);}catch(error){regexConversion();}}
       function regexCall(args,pattern){
         var r=AndroidRegex(args);
-        if(!r)unsupported('Android 正则原生接口失败');
+        if(!r)unsupported('正则原生接口失败');
         if(r[0]===1)regexError('java.util.regex.PatternSyntaxException',r[4],{pattern:pattern,index:r[3]});
         if(r[0]!==0)regexError('IllegalArgumentException',r[4]);
         return r[2];

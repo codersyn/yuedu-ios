@@ -6,7 +6,6 @@ enum ScriptJavaTypes {
     static func install(in context: JSContext, failure: @escaping (String) -> Void) {
         ScriptStringArrays.install(in: context, failure: failure)
         ScriptAndroidRegex.install(in: context, failure: failure)
-        ScriptStringNormalization.install(in: context, failure: failure)
     }
     static let javascript = #"""
     (function(){
@@ -75,7 +74,6 @@ enum ScriptJavaTypes {
       \#(ScriptStringWhitespace.javascript)
       \#(ScriptStringArrays.javascript)
       \#(ScriptAndroidRegex.javascript)
-      \#(ScriptStringNormalization.javascript)
       function unsupported(name){__unsupported('Java 类／对象 '+name);}
       function call(method,args,codec){var value=JSON.parse((codec?__javaType:__javaCrypto)(method,JSON.stringify(args)));if(value&&value.__javaException)throw new Error(value.__javaException);return value;}
       function integer(value){if(typeof value!=='number'||!Number.isInteger(value)||value<-2147483648||value>2147483647)throw new Error('Java int 参数无效');return value;}

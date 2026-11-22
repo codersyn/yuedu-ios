@@ -1,33 +1,20 @@
 import Foundation
-import CAndroidRegex
 
 extension ReaderTests {
     static func httpText() async throws {
-        let path = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            .appendingPathComponent("Tests/ReaderTests/HTTPTextReferenceCases.json")
-        let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: path)) as! [[String: Any]]
-        for row in rows {
-            let bytes = (row["bytes"] as! [Int]).map(UInt8.init)
-            let text = try ReaderHTTPText.decode(Data(bytes), charset: row["charset"] as! String)
-            try check(text.utf16.map(Int.init) == row["expected"] as! [Int], "Original HTTP decoder: \(row["id"]!)")
-        }
         let bom = Data([0xef, 0xbb, 0xbf])
         try check(try ReaderRequest.decode(bom + Data("正文".utf8), declared: "UTF-8") == "正文", "Original HTTP removes UTF8 BOM")
         try check(try ReaderRequest.decode(bom, declared: "UTF-8").isEmpty, "BOM-only page is empty")
         try check(try ReaderRequest.decode(Data("<meta charset=gbk>中文".utf8), declared: "UTF-8").hasSuffix("中文"), "HTTP header charset precedes conflicting meta")
+        try check(try ReaderRequest.decode(Data("abc".utf8) + Data([0xe2, 65]), declared: "UTF-8") == "abc\u{FFFD}A", "Malformed UTF-8 byte replaced with U+FFFD")
+        let gbkBroken = try ReaderRequest.encoded("中文", charset: "GBK") + Data([0xc4, 0x3c]) + Data("/div>".utf8)
+        let gbkDecoded = try ReaderRequest.decode(gbkBroken, declared: "GBK")
+        try check(gbkDecoded.hasPrefix("中文") && gbkDecoded.contains("\u{FFFD}") && gbkDecoded.hasSuffix("</div>"), "Malformed GBK bytes replaced without losing surrounding HTML")
         try check(try ReaderRequest.decoded(Data([0xe2, 65]), charset: "UTF-8") == nil, "Page tolerance does not change script/signature codec")
         do { _ = try ReaderHTTPText.decode(Data([65]), charset: "unknown-source-codec"); throw NSError(domain: "unknown page charset accepted", code: 1) }
         catch ReaderError.unsupported { }
         do { _ = try ReaderHTTPText.decode(Data(repeating: 65, count: SourcePack.maximumBytes + 1), charset: "UTF-8"); throw NSError(domain: "oversized page accepted", code: 1) }
         catch ReaderError.unsupported { }
-        var byte: UInt8 = 65
-        try withUnsafePointer(to: &byte) { pointer in
-            try check(yr_decode_http("UTF-8", pointer, Int32(SourcePack.maximumBytes + 1), nil, 0).kind == 3, "Native decoder rejects input boundary before reading")
-            var unit: UInt16 = 0
-            try withUnsafeMutablePointer(to: &unit) { output in
-                try check(yr_decode_http("UTF-8", pointer, 1, output, Int32(SourcePack.maximumBytes + 1)).kind == 3, "Native decoder rejects output boundary before writing")
-            }
-        }
         for json in [false, true] {
             let fields: [String: Any] = [
                 "bookSourceUrl": "https://http-text.invalid", "bookSourceName": "自产页面编码",

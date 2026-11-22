@@ -44,6 +44,29 @@ public final class SourceLibrary {
             if let index = indices[source.sourceURL] { next[index] = source }
             else { indices[source.sourceURL] = next.count; next.append(source) }
         }
+        try persist(next)
+    }
+
+    public func remove(sourceURLs: Set<String>) throws {
+        guard loaded else { throw SourceLibraryError.damagedStore }
+        let next = sources.filter { !sourceURLs.contains($0.sourceURL) }
+        try persist(next)
+    }
+
+    public func setEnabled(_ enabled: Bool, for sourceURL: String) throws {
+        guard loaded else { throw SourceLibraryError.damagedStore }
+        guard let index = sources.firstIndex(where: { $0.sourceURL == sourceURL }) else { return }
+        var next = sources
+        next[index] = next[index].withEnabled(enabled)
+        try persist(next)
+    }
+
+    public func clear() throws {
+        guard loaded else { throw SourceLibraryError.damagedStore }
+        try persist([])
+    }
+
+    private func persist(_ next: [SourceRecord]) throws {
         var data = Data("[".utf8)
         for (index, source) in next.enumerated() {
             let record = try source.encoded()

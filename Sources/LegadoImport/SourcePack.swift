@@ -8,6 +8,26 @@ public struct SourceRecord {
     fileprivate var originalJSON: Data? = nil
     fileprivate var rateJSON: Data? = nil
 
+    public var isEnabled: Bool {
+        if let flag = fields["enabled"] as? Bool { return flag }
+        if let number = fields["enabled"] as? Int { return number != 0 }
+        return true
+    }
+    public var group: String {
+        (fields["bookSourceGroup"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+    public var isTextSource: Bool {
+        (fields["bookSourceType"] as? Int ?? 0) == 0
+    }
+    public var host: String {
+        URL(string: sourceURL)?.host ?? sourceURL
+    }
+    public func withEnabled(_ enabled: Bool) -> SourceRecord {
+        var updated = fields
+        updated["enabled"] = enabled
+        return SourceRecord(sourceURL: sourceURL, name: name, fields: updated, originalJSON: nil, rateJSON: rateJSON)
+    }
+
     public func encoded() throws -> Data {
         if let originalJSON { return originalJSON }
         return try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])

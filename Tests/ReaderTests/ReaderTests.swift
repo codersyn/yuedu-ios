@@ -175,7 +175,12 @@ struct ReaderTests {
         try await runStage("genericMaps") { try GenericMapChecks.run() }
         try await runStage("loginHosts") { try await loginHosts() }
         try await runStage("loginUI") { try await loginUI() }
-        try await runStage("xpath") { try await xpath() }
+        if #available(macOS 13.0, *) {
+            try await runStage("xpath") { try await xpath() }
+        } else {
+            print("SKIP xpath (requires macOS 13+)")
+        }
+        try await runStage("bookshelfAndMetadata") { try await bookshelfAndMetadata() }
         try await runStage("scriptNetwork") { try await scriptNetwork() }
         try await runStage("sourceRates") { try await sourceRates() }
         try await runStage("utilities") { try utilities() }
@@ -188,6 +193,7 @@ struct ReaderTests {
         try await runStage("cryptoFlow") { try await cryptoFlow() }
         try await runStage("cookies") { try await cookies() }
         try await runStage("requestCompatibility") { try await requestCompatibility() }
+        try await runStage("requestTemplateOrder") { try await requestTemplateOrder() }
         try await runStage("stageRequests") { try await stageRequests() }
         try await runStage("aggregation") { try await aggregation() }
         try await runStage("contentPagination") { try await contentPagination() }

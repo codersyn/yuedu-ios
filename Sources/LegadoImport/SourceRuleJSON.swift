@@ -3,7 +3,8 @@ import Foundation
 /// Static rule configuration only. Source packs and website responses remain strict JSON.
 public enum SourceRuleJSON {
     public static func decode(_ text: String, maximumBytes: Int = 65536,
-                              fragmentsAllowed: Bool = false) throws -> Any {
+                              fragmentsAllowed: Bool = false,
+                              transformString: ((String) throws -> String)? = nil) throws -> Any {
         guard text.utf8.count <= maximumBytes else { throw ParseError.tooLarge }
         var output = ""
         var quote: Character?
@@ -22,14 +23,15 @@ public enum SourceRuleJSON {
                 output.append("\""); quote = character
             } else { output.append(character) }
         }
-        if quote == nil, !escaped,
+        if transformString == nil, quote == nil, !escaped,
            let object = try? JSONSerialization.jsonObject(with: Data(output.utf8),
                options: fragmentsAllowed ? [.fragmentsAllowed] : []) { return object }
-        do {
-            let normalized = try SourceStringMap.normalizedJSON(text, maximumBytes: maximumBytes)
-            return try JSONSerialization.jsonObject(with: Data(normalized.utf8),
-                options: fragmentsAllowed ? [.fragmentsAllowed] : [])
-        } catch SourceStringMap.ParseError.tooLarge { throw ParseError.tooLarge }
+        let normalized: String
+        do { normalized = try SourceStringMap.normalizedJSON(text, maximumBytes: maximumBytes, transformString: transformString) }
+        catch SourceStringMap.ParseError.tooLarge { throw ParseError.tooLarge }
+        catch is SourceStringMap.ParseError { throw ParseError.invalid }
+        do { return try JSONSerialization.jsonObject(with: Data(normalized.utf8),
+                options: fragmentsAllowed ? [.fragmentsAllowed] : []) }
         catch { throw ParseError.invalid }
     }
 

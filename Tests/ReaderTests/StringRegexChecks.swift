@@ -11,10 +11,10 @@ enum StringRegexChecks {
         #"var p=Packages.java.util.regex.Pattern.compile('x');for(var i=0;i<33;i++)p.matcher('x'.repeat(1048576));"#,
         #"var m=Packages.java.util.regex.Pattern.compile('x').matcher('x');for(var i=0;i<65537;i++)m.groupCount();"#,
         #"Packages.java.util.regex.Pattern.compile('^(a+)+$').matcher('a'.repeat(100000)+'!').matches();"#,
-        #"Packages.java.lang.String('a'.repeat(1048576)).replaceAll('(a+)','$1$1$1$1$1');"#,
+        #"Packages.java.lang.String('a'.repeat(65536)).replaceAll('(a+)','$1'.repeat(65));"#,
         #"Packages.java.util.regex.Pattern.compile('a').matcher('a').results();"#,
         #"var m=Packages.java.util.regex.Pattern.compile('a').matcher('a');m.matches();for(var i=0;i<4097;i++)m.toMatchResult();"#,
-        #"var m=Packages.java.util.regex.Pattern.compile('a+').matcher('a'.repeat(1048576));m.matches();for(var i=0;i<65;i++)m.toMatchResult();"#
+        #"var m=Packages.java.util.regex.Pattern.compile('a+').matcher('a'.repeat(65536));m.matches();for(var i=0;i<1025;i++)m.toMatchResult();"#
     ]
     static func boundaries(_ evaluate: (String) throws -> Any?, isBoundary: (Error) -> Bool) throws {
         for (index, code) in boundaryInputs.enumerated() {

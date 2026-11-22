@@ -1,208 +1,369 @@
 import SwiftUI
+import UIKit
 
-@main
-struct YueduApp: App {
-    @StateObject private var model = ImportModel()
-    var body: some Scene {
-        WindowGroup {
-            SourceHome(model: model)
-                .onOpenURL { model.open($0) }
+enum AppTab: Hashable {
+    case bookshelf
+    case search
+    case sources
+}
+
+enum ReaderTheme: String, CaseIterable, Identifiable {
+    case day, sepia, green, night
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .day: return "日间"
+        case .sepia: return "护眼"
+        case .green: return "豆沙绿"
+        case .night: return "夜间"
+        }
+    }
+
+    var backgroundColor: Color {
+        switch self {
+        case .day: return Color(red: 0.99, green: 0.99, blue: 0.99)
+        case .sepia: return Color(red: 0.96, green: 0.93, blue: 0.85)
+        case .green: return Color(red: 0.80, green: 0.91, blue: 0.81)
+        case .night: return Color(red: 0.10, green: 0.10, blue: 0.12)
+        }
+    }
+
+    var textColor: Color {
+        switch self {
+        case .day: return Color(red: 0.13, green: 0.13, blue: 0.15)
+        case .sepia: return Color(red: 0.24, green: 0.19, blue: 0.13)
+        case .green: return Color(red: 0.15, green: 0.22, blue: 0.16)
+        case .night: return Color(red: 0.78, green: 0.80, blue: 0.83)
+        }
+    }
+
+    var secondaryTextColor: Color {
+        switch self {
+        case .night: return Color(red: 0.55, green: 0.57, blue: 0.62)
+        default: return textColor.opacity(0.6)
+        }
+    }
+
+    var barColor: Color {
+        switch self {
+        case .night: return Color(red: 0.15, green: 0.15, blue: 0.18)
+        default: return Color(UIColor.systemBackground)
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        self == .night ? .dark : .light
+    }
+}
+
+enum ChineseConversionMode: String, CaseIterable, Identifiable {
+    case none, t2s, s2t
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .none: return "原样"
+        case .t2s: return "繁转简"
+        case .s2t: return "简转繁"
         }
     }
 }
 
 @MainActor
-final class ImportModel: ObservableObject {
-    @Published var link = "https://legado.aoaostar.com/"
-    @Published var sources: [SourceRecord] = []
-    @Published var groups: [SourceCatalogEntry] = []
-    @Published var preview: SourcePack?
-    @Published var busy = false
-    @Published var message = ""
-    @Published var writable = false
-    @Published var readingStatus: [String: String] = [:]
-    @Published var checkReports: [String: SourceCheckReport] = [:]
-    @Published var compatibility: [String: [SourceCompatibilityIssue]] = [:]
-    private var inspections: [String: SourceInspection] = [:]
-    private var library: SourceLibrary?
-    private var checkStore: SourceCheckStore?
-    private var auditTask: Task<Void, Never>?
+final class ReaderSettings: ObservableObject {
+    @Published var theme: ReaderTheme {
+        didSet { UserDefaults.standard.set(theme.rawValue, forKey: "reader.theme") }
+    }
+    @Published var fontSize: Double {
+        didSet { UserDefaults.standard.set(fontSize, forKey: "reader.fontSize") }
+    }
+    @Published var lineSpacing: Double {
+        didSet { UserDefaults.standard.set(lineSpacing, forKey: "reader.lineSpacing") }
+    }
+    @Published var horizontalMargin: Double {
+        didSet { UserDefaults.standard.set(horizontalMargin, forKey: "reader.margin") }
+    }
+    @Published var chineseMode: ChineseConversionMode {
+        didSet { UserDefaults.standard.set(chineseMode.rawValue, forKey: "reader.chineseMode") }
+    }
 
     init() {
-        do {
-            let folder = try FileManager.default.url(for: .applicationSupportDirectory,
-                in: .userDomainMask, appropriateFor: nil, create: true)
-            let library = SourceLibrary(file: folder.appendingPathComponent("sources.json"))
-            try library.load()
-            self.library = library
-            sources = library.sources
-            writable = true
-            let checkStore = SourceCheckStore(file: folder.appendingPathComponent("source-checks.json"))
-            self.checkStore = checkStore
-            do { try checkStore.load(); checkReports = checkStore.reports }
-            catch { message = "书源已加载，检测记录读取失败：" + error.localizedDescription }
-            audit()
-        } catch { message = error.localizedDescription }
+        let defaults = UserDefaults.standard
+        theme = ReaderTheme(rawValue: defaults.string(forKey: "reader.theme") ?? "") ?? .sepia
+        let savedFont = defaults.double(forKey: "reader.fontSize")
+        fontSize = savedFont > 0 ? savedFont : 19
+        let savedSpacing = defaults.double(forKey: "reader.lineSpacing")
+        lineSpacing = savedSpacing > 0 ? savedSpacing : 10
+        let savedMargin = defaults.double(forKey: "reader.margin")
+        horizontalMargin = savedMargin > 0 ? savedMargin : 20
+        chineseMode = ChineseConversionMode(rawValue: defaults.string(forKey: "reader.chineseMode") ?? "") ?? .none
     }
 
-    func open(_ url: URL) {
-        guard !busy else { message = "正在下载，请完成后再次打开链接。"; return }
-        link = url.absoluteString
-        // External links populate the form; the user explicitly starts the request.
-        groups = []; preview = nil
-        message = "链接已填入，点击解析链接继续。"
-    }
-
-    func fetch(_ input: String) {
-        guard !busy else { return }
-        busy = true; preview = nil; groups = []; message = ""
-        Task {
-            defer { busy = false }
-            do {
-                let data = try await SourceDownload.fetch(input)
-                // Parsing large source packs stays off the main thread.
-                let result = try await Task.detached(priority: .userInitiated) {
-                    () throws -> (SourcePack?, [SourceCatalogEntry]) in
-                    if let html = String(data: data, encoding: .utf8),
-                       html.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("<") {
-                        let entries = SourceCatalog.entries(in: html)
-                        if !entries.isEmpty { return (nil, entries) }
-                    }
-                    return (try SourcePack.decode(data), [])
-                }.value
-                preview = result.0; groups = result.1
-                if result.0?.sources.isEmpty == true { message = "没有格式正确、可导入的书源记录。" }
-            } catch { message = error.localizedDescription }
-        }
-    }
-
-    func save() {
-        guard let preview, let library, writable, !busy else { return }
-        do {
-            try library.merge(preview)
-            for source in preview.sources { readingStatus.removeValue(forKey: source.sourceURL) }
-            sources = library.sources
-            audit()
-            self.preview = nil
-            message = "已保存，现在共有 \(sources.count) 个书源。"
-        } catch { message = error.localizedDescription }
-    }
-
-    func record(_ source: SourceRecord, report: SourceCheckReport) {
-        do {
-            try checkStore?.save(report, source: source)
-            checkReports[SourceValidator.storageKey(source)] = report
-            readingStatus.removeValue(forKey: source.sourceURL)
-        } catch { message = "检测已完成，记录保存失败：" + error.localizedDescription }
-    }
-    func status(_ source: SourceRecord) -> String {
-        if let current = readingStatus[source.sourceURL] { return current }
-        guard let inspection = inspections[source.sourceURL] else { return "正在核对规则与检测记录" }
-        if let report = checkReports[inspection.key] {
-            return inspection.isCurrent(report) ? report.summary : "旧检测已过期，需重新实测"
-        }
-        let issues = compatibility[source.sourceURL] ?? []
-        return issues.isEmpty ? "未实测阅读" : "未实测；静态发现 \(issues.count) 项配置／兼容问题"
-    }
-    private func audit() {
-        auditTask?.cancel()
-        inspections = [:]; compatibility = [:]
-        let records = sources
-        auditTask = Task {
-            let work = Task.detached(priority: .utility) { try SourceInspection.collect(records) }
-            do {
-                let inspected = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
-                guard !Task.isCancelled else { return }
-                inspections = inspected
-                compatibility = inspected.mapValues(\.issues)
-            } catch { if !Task.isCancelled { message = "静态规则检查未完成：" + error.localizedDescription } }
+    func transformText(_ text: String) -> String {
+        switch chineseMode {
+        case .none: return text
+        case .t2s: return (try? ReaderChinese.convert("t2s", text)) ?? text
+        case .s2t: return (try? ReaderChinese.convert("s2t", text)) ?? text
         }
     }
 }
 
-struct SourceHome: View {
-    @ObservedObject var model: ImportModel
-    @State private var query = ""
-    private var filtered: [SourceRecord] {
-        query.isEmpty ? model.sources : model.sources.filter { $0.name.localizedCaseInsensitiveContains(query) }
+@MainActor
+final class AppState: ObservableObject {
+    @Published var selectedTab: AppTab = .bookshelf
+    @Published var sources: [SourceRecord] = []
+    @Published var bookshelf: [SavedBook] = []
+    @Published var checkReports: [String: SourceCheckReport] = [:]
+    @Published var pendingImportLink: String?
+    @Published var showImportSheet = false
+    @Published var statusError = ""
+    @Published var writable = false
+
+    let settings = ReaderSettings()
+
+    private var library: SourceLibrary?
+    private var bookshelfStore: BookshelfStore?
+    private var checkStore: SourceCheckStore?
+    private var chapterCache: ChapterCache?
+    private var cookieJars: [String: HTTPCookieStorage] = [:]
+
+    init() {
+        do {
+            let folder = try FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
+            let library = SourceLibrary(file: folder.appendingPathComponent("sources.json"))
+            try library.load()
+            self.library = library
+            self.sources = library.sources
+            self.writable = true
+
+            let shelf = BookshelfStore(file: folder.appendingPathComponent("bookshelf.json"))
+            self.bookshelfStore = shelf
+            if (try? shelf.load()) != nil {
+                self.bookshelf = shelf.books
+            }
+
+            self.chapterCache = ChapterCache(directory: folder.appendingPathComponent("chapter-cache", isDirectory: true))
+
+            let checks = SourceCheckStore(file: folder.appendingPathComponent("source-checks.json"))
+            self.checkStore = checks
+            if (try? checks.load()) != nil {
+                self.checkReports = checks.reports
+            }
+        } catch {
+            statusError = error.localizedDescription
+        }
     }
+
+    var enabledTextSources: [SourceRecord] {
+        sources.filter { $0.isEnabled && $0.isTextSource }
+    }
+
+    func source(forURL url: String) -> SourceRecord? {
+        sources.first { $0.sourceURL == url }
+    }
+
+    func cookieStorage(for sourceURL: String) -> HTTPCookieStorage {
+        if let existing = cookieJars[sourceURL] { return existing }
+        let jar = URLSessionConfiguration.ephemeral.httpCookieStorage!
+        cookieJars[sourceURL] = jar
+        return jar
+    }
+
+    func reader(for source: SourceRecord, interaction: ReaderInteraction? = nil) -> BookReader {
+        BookReader(source: source, cookieStorage: cookieStorage(for: source.sourceURL), interaction: interaction)
+    }
+
+    func openExternalURL(_ url: URL) {
+        pendingImportLink = url.absoluteString
+        selectedTab = .sources
+        showImportSheet = true
+    }
+
+    // MARK: - Source Management
+
+    func mergeSources(_ pack: SourcePack) throws {
+        guard let library, writable else { throw SourceLibraryError.damagedStore }
+        try library.merge(pack)
+        sources = library.sources
+    }
+
+    func removeSources(_ urls: Set<String>) {
+        guard let library, writable else { return }
+        do {
+            try library.remove(sourceURLs: urls)
+            sources = library.sources
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func setSourceEnabled(_ enabled: Bool, sourceURL: String) {
+        guard let library, writable else { return }
+        do {
+            try library.setEnabled(enabled, for: sourceURL)
+            sources = library.sources
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func setAllSourcesEnabled(_ enabled: Bool) {
+        guard let library, writable else { return }
+        for source in sources where source.isEnabled != enabled {
+            try? library.setEnabled(enabled, for: source.sourceURL)
+        }
+        sources = library.sources
+    }
+
+    func clearSources() {
+        guard let library, writable else { return }
+        do {
+            try library.clear()
+            sources = library.sources
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func recordCheck(_ source: SourceRecord, report: SourceCheckReport) {
+        do {
+            try checkStore?.save(report, source: source)
+            checkReports[SourceValidator.storageKey(source)] = report
+        } catch { statusError = error.localizedDescription }
+    }
+
+    // MARK: - Bookshelf & Cache
+
+    func isInBookshelf(title: String, author: String) -> Bool {
+        bookshelfStore?.contains(title: title, author: author) ?? false
+    }
+
+    func savedBook(title: String, author: String) -> SavedBook? {
+        bookshelfStore?.find(title: title, author: author)
+    }
+
+    func addToBookshelf(_ book: SavedBook) {
+        guard let bookshelfStore else { return }
+        do {
+            try bookshelfStore.addOrUpdate(book)
+            bookshelf = bookshelfStore.books
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func removeFromBookshelf(id: String) {
+        guard let bookshelfStore else { return }
+        do {
+            try bookshelfStore.remove(id: id)
+            bookshelf = bookshelfStore.books
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func updateProgress(bookID: String, chapterIndex: Int, chapterTitle: String, chapters: [ReaderChapter]? = nil) {
+        guard let bookshelfStore else { return }
+        try? bookshelfStore.updateProgress(id: bookID, chapterIndex: chapterIndex, chapterTitle: chapterTitle, chapters: chapters)
+        bookshelf = bookshelfStore.books
+    }
+
+    @discardableResult
+    func switchBookSource(bookID: String, to newBook: ReaderBook, source: SourceRecord, chapters: [ReaderChapter], chapterIndex: Int) -> SavedBook? {
+        guard let bookshelfStore else { return nil }
+        let updated = try? bookshelfStore.switchSource(bookID: bookID, to: newBook, source: source, chapters: chapters, chapterIndex: chapterIndex)
+        bookshelf = bookshelfStore.books
+        return updated
+    }
+
+    func cachedChapter(sourceURL: String, chapterID: String) -> String? {
+        chapterCache?.read(sourceURL: sourceURL, chapterID: chapterID)
+    }
+
+    func cacheChapter(_ text: String, sourceURL: String, chapterID: String) {
+        chapterCache?.write(text, sourceURL: sourceURL, chapterID: chapterID)
+    }
+
+    func removeCachedChapter(sourceURL: String, chapterID: String) {
+        chapterCache?.remove(sourceURL: sourceURL, chapterID: chapterID)
+    }
+
+    func clearChapterCache() {
+        chapterCache?.clearAll()
+    }
+}
+
+@main
+struct YueduApp: App {
+    @StateObject private var state = AppState()
+    var body: some Scene {
+        WindowGroup {
+            MainTabView(state: state)
+                .onOpenURL { state.openExternalURL($0) }
+        }
+    }
+}
+
+@MainActor
+struct MainTabView: View {
+    @ObservedObject var state: AppState
     var body: some View {
-        NavigationView {
-            List {
-                Section("导入书源") {
-                    TextField("书源网址或阅读导入链接", text: $model.link)
-                        .keyboardType(.URL).textInputAutocapitalization(.never)
-                        .autocorrectionDisabled().disabled(model.busy)
-                    Button { model.fetch(model.link) } label: {
-                        HStack {
-                            Text(model.busy ? "正在下载…" : "解析链接")
-                            if model.busy { Spacer(); ProgressView() }
-                        }
-                    }.disabled(model.busy || !model.writable)
-                    if !model.message.isEmpty { Text(model.message).font(.footnote) }
-                }
-                if !model.groups.isEmpty {
-                    Section("选择书源分组") {
-                        ForEach(model.groups, id: \.url) { group in
-                            Button(group.name) { model.fetch(group.url.absoluteString) }
-                        }
+        TabView(selection: $state.selectedTab) {
+            BookshelfView(state: state)
+                .tabItem { Label("书架", systemImage: "books.vertical") }
+                .tag(AppTab.bookshelf)
+            DiscoverSearchView(state: state)
+                .tabItem { Label("搜书", systemImage: "magnifyingglass") }
+                .tag(AppTab.search)
+            SourceManagerView(state: state)
+                .tabItem { Label("书源", systemImage: "tray.full") }
+                .tag(AppTab.sources)
+        }
+    }
+}
+
+struct BookCoverView: View {
+    let url: URL?
+    let title: String
+    var width: CGFloat = 56
+    var height: CGFloat = 78
+
+    var body: some View {
+        Group {
+            if let url {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().scaledToFill()
+                    default:
+                        placeholder
                     }
                 }
-                if let preview = model.preview {
-                    Section("导入预览") {
-                        Text("格式正确：\(preview.sources.count) 个，尚未验证能否阅读")
-                        Text("包内重复：\(preview.duplicateCount) 项；格式错误：\(preview.rejected.count) 项")
-                            .font(.footnote)
-                        ForEach(preview.rejected, id: \.position) { item in
-                            Text("第 \(item.position) 项：\(item.reason)").font(.caption)
-                        }
-                        Text("同标识书源将更新规则，其余已保存书源保留。")
-                            .font(.footnote).foregroundColor(.secondary)
-                        Button("保存书源") { model.save() }
-                            .disabled(preview.sources.isEmpty || !model.writable)
-                    }
-                }
-                Section("已保存书源（\(model.sources.count)）") {
-                    TextField("按名称筛选", text: $query)
-                    if !filtered.isEmpty {
-                        NavigationLink("检测筛选结果（\(filtered.count) 条）") {
-                            SourceValidationView(sources: filtered, initialReports: model.checkReports,
-                                onReport: { model.record($0, report: $1) })
-                        }
-                    }
-                    ForEach(filtered, id: \.sourceURL) { source in
-                        NavigationLink {
-                            SourceSearchView(source: source, checkReports: model.checkReports,
-                                onReport: { model.record(source, report: $0) },
-                                onStatus: { model.readingStatus[source.sourceURL] = $0 })
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(source.name)
-                                if let host = URL(string: source.sourceURL)?.host {
-                                    Text(host).font(.caption).foregroundColor(.secondary)
-                                }
-                                Text(model.status(source))
-                                    .font(.caption).foregroundColor(.secondary)
-                                if let issues = model.compatibility[source.sourceURL], !issues.isEmpty,
-                                   model.readingStatus[source.sourceURL] != nil || model.checkReports[SourceValidator.storageKey(source)] != nil {
-                                    Text("规则检查：\(issues.count) 项配置／兼容问题待查")
-                                        .font(.caption).foregroundColor(.secondary)
-                                }
-                                if let group = source.fields["bookSourceGroup"] as? String, !group.isEmpty {
-                                    Text(group).font(.caption).foregroundColor(.secondary)
-                                }
-                            }
-                        }
-                    }
-                    if model.sources.isEmpty { Text("从上方链接导入书源后，会保存在这台设备上。") }
-                }
-                Section {
-                    Text("当前版本：" + SourceCompatibility.engineRevision)
-                        .font(.caption).foregroundColor(.secondary)
-                    Text("导入只证明格式。主动检测会核对搜索、详情身份、目录和两章正文，报告保存在本机；规则或引擎更新后显示过期。失败区分兼容边界、配置、网站响应、网络及待确认原因，不据此将整源判为失效。")
-                        .font(.footnote).foregroundColor(.secondary)
-                }
-            }.navigationTitle("书源")
-        }.navigationViewStyle(.stack)
+            } else {
+                placeholder
+            }
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .stroke(Color.primary.opacity(0.08), lineWidth: 0.5)
+        )
+    }
+
+    private var placeholder: some View {
+        let palette: [Color] = [
+            Color(red: 0.24, green: 0.36, blue: 0.48),
+            Color(red: 0.39, green: 0.32, blue: 0.45),
+            Color(red: 0.25, green: 0.42, blue: 0.36),
+            Color(red: 0.48, green: 0.33, blue: 0.26),
+            Color(red: 0.32, green: 0.37, blue: 0.44)
+        ]
+        let hash = abs(title.hashValue)
+        let color = palette[hash % palette.count]
+        return ZStack {
+            LinearGradient(colors: [color, color.opacity(0.75)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Text(String(title.prefix(6)))
+                .font(.system(size: max(10, width * 0.2), weight: .semibold, design: .serif))
+                .foregroundColor(.white.opacity(0.92))
+                .multilineTextAlignment(.center)
+                .padding(4)
+                .lineLimit(3)
+        }
     }
 }

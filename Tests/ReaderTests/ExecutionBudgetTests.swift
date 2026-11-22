@@ -14,7 +14,7 @@ extension ReaderTests {
         }
         let calls = ["java.getStringList('fixture','input')", "java.getElements('fixture')",
                      "org.jsoup.Jsoup.parse('input').select('fixture')"]
-        for code in calls {
+        for code in calls.prefix(2) {
             for caught in [false, true] {
                 do {
                     _ = try ScriptRuntime.evaluate(caught ? "try{" + code + "}catch(e){}'accepted'" : code,
@@ -24,6 +24,19 @@ extension ReaderTests {
                 } catch ScriptRuntime.ScriptError.executionLimit { }
                 try check(ScriptRuntime.evaluate("1+2") as? Int == 3, "Host list expiry preserves the next VM")
             }
+        }
+        for caught in [false, true] {
+            var outerCalls = 0
+            let code = calls[2]
+            let value = try ScriptRuntime.evaluate(caught ? "try{" + code + "}catch(e){}'accepted'" : code,
+                strings: { _, _, _, _ in outerCalls += 1; try burn(); return ["first", "second"] },
+                elements: { _, _, _, _ in outerCalls += 1; try burn(); return ["<b>first</b>", "<b>second</b>"] })
+            try check(outerCalls == 0, "Explicit Jsoup document does not call unrelated outer rule providers")
+            try check(caught ? value as? String == "accepted" : (value as? [Any])?.isEmpty == true, "Original empty explicit CSS selection")
+            let loop = "var d=org.jsoup.Jsoup.parse('<p>x</p>'.repeat(8000));while(true){" + (caught ? "try{d.select('p')}catch(e){}" : "d.select('p');") + "}"
+            do { _ = try ScriptRuntime.evaluate(loop); throw NSError(domain: "Native Jsoup CPU expiry accepted", code: 1) }
+            catch ScriptRuntime.ScriptError.executionLimit { }
+            try check(ScriptRuntime.evaluate("1+2") as? Int == 3, "Independent Jsoup expiry preserves the next VM")
         }
         let library = "JSON.parse=function(){throw new Error('source parser must not decode host lists')};"
         try check(ScriptRuntime.evaluate("java.getStringList('fixture','input')", library: library,

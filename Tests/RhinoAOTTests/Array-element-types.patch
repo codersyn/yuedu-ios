@@ -1,5 +1,0 @@
---- a/TypeInferer.java
-+++ b/TypeInferer.java
-@@ -62 +62 @@
--            if (types[i] != null && graph.outgoingEdgesCount(i) > 0) {
-+            if (types[i] != null && (graph.outgoingEdgesCount(i) > 0 || arrayElemGraph.outgoingEdgesCount(i) > 0)) {

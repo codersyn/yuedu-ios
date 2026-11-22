@@ -4,9 +4,10 @@ import Foundation
 /// Pairs preserve declaration order, numeric spellings and raw UTF-16, including lone surrogates.
 public enum SourceStringMap {
     /// Normalize Gson-compatible static JSON without converting its values to String.
-    public static func normalizedJSON(_ text: String, maximumBytes: Int = 65536) throws -> String {
+    public static func normalizedJSON(_ text: String, maximumBytes: Int = 65536,
+                                      transformString: ((String) throws -> String)? = nil) throws -> String {
         guard text.utf8.count <= maximumBytes else { throw ParseError.tooLarge }
-        var parser = Parser(units: Array(text.utf16))
+        var parser = Parser(units: Array(text.utf16), transformString: transformString)
         if parser.units.first == 0xfeff { parser.position = 1 }
         let value = try parser.element(depth: 0)
         try parser.space()
@@ -62,6 +63,7 @@ public enum SourceStringMap {
 
     private struct Parser {
         let units: [UInt16]
+        var transformString: ((String) throws -> String)? = nil
         var position = 0
         var rows: [(key: [UInt16], value: [UInt16]?)] = []
         var positions: [Data: Int] = [:]
@@ -204,7 +206,7 @@ public enum SourceStringMap {
                 try take(93); result.append(93); return result
             }
             let value = try token()
-            if value.quoted { return jsonQuoted(value.text) }
+            if value.quoted { return try transformedString(value.text) }
             let keyword = lower(value.text)
             if [Array("null".utf16), Array("true".utf16), Array("false".utf16)].contains(keyword) { return keyword }
             if value.text.allSatisfy({ $0 < 128 }) {
@@ -212,7 +214,11 @@ public enum SourceStringMap {
                 let range = NSRange(location: 0, length: literal.utf16.count)
                 if Self.number.firstMatch(in: literal, range: range)?.range == range { return value.text }
             }
-            return jsonQuoted(value.text)
+            return try transformedString(value.text)
+        }
+        func transformedString(_ text: [UInt16]) throws -> [UInt16] {
+            guard let transformString else { return jsonQuoted(text) }
+            return jsonQuoted(Array(try transformString(SourceStringMap.string(text)).utf16))
         }
         func jsonQuoted(_ text: [UInt16]) -> [UInt16] {
             var result: [UInt16] = [34]

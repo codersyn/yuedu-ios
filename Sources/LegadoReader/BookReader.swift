@@ -7,6 +7,12 @@ public struct ReaderBook: Identifiable {
     public let title: String
     public let author: String
     public let url: URL
+    public var coverURL: URL? = nil
+    public var intro: String = ""
+    public var kind: String = ""
+    public var lastChapter: String = ""
+    public var wordCount: String = ""
+    public var sourceName: String = ""
     public var id: String { requestLink?.id ?? url.absoluteString }
     var requestLink: ReaderLink? = nil
     var variables: [String: String] = [:]
@@ -36,6 +42,11 @@ public struct ReaderBookDetails {
     public let hasNameRule: Bool
     public let hasAuthorRule: Bool
     public let chapters: [ReaderChapter]
+    public var coverURL: URL? = nil
+    public var intro: String = ""
+    public var kind: String = ""
+    public var lastChapter: String = ""
+    public var wordCount: String = ""
 }
 
 public struct BookReader {
@@ -365,6 +376,17 @@ public struct BookReader {
             return try ReaderRules.string(value, in: node, context: context)
         } catch { throw ReaderError.rule(group + "." + key, error) }
     }
+    private func optionalText(_ group: String, _ key: String, in node: RuleNode, context: RuleContext) -> String {
+        guard let raw = try? rule(group, key), !raw.isEmpty else { return "" }
+        return ((try? ReaderRules.string(raw, in: node, context: context)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    private func optionalURL(_ group: String, _ key: String, in node: RuleNode, context: RuleContext, base: URL) -> URL? {
+        guard let raw = try? rule(group, key), !raw.isEmpty,
+              let value = try? ReaderRules.string(raw, in: node, context: context, isURL: true) else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return try? Self.resolve(trimmed, base: base)
+    }
 
     public static func resolve(_ value: String, base: URL) throws -> URL {
         guard !value.isEmpty, !value.contains("\n"),
@@ -415,7 +437,14 @@ public struct BookReader {
             try itemContext.variables.bind(ScriptStateStore.namespace("book", source.sourceURL, link.id))
             itemContext.bindings["book"] = ["name": title, "author": author, "bookUrl": link.template]
             if seen.insert(link.id).inserted {
-                books.append(ReaderBook(title: title, author: author, url: link.url, requestLink: link,
+                let cover = optionalURL("ruleSearch", "coverUrl", in: node, context: itemContext, base: response.url)
+                let intro = optionalText("ruleSearch", "intro", in: node, context: itemContext)
+                let kind = optionalText("ruleSearch", "kind", in: node, context: itemContext)
+                let lastChapter = optionalText("ruleSearch", "lastChapter", in: node, context: itemContext)
+                let wordCount = optionalText("ruleSearch", "wordCount", in: node, context: itemContext)
+                books.append(ReaderBook(title: title, author: author, url: link.url,
+                    coverURL: cover, intro: intro, kind: kind, lastChapter: lastChapter, wordCount: wordCount,
+                    sourceName: source.name, requestLink: link,
                     variables: itemContext.variables.snapshot, sourceVariables: ctx.variables.snapshot,
                     sourceID: source.sourceURL, cookies: ctx.cookies))
             }
@@ -445,6 +474,23 @@ public struct BookReader {
         let nameRule = try rule("ruleBookInfo", "name"), authorRule = try rule("ruleBookInfo", "author")
         let name = try ReaderBookMetadata.name(field("ruleBookInfo", "name", in: root, context: ctx))
         let author = try ReaderBookMetadata.author(field("ruleBookInfo", "author", in: root, context: ctx))
+        let detailCover = optionalURL("ruleBookInfo", "coverUrl", in: root, context: ctx, base: detail.url) ?? book.coverURL
+        let detailIntro = {
+            let value = optionalText("ruleBookInfo", "intro", in: root, context: ctx)
+            return value.isEmpty ? book.intro : value
+        }()
+        let detailKind = {
+            let value = optionalText("ruleBookInfo", "kind", in: root, context: ctx)
+            return value.isEmpty ? book.kind : value
+        }()
+        let detailLastChapter = {
+            let value = optionalText("ruleBookInfo", "lastChapter", in: root, context: ctx)
+            return value.isEmpty ? book.lastChapter : value
+        }()
+        let detailWordCount = {
+            let value = optionalText("ruleBookInfo", "wordCount", in: root, context: ctx)
+            return value.isEmpty ? book.wordCount : value
+        }()
         let tocRule = try rule("ruleBookInfo", "tocUrl")
         var tocLink = try tocRule.isEmpty ? nil : link("ruleBookInfo", "tocUrl", in: root, context: ctx, base: detail.url)
         if refresh {
@@ -530,7 +576,9 @@ public struct BookReader {
         guard !chapters.isEmpty else { throw ReaderError.empty("目录") }
         chapters = try ReaderFlow.finish(chapters, reverse: listRule.reverse, format: rule("ruleToc", "formatJs"), base: detail.url, context: ctx)
         return ReaderBookDetails(name: name, author: author, hasNameRule: !nameRule.isEmpty,
-            hasAuthorRule: !authorRule.isEmpty, chapters: chapters)
+            hasAuthorRule: !authorRule.isEmpty, chapters: chapters,
+            coverURL: detailCover, intro: detailIntro, kind: detailKind,
+            lastChapter: detailLastChapter, wordCount: detailWordCount)
     }
 
     public func content(_ chapter: ReaderChapter) async throws -> String {

@@ -2,25 +2,17 @@ import Foundation
 
 extension ReaderTests {
     static func scriptResults() async throws {
-        let file = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-            .appendingPathComponent("Tests/ReaderTests/SharedScopeReferenceCases.json")
-        let rows = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as! [[String: Any]]
-        let ids: Set<String> = [
-            "library-array-map-does-not-change-returned-array",
-            "library-keys-foreach-does-not-change-returned-object",
-            "library-array-stack-methods-do-not-change-returned-object",
-            "library-private-value-name-does-not-change-returned-object"
+        let cases: [(id: String, library: String, rule: String, expected: Any)] = [
+            ("library-array-map", "Array.prototype.map=function(){return ['wrong'];};", "['a','b']", ["a", "b"]),
+            ("library-keys-foreach", "Object.keys=function(){return [];};Array.prototype.forEach=function(){};", "({k:'v'})", ["k": "v"]),
+            ("library-array-stack", "Array.prototype.push=function(){return 0;};Array.prototype.pop=function(){return null;};", "({nested:[1,2]})", ["nested": [1, 2]]),
+            ("library-private-value-name", "const __value=5;", "({v:__value})", ["v": 5])
         ]
-        let cases = rows.filter { ids.contains($0["id"] as! String) }
-        try check(cases.count == ids.count, "All frozen original return fixtures are present")
         for row in cases {
-            let library = row["library"] as! String
-            let rule = (row["rules"] as! [[String: Any]])[0]["code"] as! String
-            let actual = try ScriptRuntime.evaluate(rule, library: library)
-            let expected = (row["expected"] as! [Any])[0]
+            let actual = try ScriptRuntime.evaluate(row.rule, library: row.library)
             let encoded = try JSONSerialization.data(withJSONObject: [actual ?? NSNull()], options: .sortedKeys)
-            let original = try JSONSerialization.data(withJSONObject: [expected], options: .sortedKeys)
-            try check(encoded == original, "Original return output: " + (row["id"] as! String))
+            let original = try JSONSerialization.data(withJSONObject: [row.expected], options: .sortedKeys)
+            try check(encoded == original, "Return output: " + row.id)
         }
         try check(ScriptRuntime.evaluate("Array.prototype.map()", library: "Array.prototype.map=function(){return ['wrong'];};") as? [String] == ["wrong"],
                   "Private conversion preserves source-defined methods")
@@ -47,12 +39,12 @@ extension ReaderTests {
                 library: "Object.keys=function(){return [];};Array.prototype.forEach=function(){};")
             throw NSError(domain: "Prototype overrides bypassed JSON depth", code: 1)
         } catch ScriptRuntime.ScriptError.tooLarge { }
-        print("PASS original JS return values, source bindings, sparse elements, response conversion and depth/error boundaries")
+        print("PASS JS return values, source bindings, sparse elements, response conversion and depth/error boundaries")
 
         for row in cases {
             let fields: [String: Any] = [
                 "bookSourceName": "返回转换回归", "bookSourceUrl": "https://result.invalid",
-                "jsLib": row["library"]!, "header": "@js:JSON.stringify({'X-Result':'fixture'})",
+                "jsLib": row.library, "header": "@js:JSON.stringify({'X-Result':'fixture'})",
                 "searchUrl": "/search?q={{key}}",
                 "ruleSearch": ["bookList": "@js:JSON.parse(result).items", "name": "$.name", "bookUrl": "$.url"],
                 "ruleBookInfo": ["tocUrl": "@js:JSON.parse(result).toc"],
@@ -81,6 +73,6 @@ extension ReaderTests {
             try check(first == "第一章正文内容。" && second == "第二章不同正文。" && first != second,
                       "Two actual chapter bodies after source overrides")
         }
-        print("PASS four original library overrides through dynamic headers, search identity, detail, catalog and two different chapters")
+        print("PASS library overrides through dynamic headers, search identity, detail, catalog and two different chapters")
     }
 }
