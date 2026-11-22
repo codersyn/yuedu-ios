@@ -32,7 +32,7 @@ public struct SourceCheckReport: Codable, Equatable {
     public let sourceFingerprint: String
     public let engineRevision: String
     public let checkedAt: Date
-    public let keyword: String
+    public var keyword: String
     public var bookName: String
     public var outcome: Outcome
     public var stage: String
@@ -65,12 +65,55 @@ public enum SourceValidator {
             ?? candidates.first { $0.author.contains(query) }?.book
     }
 
+    /// `.strict` is the engine-regression detector (identity + two distinct long chapters).
+    /// `.usability` mirrors Legado's own source check: search → details → TOC → one readable chapter,
+    /// tolerant of fuzzy search matches, cosmetic detail-name differences and short chapters.
+    public enum CheckMode: Sendable { case strict, usability }
+    /// Legado's built-in fallback keyword (CheckSource.keyword).
+    public static let defaultKeyword = "我的"
+
+    /// Usability check used by the app: bounded per-source time, one retry on transient network failures.
+    public static func checkUsable(_ source: SourceRecord, keyword: String, interaction: ReaderInteraction? = nil,
+                                   timeout: TimeInterval = 45, fetch: BookReader.Fetch? = nil,
+                                   progress: ((String) -> Void)? = nil) async -> SourceCheckReport {
+        var attempt = 0
+        while true {
+            let work = Task {
+                await check(source, keyword: keyword, interaction: interaction, fetch: fetch, progress: progress, mode: .usability)
+            }
+            let nanos = UInt64(max(1, timeout) * 1_000_000_000)
+            let timer = Task { try await Task.sleep(nanoseconds: nanos); work.cancel() }
+            var report = await withTaskCancellationHandler(operation: { await work.value }, onCancel: { work.cancel() })
+            timer.cancel()
+            if Task.isCancelled { return report }
+            if report.outcome == .cancelled {
+                // Only the timer can cancel the work while the caller is still running.
+                report.outcome = .network
+                report.detail = "检测超时：\(Int(timeout)) 秒内未完成搜索→详情→目录→正文。"
+                report.observations.append(SourceCheckObservation(stage: report.stage, detail: report.detail))
+                return report
+            }
+            if attempt == 0, report.outcome == .network || report.outcome == .response {
+                attempt += 1
+                try? await Task.sleep(nanoseconds: 800_000_000)
+                if Task.isCancelled { return report }
+                continue
+            }
+            if attempt > 0 {
+                report.observations.insert(SourceCheckObservation(stage: "重试", detail: "首次网络失败后已自动重试一次"), at: 0)
+            }
+            return report
+        }
+    }
+
     public static func check(_ source: SourceRecord, keyword: String, expectedTitle: String? = nil,
                              interaction: ReaderInteraction? = nil, fetch: BookReader.Fetch? = nil,
                              hostFetch: ((URLRequest, TimeInterval) throws -> ReaderPage)? = nil,
                              hostBytes: ((URLRequest, TimeInterval) throws -> Data)? = nil,
                              stateStore: ScriptStateStore = .shared,
-                             progress: ((String) -> Void)? = nil) async -> SourceCheckReport {
+                             progress: ((String) -> Void)? = nil,
+                             mode: CheckMode = .strict) async -> SourceCheckReport {
+        let usability = mode == .usability
         var report = SourceCheckReport(sourceFingerprint: fingerprint(source), engineRevision: SourceCompatibility.engineRevision,
             checkedAt: Date(), keyword: String(keyword.prefix(200)), bookName: "", outcome: .uncertain,
             stage: "搜索", detail: "尚未执行", observations: [], issues: SourceCompatibility.inspect(source))
@@ -78,21 +121,35 @@ public enum SourceValidator {
             report.observations.append(SourceCheckObservation(stage: stage, detail: detail))
         }
         let reader = BookReader(source: source, stateStore: stateStore, hostFetch: hostFetch, hostBytes: hostBytes, interaction: interaction, fetch: fetch)
+        var query = keyword
         if keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            report.outcome = .notRun; report.stage = "检测参数"; report.detail = "请填写检测关键词，或使用源内的 checkKeyWord；尚未请求网站。"
-            return report
+            if usability {
+                query = defaultKeyword; report.keyword = defaultKeyword
+            } else {
+                report.outcome = .notRun; report.stage = "检测参数"; report.detail = "请填写检测关键词，或使用源内的 checkKeyWord；尚未请求网站。"
+                return report
+            }
         }
         do {
             try Task.checkCancellation()
-            guard !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, keyword.utf8.count <= 2048 else {
+            guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, query.utf8.count <= 2048 else {
                 throw ReaderError.configuration("检测关键词不能为空或超过 2048 字节")
             }
             progress?(report.stage)
-            let books = try await reader.search(keyword)
+            var books = try await reader.search(query)
             try Task.checkCancellation()
+            if books.isEmpty, usability, normalized(query) != defaultKeyword {
+                record("搜索", "关键词「\(query.prefix(40))」没有结果，改用默认关键词「\(defaultKeyword)」重试")
+                query = defaultKeyword; report.keyword = defaultKeyword
+                books = try await reader.search(query)
+                try Task.checkCancellation()
+            }
             record("搜索", "解析到 \(books.count) 本书")
             guard !books.isEmpty else {
-                report.outcome = .noResults; report.detail = "只有本次搜索列表为空，尚未检测详情、目录和正文；不能判定书源失效。"
+                report.outcome = .noResults
+                report.detail = usability
+                    ? "搜索列表为空（已尝试默认关键词），搜索接口或 ruleSearch 规则可能已失效。"
+                    : "只有本次搜索列表为空，尚未检测详情、目录和正文；不能判定书源失效。"
                 return report
             }
             let book: ReaderBook
@@ -101,9 +158,12 @@ public enum SourceValidator {
                     throw ReaderError.empty("搜索结果没有精确匹配指定书名")
                 }
                 book = matched
-            } else if let matched = try matchingBook(books, keyword: keyword)
-                        ?? matchingBook(books, keyword: keyword, simplify: true) {
+            } else if let matched = try matchingBook(books, keyword: query)
+                        ?? matchingBook(books, keyword: query, simplify: true) {
                 book = matched
+            } else if usability {
+                book = books[0]
+                record("搜索", "结果与关键词不完全相关，改用首个结果《\(book.title.prefix(40))》继续检测")
             } else {
                 report.outcome = .uncertain
                 report.detail = "已解析到搜索结果，但书名和作者均未确认与关键词相关；未读取无关书籍。可能是网站忽略了关键词、搜索规则不匹配或需要其他检索词，不能据此认定书源失效。"
@@ -116,32 +176,53 @@ public enum SourceValidator {
             try Task.checkCancellation()
             if details.hasNameRule, normalized(details.name) != normalized(book.title) {
                 report.stage = "详情"
-                throw ReaderError.empty("详情书名与搜索结果不一致")
+                if usability { record("详情", "详情书名「\(details.name.prefix(40))」与搜索结果不同（仅提示）") }
+                else { throw ReaderError.empty("详情书名与搜索结果不一致") }
             }
             if details.hasAuthorRule, !book.author.isEmpty, normalized(details.author) != normalized(book.author) {
                 report.stage = "详情"
-                throw ReaderError.empty("详情作者与搜索结果不一致")
+                if usability { record("详情", "详情作者与搜索结果不同（仅提示）") }
+                else { throw ReaderError.empty("详情作者与搜索结果不一致") }
             }
             let identity = details.hasNameRule && (book.author.isEmpty || details.hasAuthorRule)
-            record("详情", identity ? "书名与已有作者身份一致" : "缺少完整身份核对规则，无法确认是否为同一本书")
+            if !usability { record("详情", identity ? "书名与已有作者身份一致" : "缺少完整身份核对规则，无法确认是否为同一本书") }
             record("目录", "解析到 \(details.chapters.count) 章")
             let readable = details.chapters.filter { !$0.isVolume }
-            guard readable.count >= 2 else { throw ReaderError.empty("不足两章正文，卷标题不计入连续正文抽查") }
+            report.stage = "目录"
+            if usability {
+                guard !readable.isEmpty else { throw ReaderError.empty("目录为空，没有可阅读的章节") }
+            } else {
+                guard readable.count >= 2 else { throw ReaderError.empty("不足两章正文，卷标题不计入连续正文抽查") }
+            }
+            let samples = usability
+                ? [readable.first(where: { !$0.isVip && !$0.isPay }) ?? readable[0]]
+                : Array(readable.prefix(2))
             var previous = ""
-            for (index, chapter) in readable.prefix(2).enumerated() {
+            for (index, chapter) in samples.enumerated() {
                 report.stage = "正文第 \(index + 1) 章"; progress?(report.stage)
                 try Task.checkCancellation()
                 let text = try await reader.content(chapter)
                 try Task.checkCancellation()
                 let clean = normalized(text)
-                guard clean.count >= 100 else { throw ReaderError.empty("正文不足 100 个非空白字符，需人工确认短章节或错误页") }
-                guard clean != previous else { throw ReaderError.empty("不同章节得到相同正文，不能视为阅读成功") }
-                previous = clean
-                record(report.stage, "\(clean.count) 个非空白字符；与前章不同")
+                if usability {
+                    guard clean.count >= 10 else { throw ReaderError.empty("正文为空或不足 10 个字符，ruleContent 规则可能已失效") }
+                    record("正文", "《\(chapter.title.prefix(30))》\(clean.count) 个字符")
+                } else {
+                    guard clean.count >= 100 else { throw ReaderError.empty("正文不足 100 个非空白字符，需人工确认短章节或错误页") }
+                    guard clean != previous else { throw ReaderError.empty("不同章节得到相同正文，不能视为阅读成功") }
+                    previous = clean
+                    record(report.stage, "\(clean.count) 个非空白字符；与前章不同")
+                }
             }
-            report.outcome = identity ? .samplePassed : .partial
-            report.stage = "搜索→详情→目录→两章正文"
-            report.detail = "仅证明所列书籍和两章的本次结果，不代表整源、其他章节或所有规则已兼容。静态引用和未实现配置见下方。"
+            if usability {
+                report.outcome = .samplePassed
+                report.stage = "搜索→详情→目录→正文"
+                report.detail = "已读取《\(book.title.prefix(40))》的目录（\(readable.count) 章）与正文样章，书源可正常使用。"
+            } else {
+                report.outcome = identity ? .samplePassed : .partial
+                report.stage = "搜索→详情→目录→两章正文"
+                report.detail = "仅证明所列书籍和两章的本次结果，不代表整源、其他章节或所有规则已兼容。静态引用和未实现配置见下方。"
+            }
         } catch {
             if !report.stage.hasPrefix("正文"), let wrapped = error as? ReaderError, case .rule(let field, _) = wrapped {
                 if field.hasPrefix("ruleToc.") { report.stage = "目录" }
@@ -158,7 +239,7 @@ public enum SourceValidator {
                 case .interaction: report.outcome = .interaction
                 case .uncertain: report.outcome = .uncertain
                 }
-                report.detail = safeDetail(error) + " 本次失败不能据此认定整条书源已失效。"
+                report.detail = safeDetail(error) + (usability ? "" : " 本次失败不能据此认定整条书源已失效。")
             }
             record(report.stage, report.detail)
         }

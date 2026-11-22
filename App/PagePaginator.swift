@@ -1,137 +1,190 @@
 import SwiftUI
 import UIKit
 
+/// Normalises raw chapter text from book sources into clean paragraphs: unified line breaks,
+/// trimmed ASCII / full-width / zero-width whitespace, no blank lines, and no duplicated chapter title.
+enum ChapterTextFormatter {
+    static let indent = "\u{3000}\u{3000}"
+    private static let trimSet = CharacterSet.whitespacesAndNewlines
+        .union(CharacterSet(charactersIn: "\u{3000}\u{00A0}\u{FEFF}\u{200B}\u{200C}\u{200D}"))
+
+    static func paragraphs(body: String, title: String) -> [String] {
+        let unified = body
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\u{2028}", with: "\n")
+            .replacingOccurrences(of: "\u{2029}", with: "\n")
+        var result: [String] = []
+        for line in unified.components(separatedBy: "\n") {
+            let trimmed = line.trimmingCharacters(in: trimSet)
+            if !trimmed.isEmpty { result.append(trimmed) }
+        }
+        if let first = result.first, !title.isEmpty, key(first) == key(title) {
+            result.removeFirst()
+        }
+        return result
+    }
+
+    private static func key(_ text: String) -> String {
+        var scalars = String.UnicodeScalarView()
+        scalars.append(contentsOf: text.unicodeScalars.filter { !trimSet.contains($0) })
+        return String(scalars).lowercased()
+    }
+}
+
+/// One chapter laid out once with TextKit 1. Every page is a text container of the same layout
+/// manager, and pages are drawn from that very layout, so measured and rendered lines are identical.
+final class ChapterLayout {
+    let storage: NSTextStorage
+    let layoutManager: NSLayoutManager
+    let pageSize: CGSize
+
+    init(text: NSAttributedString, pageSize: CGSize) {
+        storage = NSTextStorage(attributedString: text)
+        layoutManager = NSLayoutManager()
+        layoutManager.usesFontLeading = true
+        storage.addLayoutManager(layoutManager)
+        self.pageSize = pageSize
+    }
+}
+
 struct ChapterPage: Identifiable, Equatable {
     let index: Int
-    let attributedText: NSAttributedString
+    let layout: ChapterLayout
+    let glyphRange: NSRange
     let charOffset: Int
     let charLength: Int
     var id: Int { index }
 
     static func == (lhs: ChapterPage, rhs: ChapterPage) -> Bool {
-        lhs.index == rhs.index && lhs.charOffset == rhs.charOffset && lhs.charLength == rhs.charLength
+        lhs.layout === rhs.layout && lhs.index == rhs.index
+            && lhs.charOffset == rhs.charOffset && lhs.charLength == rhs.charLength
     }
 }
 
 enum ChapterPaginator {
+    private static let maximumPages = 5000
+
     static func paginate(
         title: String,
-        body: String,
+        paragraphs: [String],
         size: CGSize,
         fontSize: Double,
         lineSpacing: Double,
         textColor: UIColor
     ) -> [ChapterPage] {
-        let width = max(120, floor(size.width))
-        let height = max(120, floor(size.height))
-        let fullText = buildAttributedText(
-            title: title,
-            body: body,
-            fontSize: fontSize,
-            lineSpacing: lineSpacing,
-            textColor: textColor
-        )
-        guard fullText.length > 0 else {
-            return [ChapterPage(index: 0, attributedText: fullText, charOffset: 0, charLength: 0)]
-        }
-
-        let storage = NSTextStorage(attributedString: fullText)
-        let layoutManager = NSLayoutManager()
-        storage.addLayoutManager(layoutManager)
-
+        let pageSize = CGSize(width: max(120, floor(size.width)), height: max(120, floor(size.height)))
+        let text = attributedText(title: title, paragraphs: paragraphs, fontSize: fontSize,
+                                  lineSpacing: lineSpacing, textColor: textColor)
+        let layout = ChapterLayout(text: text, pageSize: pageSize)
+        let manager = layout.layoutManager
         var pages: [ChapterPage] = []
-        var glyphOffset = 0
-        let totalGlyphs = layoutManager.numberOfGlyphs
-        let maxPages = 500
+        guard text.length > 0 else { return pages }
 
-        while glyphOffset < totalGlyphs && pages.count < maxPages {
-            let container = NSTextContainer(size: CGSize(width: width, height: height))
+        let totalGlyphs = manager.numberOfGlyphs
+        while pages.count < maximumPages {
+            let container = NSTextContainer(size: pageSize)
             container.lineFragmentPadding = 0
             container.lineBreakMode = .byWordWrapping
-            layoutManager.addTextContainer(container)
-
-            let glyphRange = layoutManager.glyphRange(for: container)
-            if glyphRange.length == 0 { break }
-            let charRange = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
-            let pageText = fullText.attributedSubstring(from: charRange)
-            pages.append(ChapterPage(
-                index: pages.count,
-                attributedText: pageText,
-                charOffset: charRange.location,
-                charLength: charRange.length
-            ))
-            glyphOffset = NSMaxRange(glyphRange)
-        }
-
-        if pages.isEmpty {
-            pages.append(ChapterPage(index: 0, attributedText: fullText, charOffset: 0, charLength: fullText.length))
+            manager.addTextContainer(container)
+            let glyphRange = manager.glyphRange(for: container)
+            guard glyphRange.length > 0 else { break }
+            let charRange = manager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+            let visible = (text.string as NSString).substring(with: charRange)
+            if !visible.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || pages.isEmpty {
+                pages.append(ChapterPage(index: pages.count, layout: layout, glyphRange: glyphRange,
+                                         charOffset: charRange.location, charLength: charRange.length))
+            }
+            if NSMaxRange(glyphRange) >= totalGlyphs { break }
         }
         return pages
     }
 
     static func pageIndex(forCharOffset offset: Int, in pages: [ChapterPage]) -> Int {
-        guard !pages.isEmpty else { return 0 }
-        if offset <= 0 { return 0 }
-        for page in pages {
-            if offset < page.charOffset + max(1, page.charLength) {
-                return page.index
-            }
+        guard !pages.isEmpty, offset > 0 else { return 0 }
+        for page in pages where offset < page.charOffset + max(1, page.charLength) {
+            return page.index
         }
         return pages.count - 1
     }
 
-    private static func buildAttributedText(
+    static func attributedText(
         title: String,
-        body: String,
+        paragraphs: [String],
         fontSize: Double,
         lineSpacing: Double,
         textColor: UIColor
     ) -> NSAttributedString {
+        let size = CGFloat(fontSize)
         let result = NSMutableAttributedString()
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let titleStyle = NSMutableParagraphStyle()
-            titleStyle.lineSpacing = CGFloat(max(4, lineSpacing * 0.6))
-            titleStyle.paragraphSpacing = CGFloat(max(12, fontSize * 0.8))
-            let titleAttr: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: CGFloat(fontSize + 4), weight: .semibold),
+        if !trimmedTitle.isEmpty {
+            let style = NSMutableParagraphStyle()
+            style.alignment = .natural
+            style.lineSpacing = size * 0.3
+            style.paragraphSpacingBefore = size * 0.6
+            style.paragraphSpacing = size * 1.5
+            style.lineBreakStrategy = .standard
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(ofSize: size * 1.3, weight: .bold),
                 .foregroundColor: textColor,
-                .paragraphStyle: titleStyle
+                .paragraphStyle: style
             ]
-            result.append(NSAttributedString(string: title + "\n", attributes: titleAttr))
+            result.append(NSAttributedString(string: trimmedTitle + (paragraphs.isEmpty ? "" : "\n"), attributes: attributes))
         }
 
-        let bodyStyle = NSMutableParagraphStyle()
-        bodyStyle.lineSpacing = CGFloat(lineSpacing)
-        bodyStyle.paragraphSpacing = CGFloat(max(6, lineSpacing * 0.65))
-        bodyStyle.alignment = .justified
-        let bodyAttr: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: CGFloat(fontSize)),
+        let body = NSMutableParagraphStyle()
+        body.alignment = .justified
+        body.lineSpacing = CGFloat(lineSpacing)
+        body.paragraphSpacing = max(size * 0.55, CGFloat(lineSpacing) * 0.9)
+        body.lineBreakMode = .byWordWrapping
+        body.lineBreakStrategy = .standard
+        let bodyAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: size),
             .foregroundColor: textColor,
-            .paragraphStyle: bodyStyle
+            .paragraphStyle: body,
+            .kern: size * 0.02
         ]
-        result.append(NSAttributedString(string: body, attributes: bodyAttr))
+        let joined = paragraphs.map { ChapterTextFormatter.indent + $0 }.joined(separator: "\n")
+        result.append(NSAttributedString(string: joined, attributes: bodyAttributes))
         return result
     }
 }
 
-struct PageTextView: UIViewRepresentable {
-    let attributedText: NSAttributedString
+final class PageCanvasView: UIView {
+    var page: ChapterPage? {
+        didSet { if oldValue != page { setNeedsDisplay() } }
+    }
 
-    func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
-        view.isEditable = false
-        view.isSelectable = false
-        view.isScrollEnabled = false
-        view.isUserInteractionEnabled = false
-        view.backgroundColor = .clear
-        view.textContainerInset = .zero
-        view.textContainer.lineFragmentPadding = 0
-        view.attributedText = attributedText
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isOpaque = false
+        backgroundColor = .clear
+        contentMode = .redraw
+        isUserInteractionEnabled = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func draw(_ rect: CGRect) {
+        guard let page, page.glyphRange.length > 0 else { return }
+        let manager = page.layout.layoutManager
+        manager.drawBackground(forGlyphRange: page.glyphRange, at: .zero)
+        manager.drawGlyphs(forGlyphRange: page.glyphRange, at: .zero)
+    }
+}
+
+struct PageTextView: UIViewRepresentable {
+    let page: ChapterPage
+
+    func makeUIView(context: Context) -> PageCanvasView {
+        let view = PageCanvasView(frame: CGRect(origin: .zero, size: page.layout.pageSize))
+        view.page = page
         return view
     }
 
-    func updateUIView(_ uiView: UITextView, context: Context) {
-        uiView.attributedText = attributedText
+    func updateUIView(_ uiView: PageCanvasView, context: Context) {
+        uiView.page = page
     }
 }

@@ -31,6 +31,7 @@ struct ChapterReaderView: View {
 
     // Pagination state
     @State private var pages: [ChapterPage] = []
+    @State private var formattedParagraphs: [String] = []
     @State private var currentPageIndex: Int
     @State private var targetCharOffset: Int
     @State private var openAtLastPage = false
@@ -120,7 +121,7 @@ struct ChapterReaderView: View {
             }
         }
         .preferredColorScheme(settings.theme.colorScheme)
-        .statusBarHidden(!showControls)
+        .statusBarHidden(settings.readingMode == .page || !showControls)
         .task {
             if readableChapters.isEmpty {
                 await loadTOCAndOpen()
@@ -189,18 +190,40 @@ struct ChapterReaderView: View {
 
     // MARK: - Paginated Reading View
 
+    private static let clockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
+
+    private var bookProgressText: String {
+        guard !readableChapters.isEmpty else { return "" }
+        let pageFraction = pages.isEmpty ? 0 : Double(currentPageIndex + 1) / Double(pages.count)
+        let value = (Double(currentIndex) + pageFraction) / Double(readableChapters.count) * 100
+        return String(format: "%.1f%%", min(100, max(0, value)))
+    }
+
     private var paginatedReaderView: some View {
         GeometryReader { geometry in
             let horizontal = CGFloat(settings.horizontalMargin)
-            let topPadding: CGFloat = 12
-            let footerHeight: CGFloat = 28
+            let headerHeight: CGFloat = 32
+            let footerHeight: CGFloat = 30
             let contentSize = CGSize(
-                width: max(120, geometry.size.width - horizontal * 2),
-                height: max(120, geometry.size.height - topPadding - footerHeight - 12)
+                width: floor(max(120, geometry.size.width - horizontal * 2)),
+                height: floor(max(120, geometry.size.height - headerHeight - footerHeight))
             )
 
             VStack(spacing: 0) {
-                ZStack {
+                HStack {
+                    Text(currentPageIndex == 0 || pages.isEmpty ? bookTitle : displayedChapterTitle)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .font(.system(size: 12))
+                .foregroundColor(settings.theme.secondaryTextColor)
+                .frame(height: headerHeight)
+
+                ZStack(alignment: .topLeading) {
                     if loadingTOC || loading {
                         VStack(spacing: 12) {
                             ProgressView()
@@ -212,38 +235,31 @@ struct ChapterReaderView: View {
                     } else if !error.isEmpty {
                         errorPlaceholderView
                     } else if pages.indices.contains(currentPageIndex) {
-                        PageTextView(attributedText: pages[currentPageIndex].attributedText)
-                            .frame(width: contentSize.width, height: contentSize.height, alignment: .topLeading)
+                        PageTextView(page: pages[currentPageIndex])
+                            .frame(width: contentSize.width, height: contentSize.height)
                             .offset(x: dragOffset)
-                    } else {
-                        Color.clear
                     }
                 }
-                .frame(width: contentSize.width, height: contentSize.height)
-                .padding(.top, topPadding)
-                .padding(.horizontal, horizontal)
+                .frame(width: contentSize.width, height: contentSize.height, alignment: .topLeading)
 
-                // Subtle bottom status bar
-                HStack {
-                    Text(displayedChapterTitle)
-                        .lineLimit(1)
-                    Spacer(minLength: 12)
-                    if !pages.isEmpty {
-                        Text("\(currentPageIndex + 1)/\(pages.count) 页")
-                            .monospacedDigit()
+                HStack(spacing: 10) {
+                    if !readableChapters.isEmpty {
+                        Text(bookProgressText)
                     }
-                    if readableChapters.count > 0 {
-                        Text("· \(currentIndex + 1)/\(readableChapters.count) 章")
-                            .monospacedDigit()
+                    Spacer(minLength: 8)
+                    if !pages.isEmpty {
+                        Text("\(currentPageIndex + 1) / \(pages.count)")
+                    }
+                    TimelineView(.everyMinute) { context in
+                        Text(Self.clockFormatter.string(from: context.date))
                     }
                 }
-                .font(.caption2)
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundColor(settings.theme.secondaryTextColor)
-                .padding(.horizontal, horizontal)
                 .frame(height: footerHeight)
-                .padding(.bottom, 6)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, horizontal)
+            .frame(width: geometry.size.width, height: geometry.size.height)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .local)
@@ -331,6 +347,9 @@ struct ChapterReaderView: View {
     }
 
     private func repaginate(preserveOffset: Bool, startAtLastPage: Bool) {
+        formattedParagraphs = contentText.isEmpty
+            ? []
+            : ChapterTextFormatter.paragraphs(body: displayedText, title: displayedChapterTitle)
         guard settings.readingMode == .page,
               lastLayoutSize.width > 0, lastLayoutSize.height > 0,
               !contentText.isEmpty else {
@@ -350,7 +369,7 @@ struct ChapterReaderView: View {
 
         let built = ChapterPaginator.paginate(
             title: displayedChapterTitle,
-            body: displayedText,
+            paragraphs: formattedParagraphs,
             size: lastLayoutSize,
             fontSize: settings.fontSize,
             lineSpacing: settings.lineSpacing,
@@ -374,12 +393,15 @@ struct ChapterReaderView: View {
 
     private var scrollReaderView: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
                 if !displayedChapterTitle.isEmpty {
                     Text(displayedChapterTitle)
-                        .font(.system(size: settings.fontSize + 4, weight: .semibold))
+                        .font(.system(size: settings.fontSize * 1.3, weight: .bold))
                         .foregroundColor(settings.theme.textColor)
-                        .padding(.top, 18)
+                        .lineSpacing(settings.fontSize * 0.3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 28)
+                        .padding(.bottom, settings.fontSize * 1.4)
                 }
 
                 if loadingTOC || loading {
@@ -394,12 +416,18 @@ struct ChapterReaderView: View {
                     errorPlaceholderView
                         .frame(minHeight: 260)
                 } else {
-                    Text(displayedText)
-                        .font(.system(size: settings.fontSize))
-                        .lineSpacing(settings.lineSpacing)
-                        .foregroundColor(settings.theme.textColor)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .textSelection(.enabled)
+                    LazyVStack(alignment: .leading, spacing: max(settings.fontSize * 0.55, settings.lineSpacing * 0.9)) {
+                        ForEach(Array(formattedParagraphs.enumerated()), id: \.offset) { _, paragraph in
+                            Text(ChapterTextFormatter.indent + paragraph)
+                                .font(.system(size: settings.fontSize))
+                                .kerning(settings.fontSize * 0.02)
+                                .lineSpacing(settings.lineSpacing)
+                                .foregroundColor(settings.theme.textColor)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .textSelection(.enabled)
 
                     chapterFooterNavigation
                 }

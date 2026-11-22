@@ -70,6 +70,41 @@ extension ReaderTests {
         task.cancel()
         let cancelled = await task.value
         try check(cancelled.outcome == .cancelled, "Cancelled search selection cannot become passed or dead")
+
+        // App usability mode: Legado-style search → details → TOC → one readable chapter.
+        func usable(_ keyword: String, results: @escaping (String) -> [(String, String)], body: String = "这是一段足够长的自产正文内容用于检测",
+                    detailName: String? = nil, timeout: TimeInterval = 45, slow: Bool = false) async -> SourceCheckReport {
+            await SourceValidator.checkUsable(source, keyword: keyword, timeout: timeout, fetch: { request in
+                let url = request.url!, path = url.path
+                if slow { try await Task.sleep(nanoseconds: 5_000_000_000) }
+                let value: [String: Any]
+                if path == "/search" {
+                    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "q" }?.value ?? ""
+                    value = ["books": results(query).enumerated().map { ["name": $0.element.0, "author": $0.element.1, "url": "/book/\($0.offset)"] }]
+                } else if path.hasPrefix("/book/") {
+                    value = ["name": detailName ?? results(SourceValidator.defaultKeyword).first?.0 ?? "", "author": "作者", "toc": "/toc/0"]
+                } else if path.hasPrefix("/toc/") {
+                    value = ["chapters": [["name": "唯一章", "url": "/read/0"]]]
+                } else {
+                    value = ["body": body]
+                }
+                return ReaderPage(html: String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self), url: url)
+            })
+        }
+        let fallbackFirst = await usable("目标小说", results: { _ in [("无关样本", "作者")] }, detailName: "无关样本（精校版）")
+        try check(fallbackFirst.outcome == .samplePassed && fallbackFirst.bookName == "无关样本",
+                  "Usability check falls back to the first result, tolerates detail-name differences and single-chapter books: \(fallbackFirst.detail)")
+        let defaultKeyword = await usable("", results: { $0 == SourceValidator.defaultKeyword ? [("我的书", "作者")] : [] })
+        try check(defaultKeyword.outcome == .samplePassed && defaultKeyword.keyword == SourceValidator.defaultKeyword,
+                  "Missing checkKeyWord uses Legado's default keyword")
+        let retried = await usable("冷门词", results: { $0 == SourceValidator.defaultKeyword ? [("我的书", "作者")] : [] })
+        try check(retried.outcome == .samplePassed, "Empty results for a custom keyword retry with the default keyword")
+        let empty = await usable("冷门词", results: { _ in [] })
+        try check(empty.outcome == .noResults, "Sources returning nothing even for the default keyword are unusable")
+        let blank = await usable("我的", results: { _ in [("我的书", "作者")] }, body: "  ")
+        try check(blank.outcome != .samplePassed && blank.outcome != .cancelled, "Blank chapter text is never usable")
+        let slow = await usable("我的", results: { _ in [("我的书", "作者")] }, timeout: 1, slow: true)
+        try check(slow.outcome == .network && slow.detail.contains("超时"), "Per-source timeout reports a network failure instead of hanging")
         print("PASS relevant search sample selection, exact/author/Chinese/case matching, unrelated rejection, body validation and cancellation")
     }
 }
