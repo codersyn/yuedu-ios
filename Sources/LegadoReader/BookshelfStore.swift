@@ -86,17 +86,51 @@ public struct SavedBook: Codable, Identifiable, Equatable {
     public var bookBaseURL: String
     public var currentChapterIndex: Int
     public var currentChapterTitle: String
+    public var currentPageIndex: Int
+    public var currentCharOffset: Int
     public var totalChapters: Int
     public var addedAt: Date
     public var lastReadAt: Date
     public var chapters: [SavedChapter]
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, author, coverURL, intro, kind, lastChapter, wordCount
+        case sourceURL, sourceName, bookURL, bookBaseURL
+        case currentChapterIndex, currentChapterTitle, currentPageIndex, currentCharOffset
+        case totalChapters, addedAt, lastReadAt, chapters
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        author = try c.decode(String.self, forKey: .author)
+        coverURL = try c.decodeIfPresent(String.self, forKey: .coverURL)
+        intro = try c.decodeIfPresent(String.self, forKey: .intro) ?? ""
+        kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? ""
+        lastChapter = try c.decodeIfPresent(String.self, forKey: .lastChapter) ?? ""
+        wordCount = try c.decodeIfPresent(String.self, forKey: .wordCount) ?? ""
+        sourceURL = try c.decode(String.self, forKey: .sourceURL)
+        sourceName = try c.decode(String.self, forKey: .sourceName)
+        bookURL = try c.decode(String.self, forKey: .bookURL)
+        bookBaseURL = try c.decode(String.self, forKey: .bookBaseURL)
+        currentChapterIndex = try c.decodeIfPresent(Int.self, forKey: .currentChapterIndex) ?? 0
+        currentChapterTitle = try c.decodeIfPresent(String.self, forKey: .currentChapterTitle) ?? ""
+        currentPageIndex = try c.decodeIfPresent(Int.self, forKey: .currentPageIndex) ?? 0
+        currentCharOffset = try c.decodeIfPresent(Int.self, forKey: .currentCharOffset) ?? 0
+        totalChapters = try c.decodeIfPresent(Int.self, forKey: .totalChapters) ?? 0
+        addedAt = try c.decodeIfPresent(Date.self, forKey: .addedAt) ?? Date()
+        lastReadAt = try c.decodeIfPresent(Date.self, forKey: .lastReadAt) ?? Date()
+        chapters = try c.decodeIfPresent([SavedChapter].self, forKey: .chapters) ?? []
+    }
 
     public static func makeID(sourceURL: String, bookURL: String) -> String {
         let raw = sourceURL + "\n" + bookURL
         return SHA256.hash(data: Data(raw.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    public init(book: ReaderBook, source: SourceRecord, chapters: [ReaderChapter] = [], currentIndex: Int = 0) {
+    public init(book: ReaderBook, source: SourceRecord, chapters: [ReaderChapter] = [],
+                currentIndex: Int = 0, pageIndex: Int = 0, charOffset: Int = 0) {
         let template = book.requestLink?.template ?? book.url.absoluteString
         let base = book.requestLink?.base.absoluteString ?? book.url.absoluteString
         self.id = Self.makeID(sourceURL: source.sourceURL, bookURL: template)
@@ -115,6 +149,8 @@ public struct SavedBook: Codable, Identifiable, Equatable {
         let clamped = readable.isEmpty ? 0 : min(max(0, currentIndex), readable.count - 1)
         self.currentChapterIndex = clamped
         self.currentChapterTitle = readable.isEmpty ? "" : readable[clamped].title
+        self.currentPageIndex = max(0, pageIndex)
+        self.currentCharOffset = max(0, charOffset)
         self.totalChapters = readable.count
         self.addedAt = Date()
         self.lastReadAt = Date()
@@ -211,11 +247,15 @@ public final class BookshelfStore {
         try persist(next)
     }
 
-    public func updateProgress(id: String, chapterIndex: Int, chapterTitle: String, chapters: [ReaderChapter]? = nil) throws {
+    public func updateProgress(id: String, chapterIndex: Int, chapterTitle: String,
+                               pageIndex: Int = 0, charOffset: Int = 0,
+                               chapters: [ReaderChapter]? = nil) throws {
         guard let idx = books.firstIndex(where: { $0.id == id }) else { return }
         var next = books
         next[idx].currentChapterIndex = max(0, chapterIndex)
         next[idx].currentChapterTitle = chapterTitle
+        next[idx].currentPageIndex = max(0, pageIndex)
+        next[idx].currentCharOffset = max(0, charOffset)
         next[idx].lastReadAt = Date()
         if let chapters, !chapters.isEmpty {
             next[idx].chapters = chapters.map(SavedChapter.init(from:))
@@ -261,6 +301,30 @@ public final class BookshelfStore {
 
     private static func normalize(_ text: String) -> String {
         text.lowercased().filter { !$0.isWhitespace && !$0.isPunctuation }
+    }
+}
+
+/// Persists the currently open reading session so relaunching the app resumes the exact last page.
+public final class LastReadingSessionStore {
+    private let file: URL
+
+    public init(file: URL) { self.file = file }
+
+    public func load() -> SavedBook? {
+        guard FileManager.default.fileExists(atPath: file.path),
+              let data = try? Data(contentsOf: file),
+              data.count <= 16 * 1024 * 1024 else { return nil }
+        return try? JSONDecoder().decode(SavedBook.self, from: data)
+    }
+
+    public func save(_ book: SavedBook) {
+        guard let data = try? JSONEncoder().encode(book), data.count <= 16 * 1024 * 1024 else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: file, options: .atomic)
+    }
+
+    public func clear() {
+        try? FileManager.default.removeItem(at: file)
     }
 }
 

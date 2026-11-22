@@ -105,7 +105,7 @@ struct SourceManagerView: View {
                 }
             }
             .navigationTitle("书源（\(state.enabledTextSources.count)/\(state.sources.count)）")
-            .searchable(text: $query, prompt: "筛选名称、域名或分组")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "筛选名称、域名或分组")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Menu {
@@ -165,7 +165,8 @@ struct SourceManagerView: View {
                 SourceValidationView(
                     sources: filtered,
                     initialReports: state.checkReports,
-                    onReport: { state.recordCheck($0, report: $1) }
+                    onReport: { state.recordCheck($0, report: $1) },
+                    onSetSourcesEnabled: { state.setSourcesEnabledBatch($0) }
                 )
             }
             .sheet(isPresented: $state.showImportSheet) {
@@ -485,7 +486,8 @@ struct SingleSourceView: View {
                     SourceValidationView(
                         sources: [source],
                         initialReports: state.checkReports,
-                        onReport: { _, report in state.recordCheck(source, report: report) }
+                        onReport: { _, report in state.recordCheck(source, report: report) },
+                        onSetSourcesEnabled: { state.setSourcesEnabledBatch($0) }
                     )
                 }
             }

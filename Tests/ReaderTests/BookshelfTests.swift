@@ -32,7 +32,7 @@ extension ReaderTests {
         let pack = try SourcePack.decode(JSONSerialization.data(withJSONObject: rawSources))
         try library.merge(pack)
         try check(library.sources.count == 2 && library.sources[0].isEnabled && library.sources[0].group == "精品", "initial source merge and properties")
-        try library.setEnabled(false, for: "https://src-b.invalid")
+        try library.setEnabledBatch(["https://src-b.invalid": false])
         let reloaded = SourceLibrary(file: libFile)
         try reloaded.load()
         try check(reloaded.sources.first { $0.sourceURL == "https://src-b.invalid" }?.isEnabled == false, "disabled flag persists across reload")
@@ -71,13 +71,22 @@ extension ReaderTests {
         try shelf.load()
         let saved = SavedBook(book: found[0], source: sourceA, chapters: details.chapters, currentIndex: 0)
         try shelf.addOrUpdate(saved)
-        try shelf.updateProgress(id: saved.id, chapterIndex: 1, chapterTitle: "第二章 墨大夫")
+        try shelf.updateProgress(id: saved.id, chapterIndex: 1, chapterTitle: "第二章 墨大夫", pageIndex: 3, charOffset: 820)
 
         let shelf2 = BookshelfStore(file: shelfFile)
         try shelf2.load()
-        try check(shelf2.books.count == 1 && shelf2.books[0].currentChapterIndex == 1 && shelf2.books[0].currentChapterTitle == "第二章 墨大夫", "bookshelf progress persists")
+        try check(shelf2.books.count == 1 && shelf2.books[0].currentChapterIndex == 1 && shelf2.books[0].currentChapterTitle == "第二章 墨大夫"
+                  && shelf2.books[0].currentPageIndex == 3 && shelf2.books[0].currentCharOffset == 820, "bookshelf chapter and page progress persists")
         let restoredChapters = shelf2.books[0].toReaderChapters()
         try check(restoredChapters.count == 2 && restoredChapters[0].title == "第一章 七玄门", "saved chapters restore to ReaderChapter")
+
+        // LastReadingSessionStore save/reload/clear
+        let sessionStore = LastReadingSessionStore(file: tempDir.appendingPathComponent("last-reading.json"))
+        sessionStore.save(shelf2.books[0])
+        let resumed = sessionStore.load()
+        try check(resumed?.id == saved.id && resumed?.currentChapterIndex == 1 && resumed?.currentPageIndex == 3 && resumed?.currentCharOffset == 820, "last reading session restores exact page")
+        sessionStore.clear()
+        try check(sessionStore.load() == nil, "last reading session clears on explicit exit")
 
         let matchedIdx = BookshelfStore.matchChapterIndex(oldTitle: "第二章 墨大夫", oldIndex: 0, in: details.chapters)
         try check(matchedIdx == 1, "source-switch chapter matching by title")

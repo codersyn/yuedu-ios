@@ -6,6 +6,7 @@ struct ChapterReaderView: View {
     @ObservedObject var state: AppState
     @ObservedObject private var settings: ReaderSettings
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var source: SourceRecord?
     @State private var book: ReaderBook?
@@ -28,7 +29,23 @@ struct ChapterReaderView: View {
     @State private var preloadTask: Task<Void, Never>?
     @StateObject private var browser = ReaderBrowserController()
 
-    init(state: AppState, source: SourceRecord, book: ReaderBook, chapters: [ReaderChapter], initialIndex: Int) {
+    // Pagination state
+    @State private var pages: [ChapterPage] = []
+    @State private var currentPageIndex: Int
+    @State private var targetCharOffset: Int
+    @State private var openAtLastPage = false
+    @State private var lastLayoutSize: CGSize = .zero
+    @State private var dragOffset: CGFloat = 0
+
+    init(
+        state: AppState,
+        source: SourceRecord,
+        book: ReaderBook,
+        chapters: [ReaderChapter],
+        initialIndex: Int,
+        initialPageIndex: Int = 0,
+        initialCharOffset: Int = 0
+    ) {
         self.state = state
         self._settings = ObservedObject(wrappedValue: state.settings)
         self._source = State(initialValue: source)
@@ -43,6 +60,8 @@ struct ChapterReaderView: View {
         self._savedBookID = State(initialValue: existing?.id)
         self._bookTitle = State(initialValue: book.title)
         self._bookAuthor = State(initialValue: book.author)
+        self._currentPageIndex = State(initialValue: max(0, initialPageIndex))
+        self._targetCharOffset = State(initialValue: max(0, initialCharOffset))
     }
 
     init(state: AppState, savedBook: SavedBook) {
@@ -60,9 +79,12 @@ struct ChapterReaderView: View {
         self._readableChapters = State(initialValue: readable)
         self._currentIndex = State(initialValue: clamped)
         self._sliderValue = State(initialValue: Double(clamped))
-        self._savedBookID = State(initialValue: savedBook.id)
+        let existing = state.savedBook(title: savedBook.title, author: savedBook.author)
+        self._savedBookID = State(initialValue: existing?.id)
         self._bookTitle = State(initialValue: savedBook.title)
         self._bookAuthor = State(initialValue: savedBook.author)
+        self._currentPageIndex = State(initialValue: max(0, savedBook.currentPageIndex))
+        self._targetCharOffset = State(initialValue: max(0, savedBook.currentCharOffset))
     }
 
     private var currentChapter: ReaderChapter? {
@@ -74,11 +96,23 @@ struct ChapterReaderView: View {
         settings.transformText(contentText)
     }
 
+    private var displayedChapterTitle: String {
+        settings.transformText(currentChapter?.title ?? "")
+    }
+
+    private var layoutFingerprint: String {
+        "\(settings.readingMode.rawValue)-\(Int(lastLayoutSize.width))x\(Int(lastLayoutSize.height))-\(settings.fontSize)-\(settings.lineSpacing)-\(settings.horizontalMargin)-\(settings.theme.rawValue)-\(settings.chineseMode.rawValue)"
+    }
+
     var body: some View {
         ZStack {
             settings.theme.backgroundColor.ignoresSafeArea()
 
-            contentScrollView
+            if settings.readingMode == .page {
+                paginatedReaderView
+            } else {
+                scrollReaderView
+            }
 
             if showControls {
                 controlsOverlay
@@ -91,12 +125,24 @@ struct ChapterReaderView: View {
             if readableChapters.isEmpty {
                 await loadTOCAndOpen()
             } else {
-                await loadCurrentChapter(bypassCache: false)
+                await loadCurrentChapter(bypassCache: false, preserveSavedPage: true)
             }
         }
         .onChange(of: currentIndex) { newIndex in
             sliderValue = Double(newIndex)
-            Task { await loadCurrentChapter(bypassCache: false) }
+            let goLast = openAtLastPage
+            openAtLastPage = false
+            Task {
+                await loadCurrentChapter(bypassCache: false, preserveSavedPage: false, startAtLastPage: goLast)
+            }
+        }
+        .onChange(of: layoutFingerprint) { _ in
+            repaginate(preserveOffset: true, startAtLastPage: false)
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase != .active {
+                persistCurrentPosition()
+            }
         }
         .onDisappear {
             preloadTask?.cancel()
@@ -107,6 +153,9 @@ struct ChapterReaderView: View {
                 readableChapters: readableChapters,
                 currentIndex: currentIndex,
                 onSelect: { index in
+                    openAtLastPage = false
+                    currentPageIndex = 0
+                    targetCharOffset = 0
                     currentIndex = index
                     showTOC = false
                     showControls = false
@@ -138,11 +187,196 @@ struct ChapterReaderView: View {
         }
     }
 
-    private var contentScrollView: some View {
+    // MARK: - Paginated Reading View
+
+    private var paginatedReaderView: some View {
+        GeometryReader { geometry in
+            let horizontal = CGFloat(settings.horizontalMargin)
+            let topPadding: CGFloat = 12
+            let footerHeight: CGFloat = 28
+            let contentSize = CGSize(
+                width: max(120, geometry.size.width - horizontal * 2),
+                height: max(120, geometry.size.height - topPadding - footerHeight - 12)
+            )
+
+            VStack(spacing: 0) {
+                ZStack {
+                    if loadingTOC || loading {
+                        VStack(spacing: 12) {
+                            ProgressView()
+                            Text(loadingTOC ? "正在加载目录…" : "正在加载正文…")
+                                .font(.subheadline)
+                                .foregroundColor(settings.theme.secondaryTextColor)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if !error.isEmpty {
+                        errorPlaceholderView
+                    } else if pages.indices.contains(currentPageIndex) {
+                        PageTextView(attributedText: pages[currentPageIndex].attributedText)
+                            .frame(width: contentSize.width, height: contentSize.height, alignment: .topLeading)
+                            .offset(x: dragOffset)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(width: contentSize.width, height: contentSize.height)
+                .padding(.top, topPadding)
+                .padding(.horizontal, horizontal)
+
+                // Subtle bottom status bar
+                HStack {
+                    Text(displayedChapterTitle)
+                        .lineLimit(1)
+                    Spacer(minLength: 12)
+                    if !pages.isEmpty {
+                        Text("\(currentPageIndex + 1)/\(pages.count) 页")
+                            .monospacedDigit()
+                    }
+                    if readableChapters.count > 0 {
+                        Text("· \(currentIndex + 1)/\(readableChapters.count) 章")
+                            .monospacedDigit()
+                    }
+                }
+                .font(.caption2)
+                .foregroundColor(settings.theme.secondaryTextColor)
+                .padding(.horizontal, horizontal)
+                .frame(height: footerHeight)
+                .padding(.bottom, 6)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                    .onChanged { value in
+                        guard !showControls, !loading, error.isEmpty else { return }
+                        if abs(value.translation.width) > 12 && abs(value.translation.width) > abs(value.translation.height) {
+                            dragOffset = max(-80, min(80, value.translation.width * 0.35))
+                        }
+                    }
+                    .onEnded { value in
+                        let horizontalDelta = value.translation.width
+                        let verticalDelta = value.translation.height
+                        withAnimation(.easeOut(duration: 0.16)) {
+                            dragOffset = 0
+                        }
+                        if abs(horizontalDelta) < 18 && abs(verticalDelta) < 18 {
+                            handlePageTap(at: value.location.x, width: geometry.size.width)
+                        } else if abs(horizontalDelta) > abs(verticalDelta) && abs(horizontalDelta) >= 30 {
+                            if showControls {
+                                withAnimation(.easeInOut(duration: 0.18)) { showControls = false }
+                            } else if horizontalDelta < 0 {
+                                turnToNextPage()
+                            } else {
+                                turnToPreviousPage()
+                            }
+                        }
+                    }
+            )
+            .onAppear {
+                updateLayoutSize(contentSize)
+            }
+            .onChange(of: contentSize) { newSize in
+                updateLayoutSize(newSize)
+            }
+        }
+    }
+
+    private func updateLayoutSize(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        if abs(size.width - lastLayoutSize.width) > 1 || abs(size.height - lastLayoutSize.height) > 1 {
+            lastLayoutSize = size
+        }
+    }
+
+    private func handlePageTap(at x: CGFloat, width: CGFloat) {
+        if showControls {
+            withAnimation(.easeInOut(duration: 0.18)) { showControls = false }
+            return
+        }
+        guard !loading, error.isEmpty else {
+            withAnimation(.easeInOut(duration: 0.18)) { showControls.toggle() }
+            return
+        }
+        if x < width * 0.33 {
+            turnToPreviousPage()
+        } else if x > width * 0.67 {
+            turnToNextPage()
+        } else {
+            withAnimation(.easeInOut(duration: 0.18)) { showControls.toggle() }
+        }
+    }
+
+    private func turnToNextPage() {
+        if currentPageIndex + 1 < pages.count {
+            currentPageIndex += 1
+            targetCharOffset = pages[currentPageIndex].charOffset
+            persistCurrentPosition()
+        } else if currentIndex + 1 < readableChapters.count {
+            openAtLastPage = false
+            currentPageIndex = 0
+            targetCharOffset = 0
+            currentIndex += 1
+        }
+    }
+
+    private func turnToPreviousPage() {
+        if currentPageIndex > 0 {
+            currentPageIndex -= 1
+            targetCharOffset = pages[currentPageIndex].charOffset
+            persistCurrentPosition()
+        } else if currentIndex > 0 {
+            openAtLastPage = true
+            currentIndex -= 1
+        }
+    }
+
+    private func repaginate(preserveOffset: Bool, startAtLastPage: Bool) {
+        guard settings.readingMode == .page,
+              lastLayoutSize.width > 0, lastLayoutSize.height > 0,
+              !contentText.isEmpty else {
+            if contentText.isEmpty { pages = [] }
+            return
+        }
+        let anchorOffset: Int
+        if preserveOffset {
+            if pages.indices.contains(currentPageIndex) {
+                anchorOffset = pages[currentPageIndex].charOffset
+            } else {
+                anchorOffset = targetCharOffset
+            }
+        } else {
+            anchorOffset = targetCharOffset
+        }
+
+        let built = ChapterPaginator.paginate(
+            title: displayedChapterTitle,
+            body: displayedText,
+            size: lastLayoutSize,
+            fontSize: settings.fontSize,
+            lineSpacing: settings.lineSpacing,
+            textColor: settings.theme.uiTextColor
+        )
+        pages = built
+        if startAtLastPage {
+            currentPageIndex = max(0, built.count - 1)
+        } else if anchorOffset > 0 {
+            currentPageIndex = ChapterPaginator.pageIndex(forCharOffset: anchorOffset, in: built)
+        } else {
+            currentPageIndex = min(max(0, currentPageIndex), max(0, built.count - 1))
+        }
+        if built.indices.contains(currentPageIndex) {
+            targetCharOffset = built[currentPageIndex].charOffset
+        }
+        persistCurrentPosition()
+    }
+
+    // MARK: - Scroll Reading View
+
+    private var scrollReaderView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let chapter = currentChapter {
-                    Text(settings.transformText(chapter.title))
+                if !displayedChapterTitle.isEmpty {
+                    Text(displayedChapterTitle)
                         .font(.system(size: settings.fontSize + 4, weight: .semibold))
                         .foregroundColor(settings.theme.textColor)
                         .padding(.top, 18)
@@ -157,25 +391,8 @@ struct ChapterReaderView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 280)
                 } else if !error.isEmpty {
-                    VStack(spacing: 14) {
-                        Text(error)
-                            .font(.subheadline)
-                            .foregroundColor(settings.theme.secondaryTextColor)
-                            .multilineTextAlignment(.center)
-                        HStack(spacing: 12) {
-                            Button("重试") {
-                                Task {
-                                    if readableChapters.isEmpty { await loadTOCAndOpen() }
-                                    else { await loadCurrentChapter(bypassCache: true) }
-                                }
-                            }
-                            .buttonStyle(.borderedProminent)
-                            Button("换源") { showSwitchSource = true }
-                                .buttonStyle(.bordered)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 260)
-                    .padding(.horizontal, 16)
+                    errorPlaceholderView
+                        .frame(minHeight: 260)
                 } else {
                     Text(displayedText)
                         .font(.system(size: settings.fontSize))
@@ -197,6 +414,28 @@ struct ChapterReaderView: View {
                 showControls.toggle()
             }
         }
+    }
+
+    private var errorPlaceholderView: some View {
+        VStack(spacing: 14) {
+            Text(error)
+                .font(.subheadline)
+                .foregroundColor(settings.theme.secondaryTextColor)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 12) {
+                Button("重试") {
+                    Task {
+                        if readableChapters.isEmpty { await loadTOCAndOpen() }
+                        else { await loadCurrentChapter(bypassCache: true, preserveSavedPage: false) }
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                Button("换源") { showSwitchSource = true }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 16)
     }
 
     private var chapterFooterNavigation: some View {
@@ -224,12 +463,14 @@ struct ChapterReaderView: View {
         .padding(.top, 24)
     }
 
+    // MARK: - Overlay Controls
+
     private var controlsOverlay: some View {
         VStack(spacing: 0) {
             // Top bar
             HStack(spacing: 12) {
                 Button {
-                    dismiss()
+                    exitReader()
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.title3.weight(.semibold))
@@ -251,7 +492,14 @@ struct ChapterReaderView: View {
 
                 if savedBookID == nil, let source, let book {
                     Button {
-                        let saved = SavedBook(book: book, source: source, chapters: allChapters, currentIndex: currentIndex)
+                        let saved = SavedBook(
+                            book: book,
+                            source: source,
+                            chapters: allChapters,
+                            currentIndex: currentIndex,
+                            pageIndex: currentPageIndex,
+                            charOffset: targetCharOffset
+                        )
                         state.addToBookshelf(saved)
                         savedBookID = saved.id
                     } label: {
@@ -268,7 +516,7 @@ struct ChapterReaderView: View {
                 .accessibilityLabel("换源")
 
                 Button {
-                    Task { await loadCurrentChapter(bypassCache: true) }
+                    Task { await loadCurrentChapter(bypassCache: true, preserveSavedPage: false) }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
@@ -298,7 +546,12 @@ struct ChapterReaderView: View {
                             onEditingChanged: { editing in
                                 if !editing {
                                     let target = Int(sliderValue.rounded())
-                                    if target != currentIndex { currentIndex = target }
+                                    if target != currentIndex {
+                                        openAtLastPage = false
+                                        currentPageIndex = 0
+                                        targetCharOffset = 0
+                                        currentIndex = target
+                                    }
                                 }
                             }
                         )
@@ -312,6 +565,9 @@ struct ChapterReaderView: View {
 
                 HStack {
                     toolbarButton(title: "上一章", icon: "chevron.backward", disabled: currentIndex <= 0) {
+                        openAtLastPage = false
+                        currentPageIndex = 0
+                        targetCharOffset = 0
                         currentIndex -= 1
                     }
                     Spacer()
@@ -324,6 +580,9 @@ struct ChapterReaderView: View {
                     }
                     Spacer()
                     toolbarButton(title: "下一章", icon: "chevron.forward", disabled: currentIndex + 1 >= readableChapters.count) {
+                        openAtLastPage = false
+                        currentPageIndex = 0
+                        targetCharOffset = 0
                         currentIndex += 1
                     }
                 }
@@ -342,6 +601,39 @@ struct ChapterReaderView: View {
             }
         }
         .disabled(disabled)
+    }
+
+    // MARK: - Persistence & Lifecycle
+
+    private func persistCurrentPosition() {
+        guard let chapter = currentChapter else { return }
+        let charOffset = pages.indices.contains(currentPageIndex) ? pages[currentPageIndex].charOffset : targetCharOffset
+        if let savedBookID {
+            state.updateProgress(
+                bookID: savedBookID,
+                chapterIndex: currentIndex,
+                chapterTitle: chapter.title,
+                pageIndex: currentPageIndex,
+                charOffset: charOffset
+            )
+        }
+        if let source, let book {
+            let snapshot = SavedBook(
+                book: book,
+                source: source,
+                chapters: allChapters,
+                currentIndex: currentIndex,
+                pageIndex: currentPageIndex,
+                charOffset: charOffset
+            )
+            state.saveActiveReadingSession(snapshot)
+        }
+    }
+
+    private func exitReader() {
+        persistCurrentPosition()
+        state.clearActiveReadingSession()
+        dismiss()
     }
 
     // MARK: - Loading & Caching
@@ -366,7 +658,7 @@ struct ChapterReaderView: View {
                 sliderValue = Double(currentIndex)
             }
             loadingTOC = false
-            await loadCurrentChapter(bypassCache: false)
+            await loadCurrentChapter(bypassCache: false, preserveSavedPage: true)
         } catch {
             guard !Task.isCancelled else { return }
             self.error = ReaderFailure.message(error)
@@ -387,14 +679,25 @@ struct ChapterReaderView: View {
             let matched = BookshelfStore.matchChapterIndex(oldTitle: oldTitle, oldIndex: currentIndex, in: readableChapters)
             currentIndex = matched
             if let savedBookID, let chapter = currentChapter {
-                state.updateProgress(bookID: savedBookID, chapterIndex: matched, chapterTitle: chapter.title, chapters: fetched)
+                state.updateProgress(
+                    bookID: savedBookID,
+                    chapterIndex: matched,
+                    chapterTitle: chapter.title,
+                    pageIndex: currentPageIndex,
+                    charOffset: targetCharOffset,
+                    chapters: fetched
+                )
             }
         } catch {
             self.error = ReaderFailure.message(error)
         }
     }
 
-    private func loadCurrentChapter(bypassCache: Bool) async {
+    private func loadCurrentChapter(
+        bypassCache: Bool,
+        preserveSavedPage: Bool,
+        startAtLastPage: Bool = false
+    ) async {
         guard let source, let chapter = currentChapter else {
             if source == nil { error = "当前书源已被移除，请点「换源」。" }
             loading = false
@@ -403,19 +706,23 @@ struct ChapterReaderView: View {
         error = ""
         let requestedIndex = currentIndex
 
-        if let savedBookID {
-            state.updateProgress(bookID: savedBookID, chapterIndex: requestedIndex, chapterTitle: chapter.title)
+        if !preserveSavedPage && !startAtLastPage {
+            currentPageIndex = 0
+            targetCharOffset = 0
         }
 
         if !bypassCache, let cached = state.cachedChapter(sourceURL: source.sourceURL, chapterID: chapter.id) {
             contentText = cached
             loading = false
+            repaginate(preserveOffset: false, startAtLastPage: startAtLastPage)
+            persistCurrentPosition()
             preloadNextChapter(after: requestedIndex)
             return
         }
 
         loading = true
         contentText = ""
+        pages = []
         do {
             let reader = state.reader(for: source, interaction: browser.interaction)
             let text = try await reader.content(chapter)
@@ -423,6 +730,8 @@ struct ChapterReaderView: View {
             contentText = text
             state.cacheChapter(text, sourceURL: source.sourceURL, chapterID: chapter.id)
             loading = false
+            repaginate(preserveOffset: false, startAtLastPage: startAtLastPage)
+            persistCurrentPosition()
             preloadNextChapter(after: requestedIndex)
         } catch {
             guard !Task.isCancelled, requestedIndex == currentIndex else { return }
@@ -459,6 +768,8 @@ struct ChapterReaderView: View {
             book = candidate.book
             allChapters = fetched
             readableChapters = readable
+            currentPageIndex = 0
+            targetCharOffset = 0
             currentIndex = matched
             sliderValue = Double(matched)
             if let existingID = savedBookID {
@@ -473,7 +784,7 @@ struct ChapterReaderView: View {
                 }
             }
             loadingTOC = false
-            await loadCurrentChapter(bypassCache: false)
+            await loadCurrentChapter(bypassCache: false, preserveSavedPage: false)
         } catch {
             loadingTOC = false
             loading = false
@@ -565,6 +876,20 @@ struct ReaderSettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("阅读方式") {
+                    Picker("翻页模式", selection: $settings.readingMode) {
+                        ForEach(ReadingMode.allCases) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    if settings.readingMode == .page {
+                        Text("点击屏幕左侧上一页、右侧下一页、中间呼出菜单，也支持左右滑动翻页。")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+
                 Section("阅读主题") {
                     HStack(spacing: 16) {
                         ForEach(ReaderTheme.allCases) { theme in

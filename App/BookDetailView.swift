@@ -29,6 +29,8 @@ struct BookDetailView: View {
     private struct ReaderLaunch: Identifiable {
         let id = UUID()
         let index: Int
+        let pageIndex: Int
+        let charOffset: Int
     }
 
     private var readableChapters: [ReaderChapter] {
@@ -126,7 +128,7 @@ struct BookDetailView: View {
                             let readableIdx = readableChapters.firstIndex(where: { $0.id == chapter.id }) ?? 0
                             let isCurrent = savedEntry?.currentChapterIndex == readableIdx && savedEntry?.sourceURL == source.sourceURL
                             Button {
-                                readerLaunch = ReaderLaunch(index: readableIdx)
+                                readerLaunch = ReaderLaunch(index: readableIdx, pageIndex: 0, charOffset: 0)
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -199,7 +201,9 @@ struct BookDetailView: View {
                 source: source,
                 book: enrichedBook(),
                 chapters: chapters,
-                initialIndex: launch.index
+                initialIndex: launch.index,
+                initialPageIndex: launch.pageIndex,
+                initialCharOffset: launch.charOffset
             )
         }
     }
@@ -244,8 +248,15 @@ struct BookDetailView: View {
     private var actionButtons: some View {
         HStack(spacing: 10) {
             Button {
-                let startIndex = (savedEntry?.sourceURL == source.sourceURL) ? (savedEntry?.currentChapterIndex ?? 0) : 0
-                readerLaunch = ReaderLaunch(index: min(startIndex, max(0, readableChapters.count - 1)))
+                let sameSource = savedEntry?.sourceURL == source.sourceURL
+                let startIndex = sameSource ? (savedEntry?.currentChapterIndex ?? 0) : 0
+                let startPage = sameSource ? (savedEntry?.currentPageIndex ?? 0) : 0
+                let startOffset = sameSource ? (savedEntry?.currentCharOffset ?? 0) : 0
+                readerLaunch = ReaderLaunch(
+                    index: min(startIndex, max(0, readableChapters.count - 1)),
+                    pageIndex: startPage,
+                    charOffset: startOffset
+                )
             } label: {
                 Text(savedEntry != nil ? "继续阅读" : "开始阅读")
                     .frame(maxWidth: .infinity)

@@ -54,10 +54,21 @@ public final class SourceLibrary {
     }
 
     public func setEnabled(_ enabled: Bool, for sourceURL: String) throws {
+        try setEnabledBatch([sourceURL: enabled])
+    }
+
+    public func setEnabledBatch(_ updates: [String: Bool]) throws {
         guard loaded else { throw SourceLibraryError.damagedStore }
-        guard let index = sources.firstIndex(where: { $0.sourceURL == sourceURL }) else { return }
+        guard !updates.isEmpty else { return }
         var next = sources
-        next[index] = next[index].withEnabled(enabled)
+        var changed = false
+        for index in next.indices {
+            if let enabled = updates[next[index].sourceURL], next[index].isEnabled != enabled {
+                next[index] = next[index].withEnabled(enabled)
+                changed = true
+            }
+        }
+        guard changed else { return }
         try persist(next)
     }
 

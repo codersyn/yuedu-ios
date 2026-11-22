@@ -12,6 +12,7 @@ struct DiscoverSearchView: View {
     @State private var indexByKey: [String: Int] = [:]
     @State private var searchTask: Task<Void, Never>?
     @State private var selectedGroup: String = ""
+    @FocusState private var searchFocused: Bool
 
     init(state: AppState) {
         self.state = state
@@ -30,6 +31,9 @@ struct DiscoverSearchView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                searchBar
+                Divider()
+
                 if !availableGroups.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -82,19 +86,57 @@ struct DiscoverSearchView: View {
                 }
             }
             .navigationTitle("搜书")
-            .searchable(text: $keyword, prompt: "输入书名或作者")
-            .onSubmit(of: .search) { startSearch() }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    if searching {
-                        Button("停止") { stopSearch() }
-                    } else if !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Button("搜索") { startSearch() }
-                    }
-                }
-            }
+            .navigationBarTitleDisplayMode(.inline)
             .onDisappear { stopSearch() }
         }
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                TextField("输入书名或作者", text: $keyword)
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onSubmit {
+                        searchFocused = false
+                        startSearch()
+                    }
+                if !keyword.isEmpty {
+                    Button {
+                        keyword = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(Color(UIColor.secondarySystemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            if searching {
+                Button("停止") {
+                    searchFocused = false
+                    stopSearch()
+                }
+                .buttonStyle(.bordered)
+            } else {
+                Button("搜索") {
+                    searchFocused = false
+                    startSearch()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || targetSources.isEmpty)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
     }
 
     private func groupChip(title: String, value: String) -> some View {
@@ -253,7 +295,6 @@ struct DiscoverSearchView: View {
                 results.append(item)
             }
         }
-        // Rank exact title matches first, then partial matches, then candidate count.
         results.sort { lhs, rhs in
             let lExact = lhs.title.lowercased() == loweredQuery
             let rExact = rhs.title.lowercased() == loweredQuery

@@ -7,6 +7,17 @@ enum AppTab: Hashable {
     case sources
 }
 
+enum ReadingMode: String, CaseIterable, Identifiable {
+    case page, scroll
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .page: return "翻页"
+        case .scroll: return "滚动"
+        }
+    }
+}
+
 enum ReaderTheme: String, CaseIterable, Identifiable {
     case day, sepia, green, night
     var id: String { rawValue }
@@ -29,14 +40,16 @@ enum ReaderTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    var textColor: Color {
+    var uiTextColor: UIColor {
         switch self {
-        case .day: return Color(red: 0.13, green: 0.13, blue: 0.15)
-        case .sepia: return Color(red: 0.24, green: 0.19, blue: 0.13)
-        case .green: return Color(red: 0.15, green: 0.22, blue: 0.16)
-        case .night: return Color(red: 0.78, green: 0.80, blue: 0.83)
+        case .day: return UIColor(red: 0.13, green: 0.13, blue: 0.15, alpha: 1)
+        case .sepia: return UIColor(red: 0.24, green: 0.19, blue: 0.13, alpha: 1)
+        case .green: return UIColor(red: 0.15, green: 0.22, blue: 0.16, alpha: 1)
+        case .night: return UIColor(red: 0.78, green: 0.80, blue: 0.83, alpha: 1)
         }
     }
+
+    var textColor: Color { Color(uiTextColor) }
 
     var secondaryTextColor: Color {
         switch self {
@@ -71,6 +84,9 @@ enum ChineseConversionMode: String, CaseIterable, Identifiable {
 
 @MainActor
 final class ReaderSettings: ObservableObject {
+    @Published var readingMode: ReadingMode {
+        didSet { UserDefaults.standard.set(readingMode.rawValue, forKey: "reader.mode") }
+    }
     @Published var theme: ReaderTheme {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "reader.theme") }
     }
@@ -89,6 +105,7 @@ final class ReaderSettings: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
+        readingMode = ReadingMode(rawValue: defaults.string(forKey: "reader.mode") ?? "") ?? .page
         theme = ReaderTheme(rawValue: defaults.string(forKey: "reader.theme") ?? "") ?? .sepia
         let savedFont = defaults.double(forKey: "reader.fontSize")
         fontSize = savedFont > 0 ? savedFont : 19
@@ -116,6 +133,7 @@ final class AppState: ObservableObject {
     @Published var checkReports: [String: SourceCheckReport] = [:]
     @Published var pendingImportLink: String?
     @Published var showImportSheet = false
+    @Published var resumeBook: SavedBook?
     @Published var statusError = ""
     @Published var writable = false
 
@@ -123,6 +141,7 @@ final class AppState: ObservableObject {
 
     private var library: SourceLibrary?
     private var bookshelfStore: BookshelfStore?
+    private var lastSessionStore: LastReadingSessionStore?
     private var checkStore: SourceCheckStore?
     private var chapterCache: ChapterCache?
     private var cookieJars: [String: HTTPCookieStorage] = [:]
@@ -145,6 +164,17 @@ final class AppState: ObservableObject {
             self.bookshelfStore = shelf
             if (try? shelf.load()) != nil {
                 self.bookshelf = shelf.books
+            }
+
+            let lastStore = LastReadingSessionStore(file: folder.appendingPathComponent("last-reading.json"))
+            self.lastSessionStore = lastStore
+            if let last = lastStore.load() {
+                // Prefer fresher bookshelf copy if it matches, while keeping exact page offset.
+                if let shelfBook = shelf.find(id: last.id), shelfBook.lastReadAt > last.lastReadAt {
+                    self.resumeBook = shelfBook
+                } else {
+                    self.resumeBook = last
+                }
             }
 
             self.chapterCache = ChapterCache(directory: folder.appendingPathComponent("chapter-cache", isDirectory: true))
@@ -201,19 +231,20 @@ final class AppState: ObservableObject {
     }
 
     func setSourceEnabled(_ enabled: Bool, sourceURL: String) {
-        guard let library, writable else { return }
+        setSourcesEnabledBatch([sourceURL: enabled])
+    }
+
+    func setSourcesEnabledBatch(_ updates: [String: Bool]) {
+        guard let library, writable, !updates.isEmpty else { return }
         do {
-            try library.setEnabled(enabled, for: sourceURL)
+            try library.setEnabledBatch(updates)
             sources = library.sources
         } catch { statusError = error.localizedDescription }
     }
 
     func setAllSourcesEnabled(_ enabled: Bool) {
-        guard let library, writable else { return }
-        for source in sources where source.isEnabled != enabled {
-            try? library.setEnabled(enabled, for: source.sourceURL)
-        }
-        sources = library.sources
+        let updates = Dictionary(uniqueKeysWithValues: sources.map { ($0.sourceURL, enabled) })
+        setSourcesEnabledBatch(updates)
     }
 
     func clearSources() {
@@ -231,7 +262,7 @@ final class AppState: ObservableObject {
         } catch { statusError = error.localizedDescription }
     }
 
-    // MARK: - Bookshelf & Cache
+    // MARK: - Bookshelf, Last Session & Cache
 
     func isInBookshelf(title: String, author: String) -> Bool {
         bookshelfStore?.contains(title: title, author: author) ?? false
@@ -257,10 +288,28 @@ final class AppState: ObservableObject {
         } catch { statusError = error.localizedDescription }
     }
 
-    func updateProgress(bookID: String, chapterIndex: Int, chapterTitle: String, chapters: [ReaderChapter]? = nil) {
+    func updateProgress(bookID: String, chapterIndex: Int, chapterTitle: String,
+                        pageIndex: Int = 0, charOffset: Int = 0,
+                        chapters: [ReaderChapter]? = nil) {
         guard let bookshelfStore else { return }
-        try? bookshelfStore.updateProgress(id: bookID, chapterIndex: chapterIndex, chapterTitle: chapterTitle, chapters: chapters)
+        try? bookshelfStore.updateProgress(
+            id: bookID,
+            chapterIndex: chapterIndex,
+            chapterTitle: chapterTitle,
+            pageIndex: pageIndex,
+            charOffset: charOffset,
+            chapters: chapters
+        )
         bookshelf = bookshelfStore.books
+    }
+
+    func saveActiveReadingSession(_ book: SavedBook) {
+        lastSessionStore?.save(book)
+    }
+
+    func clearActiveReadingSession() {
+        lastSessionStore?.clear()
+        resumeBook = nil
     }
 
     @discardableResult
@@ -313,6 +362,9 @@ struct MainTabView: View {
             SourceManagerView(state: state)
                 .tabItem { Label("书源", systemImage: "tray.full") }
                 .tag(AppTab.sources)
+        }
+        .fullScreenCover(item: $state.resumeBook) { saved in
+            ChapterReaderView(state: state, savedBook: saved)
         }
     }
 }
