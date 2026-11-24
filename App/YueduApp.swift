@@ -102,6 +102,14 @@ final class ReaderSettings: ObservableObject {
     @Published var chineseMode: ChineseConversionMode {
         didSet { UserDefaults.standard.set(chineseMode.rawValue, forKey: "reader.chineseMode") }
     }
+    /// Number of chapters to pre-cache ahead while reading (0 = off, -1 = entire book).
+    @Published var autoCacheCount: Int {
+        didSet { UserDefaults.standard.set(autoCacheCount, forKey: "reader.autoCacheCount") }
+    }
+    /// Automatically pre-cache bookshelf books on add and app launch.
+    @Published var autoCacheOnShelf: Bool {
+        didSet { UserDefaults.standard.set(autoCacheOnShelf, forKey: "reader.autoCacheOnShelf") }
+    }
 
     init() {
         let defaults = UserDefaults.standard
@@ -114,6 +122,8 @@ final class ReaderSettings: ObservableObject {
         let savedMargin = defaults.double(forKey: "reader.margin")
         horizontalMargin = savedMargin > 0 ? savedMargin : 20
         chineseMode = ChineseConversionMode(rawValue: defaults.string(forKey: "reader.chineseMode") ?? "") ?? .none
+        autoCacheCount = (defaults.object(forKey: "reader.autoCacheCount") as? Int) ?? 10
+        autoCacheOnShelf = (defaults.object(forKey: "reader.autoCacheOnShelf") as? Bool) ?? true
     }
 
     func transformText(_ text: String) -> String {
@@ -138,12 +148,14 @@ final class AppState: ObservableObject {
     @Published var writable = false
 
     let settings = ReaderSettings()
+    let cacheManager = BookCacheManager()
 
     private var library: SourceLibrary?
     private var bookshelfStore: BookshelfStore?
     private var lastSessionStore: LastReadingSessionStore?
     private var checkStore: SourceCheckStore?
     private var chapterCache: ChapterCache?
+    var chapterCacheInstance: ChapterCache? { chapterCache }
     private var cookieJars: [String: HTTPCookieStorage] = [:]
 
     init() {
@@ -183,6 +195,11 @@ final class AppState: ObservableObject {
             self.checkStore = checks
             if (try? checks.load()) != nil {
                 self.checkReports = checks.reports
+            }
+
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                self?.warmupBookshelfCache()
             }
         } catch {
             statusError = error.localizedDescription
@@ -277,6 +294,10 @@ final class AppState: ObservableObject {
         do {
             try bookshelfStore.addOrUpdate(book)
             bookshelf = bookshelfStore.books
+            if settings.autoCacheOnShelf && settings.autoCacheCount != 0 {
+                let targetCount: Int? = settings.autoCacheCount < 0 ? nil : settings.autoCacheCount
+                cacheSavedBook(book, count: targetCount, isAuto: true)
+            }
         } catch { statusError = error.localizedDescription }
     }
 
@@ -326,14 +347,89 @@ final class AppState: ObservableObject {
 
     func cacheChapter(_ text: String, sourceURL: String, chapterID: String) {
         chapterCache?.write(text, sourceURL: sourceURL, chapterID: chapterID)
+        cacheManager.bumpRevision()
+    }
+
+    func isChapterCached(sourceURL: String, chapterID: String) -> Bool {
+        chapterCache?.contains(sourceURL: sourceURL, chapterID: chapterID) ?? false
+    }
+
+    func cachedCount(for book: SavedBook) -> Int {
+        guard let chapterCache else { return 0 }
+        let ids = book.chapters.filter { !$0.isVolume }.map(\.id)
+        return chapterCache.cachedCount(sourceURL: book.sourceURL, chapterIDs: ids)
+    }
+
+    func cachedChapterIDs(sourceURL: String, chapters: [ReaderChapter]) -> Set<String> {
+        guard let chapterCache else { return [] }
+        let ids = chapters.filter { !$0.isVolume }.map(\.id)
+        return chapterCache.cachedChapterIDs(sourceURL: sourceURL, chapterIDs: ids)
+    }
+
+    func cacheSizeDescription() -> String {
+        let bytes = chapterCache?.totalSizeBytes() ?? 0
+        return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 
     func removeCachedChapter(sourceURL: String, chapterID: String) {
         chapterCache?.remove(sourceURL: sourceURL, chapterID: chapterID)
+        cacheManager.bumpRevision()
+    }
+
+    func removeCachedBook(bookID: String? = nil, sourceURL: String, chapters: [ReaderChapter]) {
+        if let bookID {
+            cacheManager.cancel(bookID: bookID)
+        }
+        let ids = chapters.filter { !$0.isVolume }.map(\.id)
+        chapterCache?.removeBook(sourceURL: sourceURL, chapterIDs: ids)
+        cacheManager.bumpRevision()
     }
 
     func clearChapterCache() {
+        cacheManager.cancelAll()
         chapterCache?.clearAll()
+        cacheManager.bumpRevision()
+    }
+
+    func cacheBook(
+        bookID: String,
+        title: String,
+        source: SourceRecord,
+        chapters: [ReaderChapter],
+        startIndex: Int,
+        count: Int?,
+        isAuto: Bool
+    ) {
+        guard let chapterCache else { return }
+        cacheManager.startCaching(
+            bookID: bookID,
+            title: title,
+            source: source,
+            chapters: chapters,
+            startIndex: startIndex,
+            count: count,
+            isAuto: isAuto,
+            readerFactory: { [weak self, source] in
+                guard let self else { return BookReader(source: source) }
+                return self.reader(for: source, interaction: nil)
+            },
+            cache: chapterCache
+        )
+    }
+
+    func cacheSavedBook(_ saved: SavedBook, count: Int?, isAuto: Bool) {
+        cacheManager.startShelfBatch(books: [saved], state: self, countPerBook: count, isAuto: isAuto)
+    }
+
+    func cacheAllBookshelfBooks(countPerBook: Int?, isAuto: Bool) {
+        cacheManager.startShelfBatch(books: bookshelf, state: self, countPerBook: countPerBook, isAuto: isAuto)
+    }
+
+    func warmupBookshelfCache() {
+        guard settings.autoCacheOnShelf, settings.autoCacheCount != 0, !bookshelf.isEmpty else { return }
+        let count = settings.autoCacheCount < 0 ? 50 : settings.autoCacheCount
+        let recent = Array(bookshelf.prefix(3))
+        cacheManager.startShelfBatch(books: recent, state: self, countPerBook: count, isAuto: true)
     }
 }
 

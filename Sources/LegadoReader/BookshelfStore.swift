@@ -371,6 +371,57 @@ public final class ChapterCache {
         try? FileManager.default.removeItem(at: directory.appendingPathComponent(k + ".txt"))
     }
 
+    public func contains(sourceURL: String, chapterID: String) -> Bool {
+        let k = key(sourceURL: sourceURL, chapterID: chapterID)
+        lock.lock()
+        let inMemory = memory[k] != nil
+        lock.unlock()
+        if inMemory { return true }
+        let file = directory.appendingPathComponent(k + ".txt")
+        return FileManager.default.fileExists(atPath: file.path)
+    }
+
+    public func cachedChapterIDs(sourceURL: String, chapterIDs: [String]) -> Set<String> {
+        var result = Set<String>()
+        result.reserveCapacity(chapterIDs.count)
+        for id in chapterIDs where contains(sourceURL: sourceURL, chapterID: id) {
+            result.insert(id)
+        }
+        return result
+    }
+
+    public func cachedCount(sourceURL: String, chapterIDs: [String]) -> Int {
+        var count = 0
+        for id in chapterIDs where contains(sourceURL: sourceURL, chapterID: id) {
+            count += 1
+        }
+        return count
+    }
+
+    public func removeBook(sourceURL: String, chapterIDs: [String]) {
+        for id in chapterIDs {
+            remove(sourceURL: sourceURL, chapterID: id)
+        }
+    }
+
+    public func totalSizeBytes() -> Int64 {
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: [.fileSizeKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return 0
+        }
+        var total: Int64 = 0
+        for url in urls where url.pathExtension == "txt" {
+            if let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
+               let size = values.fileSize {
+                total += Int64(size)
+            }
+        }
+        return total
+    }
+
     public func clearAll() {
         lock.lock()
         memory.removeAll()

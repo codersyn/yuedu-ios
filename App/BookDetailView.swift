@@ -4,12 +4,14 @@ import UIKit
 @MainActor
 struct BookDetailView: View {
     @ObservedObject var state: AppState
+    @ObservedObject private var cacheManager: BookCacheManager
     @State private var source: SourceRecord
     @State private var book: ReaderBook
     let alternateCandidates: [SearchCandidate]
 
     init(state: AppState, source: SourceRecord, book: ReaderBook, alternateCandidates: [SearchCandidate] = []) {
         self.state = state
+        self._cacheManager = ObservedObject(wrappedValue: state.cacheManager)
         self._source = State(initialValue: source)
         self._book = State(initialValue: book)
         self.alternateCandidates = alternateCandidates
@@ -19,6 +21,7 @@ struct BookDetailView: View {
     @State private var chapters: [ReaderChapter] = []
     @State private var loading = true
     @State private var error = ""
+    @State private var offlineNotice = ""
     @State private var reverseOrder = false
     @State private var chapterFilter = ""
     @State private var introExpanded = false
@@ -42,6 +45,18 @@ struct BookDetailView: View {
         let query = chapterFilter.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty { return base }
         return base.filter { $0.title.localizedCaseInsensitiveContains(query) }
+    }
+
+    private var currentBookID: String {
+        savedEntry?.id ?? SavedBook.makeID(
+            sourceURL: source.sourceURL,
+            bookURL: book.requestLink?.template ?? book.url.absoluteString
+        )
+    }
+
+    private var cachedChapterIDs: Set<String> {
+        let _ = cacheManager.cacheRevision
+        return state.cachedChapterIDs(sourceURL: source.sourceURL, chapters: readableChapters)
     }
 
     private var savedEntry: SavedBook? {
@@ -82,6 +97,24 @@ struct BookDetailView: View {
             Section {
                 heroHeader
                 actionButtons
+                if let progress = cacheManager.progress(for: currentBookID) {
+                    HStack(spacing: 8) {
+                        ProgressView(value: Double(progress.completed), total: Double(max(1, progress.total)))
+                        Text("正在缓存 \(progress.completed)/\(progress.total)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .monospacedDigit()
+                        Button("停止") {
+                            cacheManager.cancel(bookID: currentBookID)
+                        }
+                        .font(.caption)
+                    }
+                }
+                if !offlineNotice.isEmpty {
+                    Text(offlineNotice)
+                        .font(.caption)
+                        .foregroundColor(.orange)
+                }
                 if !displayIntro.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(displayIntro)
@@ -115,6 +148,7 @@ struct BookDetailView: View {
                     }
                     .padding(.vertical, 4)
                 } else {
+                    let cachedIDs = cachedChapterIDs
                     if chapters.count > 20 {
                         TextField("搜索章节名", text: $chapterFilter)
                             .textFieldStyle(.roundedBorder)
@@ -127,6 +161,7 @@ struct BookDetailView: View {
                         } else {
                             let readableIdx = readableChapters.firstIndex(where: { $0.id == chapter.id }) ?? 0
                             let isCurrent = savedEntry?.currentChapterIndex == readableIdx && savedEntry?.sourceURL == source.sourceURL
+                            let isCached = cachedIDs.contains(chapter.id)
                             Button {
                                 readerLaunch = ReaderLaunch(index: readableIdx, pageIndex: 0, charOffset: 0)
                             } label: {
@@ -142,6 +177,11 @@ struct BookDetailView: View {
                                         }
                                     }
                                     Spacer()
+                                    if isCached {
+                                        Text("已缓存")
+                                            .font(.caption2)
+                                            .foregroundColor(.secondary)
+                                    }
                                     if isCurrent {
                                         Text("上次阅读")
                                             .font(.caption2)
@@ -154,8 +194,13 @@ struct BookDetailView: View {
                     }
                 }
             } header: {
+                let cachedCount = cachedChapterIDs.count
                 HStack {
-                    Text("目录（共 \(readableChapters.count) 章）")
+                    if cachedCount > 0 {
+                        Text("目录（共 \(readableChapters.count) 章 · 已缓存 \(cachedCount) 章）")
+                    } else {
+                        Text("目录（共 \(readableChapters.count) 章）")
+                    }
                     Spacer()
                     Button(reverseOrder ? "倒序" : "正序") {
                         reverseOrder.toggle()
@@ -271,6 +316,35 @@ struct BookDetailView: View {
             }
             .buttonStyle(.bordered)
 
+            Menu {
+                let start = (savedEntry?.sourceURL == source.sourceURL ? savedEntry?.currentChapterIndex : nil) ?? 0
+                if cacheManager.isCaching(bookID: currentBookID) {
+                    Button("停止缓存", role: .destructive) {
+                        cacheManager.cancel(bookID: currentBookID)
+                    }
+                }
+                Button("缓存后 50 章") {
+                    state.cacheBook(bookID: currentBookID, title: displayTitle, source: source, chapters: chapters, startIndex: start, count: 50, isAuto: false)
+                }
+                Button("缓存剩余全部") {
+                    state.cacheBook(bookID: currentBookID, title: displayTitle, source: source, chapters: chapters, startIndex: start, count: nil, isAuto: false)
+                }
+                Button("缓存全本（从第 1 章）") {
+                    state.cacheBook(bookID: currentBookID, title: displayTitle, source: source, chapters: chapters, startIndex: 0, count: nil, isAuto: false)
+                }
+                if !cachedChapterIDs.isEmpty {
+                    Divider()
+                    Button("清除本书缓存", role: .destructive) {
+                        state.removeCachedBook(bookID: currentBookID, sourceURL: source.sourceURL, chapters: readableChapters)
+                    }
+                }
+            } label: {
+                Image(systemName: cacheManager.isCaching(bookID: currentBookID) ? "arrow.down.circle.fill" : "arrow.down.circle")
+            }
+            .buttonStyle(.bordered)
+            .disabled(readableChapters.isEmpty)
+            .accessibilityLabel("离线缓存")
+
             Button {
                 showSwitchSource = true
             } label: {
@@ -303,25 +377,46 @@ struct BookDetailView: View {
     }
 
     private func loadDetails(refresh: Bool) async {
-        loading = true
+        offlineNotice = ""
         error = ""
+        if !refresh,
+           let existing = savedEntry,
+           existing.sourceURL == source.sourceURL,
+           !existing.chapters.isEmpty,
+           chapters.isEmpty {
+            let offlineChapters = existing.toReaderChapters(cookies: state.cookieStorage(for: source.sourceURL))
+            if !offlineChapters.isEmpty {
+                self.chapters = offlineChapters
+                self.loading = false
+            }
+        }
+        if chapters.isEmpty {
+            loading = true
+        }
         do {
             let reader = state.reader(for: source, interaction: browser.interaction)
             let fetched = try await reader.details(book, refresh: refresh)
             guard !Task.isCancelled else { return }
             self.details = fetched
             self.chapters = fetched.chapters
+            self.offlineNotice = ""
             if let existing = savedEntry, existing.sourceURL == source.sourceURL {
                 state.updateProgress(
                     bookID: existing.id,
                     chapterIndex: existing.currentChapterIndex,
                     chapterTitle: existing.currentChapterTitle,
+                    pageIndex: existing.currentPageIndex,
+                    charOffset: existing.currentCharOffset,
                     chapters: fetched.chapters
                 )
             }
         } catch {
             guard !Task.isCancelled else { return }
-            self.error = ReaderFailure.message(error)
+            if self.chapters.isEmpty {
+                self.error = ReaderFailure.message(error)
+            } else {
+                self.offlineNotice = "当前无法连接网络，已显示本地缓存目录"
+            }
         }
         loading = false
     }

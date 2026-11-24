@@ -95,10 +95,21 @@ extension ReaderTests {
         let cache = ChapterCache(directory: tempDir.appendingPathComponent("cache", isDirectory: true))
         cache.write("缓存的正文内容", sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id)
         try check(cache.read(sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id) == "缓存的正文内容", "chapter cache round-trip")
+        try check(cache.contains(sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id), "cache contains written chapter")
+        try check(!cache.contains(sourceURL: sourceA.sourceURL, chapterID: details.chapters[1].id), "cache does not contain uncached chapter")
+        try check(cache.cachedCount(sourceURL: sourceA.sourceURL, chapterIDs: details.chapters.map(\.id)) == 1, "cachedCount counts only cached chapters")
+        try check(cache.cachedChapterIDs(sourceURL: sourceA.sourceURL, chapterIDs: details.chapters.map(\.id)) == [details.chapters[0].id], "cachedChapterIDs returns cached subset")
+        try check(cache.totalSizeBytes() > 0, "totalSizeBytes reflects cached file size")
+
         let cache2 = ChapterCache(directory: tempDir.appendingPathComponent("cache", isDirectory: true))
         try check(cache2.read(sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id) == "缓存的正文内容", "chapter cache survives restart")
+        try check(cache2.contains(sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id), "cache2 contains survives memory reset")
+        cache2.removeBook(sourceURL: sourceA.sourceURL, chapterIDs: [details.chapters[0].id])
+        try check(!cache2.contains(sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id), "removeBook deletes cached chapters for one book")
+        cache2.write("再次写入", sourceURL: sourceA.sourceURL, chapterID: details.chapters[1].id)
         cache2.clearAll()
-        try check(cache2.read(sourceURL: sourceA.sourceURL, chapterID: details.chapters[0].id) == nil, "chapter cache cleared")
+        try check(cache2.read(sourceURL: sourceA.sourceURL, chapterID: details.chapters[1].id) == nil, "chapter cache cleared")
+        try check(cache2.totalSizeBytes() == 0, "totalSizeBytes is 0 after clearAll")
 
         print("PASS SourceLibrary management, book metadata extraction, BookshelfStore persistence and ChapterCache")
     }

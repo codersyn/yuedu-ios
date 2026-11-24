@@ -5,10 +5,12 @@ import UIKit
 struct ChapterReaderView: View {
     @ObservedObject var state: AppState
     @ObservedObject private var settings: ReaderSettings
+    @ObservedObject private var cacheManager: BookCacheManager
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var source: SourceRecord?
+    @State private var sourceURL: String
     @State private var book: ReaderBook?
     @State private var allChapters: [ReaderChapter]
     @State private var readableChapters: [ReaderChapter]
@@ -26,7 +28,6 @@ struct ChapterReaderView: View {
     @State private var showSettings = false
     @State private var showSwitchSource = false
     @State private var sliderValue: Double = 0
-    @State private var preloadTask: Task<Void, Never>?
     @StateObject private var browser = ReaderBrowserController()
 
     // Pagination state
@@ -49,7 +50,9 @@ struct ChapterReaderView: View {
     ) {
         self.state = state
         self._settings = ObservedObject(wrappedValue: state.settings)
+        self._cacheManager = ObservedObject(wrappedValue: state.cacheManager)
         self._source = State(initialValue: source)
+        self._sourceURL = State(initialValue: source.sourceURL)
         self._book = State(initialValue: book)
         self._allChapters = State(initialValue: chapters)
         let readable = chapters.filter { !$0.isVolume }
@@ -68,6 +71,7 @@ struct ChapterReaderView: View {
     init(state: AppState, savedBook: SavedBook) {
         self.state = state
         self._settings = ObservedObject(wrappedValue: state.settings)
+        self._cacheManager = ObservedObject(wrappedValue: state.cacheManager)
         let resolvedSource = state.source(forURL: savedBook.sourceURL)
         let cookies = state.cookieStorage(for: savedBook.sourceURL)
         let resolvedBook = savedBook.toReaderBook(cookies: cookies)
@@ -75,6 +79,7 @@ struct ChapterReaderView: View {
         let readable = restoredChapters.filter { !$0.isVolume }
         let clamped = readable.isEmpty ? 0 : min(max(0, savedBook.currentChapterIndex), readable.count - 1)
         self._source = State(initialValue: resolvedSource)
+        self._sourceURL = State(initialValue: savedBook.sourceURL)
         self._book = State(initialValue: resolvedBook)
         self._allChapters = State(initialValue: restoredChapters)
         self._readableChapters = State(initialValue: readable)
@@ -86,6 +91,14 @@ struct ChapterReaderView: View {
         self._bookAuthor = State(initialValue: savedBook.author)
         self._currentPageIndex = State(initialValue: max(0, savedBook.currentPageIndex))
         self._targetCharOffset = State(initialValue: max(0, savedBook.currentCharOffset))
+    }
+
+    private var effectiveBookID: String {
+        if let savedBookID { return savedBookID }
+        if let book {
+            return SavedBook.makeID(sourceURL: sourceURL, bookURL: book.requestLink?.template ?? book.url.absoluteString)
+        }
+        return sourceURL
     }
 
     private var currentChapter: ReaderChapter? {
@@ -145,13 +158,13 @@ struct ChapterReaderView: View {
                 persistCurrentPosition()
             }
         }
-        .onDisappear {
-            preloadTask?.cancel()
-        }
         .sheet(isPresented: $showTOC) {
+            let _ = cacheManager.cacheRevision
+            let cachedIDs = state.cachedChapterIDs(sourceURL: sourceURL, chapters: readableChapters)
             ReaderTOCSheet(
                 chapters: allChapters,
                 readableChapters: readableChapters,
+                cachedIDs: cachedIDs,
                 currentIndex: currentIndex,
                 onSelect: { index in
                     openAtLastPage = false
@@ -536,6 +549,37 @@ struct ChapterReaderView: View {
                     .accessibilityLabel("加入书架")
                 }
 
+                Menu {
+                    if let progress = cacheManager.progress(for: effectiveBookID) {
+                        Text(progress.summary)
+                        Button("停止缓存", role: .destructive) {
+                            cacheManager.cancel(bookID: effectiveBookID)
+                        }
+                        Divider()
+                    }
+                    if let source, !readableChapters.isEmpty {
+                        Button("缓存后 50 章") {
+                            state.cacheBook(bookID: effectiveBookID, title: bookTitle, source: source, chapters: allChapters, startIndex: currentIndex, count: 50, isAuto: false)
+                        }
+                        Button("缓存后 200 章") {
+                            state.cacheBook(bookID: effectiveBookID, title: bookTitle, source: source, chapters: allChapters, startIndex: currentIndex, count: 200, isAuto: false)
+                        }
+                        Button("缓存剩余全部") {
+                            state.cacheBook(bookID: effectiveBookID, title: bookTitle, source: source, chapters: allChapters, startIndex: currentIndex, count: nil, isAuto: false)
+                        }
+                    } else {
+                        Text("当前书源不可用")
+                    }
+                } label: {
+                    if cacheManager.isCaching(bookID: effectiveBookID) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .foregroundColor(.accentColor)
+                    } else {
+                        Image(systemName: "arrow.down.circle")
+                    }
+                }
+                .accessibilityLabel("离线缓存")
+
                 Button {
                     showSwitchSource = true
                 } label: {
@@ -726,8 +770,8 @@ struct ChapterReaderView: View {
         preserveSavedPage: Bool,
         startAtLastPage: Bool = false
     ) async {
-        guard let source, let chapter = currentChapter else {
-            if source == nil { error = "当前书源已被移除，请点「换源」。" }
+        guard let chapter = currentChapter else {
+            if source == nil { error = "当前书源已被移除，且暂无章节信息。" }
             loading = false
             return
         }
@@ -739,12 +783,18 @@ struct ChapterReaderView: View {
             targetCharOffset = 0
         }
 
-        if !bypassCache, let cached = state.cachedChapter(sourceURL: source.sourceURL, chapterID: chapter.id) {
+        if !bypassCache, let cached = state.cachedChapter(sourceURL: sourceURL, chapterID: chapter.id) {
             contentText = cached
             loading = false
             repaginate(preserveOffset: false, startAtLastPage: startAtLastPage)
             persistCurrentPosition()
-            preloadNextChapter(after: requestedIndex)
+            preloadAhead(after: requestedIndex)
+            return
+        }
+
+        guard let source else {
+            error = "当前书源已被移除，且本章尚未缓存，请点「换源」。"
+            loading = false
             return
         }
 
@@ -760,7 +810,7 @@ struct ChapterReaderView: View {
             loading = false
             repaginate(preserveOffset: false, startAtLastPage: startAtLastPage)
             persistCurrentPosition()
-            preloadNextChapter(after: requestedIndex)
+            preloadAhead(after: requestedIndex)
         } catch {
             guard !Task.isCancelled, requestedIndex == currentIndex else { return }
             self.error = ReaderFailure.message(error)
@@ -768,17 +818,20 @@ struct ChapterReaderView: View {
         }
     }
 
-    private func preloadNextChapter(after index: Int) {
-        preloadTask?.cancel()
-        guard let source, readableChapters.indices.contains(index + 1) else { return }
-        let nextChapter = readableChapters[index + 1]
-        if state.cachedChapter(sourceURL: source.sourceURL, chapterID: nextChapter.id) != nil { return }
-        let reader = state.reader(for: source, interaction: nil)
-        let sourceURL = source.sourceURL
-        preloadTask = Task(priority: .utility) {
-            guard let text = try? await reader.content(nextChapter), !Task.isCancelled else { return }
-            state.cacheChapter(text, sourceURL: sourceURL, chapterID: nextChapter.id)
-        }
+    private func preloadAhead(after index: Int) {
+        guard let source, settings.autoCacheCount != 0 else { return }
+        let nextIndex = index + 1
+        guard readableChapters.indices.contains(nextIndex) else { return }
+        let count: Int? = settings.autoCacheCount < 0 ? nil : settings.autoCacheCount
+        state.cacheBook(
+            bookID: effectiveBookID,
+            title: bookTitle,
+            source: source,
+            chapters: allChapters,
+            startIndex: nextIndex,
+            count: count,
+            isAuto: true
+        )
     }
 
     private func applySwitchedSource(_ candidate: SearchCandidate) async {
@@ -793,6 +846,7 @@ struct ChapterReaderView: View {
             let readable = fetched.filter { !$0.isVolume }
             let matched = BookshelfStore.matchChapterIndex(oldTitle: oldTitle, oldIndex: oldIndex, in: readable)
             source = candidate.source
+            sourceURL = candidate.source.sourceURL
             book = candidate.book
             allChapters = fetched
             readableChapters = readable
@@ -825,6 +879,7 @@ struct ChapterReaderView: View {
 struct ReaderTOCSheet: View {
     let chapters: [ReaderChapter]
     let readableChapters: [ReaderChapter]
+    let cachedIDs: Set<String>
     let currentIndex: Int
     let onSelect: (Int) -> Void
     let onRefresh: () -> Void
@@ -859,6 +914,11 @@ struct ReaderTOCSheet: View {
                                     .foregroundColor(isCurrent ? .accentColor : .primary)
                                     .fontWeight(isCurrent ? .semibold : .regular)
                                 Spacer()
+                                if cachedIDs.contains(chapter.id) {
+                                    Text("已缓存")
+                                        .font(.caption2)
+                                        .foregroundColor(.secondary)
+                                }
                                 if chapter.isVip {
                                     Text("VIP").font(.caption2).foregroundColor(.orange)
                                 }
@@ -980,6 +1040,22 @@ struct ReaderSettingsSheet: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                }
+
+                Section {
+                    Picker("阅读时自动缓存", selection: $settings.autoCacheCount) {
+                        Text("关闭").tag(0)
+                        Text("后 5 章").tag(5)
+                        Text("后 10 章").tag(10)
+                        Text("后 20 章").tag(20)
+                        Text("后 50 章").tag(50)
+                        Text("全本").tag(-1)
+                    }
+                    Toggle("加入书架与启动时自动缓存", isOn: $settings.autoCacheOnShelf)
+                } header: {
+                    Text("离线缓存")
+                } footer: {
+                    Text("已缓存的章节会在本地保存，无网络时也能直接阅读。")
                 }
             }
             .navigationTitle("阅读设置")

@@ -3,12 +3,14 @@ import SwiftUI
 @MainActor
 struct BookshelfView: View {
     @ObservedObject var state: AppState
+    @ObservedObject private var cacheManager: BookCacheManager
     @State private var selectedBook: SavedBook?
     @State private var detailBook: SavedBook?
     @State private var showClearCacheConfirm = false
 
     init(state: AppState) {
         self.state = state
+        self._cacheManager = ObservedObject(wrappedValue: state.cacheManager)
     }
 
     var body: some View {
@@ -43,6 +45,22 @@ struct BookshelfView: View {
                                 } label: {
                                     Label("书籍详情 / 目录", systemImage: "list.bullet")
                                 }
+                                if cacheManager.isCaching(bookID: book.id) {
+                                    Button("停止缓存") {
+                                        cacheManager.cancel(bookID: book.id)
+                                    }
+                                } else {
+                                    Button {
+                                        state.cacheSavedBook(book, count: 50, isAuto: false)
+                                    } label: {
+                                        Label("离线缓存后 50 章", systemImage: "arrow.down.circle")
+                                    }
+                                    Button {
+                                        state.cacheSavedBook(book, count: nil, isAuto: false)
+                                    } label: {
+                                        Label("离线缓存剩余全部", systemImage: "icloud.and.arrow.down")
+                                    }
+                                }
                                 Button(role: .destructive) {
                                     state.removeFromBookshelf(id: book.id)
                                 } label: {
@@ -70,10 +88,25 @@ struct BookshelfView: View {
                             Label("导入书源", systemImage: "square.and.arrow.down")
                         }
                         Divider()
+                        Button {
+                            state.cacheAllBookshelfBooks(countPerBook: nil, isAuto: false)
+                        } label: {
+                            Label("缓存书架全部书籍", systemImage: "arrow.down.circle")
+                        }
+                        .disabled(state.bookshelf.isEmpty)
+                        if !cacheManager.activeTasks.isEmpty {
+                            Button(role: .destructive) {
+                                cacheManager.cancelAll()
+                            } label: {
+                                Label("停止全部缓存", systemImage: "xmark.circle")
+                            }
+                        }
+                        Divider()
                         Button(role: .destructive) {
                             showClearCacheConfirm = true
                         } label: {
-                            Label("清理章节缓存", systemImage: "trash")
+                            let _ = cacheManager.cacheRevision
+                            Label("清理章节缓存（\(state.cacheSizeDescription())）", systemImage: "trash")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -141,8 +174,15 @@ struct BookshelfView: View {
                         .lineLimit(1)
                 }
 
-                if book.totalChapters > 0 {
-                    Text("第 \(min(book.currentChapterIndex + 1, book.totalChapters)) / \(book.totalChapters) 章")
+                if let progress = cacheManager.progress(for: book.id) {
+                    Text(progress.summary)
+                        .font(.caption2.monospacedDigit())
+                        .foregroundColor(.accentColor)
+                } else if book.totalChapters > 0 {
+                    let _ = cacheManager.cacheRevision
+                    let cached = state.cachedCount(for: book)
+                    let progressText = "第 \(min(book.currentChapterIndex + 1, book.totalChapters)) / \(book.totalChapters) 章"
+                    Text(cached > 0 ? "\(progressText) · 已缓存 \(cached) 章" : progressText)
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
