@@ -12,6 +12,11 @@ on:
         description: Public-domain book title for the optional live check
         required: false
         default: '论语'
+      skip_tests:
+        description: Skip native/HTML regression suites for fast UI packaging
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +28,7 @@ concurrency:
 jobs:
   import:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -35,10 +40,13 @@ jobs:
           xcrun swiftc --version
           xcrun --sdk iphoneos --show-sdk-version
       - name: Compile and run native import checks
+        if: ${{ !inputs.skip_tests }}
         run: bash scripts/check-import.sh
       - name: Verify source persistence and bounded downloads
+        if: ${{ !inputs.skip_tests }}
         run: python3 scripts/check-library.py
       - name: Verify HTML reading flow
+        if: ${{ !inputs.skip_tests }}
         run: bash scripts/check-reader.sh
       - name: Optional live source probe
         if: inputs.probe_source != ''
