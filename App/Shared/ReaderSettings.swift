@@ -19,28 +19,28 @@ enum ReaderTheme: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .day: return "日间"
-        case .sepia: return "护眼"
-        case .green: return "豆沙绿"
-        case .night: return "夜间"
+        case .day: return "纸白"
+        case .sepia: return "古宣"
+        case .green: return "青瓷"
+        case .night: return "墨夜"
         }
     }
 
     var backgroundColor: Color {
         switch self {
-        case .day: return Color(red: 0.99, green: 0.99, blue: 0.99)
-        case .sepia: return Color(red: 0.96, green: 0.93, blue: 0.85)
-        case .green: return Color(red: 0.80, green: 0.91, blue: 0.81)
-        case .night: return Color(red: 0.10, green: 0.10, blue: 0.12)
+        case .day: return Color(red: 0.980, green: 0.984, blue: 0.980)
+        case .sepia: return Color(red: 0.955, green: 0.925, blue: 0.855)
+        case .green: return Color(red: 0.863, green: 0.914, blue: 0.875)
+        case .night: return Color(red: 0.082, green: 0.098, blue: 0.102)
         }
     }
 
     var uiTextColor: UIColor {
         switch self {
-        case .day: return UIColor(red: 0.13, green: 0.13, blue: 0.15, alpha: 1)
-        case .sepia: return UIColor(red: 0.24, green: 0.19, blue: 0.13, alpha: 1)
-        case .green: return UIColor(red: 0.15, green: 0.22, blue: 0.16, alpha: 1)
-        case .night: return UIColor(red: 0.78, green: 0.80, blue: 0.83, alpha: 1)
+        case .day: return UIColor(red: 0.102, green: 0.125, blue: 0.118, alpha: 1)
+        case .sepia: return UIColor(red: 0.235, green: 0.188, blue: 0.129, alpha: 1)
+        case .green: return UIColor(red: 0.102, green: 0.169, blue: 0.133, alpha: 1)
+        case .night: return UIColor(red: 0.788, green: 0.816, blue: 0.824, alpha: 1)
         }
     }
 
@@ -48,15 +48,15 @@ enum ReaderTheme: String, CaseIterable, Identifiable {
 
     var secondaryTextColor: Color {
         switch self {
-        case .night: return Color(red: 0.55, green: 0.57, blue: 0.62)
-        default: return textColor.opacity(0.6)
+        case .night: return Color(red: 0.545, green: 0.588, blue: 0.596)
+        default: return textColor.opacity(0.62)
         }
     }
 
     var barColor: Color {
         switch self {
-        case .night: return Color(red: 0.15, green: 0.15, blue: 0.18)
-        default: return Color(UIColor.systemBackground)
+        case .night: return Color(red: 0.114, green: 0.133, blue: 0.141)
+        default: return backgroundColor
         }
     }
 

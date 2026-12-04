@@ -7,11 +7,17 @@ import YueduCore
 
 @MainActor
 struct SourceManagerView: View {
+    private enum LocalImportSheet: Identifiable {
+        case paste
+        case file
+        var id: Int { self == .paste ? 0 : 1 }
+    }
+
     @ObservedObject var state: AppState
     @State private var query = ""
     @State private var selectedGroup = ""
-    @State private var showFileImporter = false
-    @State private var showPasteSheet = false
+    @State private var activeLocalSheet: LocalImportSheet?
+    @State private var importingFile = false
     @State private var showClearConfirm = false
     @State private var showBatchValidation = false
     @State private var toastMessage = ""
@@ -35,32 +41,51 @@ struct SourceManagerView: View {
         }
     }
 
+    private var groupTabItems: [EditorialUnderlineTabs.Item] {
+        [EditorialUnderlineTabs.Item(title: "全部 (\(state.sources.count))", value: "")]
+            + groups.map { EditorialUnderlineTabs.Item(title: $0, value: $0) }
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 if !groups.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            groupChip("全部 (\(state.sources.count))", value: "")
-                            ForEach(groups, id: \.self) { group in
-                                groupChip(group, value: group)
-                            }
-                        }
-                        .padding(.horizontal)
-                        .padding(.vertical, 8)
+                    EditorialUnderlineTabs(items: groupTabItems, selection: $selectedGroup)
+                }
+
+                if importingFile {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                            .tint(AppPalette.accent)
+                        Text("正在导入本地书源…")
+                            .font(AppTypography.meta)
+                            .foregroundColor(AppPalette.secondaryInk)
+                        Spacer()
                     }
-                    Divider()
+                    .padding(.horizontal, AppMetrics.pagePadding)
+                    .padding(.vertical, 9)
+                    .background(AppPalette.accentSoft)
+                    Rectangle()
+                        .fill(AppPalette.divider)
+                        .frame(height: AppMetrics.hairline)
                 }
 
                 if !toastMessage.isEmpty {
-                    HStack {
-                        Text(toastMessage).font(.footnote)
+                    HStack(spacing: 10) {
+                        Text(toastMessage)
+                            .font(AppTypography.meta)
+                            .foregroundColor(AppPalette.ink)
                         Spacer()
-                        Button("关闭") { toastMessage = "" }.font(.caption)
+                        Button("关闭") { toastMessage = "" }
+                            .font(AppTypography.metaMedium)
+                            .foregroundColor(AppPalette.accent)
                     }
-                    .padding(.horizontal)
-                    .padding(.vertical, 8)
-                    .background(Color.accentColor.opacity(0.1))
+                    .padding(.horizontal, AppMetrics.pagePadding)
+                    .padding(.vertical, 9)
+                    .background(AppPalette.accentSoft)
+                    Rectangle()
+                        .fill(AppPalette.divider)
+                        .frame(height: AppMetrics.hairline)
                 }
 
                 if state.sources.isEmpty {
@@ -74,8 +99,8 @@ struct SourceManagerView: View {
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(source.name)
-                                            .font(.body)
-                                            .foregroundColor(source.isEnabled ? .primary : .secondary)
+                                            .font(AppTypography.bodyMedium)
+                                            .foregroundColor(source.isEnabled ? AppPalette.ink : AppPalette.secondaryInk)
                                             .lineLimit(1)
                                         HStack(spacing: 6) {
                                             Text(source.host)
@@ -84,8 +109,8 @@ struct SourceManagerView: View {
                                                 Text(source.group)
                                             }
                                         }
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .font(AppTypography.meta)
+                                        .foregroundColor(AppPalette.secondaryInk)
                                         .lineLimit(1)
                                     }
                                     Spacer()
@@ -95,8 +120,12 @@ struct SourceManagerView: View {
                                         set: { state.setSourceEnabled($0, sourceURL: source.sourceURL) }
                                     ))
                                     .labelsHidden()
+                                    .tint(AppPalette.accent)
                                 }
                             }
+                            .listRowInsets(EdgeInsets(top: 11, leading: AppMetrics.pagePadding, bottom: 11, trailing: AppMetrics.pagePadding))
+                            .listRowBackground(AppPalette.canvas)
+                            .listRowSeparatorTint(AppPalette.divider)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
                                     state.removeSources([source.sourceURL])
@@ -107,8 +136,10 @@ struct SourceManagerView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
             }
+            .background(AppPalette.canvas)
             .navigationTitle("书源（\(state.enabledTextSources.count)/\(state.sources.count)）")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "筛选名称、域名或分组")
             .toolbar {
@@ -120,12 +151,12 @@ struct SourceManagerView: View {
                             Label("网络链接导入", systemImage: "link")
                         }
                         Button {
-                            showPasteSheet = true
+                            activeLocalSheet = .paste
                         } label: {
                             Label("粘贴 JSON 导入", systemImage: "doc.on.clipboard")
                         }
                         Button {
-                            showFileImporter = true
+                            activeLocalSheet = .file
                         } label: {
                             Label("本地 JSON 文件", systemImage: "folder")
                         }
@@ -180,14 +211,27 @@ struct SourceManagerView: View {
                     toastMessage = message
                 }
             }
-            .sheet(isPresented: $showPasteSheet) {
-                PasteJSONImportSheet(state: state) { message in
-                    toastMessage = message
+            .sheet(item: $activeLocalSheet) { sheet in
+                switch sheet {
+                case .paste:
+                    PasteJSONImportSheet(state: state) { message in
+                        toastMessage = message
+                    }
+                case .file:
+                    LocalJSONDocumentPicker(
+                        onPick: { result in
+                            activeLocalSheet = nil
+                            handlePickedFileData(result)
+                        },
+                        onCancel: {
+                            activeLocalSheet = nil
+                        }
+                    )
+                    .ignoresSafeArea()
                 }
             }
-            .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.json, .plainText]) { result in
-                handleFileImport(result)
-            }
+            .onAppear { consumeImportNotice() }
+            .onChange(of: state.sourceImportNotice) { _ in consumeImportNotice() }
             .alert("清空全部书源", isPresented: $showClearConfirm) {
                 Button("取消", role: .cancel) {}
                 Button("清空", role: .destructive) { state.clearSources() }
@@ -203,45 +247,16 @@ struct SourceManagerView: View {
            report.outcome != .cancelled,
            report.outcome != .notRun {
             if report.isUsable {
-                let tint = sourceLatencyTint(for: report.durationMs)
-                HStack(spacing: 4) {
-                    Circle()
-                        .fill(tint)
-                        .frame(width: 6, height: 6)
-                    Text(report.formattedDuration ?? "可用")
-                        .font(.caption2.weight(.medium).monospacedDigit())
-                }
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background(tint.opacity(0.12))
-                .foregroundColor(tint)
-                .clipShape(Capsule())
-                .fixedSize()
+                LatencyStatusView(
+                    durationText: report.formattedDuration ?? "可用",
+                    tint: AppPalette.latencyColor(for: report.durationMs)
+                )
             } else {
                 Text("不可用")
-                    .font(.caption2.weight(.medium))
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Color.red.opacity(0.12))
-                    .foregroundColor(.red)
-                    .clipShape(Capsule())
+                    .font(AppTypography.metaMedium)
+                    .foregroundColor(AppPalette.statusSlow)
                     .fixedSize()
             }
-        }
-    }
-
-    private func groupChip(_ title: String, value: String) -> some View {
-        let active = selectedGroup == value
-        return Button {
-            selectedGroup = value
-        } label: {
-            Text(title)
-                .font(.caption)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(active ? Color.accentColor : Color(UIColor.secondarySystemFill))
-                .foregroundColor(active ? .white : .primary)
-                .clipShape(Capsule())
         }
     }
 
@@ -249,41 +264,115 @@ struct SourceManagerView: View {
         VStack(spacing: 14) {
             Spacer()
             Image(systemName: "tray.and.arrow.down")
-                .font(.system(size: 46))
-                .foregroundColor(.secondary.opacity(0.6))
+                .font(.system(size: 40, weight: .light))
+                .foregroundColor(AppPalette.accent.opacity(0.75))
             Text("还没有书源")
-                .font(.headline)
-            Text("支持直接导入原版 Legado 3.0 书源链接、JSON 文本或本地 JSON 文件。")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                .font(AppTypography.emptyTitle)
+                .foregroundColor(AppPalette.ink)
+            Text("支持原版 Legado 3.0 书源链接、JSON 文本或本地 JSON 文件。")
+                .font(AppTypography.body)
+                .foregroundColor(AppPalette.secondaryInk)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-            HStack(spacing: 12) {
-                Button("网络导入") { state.showImportSheet = true }
-                    .buttonStyle(.borderedProminent)
-                Button("粘贴 JSON") { showPasteSheet = true }
-                    .buttonStyle(.bordered)
+                .padding(.horizontal, 36)
+            Button {
+                state.showImportSheet = true
+            } label: {
+                Text("网络链接导入")
+                    .font(AppTypography.bodyMedium)
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 10)
+                    .background(AppPalette.accent)
+                    .foregroundColor(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
+
+            HStack(spacing: 18) {
+                Button("粘贴 JSON") { activeLocalSheet = .paste }
+                Text("·").foregroundColor(AppPalette.divider)
+                Button("本地文件") { activeLocalSheet = .file }
+            }
+            .font(AppTypography.metaMedium)
+            .foregroundColor(AppPalette.accent)
             Spacer()
         }
+        .frame(maxWidth: .infinity)
         .padding()
     }
 
-    private func handleFileImport(_ result: Result<URL, Error>) {
+    private func consumeImportNotice() {
+        guard !state.sourceImportNotice.isEmpty else { return }
+        toastMessage = state.sourceImportNotice
+        state.sourceImportNotice = ""
+    }
+
+    private func handlePickedFileData(_ result: Result<Data, Error>) {
         switch result {
-        case .success(let url):
-            let accessed = url.startAccessingSecurityScopedResource()
-            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-            do {
-                let data = try Data(contentsOf: url)
-                let pack = try SourcePack.decode(data)
-                try state.mergeSources(pack)
-                toastMessage = "已导入 \(pack.sources.count) 条书源（总计 \(state.sources.count) 条）。"
-            } catch {
-                toastMessage = "导入失败：" + error.localizedDescription
+        case .success(let data):
+            importingFile = true
+            Task {
+                do {
+                    let pack = try await Task.detached(priority: .userInitiated) {
+                        try SourcePack.decode(data)
+                    }.value
+                    try state.mergeSources(pack)
+                    toastMessage = "已导入 \(pack.sources.count) 条书源（总计 \(state.sources.count) 条）。"
+                } catch {
+                    toastMessage = "导入失败：" + error.localizedDescription
+                }
+                importingFile = false
             }
         case .failure(let error):
             toastMessage = "读取文件失败：" + error.localizedDescription
+        }
+    }
+}
+
+private struct LocalJSONDocumentPicker: UIViewControllerRepresentable {
+    let onPick: (Result<Data, Error>) -> Void
+    let onCancel: () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onPick: onPick, onCancel: onCancel)
+    }
+
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let picker = UIDocumentPickerViewController(
+            forOpeningContentTypes: [.json, .plainText, .text, .data, .item],
+            asCopy: true
+        )
+        picker.allowsMultipleSelection = false
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+    final class Coordinator: NSObject, UIDocumentPickerDelegate {
+        let onPick: (Result<Data, Error>) -> Void
+        let onCancel: () -> Void
+
+        init(onPick: @escaping (Result<Data, Error>) -> Void, onCancel: @escaping () -> Void) {
+            self.onPick = onPick
+            self.onCancel = onCancel
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            guard let url = urls.first else {
+                onCancel()
+                return
+            }
+            do {
+                let data = try AppState.readBoundedSourceData(from: url)
+                onPick(.success(data))
+            } catch {
+                onPick(.failure(error))
+            }
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            onCancel()
         }
     }
 }
@@ -456,13 +545,6 @@ struct PasteJSONImportSheet: View {
     }
 }
 
-private func sourceLatencyTint(for durationMs: Int?) -> Color {
-    guard let ms = durationMs else { return .green }
-    if ms < 1500 { return .green }
-    if ms < 4000 { return .orange }
-    return .red
-}
-
 @MainActor
 struct SingleSourceView: View {
     @ObservedObject var state: AppState
@@ -504,14 +586,22 @@ struct SingleSourceView: View {
                             BookDetailView(state: state, source: source, book: book)
                         } label: {
                             HStack(spacing: 12) {
-                                BookCoverView(url: book.coverURL, title: book.title, width: 44, height: 60)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(book.title).font(.headline).lineLimit(1)
+                                BookCoverView(url: book.coverURL, title: book.title, width: 46, height: 64)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(book.title)
+                                        .font(AppTypography.title)
+                                        .foregroundColor(AppPalette.ink)
+                                        .lineLimit(1)
                                     if !book.author.isEmpty {
-                                        Text(book.author).font(.caption).foregroundColor(.secondary)
+                                        Text(book.author)
+                                            .font(AppTypography.meta)
+                                            .foregroundColor(AppPalette.secondaryInk)
                                     }
                                     if !book.lastChapter.isEmpty {
-                                        Text(book.lastChapter).font(.caption2).foregroundColor(.secondary).lineLimit(1)
+                                        Text(book.lastChapter)
+                                            .font(AppTypography.meta)
+                                            .foregroundColor(AppPalette.secondaryInk)
+                                            .lineLimit(1)
                                     }
                                 }
                             }
@@ -542,19 +632,22 @@ struct SingleSourceView: View {
                            report.outcome != .cancelled,
                            report.outcome != .notRun {
                             if report.isUsable {
-                                Text(report.formattedDuration ?? "可用")
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundColor(sourceLatencyTint(for: report.durationMs))
+                                LatencyStatusView(
+                                    durationText: report.formattedDuration ?? "可用",
+                                    tint: AppPalette.latencyColor(for: report.durationMs)
+                                )
                             } else {
                                 Text("不可用")
-                                    .font(.caption)
-                                    .foregroundColor(.red)
+                                    .font(AppTypography.metaMedium)
+                                    .foregroundColor(AppPalette.statusSlow)
                             }
                         }
                     }
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(AppPalette.canvas)
         .navigationTitle(source.name)
         .sheet(item: $browser.session) { session in
             switch session {

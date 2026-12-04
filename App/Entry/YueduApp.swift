@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import YueduCore
 
 enum AppTab: Hashable {
@@ -10,6 +11,33 @@ enum AppTab: Hashable {
 @main
 struct YueduApp: App {
     @StateObject private var state = AppState()
+
+    init() {
+        let navAppearance = UINavigationBarAppearance()
+        navAppearance.configureWithOpaqueBackground()
+        navAppearance.backgroundColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.059, green: 0.075, blue: 0.078, alpha: 1)
+                : UIColor(red: 0.965, green: 0.969, blue: 0.961, alpha: 1)
+        }
+        navAppearance.shadowColor = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.165, green: 0.200, blue: 0.212, alpha: 1)
+                : UIColor(red: 0.886, green: 0.902, blue: 0.886, alpha: 1)
+        }
+        UINavigationBar.appearance().standardAppearance = navAppearance
+        UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
+
+        let tabAppearance = UITabBarAppearance()
+        tabAppearance.configureWithOpaqueBackground()
+        tabAppearance.backgroundColor = navAppearance.backgroundColor
+        tabAppearance.shadowColor = navAppearance.shadowColor
+        UITabBar.appearance().standardAppearance = tabAppearance
+        if #available(iOS 15.0, *) {
+            UITabBar.appearance().scrollEdgeAppearance = tabAppearance
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             MainTabView(state: state)
@@ -33,6 +61,7 @@ struct MainTabView: View {
                 .tabItem { Label("书源", systemImage: "tray.full") }
                 .tag(AppTab.sources)
         }
+        .tint(AppPalette.accent)
         .fullScreenCover(item: $state.resumeBook) { saved in
             ChapterReaderView(state: state, savedBook: saved)
         }

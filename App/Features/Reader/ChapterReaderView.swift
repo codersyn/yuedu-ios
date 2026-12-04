@@ -14,6 +14,7 @@ struct ChapterReaderView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showControls = false
     @State private var showTOC = false
@@ -211,14 +212,14 @@ struct ChapterReaderView: View {
                     .onEnded { value in
                         let horizontalDelta = value.translation.width
                         let verticalDelta = value.translation.height
-                        withAnimation(.easeOut(duration: 0.16)) {
-                            dragOffset = 0
-                        }
+                        let resetDrag = { dragOffset = 0 }
+                        if reduceMotion { resetDrag() }
+                        else { withAnimation(.easeOut(duration: 0.16), resetDrag) }
                         if abs(horizontalDelta) < 18 && abs(verticalDelta) < 18 {
                             handlePageTap(at: value.location.x, width: geometry.size.width)
                         } else if abs(horizontalDelta) > abs(verticalDelta) && abs(horizontalDelta) >= 30 {
                             if showControls {
-                                withAnimation(.easeInOut(duration: 0.18)) { showControls = false }
+                                toggleControls(false)
                             } else if horizontalDelta < 0 {
                                 viewModel.turnToNextPage()
                             } else {
@@ -232,13 +233,25 @@ struct ChapterReaderView: View {
         }
     }
 
+    private func toggleControls(_ visible: Bool? = nil) {
+        let update = {
+            if let visible { showControls = visible }
+            else { showControls.toggle() }
+        }
+        if reduceMotion {
+            update()
+        } else {
+            withAnimation(.easeOut(duration: 0.18), update)
+        }
+    }
+
     private func handlePageTap(at x: CGFloat, width: CGFloat) {
         if showControls {
-            withAnimation(.easeInOut(duration: 0.18)) { showControls = false }
+            toggleControls(false)
             return
         }
         guard !viewModel.loading, viewModel.error.isEmpty else {
-            withAnimation(.easeInOut(duration: 0.18)) { showControls.toggle() }
+            toggleControls()
             return
         }
         if x < width * 0.33 {
@@ -246,7 +259,7 @@ struct ChapterReaderView: View {
         } else if x > width * 0.67 {
             viewModel.turnToNextPage()
         } else {
-            withAnimation(.easeInOut(duration: 0.18)) { showControls.toggle() }
+            toggleControls()
         }
     }
 
@@ -292,7 +305,7 @@ struct ChapterReaderView: View {
         .id("\(viewModel.source?.sourceURL ?? "")-\(viewModel.currentIndex)")
         .contentShape(Rectangle())
         .onTapGesture {
-            withAnimation(.easeInOut(duration: 0.18)) { showControls.toggle() }
+            toggleControls()
         }
     }
 
@@ -368,69 +381,79 @@ struct ChapterReaderView: View {
             Spacer()
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    withAnimation(.easeInOut(duration: 0.18)) { showControls = false }
+                    toggleControls(false)
                 }
             bottomControlBar
         }
     }
 
     private var topControlBar: some View {
-        HStack(spacing: 12) {
-            Button {
-                viewModel.persistCurrentPosition()
-                state.clearActiveReadingSession()
-                dismiss()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.title3.weight(.semibold))
-                    .padding(6)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(viewModel.currentChapter?.title ?? viewModel.bookTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                if let source = viewModel.source {
-                    Text(source.name)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer()
-
-            if viewModel.savedBookID == nil, viewModel.source != nil, viewModel.book != nil {
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
                 Button {
-                    viewModel.addToBookshelf()
+                    viewModel.persistCurrentPosition()
+                    state.clearActiveReadingSession()
+                    dismiss()
                 } label: {
-                    Image(systemName: "bookmark.badge.plus")
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(settings.theme.textColor)
+                        .padding(6)
                 }
-                .accessibilityLabel("加入书架")
-            }
 
-            cacheMenu
-
-            Button { showSwitchSource = true } label: {
-                Image(systemName: "arrow.triangle.2.circlepath")
-            }
-            .accessibilityLabel("换源")
-
-            Button {
-                Task {
-                    await viewModel.loadCurrentChapter(
-                        bypassCache: true,
-                        preserveSavedPage: false,
-                        interaction: browser.interaction
-                    )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(viewModel.currentChapter?.title ?? viewModel.bookTitle)
+                        .font(AppTypography.bodyMedium)
+                        .foregroundColor(settings.theme.textColor)
+                        .lineLimit(1)
+                    if let source = viewModel.source {
+                        Text(source.name)
+                            .font(AppTypography.meta)
+                            .foregroundColor(settings.theme.secondaryTextColor)
+                            .lineLimit(1)
+                    }
                 }
-            } label: {
-                Image(systemName: "arrow.clockwise")
+                Spacer()
+
+                if viewModel.savedBookID == nil, viewModel.source != nil, viewModel.book != nil {
+                    Button {
+                        viewModel.addToBookshelf()
+                    } label: {
+                        Image(systemName: "bookmark.badge.plus")
+                            .foregroundColor(settings.theme.textColor)
+                    }
+                    .accessibilityLabel("加入书架")
+                }
+
+                cacheMenu
+
+                Button { showSwitchSource = true } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .foregroundColor(settings.theme.textColor)
+                }
+                .accessibilityLabel("换源")
+
+                Button {
+                    Task {
+                        await viewModel.loadCurrentChapter(
+                            bypassCache: true,
+                            preserveSavedPage: false,
+                            interaction: browser.interaction
+                        )
+                    }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .foregroundColor(settings.theme.textColor)
+                }
+                .accessibilityLabel("刷新本章")
             }
-            .accessibilityLabel("刷新本章")
+            .padding(.horizontal, AppMetrics.pagePadding)
+            .padding(.vertical, 12)
+            Rectangle()
+                .fill(settings.theme.secondaryTextColor.opacity(0.18))
+                .frame(height: AppMetrics.hairline)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(settings.theme.barColor.opacity(0.96))
+        .background(settings.theme.barColor.opacity(0.97))
     }
 
     private var cacheMenu: some View {
@@ -463,57 +486,67 @@ struct ChapterReaderView: View {
     }
 
     private var bottomControlBar: some View {
-        VStack(spacing: 12) {
-            if viewModel.readableChapters.count > 1 {
-                HStack(spacing: 10) {
-                    Text("\(viewModel.currentIndex + 1)/\(viewModel.readableChapters.count)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundColor(.secondary)
-                    Slider(
-                        value: $viewModel.sliderValue,
-                        in: 0...Double(max(1, viewModel.readableChapters.count - 1)),
-                        step: 1,
-                        onEditingChanged: { editing in
-                            if !editing { viewModel.commitSliderSelection() }
-                        }
-                    )
-                    let pct = Int((Double(viewModel.currentIndex + 1) / Double(viewModel.readableChapters.count)) * 100)
-                    Text("\(pct)%")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundColor(.secondary)
-                }
-                .padding(.horizontal)
-            }
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(settings.theme.secondaryTextColor.opacity(0.18))
+                .frame(height: AppMetrics.hairline)
 
-            HStack {
-                toolbarButton(title: "上一章", icon: "chevron.backward", disabled: viewModel.currentIndex <= 0) {
-                    viewModel.stepChapter(by: -1)
+            VStack(spacing: 12) {
+                if viewModel.readableChapters.count > 1 {
+                    HStack(spacing: 10) {
+                        Text("\(viewModel.currentIndex + 1)/\(viewModel.readableChapters.count)")
+                            .font(AppTypography.meta.monospacedDigit())
+                            .foregroundColor(settings.theme.secondaryTextColor)
+                        Slider(
+                            value: $viewModel.sliderValue,
+                            in: 0...Double(max(1, viewModel.readableChapters.count - 1)),
+                            step: 1,
+                            onEditingChanged: { editing in
+                                if !editing { viewModel.commitSliderSelection() }
+                            }
+                        )
+                        .tint(AppPalette.accent)
+                        let pct = Int((Double(viewModel.currentIndex + 1) / Double(viewModel.readableChapters.count)) * 100)
+                        Text("\(pct)%")
+                            .font(AppTypography.meta.monospacedDigit())
+                            .foregroundColor(settings.theme.secondaryTextColor)
+                    }
+                    .padding(.horizontal, AppMetrics.pagePadding)
                 }
-                Spacer()
-                toolbarButton(title: "目录", icon: "list.bullet", disabled: viewModel.allChapters.isEmpty) {
-                    showTOC = true
+
+                HStack {
+                    toolbarButton(title: "上一章", icon: "chevron.backward", disabled: viewModel.currentIndex <= 0) {
+                        viewModel.stepChapter(by: -1)
+                    }
+                    Spacer()
+                    toolbarButton(title: "目录", icon: "list.bullet", disabled: viewModel.allChapters.isEmpty) {
+                        showTOC = true
+                    }
+                    Spacer()
+                    toolbarButton(title: "设置", icon: "textformat.size", disabled: false) {
+                        showSettings = true
+                    }
+                    Spacer()
+                    toolbarButton(title: "下一章", icon: "chevron.forward", disabled: viewModel.currentIndex + 1 >= viewModel.readableChapters.count) {
+                        viewModel.stepChapter(by: 1)
+                    }
                 }
-                Spacer()
-                toolbarButton(title: "设置", icon: "textformat.size", disabled: false) {
-                    showSettings = true
-                }
-                Spacer()
-                toolbarButton(title: "下一章", icon: "chevron.forward", disabled: viewModel.currentIndex + 1 >= viewModel.readableChapters.count) {
-                    viewModel.stepChapter(by: 1)
-                }
+                .padding(.horizontal, 26)
             }
-            .padding(.horizontal, 24)
+            .padding(.vertical, 14)
         }
-        .padding(.vertical, 14)
-        .background(settings.theme.barColor.opacity(0.96))
+        .background(settings.theme.barColor.opacity(0.97))
     }
 
     private func toolbarButton(title: String, icon: String, disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: icon).font(.title3)
-                Text(title).font(.caption2)
+                Image(systemName: icon)
+                    .font(.system(size: 18))
+                Text(title)
+                    .font(AppTypography.meta)
             }
+            .foregroundColor(disabled ? settings.theme.secondaryTextColor.opacity(0.4) : settings.theme.textColor)
         }
         .disabled(disabled)
     }

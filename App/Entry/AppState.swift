@@ -12,6 +12,7 @@ final class AppState: ObservableObject {
     @Published var checkReports: [String: SourceCheckReport] = [:]
     @Published var pendingImportLink: String?
     @Published var showImportSheet = false
+    @Published var sourceImportNotice = ""
     @Published var resumeBook: SavedBook?
     @Published var statusError = ""
     @Published var writable = false
@@ -26,6 +27,8 @@ final class AppState: ObservableObject {
     private var chapterCache: ChapterCache?
     var chapterCacheInstance: ChapterCache? { chapterCache }
     private var cookieJars: [String: HTTPCookieStorage] = [:]
+    private var knownBookCandidates: [String: [SearchCandidate]] = [:]
+    private var knownAuthorSourceURLs: [String: Set<String>] = [:]
 
     init() {
         do {
@@ -89,15 +92,105 @@ final class AppState: ObservableObject {
         return jar
     }
 
-    func cookieStorages(for sources: [SourceRecord]) -> [String: HTTPCookieStorage] {
-        Dictionary(uniqueKeysWithValues: sources.map { ($0.sourceURL, cookieStorage(for: $0.sourceURL)) })
+    func existingCookieStorages(for sources: [SourceRecord]) -> [String: HTTPCookieStorage] {
+        var result: [String: HTTPCookieStorage] = [:]
+        for source in sources {
+            if let existing = cookieJars[source.sourceURL] {
+                result[source.sourceURL] = existing
+            }
+        }
+        return result
+    }
+
+    func recordAggregatedBooks(_ books: [AggregatedBook]) {
+        for book in books {
+            recordBookCandidates(title: book.title, author: book.author, candidates: book.candidates)
+        }
+    }
+
+    func recordBookCandidates(title: String, author: String, candidates: [SearchCandidate]) {
+        guard !candidates.isEmpty else { return }
+        let key = AggregatedBook.groupKey(title: title, author: author)
+        var merged = knownBookCandidates[key] ?? []
+        var existingURLs = Set(merged.map(\.source.sourceURL))
+        for candidate in candidates where existingURLs.insert(candidate.source.sourceURL).inserted {
+            merged.append(candidate)
+        }
+        knownBookCandidates[key] = merged
+
+        var authorKeys = Set<String>()
+        let baseAuthor = AggregatedBook.normalizeAuthor(author)
+        if !baseAuthor.isEmpty { authorKeys.insert(baseAuthor) }
+        for candidate in candidates {
+            let candidateAuthor = AggregatedBook.normalizeAuthor(candidate.book.author)
+            if !candidateAuthor.isEmpty { authorKeys.insert(candidateAuthor) }
+        }
+        for authorKey in authorKeys {
+            var urls = knownAuthorSourceURLs[authorKey] ?? []
+            for candidate in candidates {
+                urls.insert(candidate.source.sourceURL)
+            }
+            knownAuthorSourceURLs[authorKey] = urls
+        }
+    }
+
+    func cachedCandidates(title: String, author: String) -> [SearchCandidate] {
+        let normTitle = AggregatedBook.normalizeTitle(title)
+        guard !normTitle.isEmpty else { return [] }
+        let normAuthor = AggregatedBook.normalizeAuthor(author)
+        var combined = knownBookCandidates["\(normTitle)\n\(normAuthor)"] ?? []
+        if !normAuthor.isEmpty, let emptyAuthorBucket = knownBookCandidates["\(normTitle)\n"] {
+            combined.append(contentsOf: emptyAuthorBucket)
+        }
+        return MultiSourceSearch.filterMatchingCandidates(
+            combined,
+            title: title,
+            author: author,
+            reports: checkReports
+        )
+    }
+
+    func authorRelatedSourceURLs(for author: String) -> Set<String> {
+        let normAuthor = AggregatedBook.normalizeAuthor(author)
+        guard !normAuthor.isEmpty else { return [] }
+        var urls = knownAuthorSourceURLs[normAuthor] ?? []
+        for saved in bookshelf where AggregatedBook.normalizeAuthor(saved.author) == normAuthor {
+            urls.insert(saved.sourceURL)
+        }
+        return urls
     }
 
     func reader(for source: SourceRecord, interaction: ReaderInteraction? = nil) -> BookReader {
         BookReader(source: source, cookieStorage: cookieStorage(for: source.sourceURL), interaction: interaction)
     }
 
+    static func readBoundedSourceData(from url: URL) throws -> Data {
+        let accessed = url.startAccessingSecurityScopedResource()
+        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           size > SourcePack.maximumBytes {
+            throw SourceImportError.tooLarge
+        }
+        let data = try Data(contentsOf: url)
+        guard data.count <= SourcePack.maximumBytes else {
+            throw SourceImportError.tooLarge
+        }
+        return data
+    }
+
     func openExternalURL(_ url: URL) {
+        if url.isFileURL {
+            selectedTab = .sources
+            do {
+                let data = try Self.readBoundedSourceData(from: url)
+                let pack = try SourcePack.decode(data)
+                try mergeSources(pack)
+                sourceImportNotice = "已导入 \(pack.sources.count) 条书源（总计 \(sources.count) 条）。"
+            } catch {
+                sourceImportNotice = "导入失败：" + error.localizedDescription
+            }
+            return
+        }
         pendingImportLink = url.absoluteString
         selectedTab = .sources
         showImportSheet = true

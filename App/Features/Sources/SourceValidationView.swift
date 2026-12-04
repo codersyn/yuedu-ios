@@ -94,31 +94,56 @@ struct SourceValidationView: View {
         List {
             Section {
                 TextField("检测关键词（留空默认「我的」）", text: $keyword)
+                    .font(AppTypography.body)
                     .disabled(running)
+                    .listRowBackground(AppPalette.surface)
+                    .listRowSeparatorTint(AppPalette.divider)
+
                 Toggle("自动禁用不可用书源", isOn: $autoDisableFailed)
+                    .font(AppTypography.body)
+                    .tint(AppPalette.accent)
                     .disabled(running)
-                Button(running ? "停止检测（\(completed)／\(sources.count)）" : "开始检测（\(sources.count) 条）",
-                       role: running ? .destructive : nil) {
+                    .listRowBackground(AppPalette.surface)
+                    .listRowSeparatorTint(AppPalette.divider)
+
+                Button {
                     if running { task?.cancel() }
                     else { start() }
+                } label: {
+                    Text(running ? "停止检测（\(completed)／\(sources.count)）" : "开始检测（\(sources.count) 条）")
+                        .font(AppTypography.bodyMedium)
+                        .foregroundColor(running ? AppPalette.statusSlow : AppPalette.accent)
                 }
                 .disabled(sources.isEmpty)
+                .listRowBackground(AppPalette.surface)
+                .listRowSeparatorTint(AppPalette.divider)
 
                 if !enabledUnusableURLs.isEmpty && !running {
-                    Button("一键禁用不可用书源（\(enabledUnusableURLs.count) 条）", role: .destructive) {
+                    Button {
                         let updates = Dictionary(uniqueKeysWithValues: enabledUnusableURLs.map { ($0, false) })
                         onSetSourcesEnabled(updates)
+                    } label: {
+                        Text("一键禁用不可用书源（\(enabledUnusableURLs.count) 条）")
+                            .font(AppTypography.bodyMedium)
+                            .foregroundColor(AppPalette.statusSlow)
                     }
+                    .listRowBackground(AppPalette.surface)
+                    .listRowSeparatorTint(AppPalette.divider)
                 }
 
                 if running {
                     ProgressView(value: Double(completed), total: Double(max(1, sources.count)))
+                        .tint(AppPalette.accent)
+                        .listRowBackground(AppPalette.surface)
+                        .listRowSeparatorTint(AppPalette.divider)
                 }
 
                 if running || completed > 0 {
                     Text("已检 \(completed)／\(sources.count) · 可用 \(usableCount) · 不可用 \(unusableCount)")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
+                        .font(AppTypography.meta.monospacedDigit())
+                        .foregroundColor(AppPalette.secondaryInk)
+                        .listRowBackground(AppPalette.surface)
+                        .listRowSeparatorTint(AppPalette.divider)
                 }
 
                 Picker("筛选", selection: $filter) {
@@ -127,30 +152,41 @@ struct SourceValidationView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .listRowBackground(AppPalette.surface)
             } header: {
-                Text("快速检测（\(Self.concurrency) 并发 · \(Int(Self.perSourceTimeout)) 秒超时）")
+                Text("快速检测 · \(Self.concurrency) 并发 · \(Int(Self.perSourceTimeout)) 秒超时")
+                    .font(AppTypography.metaMedium)
+                    .foregroundColor(AppPalette.secondaryInk)
+                    .textCase(nil)
             }
 
             Section {
                 ForEach(filteredSources, id: \.sourceURL) { source in
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 3) {
                             Text(source.name)
-                                .font(.body)
+                                .font(AppTypography.bodyMedium)
+                                .foregroundColor(AppPalette.ink)
                                 .lineLimit(1)
                             if !source.host.isEmpty {
                                 Text(source.host)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .font(AppTypography.meta)
+                                    .foregroundColor(AppPalette.secondaryInk)
                                     .lineLimit(1)
                             }
                         }
                         Spacer()
                         statusBadge(for: source)
                     }
+                    .listRowInsets(EdgeInsets(top: 10, leading: AppMetrics.pagePadding, bottom: 10, trailing: AppMetrics.pagePadding))
+                    .listRowBackground(AppPalette.canvas)
+                    .listRowSeparatorTint(AppPalette.divider)
                 }
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(AppPalette.canvas)
         .navigationTitle("书源检测")
         .onDisappear {
             task?.cancel()
@@ -158,56 +194,35 @@ struct SourceValidationView: View {
         }
     }
 
-    private func latencyColor(for durationMs: Int?) -> Color {
-        guard let ms = durationMs else { return .green }
-        if ms < 1500 { return .green }
-        if ms < 4000 { return .orange }
-        return .red
-    }
-
     @ViewBuilder
     private func statusBadge(for source: SourceRecord) -> some View {
         if activeIDs.contains(source.sourceURL) {
             ProgressView()
+                .tint(AppPalette.accent)
         } else {
             let currentReport = report(for: source)
             switch verdict(for: source) {
             case .usable:
-                HStack(spacing: 6) {
-                    if let latency = currentReport?.formattedDuration {
-                        Text(latency)
-                            .font(.caption.monospacedDigit())
-                            .foregroundColor(latencyColor(for: currentReport?.durationMs))
-                    }
-                    Text("可用")
-                        .font(.caption.weight(.medium))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.green.opacity(0.15))
-                        .foregroundColor(.green)
-                        .clipShape(Capsule())
-                }
-                .fixedSize()
+                LatencyStatusView(
+                    durationText: currentReport?.formattedDuration ?? "可用",
+                    tint: AppPalette.latencyColor(for: currentReport?.durationMs)
+                )
             case .unusable:
                 HStack(spacing: 6) {
                     if let latency = currentReport?.formattedDuration {
                         Text(latency)
-                            .font(.caption2.monospacedDigit())
-                            .foregroundColor(.secondary)
+                            .font(AppTypography.meta.monospacedDigit())
+                            .foregroundColor(AppPalette.secondaryInk)
                     }
                     Text("不可用")
-                        .font(.caption.weight(.medium))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.red.opacity(0.15))
-                        .foregroundColor(.red)
-                        .clipShape(Capsule())
+                        .font(AppTypography.metaMedium)
+                        .foregroundColor(AppPalette.statusSlow)
                 }
                 .fixedSize()
             case .untested:
                 Text("未检测")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(AppTypography.meta)
+                    .foregroundColor(AppPalette.secondaryInk)
             }
         }
     }

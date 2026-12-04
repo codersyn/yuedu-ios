@@ -347,9 +347,9 @@ extension ReaderTests {
             id: "exact-fast", title: "测试书", author: "甲",
             candidates: [SearchCandidate(source: fastVerifiedSource, book: sampleBookFast)]
         )
-        let sortedBooks = MultiSourceSearch.sortBooks([aggFastPartial, aggSlowExact, aggFastExact], query: "测试书", reports: searchReports)
-        try check(sortedBooks.map(\.id) == ["exact-fast", "exact-slow", "partial-fast"],
-                  "sortBooks preserves exact title relevance and prefers lower-latency source within same tier")
+        let sortedBooks = MultiSourceSearch.sortBooks([aggFastPartial, aggFastExact, aggSlowExact], query: "测试书", reports: searchReports)
+        try check(sortedBooks.map(\.id) == ["exact-slow", "exact-fast", "partial-fast"],
+                  "sortBooks ranks by keyword relevance and source consensus rather than latency")
 
         try check(AggregatedBook.normalizeTitle("《诡秘之主》（精校版）") == "诡秘之主"
             && AggregatedBook.normalizeTitle("凡人修仙傳") == "凡人修仙传"
@@ -389,13 +389,93 @@ extension ReaderTests {
             id: "by-author", title: "其他书名", author: "作者：忘语",
             candidates: [SearchCandidate(source: fastVerifiedSource, book: ReaderBook(title: "其他书名", author: "作者：忘语", url: URL(string: "https://fixture.invalid/a/1")!))]
         )
-        let bookByTitleContains = AggregatedBook(
-            id: "by-title-contains", title: "忘语集", author: "别人",
+        let bookByTitlePrefix = AggregatedBook(
+            id: "by-title-prefix", title: "忘语集", author: "别人",
             candidates: [SearchCandidate(source: fastVerifiedSource, book: ReaderBook(title: "忘语集", author: "别人", url: URL(string: "https://fixture.invalid/a/2")!))]
         )
-        let authorRanked = MultiSourceSearch.sortBooks([bookByTitleContains, bookByExactAuthor], query: "忘语", reports: searchReports)
-        try check(authorRanked.map(\.id) == ["by-author", "by-title-contains"],
-                  "sortBooks ranks exact author match ahead of partial title match")
+        let bookByTitleContains = AggregatedBook(
+            id: "by-title-contains", title: "新忘语集", author: "别人",
+            candidates: [SearchCandidate(source: fastVerifiedSource, book: ReaderBook(title: "新忘语集", author: "别人", url: URL(string: "https://fixture.invalid/a/3")!))]
+        )
+        let authorRanked = MultiSourceSearch.sortBooks([bookByTitleContains, bookByExactAuthor, bookByTitlePrefix], query: "忘语", reports: searchReports)
+        try check(authorRanked.map(\.id) == ["by-title-prefix", "by-author", "by-title-contains"],
+                  "sortBooks ranks prefix title > exact author > contains title")
+
+        let aggregator = SearchAggregator(
+            query: "凡人修仙传",
+            sources: [slowVerifiedSource, fastVerifiedSource],
+            reports: searchReports,
+            maxVisibleResults: 10
+        )
+        let publish1 = await aggregator.ingest(source: slowVerifiedSource, books: [bEmptyAuthor], elapsedMs: 1800)
+        let publish2 = await aggregator.ingest(source: fastVerifiedSource, books: [bWithAuthor], elapsedMs: 250)
+        let snap1 = await aggregator.snapshot(force: true)
+        try check(publish1 && !publish2
+            && snap1?.searchedCount == 2
+            && snap1?.totalMatchedBooks == 1
+            && snap1?.books.count == 1
+            && snap1?.books[0].candidates.first?.source.sourceURL == fastVerifiedSource.sourceURL
+            && AggregatedBook.normalizeAuthor(snap1?.books[0].author ?? "") == "忘语",
+            "SearchAggregator deduplicates off main thread and signals first publish once")
+
+        let stressCap = 5
+        let stressAgg = SearchAggregator(
+            query: "测试书0",
+            sources: [fastVerifiedSource],
+            reports: searchReports,
+            maxVisibleResults: stressCap,
+            maxBooksPerSource: 30
+        )
+        for sIdx in 0..<25 {
+            let src = try makeSource("https://stress-\(sIdx).fixture.invalid/", name: "压测源\(sIdx)")
+            let items = (0..<20).map { bIdx in
+                ReaderBook(title: "测试书\(bIdx)", author: "作者\(bIdx)", url: URL(string: "https://fixture.invalid/s/\(sIdx)/\(bIdx)")!)
+            }
+            _ = await stressAgg.ingest(source: src, books: items, elapsedMs: 100 + sIdx)
+        }
+        let stressSnap = await stressAgg.snapshot(force: true)
+        try check(stressSnap?.searchedCount == 25
+            && stressSnap?.totalMatchedBooks == 20
+            && stressSnap?.books.count == stressCap
+            && stressSnap?.books.first?.title == "测试书0",
+            "SearchAggregator handles 500 books across 25 sources cleanly and caps visible results")
+
+        let matchingBookSameAuthor = ReaderBook(title: "《凡人修仙傳》", author: "作者：忘语 著", url: URL(string: "https://fixture.invalid/sw/1")!)
+        let matchingBookEmptyAuthor = ReaderBook(title: "凡人修仙传（精校）", author: "", url: URL(string: "https://fixture.invalid/sw/2")!)
+        let wrongAuthorBook = ReaderBook(title: "凡人修仙传", author: "别人", url: URL(string: "https://fixture.invalid/sw/3")!)
+        try check(MultiSourceSearch.matchesBook(matchingBookSameAuthor, title: "凡人修仙传", author: "忘语")
+            && MultiSourceSearch.matchesBook(matchingBookEmptyAuthor, title: "凡人修仙传", author: "忘语")
+            && !MultiSourceSearch.matchesBook(wrongAuthorBook, title: "凡人修仙传", author: "忘语"),
+            "matchesBook enforces strict author matching and rejects different authors with the same title")
+
+        let filteredSwitch = MultiSourceSearch.filterMatchingCandidates([
+            SearchCandidate(source: slowVerifiedSource, book: matchingBookSameAuthor, responseDurationMs: 1800),
+            SearchCandidate(source: uncheckedSourceFast, book: wrongAuthorBook, responseDurationMs: 50),
+            SearchCandidate(source: fastVerifiedSource, book: matchingBookEmptyAuthor, responseDurationMs: 250)
+        ], title: "凡人修仙传", author: "忘语", reports: searchReports)
+        try check(filteredSwitch.map(\.source.sourceURL) == [fastVerifiedSource.sourceURL, slowVerifiedSource.sourceURL],
+                  "filterMatchingCandidates drops wrong-author entries and sorts by lowest latency")
+
+        var sameGroupSrcFields = paginatedFields
+        sameGroupSrcFields["bookSourceUrl"] = "https://same-group.fixture.invalid/"
+        sameGroupSrcFields["bookSourceName"] = "同分组源"
+        sameGroupSrcFields["bookSourceGroup"] = "优质"
+        let sameGroupSrc = try SourcePack.decode(JSONSerialization.data(withJSONObject: sameGroupSrcFields)).sources[0]
+        var otherGroupSrcFields = paginatedFields
+        otherGroupSrcFields["bookSourceUrl"] = "https://other-group.fixture.invalid/"
+        otherGroupSrcFields["bookSourceName"] = "其他分组源"
+        otherGroupSrcFields["bookSourceGroup"] = "其他"
+        let otherGroupSrc = try SourcePack.decode(JSONSerialization.data(withJSONObject: otherGroupSrcFields)).sources[0]
+        let queued = MultiSourceSearch.switchSourceQueue(
+            allSources: [otherGroupSrc, fastVerifiedSource, slowVerifiedSource, sameGroupSrc],
+            authorSourceURLs: [slowVerifiedSource.sourceURL, fastVerifiedSource.sourceURL],
+            preferredGroup: "优质",
+            excludedURLs: [fastVerifiedSource.sourceURL],
+            reports: searchReports
+        )
+        try check(queued.authorRelated.map(\.sourceURL) == [slowVerifiedSource.sourceURL]
+            && queued.fallback.map(\.sourceURL) == [sameGroupSrc.sourceURL, otherGroupSrc.sourceURL],
+            "switchSourceQueue separates author-related sources, excludes already-found sources, and prioritizes preferredGroup")
 
         print("PASS AOAOSTAR compatibility fixes & fast binary validation (maxPages=1, no-retry checkUsable, saveBatch)")
     }

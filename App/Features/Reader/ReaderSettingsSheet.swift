@@ -25,22 +25,23 @@ struct ReaderSettingsSheet: View {
                 Section("阅读主题") {
                     HStack(spacing: 16) {
                         ForEach(ReaderTheme.allCases) { theme in
+                            let selected = settings.theme == theme
                             Button {
                                 settings.theme = theme
                             } label: {
                                 VStack(spacing: 6) {
                                     Circle()
                                         .fill(theme.backgroundColor)
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 42, height: 42)
                                         .overlay(
                                             Circle().stroke(
-                                                settings.theme == theme ? Color.accentColor : Color.secondary.opacity(0.35),
-                                                lineWidth: settings.theme == theme ? 3 : 1
+                                                selected ? AppPalette.accent : AppPalette.divider,
+                                                lineWidth: selected ? 2.5 : 1
                                             )
                                         )
                                     Text(theme.label)
-                                        .font(.caption)
-                                        .foregroundColor(settings.theme == theme ? .accentColor : .primary)
+                                        .font(selected ? AppTypography.metaMedium : AppTypography.meta)
+                                        .foregroundColor(selected ? AppPalette.accent : AppPalette.ink)
                                 }
                                 .frame(maxWidth: .infinity)
                             }
@@ -55,25 +56,34 @@ struct ReaderSettingsSheet: View {
                         HStack {
                             Text("字号")
                             Spacer()
-                            Text("\(Int(settings.fontSize)) pt").foregroundColor(.secondary)
+                            Text("\(Int(settings.fontSize)) pt")
+                                .font(AppTypography.meta.monospacedDigit())
+                                .foregroundColor(AppPalette.secondaryInk)
                         }
                         Slider(value: $settings.fontSize, in: 14...32, step: 1)
+                            .tint(AppPalette.accent)
                     }
                     VStack(alignment: .leading) {
                         HStack {
                             Text("行距")
                             Spacer()
-                            Text("\(Int(settings.lineSpacing)) pt").foregroundColor(.secondary)
+                            Text("\(Int(settings.lineSpacing)) pt")
+                                .font(AppTypography.meta.monospacedDigit())
+                                .foregroundColor(AppPalette.secondaryInk)
                         }
                         Slider(value: $settings.lineSpacing, in: 4...20, step: 1)
+                            .tint(AppPalette.accent)
                     }
                     VStack(alignment: .leading) {
                         HStack {
                             Text("左右边距")
                             Spacer()
-                            Text("\(Int(settings.horizontalMargin)) pt").foregroundColor(.secondary)
+                            Text("\(Int(settings.horizontalMargin)) pt")
+                                .font(AppTypography.meta.monospacedDigit())
+                                .foregroundColor(AppPalette.secondaryInk)
                         }
                         Slider(value: $settings.horizontalMargin, in: 10...36, step: 2)
+                            .tint(AppPalette.accent)
                     }
                 }
 
@@ -96,17 +106,21 @@ struct ReaderSettingsSheet: View {
                         Text("全本").tag(-1)
                     }
                     Toggle("加入书架与启动时自动缓存", isOn: $settings.autoCacheOnShelf)
+                        .tint(AppPalette.accent)
                 } header: {
                     Text("离线缓存")
                 } footer: {
                     Text("已缓存的章节会在本地保存，无网络时也能直接阅读。")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(AppPalette.canvas)
             .navigationTitle("阅读设置")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("完成") { dismiss() }
+                        .foregroundColor(AppPalette.accent)
                 }
             }
         }

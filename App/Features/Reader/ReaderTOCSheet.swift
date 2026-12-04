@@ -27,39 +27,50 @@ struct ReaderTOCSheet: View {
                 List(filtered) { chapter in
                     if chapter.isVolume {
                         Text(chapter.title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.secondary)
+                            .font(AppTypography.title)
+                            .foregroundColor(AppPalette.secondaryInk)
+                            .listRowInsets(EdgeInsets(top: 12, leading: AppMetrics.pagePadding, bottom: 8, trailing: AppMetrics.pagePadding))
+                            .listRowBackground(AppPalette.surfaceSubtle)
+                            .listRowSeparatorTint(AppPalette.divider)
                     } else {
                         let readableIdx = readableChapters.firstIndex(where: { $0.id == chapter.id }) ?? 0
                         let isCurrent = readableIdx == currentIndex
                         Button {
                             onSelect(readableIdx)
                         } label: {
-                            HStack {
+                            HStack(spacing: 10) {
                                 Text(chapter.title)
-                                    .foregroundColor(isCurrent ? .accentColor : .primary)
-                                    .fontWeight(isCurrent ? .semibold : .regular)
+                                    .font(isCurrent ? AppTypography.bodyMedium : AppTypography.body)
+                                    .foregroundColor(isCurrent ? AppPalette.accent : AppPalette.ink)
                                 Spacer()
                                 if cachedIDs.contains(chapter.id) {
                                     Text("已缓存")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+                                        .font(AppTypography.meta)
+                                        .foregroundColor(AppPalette.secondaryInk)
                                 }
                                 if chapter.isVip {
-                                    Text("VIP").font(.caption2).foregroundColor(.orange)
+                                    Text("VIP")
+                                        .font(AppTypography.meta)
+                                        .foregroundColor(AppPalette.statusMedium)
                                 }
                                 if isCurrent {
                                     Image(systemName: "bookmark.fill")
-                                        .font(.caption)
-                                        .foregroundColor(.accentColor)
+                                        .font(.system(size: 12))
+                                        .foregroundColor(AppPalette.accent)
                                 }
                             }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 11, leading: AppMetrics.pagePadding, bottom: 11, trailing: AppMetrics.pagePadding))
+                        .listRowBackground(AppPalette.canvas)
+                        .listRowSeparatorTint(AppPalette.divider)
                         .id(chapter.id)
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(AppPalette.canvas)
                 .searchable(text: $query, prompt: "搜索章节")
                 .onAppear {
                     if readableChapters.indices.contains(currentIndex) {

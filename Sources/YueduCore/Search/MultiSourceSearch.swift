@@ -138,6 +138,54 @@ public enum MultiSourceSearch {
         return fallbackDurationMs
     }
 
+    /// Strict title + author match for source switching: rejects different non-empty authors with the same title.
+    public static func matchesBook(_ book: ReaderBook, title: String, author: String) -> Bool {
+        let targetTitle = AggregatedBook.normalizeTitle(title)
+        guard !targetTitle.isEmpty else { return false }
+        let bookTitle = AggregatedBook.normalizeTitle(book.title)
+        guard bookTitle == targetTitle else { return false }
+        let targetAuthor = AggregatedBook.normalizeAuthor(author)
+        if !targetAuthor.isEmpty {
+            let bookAuthor = AggregatedBook.normalizeAuthor(book.author)
+            return bookAuthor == targetAuthor || bookAuthor.isEmpty
+        }
+        return true
+    }
+
+    public static func filterMatchingCandidates(
+        _ candidates: [SearchCandidate],
+        title: String,
+        author: String,
+        reports: [String: SourceCheckReport]
+    ) -> [SearchCandidate] {
+        var seen = Set<String>()
+        let filtered = candidates.filter { candidate in
+            guard matchesBook(candidate.book, title: title, author: author) else { return false }
+            return seen.insert(candidate.source.sourceURL).inserted
+        }
+        return sortCandidates(filtered, reports: reports)
+    }
+
+    /// Splits unsearched enabled sources into author-related sources (searched first) and remaining fallback sources.
+    public static func switchSourceQueue(
+        allSources: [SourceRecord],
+        authorSourceURLs: Set<String>,
+        preferredGroup: String = "",
+        excludedURLs: Set<String> = [],
+        reports: [String: SourceCheckReport]
+    ) -> (authorRelated: [SourceRecord], fallback: [SourceRecord]) {
+        let searchable = searchableSources(allSources, reports: reports)
+            .filter { !excludedURLs.contains($0.sourceURL) }
+        let authorRelated = searchable.filter { authorSourceURLs.contains($0.sourceURL) }
+        let remaining = searchable.filter { !authorSourceURLs.contains($0.sourceURL) }
+        if preferredGroup.isEmpty {
+            return (authorRelated, remaining)
+        }
+        let sameGroup = remaining.filter { $0.group == preferredGroup }
+        let otherGroup = remaining.filter { $0.group != preferredGroup }
+        return (authorRelated, sameGroup + otherGroup)
+    }
+
     public static func searchableSources(
         _ sources: [SourceRecord],
         reports: [String: SourceCheckReport],
@@ -154,34 +202,34 @@ public enum MultiSourceSearch {
         _ sources: [SourceRecord],
         reports: [String: SourceCheckReport]
     ) -> [SourceRecord] {
-        sources.enumerated().sorted { lhs, rhs in
-            let lKey = sourcePriorityKey(for: lhs.element, reports: reports)
-            let rKey = sourcePriorityKey(for: rhs.element, reports: reports)
+        let keys = sources.map { sourcePriorityKey(for: $0, reports: reports) }
+        return sources.indices.sorted { lhs, rhs in
+            let lKey = keys[lhs]
+            let rKey = keys[rhs]
             if lKey.tier != rKey.tier { return lKey.tier < rKey.tier }
             if lKey.durationMs != rKey.durationMs { return lKey.durationMs < rKey.durationMs }
-            return lhs.offset < rhs.offset
-        }.map(\.element)
+            return lhs < rhs
+        }.map { sources[$0] }
     }
 
     public static func sortCandidates(
         _ candidates: [SearchCandidate],
         reports: [String: SourceCheckReport]
     ) -> [SearchCandidate] {
-        candidates.enumerated().sorted { lhs, rhs in
-            let lKey = sourcePriorityKey(
-                for: lhs.element.source,
+        let keys = candidates.map {
+            sourcePriorityKey(
+                for: $0.source,
                 reports: reports,
-                fallbackDurationMs: lhs.element.responseDurationMs
+                fallbackDurationMs: $0.responseDurationMs
             )
-            let rKey = sourcePriorityKey(
-                for: rhs.element.source,
-                reports: reports,
-                fallbackDurationMs: rhs.element.responseDurationMs
-            )
+        }
+        return candidates.indices.sorted { lhs, rhs in
+            let lKey = keys[lhs]
+            let rKey = keys[rhs]
             if lKey.tier != rKey.tier { return lKey.tier < rKey.tier }
             if lKey.durationMs != rKey.durationMs { return lKey.durationMs < rKey.durationMs }
-            return lhs.offset < rhs.offset
-        }.map(\.element)
+            return lhs < rhs
+        }.map { candidates[$0] }
     }
 
     public static func mergeBatch(
@@ -191,31 +239,37 @@ public enum MultiSourceSearch {
         elapsedMs: Int,
         reports: [String: SourceCheckReport]
     ) {
+        var normTitles = books.map { AggregatedBook.normalizeTitle($0.title) }
+        var normAuthors = books.map { AggregatedBook.normalizeAuthor($0.author) }
+        var exactIndex: [String: Int] = [:]
+        var titleIndices: [String: [Int]] = [:]
+        exactIndex.reserveCapacity(books.count + incoming.count)
+        titleIndices.reserveCapacity(books.count + incoming.count)
+        for idx in books.indices {
+            exactIndex["\(normTitles[idx])\n\(normAuthors[idx])"] = idx
+            titleIndices[normTitles[idx], default: []].append(idx)
+        }
+
         for book in incoming {
             let normTitle = AggregatedBook.normalizeTitle(book.title)
             guard !normTitle.isEmpty else { continue }
             let normAuthor = AggregatedBook.normalizeAuthor(book.author)
             let candidate = SearchCandidate(source: source, book: book, responseDurationMs: elapsedMs)
+            let exactKey = "\(normTitle)\n\(normAuthor)"
 
             var matchedIndex: Int?
-            if let exactIdx = books.firstIndex(where: {
-                AggregatedBook.normalizeTitle($0.title) == normTitle
-                    && AggregatedBook.normalizeAuthor($0.author) == normAuthor
-            }) {
+            if let exactIdx = exactIndex[exactKey] {
                 matchedIndex = exactIdx
             } else if normAuthor.isEmpty {
-                let sameTitleIndices = books.indices.filter {
-                    AggregatedBook.normalizeTitle(books[$0].title) == normTitle
+                if let sameTitle = titleIndices[normTitle], sameTitle.count == 1 {
+                    matchedIndex = sameTitle[0]
                 }
-                if sameTitleIndices.count == 1 {
-                    matchedIndex = sameTitleIndices[0]
-                }
-            } else if let emptyAuthorIdx = books.firstIndex(where: {
-                AggregatedBook.normalizeTitle($0.title) == normTitle
-                    && AggregatedBook.normalizeAuthor($0.author).isEmpty
-            }) {
+            } else if let emptyAuthorIdx = exactIndex["\(normTitle)\n"] {
                 matchedIndex = emptyAuthorIdx
+                exactIndex.removeValue(forKey: "\(normTitle)\n")
                 books[emptyAuthorIdx].author = book.author
+                normAuthors[emptyAuthorIdx] = normAuthor
+                exactIndex[exactKey] = emptyAuthorIdx
             }
 
             if let idx = matchedIndex {
@@ -228,8 +282,9 @@ public enum MultiSourceSearch {
                 if books[idx].kind.isEmpty { books[idx].kind = book.kind }
                 if books[idx].lastChapter.isEmpty { books[idx].lastChapter = book.lastChapter }
             } else {
+                let newIndex = books.count
                 books.append(AggregatedBook(
-                    id: AggregatedBook.groupKey(title: book.title, author: book.author),
+                    id: exactKey,
                     title: book.title,
                     author: book.author,
                     coverURL: book.coverURL,
@@ -238,8 +293,22 @@ public enum MultiSourceSearch {
                     lastChapter: book.lastChapter,
                     candidates: [candidate]
                 ))
+                normTitles.append(normTitle)
+                normAuthors.append(normAuthor)
+                exactIndex[exactKey] = newIndex
+                titleIndices[normTitle, default: []].append(newIndex)
             }
         }
+    }
+
+    static func relevanceTier(normTitle: String, normAuthor: String, normQuery: String) -> Int {
+        guard !normQuery.isEmpty else { return 0 }
+        if normTitle == normQuery { return 0 }
+        if normTitle.hasPrefix(normQuery) { return 1 }
+        if !normAuthor.isEmpty && normAuthor == normQuery { return 2 }
+        if normTitle.contains(normQuery) { return 3 }
+        if !normAuthor.isEmpty && normAuthor.contains(normQuery) { return 4 }
+        return 5
     }
 
     public static func sortBooks(
@@ -248,42 +317,24 @@ public enum MultiSourceSearch {
         reports: [String: SourceCheckReport]
     ) -> [AggregatedBook] {
         let normQuery = AggregatedBook.normalizeTitle(query)
-        func relevanceTier(_ book: AggregatedBook) -> Int {
-            guard !normQuery.isEmpty else { return 0 }
+        let decorated = books.enumerated().map { (offset, book) in
             let normTitle = AggregatedBook.normalizeTitle(book.title)
             let normAuthor = AggregatedBook.normalizeAuthor(book.author)
-            if normTitle == normQuery { return 0 }
-            if !normAuthor.isEmpty && normAuthor == normQuery { return 1 }
-            if normTitle.contains(normQuery) { return 2 }
-            if !normAuthor.isEmpty && normAuthor.contains(normQuery) { return 3 }
-            return 4
+            return (
+                book: book,
+                rel: relevanceTier(normTitle: normTitle, normAuthor: normAuthor, normQuery: normQuery),
+                count: book.candidates.count,
+                titleLen: normTitle.count,
+                offset: offset
+            )
         }
-        func bestKey(_ book: AggregatedBook) -> (tier: Int, durationMs: Int) {
-            var best: (tier: Int, durationMs: Int) = (4, Int.max)
-            for candidate in book.candidates {
-                let key = sourcePriorityKey(
-                    for: candidate.source,
-                    reports: reports,
-                    fallbackDurationMs: candidate.responseDurationMs
-                )
-                if key.tier < best.tier || (key.tier == best.tier && key.durationMs < best.durationMs) {
-                    best = key
-                }
-            }
-            return best
-        }
-
-        return books.sorted { lhs, rhs in
-            let lRel = relevanceTier(lhs)
-            let rRel = relevanceTier(rhs)
-            if lRel != rRel { return lRel < rRel }
-            let lKey = bestKey(lhs)
-            let rKey = bestKey(rhs)
-            if lKey.tier != rKey.tier { return lKey.tier < rKey.tier }
-            if lKey.durationMs != rKey.durationMs { return lKey.durationMs < rKey.durationMs }
-            if lhs.candidates.count != rhs.candidates.count { return lhs.candidates.count > rhs.candidates.count }
-            return lhs.title < rhs.title
-        }
+        return decorated.sorted { lhs, rhs in
+            if lhs.rel != rhs.rel { return lhs.rel < rhs.rel }
+            if lhs.count != rhs.count { return lhs.count > rhs.count }
+            if lhs.titleLen != rhs.titleLen { return lhs.titleLen < rhs.titleLen }
+            if lhs.book.title != rhs.book.title { return lhs.book.title < rhs.book.title }
+            return lhs.offset < rhs.offset
+        }.map(\.book)
     }
 
     /// Concurrently searches enabled text sources with bounded concurrency, dispatching lower-latency sources first.
@@ -292,8 +343,8 @@ public enum MultiSourceSearch {
         sources: [SourceRecord],
         reports: [String: SourceCheckReport] = [:],
         includeUnusable: Bool = false,
-        maxConcurrency: Int = 12,
-        perSourceTimeout: TimeInterval = 8,
+        maxConcurrency: Int = 8,
+        perSourceTimeout: TimeInterval = 6,
         cookieStorages: [String: HTTPCookieStorage] = [:],
         interaction: ReaderInteraction? = nil,
         onBatch: @escaping @Sendable (SourceRecord, [ReaderBook], Int) async -> Void
@@ -301,7 +352,7 @@ public enum MultiSourceSearch {
         let eligible = searchableSources(sources, reports: reports, includeUnusable: includeUnusable)
         guard !eligible.isEmpty else { return }
         let limit = max(1, min(maxConcurrency, eligible.count))
-        let requestCap = min(6, max(1, perSourceTimeout))
+        let requestCap = min(5, max(1, perSourceTimeout))
         let timeoutNanos = UInt64(max(1, perSourceTimeout) * 1_000_000_000)
         await withTaskGroup(of: (SourceRecord, [ReaderBook], Int).self) { group in
             var nextIndex = 0
@@ -309,10 +360,11 @@ public enum MultiSourceSearch {
                 guard nextIndex < eligible.count, !Task.isCancelled else { return }
                 let source = eligible[nextIndex]
                 nextIndex += 1
-                let cookies = cookieStorages[source.sourceURL] ?? URLSessionConfiguration.ephemeral.httpCookieStorage
+                let existingCookie = cookieStorages[source.sourceURL]
                 group.addTask {
                     let startedAt = DispatchTime.now().uptimeNanoseconds
                     let work = Task {
+                        let cookies = existingCookie ?? URLSessionConfiguration.ephemeral.httpCookieStorage
                         let reader = BookReader(
                             source: source,
                             cookieStorage: cookies,
@@ -339,5 +391,181 @@ public enum MultiSourceSearch {
                 enqueue()
             }
         }
+    }
+}
+
+public struct SearchSnapshot {
+    public let searchedCount: Int
+    public let totalMatchedBooks: Int
+    public let books: [AggregatedBook]
+
+    public init(searchedCount: Int, totalMatchedBooks: Int, books: [AggregatedBook]) {
+        self.searchedCount = searchedCount
+        self.totalMatchedBooks = totalMatchedBooks
+        self.books = books
+    }
+}
+
+/// Offloads search result normalization, O(1) deduplication and sorting off the main thread.
+public actor SearchAggregator {
+    private struct Entry {
+        var book: AggregatedBook
+        var normTitle: String
+        var normAuthor: String
+        var relevanceTier: Int
+    }
+
+    private let normQuery: String
+    private let reports: [String: SourceCheckReport]
+    private var sourcePriorityCache: [String: (tier: Int, durationMs: Int)]
+    private let maxVisibleResults: Int
+    private let maxBooksPerSource: Int
+
+    private var entries: [Entry] = []
+    private var exactIndex: [String: Int] = [:]
+    private var titleIndices: [String: [Int]] = [:]
+    private var completedSources = 0
+    private var dirty = false
+    private var hasPublishedFirst = false
+
+    public init(
+        query: String,
+        sources: [SourceRecord],
+        reports: [String: SourceCheckReport],
+        maxVisibleResults: Int = 200,
+        maxBooksPerSource: Int = 30
+    ) {
+        self.normQuery = AggregatedBook.normalizeTitle(query)
+        self.reports = reports
+        self.maxVisibleResults = max(1, maxVisibleResults)
+        self.maxBooksPerSource = max(1, maxBooksPerSource)
+        var cache: [String: (tier: Int, durationMs: Int)] = [:]
+        cache.reserveCapacity(sources.count)
+        for source in sources {
+            cache[source.sourceURL] = MultiSourceSearch.sourcePriorityKey(for: source, reports: reports)
+        }
+        self.sourcePriorityCache = cache
+    }
+
+    private func priorityKey(for source: SourceRecord, fallbackDurationMs: Int?) -> (tier: Int, durationMs: Int) {
+        let base: (tier: Int, durationMs: Int)
+        if let cached = sourcePriorityCache[source.sourceURL] {
+            base = cached
+        } else {
+            let computed = MultiSourceSearch.sourcePriorityKey(for: source, reports: reports)
+            sourcePriorityCache[source.sourceURL] = computed
+            base = computed
+        }
+        if base.tier != 0 && base.durationMs == Int.max, let fallbackDurationMs {
+            return (base.tier, fallbackDurationMs)
+        }
+        return base
+    }
+
+    private func computeRelevanceTier(normTitle: String, normAuthor: String) -> Int {
+        MultiSourceSearch.relevanceTier(normTitle: normTitle, normAuthor: normAuthor, normQuery: normQuery)
+    }
+
+    private func sortedCandidates(_ candidates: [SearchCandidate]) -> [SearchCandidate] {
+        let keys = candidates.map { priorityKey(for: $0.source, fallbackDurationMs: $0.responseDurationMs) }
+        return candidates.indices.sorted { lhs, rhs in
+            let lKey = keys[lhs]
+            let rKey = keys[rhs]
+            if lKey.tier != rKey.tier { return lKey.tier < rKey.tier }
+            if lKey.durationMs != rKey.durationMs { return lKey.durationMs < rKey.durationMs }
+            return lhs < rhs
+        }.map { candidates[$0] }
+    }
+
+    /// Ingests one source batch and returns `true` when the first non-empty results arrive and should render immediately.
+    @discardableResult
+    public func ingest(source: SourceRecord, books: [ReaderBook], elapsedMs: Int) -> Bool {
+        completedSources += 1
+        guard !books.isEmpty else { return false }
+
+        for book in books.prefix(maxBooksPerSource) {
+            let normTitle = AggregatedBook.normalizeTitle(book.title)
+            guard !normTitle.isEmpty else { continue }
+            let normAuthor = AggregatedBook.normalizeAuthor(book.author)
+            let candidate = SearchCandidate(source: source, book: book, responseDurationMs: elapsedMs)
+            let exactKey = "\(normTitle)\n\(normAuthor)"
+
+            var matchedIndex: Int?
+            if let exactIdx = exactIndex[exactKey] {
+                matchedIndex = exactIdx
+            } else if normAuthor.isEmpty {
+                if let sameTitle = titleIndices[normTitle], sameTitle.count == 1 {
+                    matchedIndex = sameTitle[0]
+                }
+            } else if let emptyAuthorIdx = exactIndex["\(normTitle)\n"] {
+                matchedIndex = emptyAuthorIdx
+                exactIndex.removeValue(forKey: "\(normTitle)\n")
+                entries[emptyAuthorIdx].book.author = book.author
+                entries[emptyAuthorIdx].normAuthor = normAuthor
+                entries[emptyAuthorIdx].relevanceTier = computeRelevanceTier(normTitle: normTitle, normAuthor: normAuthor)
+                exactIndex[exactKey] = emptyAuthorIdx
+            }
+
+            if let idx = matchedIndex {
+                if !entries[idx].book.candidates.contains(where: { $0.source.sourceURL == source.sourceURL }) {
+                    var updated = entries[idx].book.candidates
+                    updated.append(candidate)
+                    entries[idx].book.candidates = sortedCandidates(updated)
+                }
+                if entries[idx].book.coverURL == nil { entries[idx].book.coverURL = book.coverURL }
+                if entries[idx].book.intro.isEmpty { entries[idx].book.intro = book.intro }
+                if entries[idx].book.kind.isEmpty { entries[idx].book.kind = book.kind }
+                if entries[idx].book.lastChapter.isEmpty { entries[idx].book.lastChapter = book.lastChapter }
+            } else {
+                let newIndex = entries.count
+                let agg = AggregatedBook(
+                    id: exactKey,
+                    title: book.title,
+                    author: book.author,
+                    coverURL: book.coverURL,
+                    intro: book.intro,
+                    kind: book.kind,
+                    lastChapter: book.lastChapter,
+                    candidates: [candidate]
+                )
+                entries.append(Entry(
+                    book: agg,
+                    normTitle: normTitle,
+                    normAuthor: normAuthor,
+                    relevanceTier: computeRelevanceTier(normTitle: normTitle, normAuthor: normAuthor)
+                ))
+                exactIndex[exactKey] = newIndex
+                titleIndices[normTitle, default: []].append(newIndex)
+            }
+            dirty = true
+        }
+        if !hasPublishedFirst && !entries.isEmpty {
+            hasPublishedFirst = true
+            return true
+        }
+        return false
+    }
+
+    public func progressCount() -> Int {
+        completedSources
+    }
+
+    public func snapshot(force: Bool = false) -> SearchSnapshot? {
+        guard force || dirty else { return nil }
+        dirty = false
+        let sorted = entries.sorted { lhs, rhs in
+            if lhs.relevanceTier != rhs.relevanceTier { return lhs.relevanceTier < rhs.relevanceTier }
+            if lhs.book.candidates.count != rhs.book.candidates.count {
+                return lhs.book.candidates.count > rhs.book.candidates.count
+            }
+            if lhs.normTitle.count != rhs.normTitle.count { return lhs.normTitle.count < rhs.normTitle.count }
+            return lhs.book.title < rhs.book.title
+        }
+        hasPublishedFirst = !entries.isEmpty
+        return SearchSnapshot(
+            searchedCount: completedSources,
+            totalMatchedBooks: entries.count,
+            books: Array(sorted.prefix(maxVisibleResults).map(\.book))
+        )
     }
 }
