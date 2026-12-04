@@ -8,24 +8,27 @@
 
 - `README.md`：功能说明、目录结构与本地/CI 构建入口。
 - `ROADMAP.md`：重构状态与待真机验收项。
-- `docs/reader-engine.md`：Legado 规则解析引擎与宿主支持范围。
+- `docs/reader-engine.md`：四层架构、模块职责、Legado 规则兼容范围与安全边界。
+- `docs/archive/reader-engine-history.md`：历史批次演进归档记录。
 - `docs/remote-build.md`：无签名 iPhone 包远程构建与签名说明。
-- `App/`：原生 SwiftUI 阅读器界面（书架 `BookshelfView`、聚合搜书 `SearchView`、书籍详情 `BookDetailView`、沉浸阅读器 `ChapterReaderView`、书源管理 `SourceManagerView`、书源登录/检测及 WKWebView 人工/自动验证）。
+- `App/`：原生 SwiftUI 阅读器表现层，按 `Entry/`（入口与根状态 `AppState`）、`Shared/`（阅读设置与通用组件/人工验证）与 `Features/`（`Bookshelf`、`Search`、`BookDetail`、`Reader`、`Sources`）分层。
 - `Sources/LegadoImport/`：纯 Foundation 书源链接、目录、JSON 导入及本地持久化管理（合并、启停、删除、清空）。
-- `Sources/LegadoReader/`：Legado 3.0 规则解析（Default/CSS/XPath/JSONPath/Regex/JS/模板/变量）、请求/分页/限流、JSC 脚本宿主（纯 Swift `NSRegularExpression` 正则与原生 HTTP 容错解码）、书架与阅读进度存储（`BookshelfStore`）、本地章节缓存（`ChapterCache`）及并发多源搜索（`MultiSourceSearch`）。
+- `Sources/LegadoReader/`：Legado 3.0 纯规则与脚本引擎，按 `Models/`、`Engine/`、`Network/`、`Rules/`、`ScriptHost/` 分域组织。
+- `Sources/YueduCore/`：无 UI 依赖的应用域服务层，按 `Store/`（书架与进度存储 `BookshelfStore`、上次阅读、章节缓存 `ChapterCache`、检测记录 `SourceCheckStore`）、`Search/`（并发多源搜索 `MultiSourceSearch`）、`Caching/`（后台缓存调度 `BookCacheManager`）与 `WebKit/`（自动网页适配 `ReaderAutomaticBrowser`）组织。
 - `Sources/CXPath/`：系统 `libxml2` 的有界 XPath 桥接，不加载外部资源。
 - `Sources/SourceAudit/`：本地书源静态检查 CLI，不执行脚本或访问书源网站。
 - `Sources/ReaderProbe/`：显式启用的真实书源命令行探测入口（`scripts/probe-source.sh`）。
 - `Vendor/SwiftSoup/`：固定版本 HTML/CSS 解析库（MIT）。
 - `Vendor/ChineseTransfer/`：繁简转换词典数据与许可。
 - `Vendor/JSRuleParser/`：未修改的 Acorn 分发与 MIT 许可，用于列表脚本末尾 `if` 兼容。
-- `Tests/`：导入、持久化、阅读引擎、书架缓存及 WebKit 回归测试。
+- `Tests/`：导入、持久化、分域阅读引擎测试（`Tests/ReaderTests/{Rules,Network,Flow,ScriptHost}` + `Fixtures/`）及 WebKit 回归测试。
 - `scripts/`：
+  - `scripts/build-macos-modules.sh`：按真实模块依赖顺序构建 macOS 动态模块（`SwiftSoup` -> `LegadoImport` -> `LegadoReader` -> `YueduCore`）。
   - `scripts/check-import.sh`：纯 Swift 导入模块与静态审查检查。
   - `scripts/check-library.py`：书源持久化与回环 HTTP 测试。
-  - `scripts/check-reader.sh`：完整阅读引擎、书架与 WebKit 回归测试。
+  - `scripts/check-reader.sh`：分模块构建并运行阅读引擎、应用域与 WebKit 回归测试。
   - `scripts/check-webkit.py`：实际 macOS WKWebView 回环资源捕获检查。
-  - `scripts/build-ios.sh`：使用完整 Xcode 编译无签名 iPhone 包（`build/ios/Yuedu-unsigned.ipa`）。
+  - `scripts/build-ios.sh`：按静态模块链编译无签名 iPhone 包（`build/ios/Yuedu-unsigned.ipa`）。
   - `scripts/probe-source.sh`：真实书源单源探测。
 - `.github/workflows/import-checks.yml`、`codemagic.yaml`：手动触发的远程检查与无签名设备包构建。
 

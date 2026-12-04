@@ -29,6 +29,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
     private var initialHeaders: [String] = []
     private var acceptHTTPError = false
     private var followRedirects = true
+    private var allowHTTPSDowngrade = false
     private var cookieStorage: HTTPCookieStorage?
     private var maximumBytes = SourcePack.maximumBytes
     private var sizeError: Error {
@@ -44,27 +45,29 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         return try await page(URLRequest(url: url))
     }
 
-    public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil, acceptHTTPError: Bool = false) async throws -> Page {
+    public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil, acceptHTTPError: Bool = false,
+                            allowHTTPSDowngrade: Bool = false, timeout: TimeInterval? = nil) async throws -> Page {
         guard let url = request.url else { throw SourceImportError.invalidLink }
         _ = try SourceLink.resolve(url.absoluteString)
         try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: true)
         let delegate = SourceDownload()
         delegate.cookieStorage = cookieStorage
         delegate.acceptHTTPError = acceptHTTPError
-        return try await delegate.start(request)
+        delegate.allowHTTPSDowngrade = allowHTTPSDowngrade
+        return try await delegate.start(request, timeout: timeout)
     }
 
-    private func start(_ request: URLRequest) async throws -> Page {
+    private func start(_ request: URLRequest, timeout: TimeInterval? = nil) async throws -> Page {
         try await withCheckedThrowingContinuation { continuation in
             self.completion = { continuation.resume(with: $0) }
-            _ = startSession(request)
+            _ = startSession(request, timeout: timeout)
         }
     }
 
     /// For a synchronous JS host on a worker thread. Timeout cancels the session.
     public static func pageSynchronously(_ request: URLRequest, timeout: TimeInterval = 15, acceptHTTPError: Bool = false,
                                         cookieStorage: HTTPCookieStorage? = nil, maximumBytes: Int = SourcePack.maximumBytes,
-                                        followRedirects: Bool = true) throws -> Page {
+                                        followRedirects: Bool = true, allowHTTPSDowngrade: Bool = false) throws -> Page {
         guard !Thread.isMainThread, timeout > 0, timeout <= 15, let url = request.url else { throw URLError(.cannotLoadFromNetwork) }
         _ = try SourceLink.resolve(url.absoluteString)
         try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: true)
@@ -73,6 +76,7 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         delegate.maximumBytes = maximumBytes
         delegate.acceptHTTPError = acceptHTTPError
         delegate.followRedirects = followRedirects
+        delegate.allowHTTPSDowngrade = allowHTTPSDowngrade
         delegate.cookieStorage = cookieStorage
         let result = SynchronousResult()
         delegate.completion = { result.complete($0) }
@@ -141,8 +145,8 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         guard let url = request.url, (try? SourceLink.resolve(url.absoluteString)) != nil else {
             completionHandler(nil); finish(.failure(SourceImportError.invalidLink)); return
         }
-        // Do not silently downgrade a secure import to plaintext.
-        if response.url?.scheme == "https", url.scheme == "http" {
+        // Do not silently downgrade a secure import to plaintext unless caller opts in for book reading flows.
+        if !allowHTTPSDowngrade, response.url?.scheme == "https", url.scheme == "http" {
             completionHandler(nil); finish(.failure(SourceImportError.invalidLink)); return
         }
         var redirected = request

@@ -1,5 +1,8 @@
 import Foundation
 import AppKit
+import LegadoImport
+@testable import LegadoReader
+import YueduCore
 
 @MainActor
 final class WebKitHarness {

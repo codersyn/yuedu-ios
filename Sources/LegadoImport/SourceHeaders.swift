@@ -5,10 +5,32 @@ public enum SourceHeaders {
         guard let value, !(value is NSNull) else { return [:] }
         let object: Any
         if let text = value as? String {
-            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [:] }
-            guard let json = try? SourceStringMap.pairsJSON(text),
-                  let data = json.data(using: .utf8),
-                  let pairs = try? JSONSerialization.jsonObject(with: data) as? [[Any]] else {
+            let trimChars = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{feff}\u{200b}"))
+            let trimmed = text.trimmingCharacters(in: trimChars)
+            if trimmed.isEmpty { return [:] }
+            var decodedPairs: [[Any]]?
+            if let json = try? SourceStringMap.pairsJSON(trimmed),
+               let data = json.data(using: .utf8),
+               let pairs = try? JSONSerialization.jsonObject(with: data) as? [[Any]] {
+                decodedPairs = pairs
+            } else if !trimmed.hasPrefix("{"), (trimmed.hasPrefix("\"") || trimmed.hasPrefix("'")), trimmed.contains(":"),
+                      let json = try? SourceStringMap.pairsJSON("{" + trimmed + "}"),
+                      let data = json.data(using: .utf8),
+                      let pairs = try? JSONSerialization.jsonObject(with: data) as? [[Any]] {
+                decodedPairs = pairs
+            } else if trimmed.hasPrefix("Mozilla/"),
+                      !trimmed.unicodeScalars.contains(where: { ($0.value < 32 && $0.value != 9) || $0.value == 127 }) {
+                decodedPairs = [["User-Agent", trimmed]]
+            } else if trimmed.hasPrefix("{"), trimmed.hasSuffix("}"),
+                      !trimmed.unicodeScalars.contains(where: { ($0.value < 32 && $0.value != 9) || $0.value == 127 }),
+                      let colon = trimmed.firstIndex(of: ":") {
+                let rawKey = trimmed[trimmed.index(after: trimmed.startIndex)..<colon].trimmingCharacters(in: .whitespacesAndNewlines)
+                let rawValue = trimmed[trimmed.index(after: colon)..<trimmed.index(before: trimmed.endIndex)].trimmingCharacters(in: .whitespacesAndNewlines)
+                if !rawKey.contains("\""), !rawKey.contains("'"), rawKey == "User-Agent", rawValue.hasPrefix("Mozilla/") {
+                    decodedPairs = [["User-Agent", rawValue]]
+                }
+            }
+            guard let pairs = decodedPairs else {
                 throw HeaderError.dynamicOrInvalid
             }
             var fields: [String: String] = [:]
@@ -25,7 +47,7 @@ public enum SourceHeaders {
             // Legado consumes this as a transport setting, never as an HTTP header.
             if name == "proxy" { throw HeaderError.unsupportedProxy }
             guard !name.isEmpty, name.unicodeScalars.allSatisfy(allowed.contains),
-                  !value.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
+                  !value.unicodeScalars.contains(where: { ($0.value < 32 && $0.value != 9) || $0.value == 127 }),
                   !["content-length", "transfer-encoding"].contains(name.lowercased()),
                   names.insert(name.lowercased()).inserted else { throw HeaderError.invalidField }
             if name.lowercased() == "host" { _ = try authority(value) }

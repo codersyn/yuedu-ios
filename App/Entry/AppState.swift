@@ -1,0 +1,345 @@
+import Foundation
+import SwiftUI
+import LegadoImport
+import LegadoReader
+import YueduCore
+
+@MainActor
+final class AppState: ObservableObject {
+    @Published var selectedTab: AppTab = .bookshelf
+    @Published var sources: [SourceRecord] = []
+    @Published var bookshelf: [SavedBook] = []
+    @Published var checkReports: [String: SourceCheckReport] = [:]
+    @Published var pendingImportLink: String?
+    @Published var showImportSheet = false
+    @Published var resumeBook: SavedBook?
+    @Published var statusError = ""
+    @Published var writable = false
+
+    let settings = ReaderSettings()
+    let cacheManager = BookCacheManager()
+
+    private var library: SourceLibrary?
+    private var bookshelfStore: BookshelfStore?
+    private var lastSessionStore: LastReadingSessionStore?
+    private var checkStore: SourceCheckStore?
+    private var chapterCache: ChapterCache?
+    var chapterCacheInstance: ChapterCache? { chapterCache }
+    private var cookieJars: [String: HTTPCookieStorage] = [:]
+
+    init() {
+        do {
+            let folder = try FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
+            let library = SourceLibrary(file: folder.appendingPathComponent("sources.json"))
+            try library.load()
+            self.library = library
+            self.sources = library.sources
+            self.writable = true
+
+            let shelf = BookshelfStore(file: folder.appendingPathComponent("bookshelf.json"))
+            self.bookshelfStore = shelf
+            if (try? shelf.load()) != nil {
+                self.bookshelf = shelf.books
+            }
+
+            let lastStore = LastReadingSessionStore(file: folder.appendingPathComponent("last-reading.json"))
+            self.lastSessionStore = lastStore
+            if let last = lastStore.load() {
+                if let shelfBook = shelf.find(id: last.id), shelfBook.lastReadAt > last.lastReadAt {
+                    self.resumeBook = shelfBook
+                } else {
+                    self.resumeBook = last
+                }
+            }
+
+            self.chapterCache = ChapterCache(directory: folder.appendingPathComponent("chapter-cache", isDirectory: true))
+
+            let checks = SourceCheckStore(file: folder.appendingPathComponent("source-checks.json"))
+            self.checkStore = checks
+            if (try? checks.load()) != nil {
+                self.checkReports = checks.reports
+            }
+
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                self?.warmupBookshelfCache()
+            }
+        } catch {
+            statusError = error.localizedDescription
+        }
+    }
+
+    var enabledTextSources: [SourceRecord] {
+        sources.filter { $0.isEnabled && $0.isTextSource }
+    }
+
+    func source(forURL url: String) -> SourceRecord? {
+        sources.first { $0.sourceURL == url }
+    }
+
+    func cookieStorage(for sourceURL: String) -> HTTPCookieStorage {
+        if let existing = cookieJars[sourceURL] { return existing }
+        let jar = URLSessionConfiguration.ephemeral.httpCookieStorage!
+        cookieJars[sourceURL] = jar
+        return jar
+    }
+
+    func cookieStorages(for sources: [SourceRecord]) -> [String: HTTPCookieStorage] {
+        Dictionary(uniqueKeysWithValues: sources.map { ($0.sourceURL, cookieStorage(for: $0.sourceURL)) })
+    }
+
+    func reader(for source: SourceRecord, interaction: ReaderInteraction? = nil) -> BookReader {
+        BookReader(source: source, cookieStorage: cookieStorage(for: source.sourceURL), interaction: interaction)
+    }
+
+    func openExternalURL(_ url: URL) {
+        pendingImportLink = url.absoluteString
+        selectedTab = .sources
+        showImportSheet = true
+    }
+
+    // MARK: - Source Management
+
+    func mergeSources(_ pack: SourcePack) throws {
+        guard let library, writable else { throw SourceLibraryError.damagedStore }
+        try library.merge(pack)
+        sources = library.sources
+    }
+
+    func removeSources(_ urls: Set<String>) {
+        guard let library, writable else { return }
+        do {
+            try library.remove(sourceURLs: urls)
+            sources = library.sources
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func setSourceEnabled(_ enabled: Bool, sourceURL: String) {
+        setSourcesEnabledBatch([sourceURL: enabled])
+    }
+
+    func setSourcesEnabledBatch(_ updates: [String: Bool]) {
+        guard let library, writable, !updates.isEmpty else { return }
+        do {
+            try library.setEnabledBatch(updates)
+            sources = library.sources
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func setAllSourcesEnabled(_ enabled: Bool) {
+        let updates = Dictionary(uniqueKeysWithValues: sources.map { ($0.sourceURL, enabled) })
+        setSourcesEnabledBatch(updates)
+    }
+
+    func clearSources() {
+        guard let library, writable else { return }
+        do {
+            try library.clear()
+            sources = library.sources
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func recordCheck(_ source: SourceRecord, report: SourceCheckReport) {
+        recordChecksBatch([(source, report)])
+    }
+
+    func recordChecksBatch(_ entries: [(SourceRecord, SourceCheckReport)]) {
+        guard !entries.isEmpty else { return }
+        do {
+            try checkStore?.saveBatch(entries)
+            for (source, report) in entries {
+                checkReports[SourceValidator.storageKey(source)] = report
+            }
+        } catch { statusError = error.localizedDescription }
+    }
+
+    // MARK: - Bookshelf, Last Session & Cache
+
+    func isInBookshelf(title: String, author: String) -> Bool {
+        bookshelfStore?.contains(title: title, author: author) ?? false
+    }
+
+    func savedBook(title: String, author: String) -> SavedBook? {
+        bookshelfStore?.find(title: title, author: author)
+    }
+
+    func addToBookshelf(_ book: SavedBook) {
+        guard let bookshelfStore else { return }
+        do {
+            try bookshelfStore.addOrUpdate(book)
+            bookshelf = bookshelfStore.books
+            if settings.autoCacheOnShelf && settings.autoCacheCount != 0 {
+                let targetCount: Int? = settings.autoCacheCount < 0 ? nil : settings.autoCacheCount
+                cacheSavedBook(book, count: targetCount, isAuto: true)
+            }
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func removeFromBookshelf(id: String) {
+        guard let bookshelfStore else { return }
+        do {
+            try bookshelfStore.remove(id: id)
+            bookshelf = bookshelfStore.books
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func updateProgress(
+        bookID: String,
+        chapterIndex: Int,
+        chapterTitle: String,
+        pageIndex: Int = 0,
+        charOffset: Int = 0,
+        chapters: [ReaderChapter]? = nil
+    ) {
+        guard let bookshelfStore else { return }
+        try? bookshelfStore.updateProgress(
+            id: bookID,
+            chapterIndex: chapterIndex,
+            chapterTitle: chapterTitle,
+            pageIndex: pageIndex,
+            charOffset: charOffset,
+            chapters: chapters
+        )
+        bookshelf = bookshelfStore.books
+    }
+
+    func saveActiveReadingSession(_ book: SavedBook) {
+        lastSessionStore?.save(book)
+    }
+
+    func clearActiveReadingSession() {
+        lastSessionStore?.clear()
+        resumeBook = nil
+    }
+
+    @discardableResult
+    func switchBookSource(bookID: String, to newBook: ReaderBook, source: SourceRecord, chapters: [ReaderChapter], chapterIndex: Int) -> SavedBook? {
+        guard let bookshelfStore else { return nil }
+        let updated = try? bookshelfStore.switchSource(bookID: bookID, to: newBook, source: source, chapters: chapters, chapterIndex: chapterIndex)
+        bookshelf = bookshelfStore.books
+        return updated
+    }
+
+    func cachedChapter(sourceURL: String, chapterID: String) -> String? {
+        chapterCache?.read(sourceURL: sourceURL, chapterID: chapterID)
+    }
+
+    func cacheChapter(_ text: String, sourceURL: String, chapterID: String) {
+        chapterCache?.write(text, sourceURL: sourceURL, chapterID: chapterID)
+        cacheManager.bumpRevision()
+    }
+
+    func isChapterCached(sourceURL: String, chapterID: String) -> Bool {
+        chapterCache?.contains(sourceURL: sourceURL, chapterID: chapterID) ?? false
+    }
+
+    func cachedCount(for book: SavedBook) -> Int {
+        guard let chapterCache else { return 0 }
+        let ids = book.chapters.filter { !$0.isVolume }.map(\.id)
+        return chapterCache.cachedCount(sourceURL: book.sourceURL, chapterIDs: ids)
+    }
+
+    func cachedChapterIDs(sourceURL: String, chapters: [ReaderChapter]) -> Set<String> {
+        guard let chapterCache else { return [] }
+        let ids = chapters.filter { !$0.isVolume }.map(\.id)
+        return chapterCache.cachedChapterIDs(sourceURL: sourceURL, chapterIDs: ids)
+    }
+
+    func cacheSizeDescription() -> String {
+        let bytes = chapterCache?.totalSizeBytes() ?? 0
+        return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
+    func removeCachedChapter(sourceURL: String, chapterID: String) {
+        chapterCache?.remove(sourceURL: sourceURL, chapterID: chapterID)
+        cacheManager.bumpRevision()
+    }
+
+    func removeCachedBook(bookID: String? = nil, sourceURL: String, chapters: [ReaderChapter]) {
+        if let bookID {
+            cacheManager.cancel(bookID: bookID)
+        }
+        let ids = chapters.filter { !$0.isVolume }.map(\.id)
+        chapterCache?.removeBook(sourceURL: sourceURL, chapterIDs: ids)
+        cacheManager.bumpRevision()
+    }
+
+    func clearChapterCache() {
+        cacheManager.cancelAll()
+        chapterCache?.clearAll()
+        cacheManager.bumpRevision()
+    }
+
+    func cacheBook(
+        bookID: String,
+        title: String,
+        source: SourceRecord,
+        chapters: [ReaderChapter],
+        startIndex: Int,
+        count: Int?,
+        isAuto: Bool
+    ) {
+        guard let chapterCache else { return }
+        cacheManager.startCaching(
+            bookID: bookID,
+            title: title,
+            source: source,
+            chapters: chapters,
+            startIndex: startIndex,
+            count: count,
+            isAuto: isAuto,
+            readerFactory: { [weak self, source] in
+                guard let self else { return BookReader(source: source) }
+                return self.reader(for: source, interaction: nil)
+            },
+            cache: chapterCache
+        )
+    }
+
+    private func makeShelfCacheContext() -> ShelfCacheContext? {
+        guard let chapterCache else { return nil }
+        return ShelfCacheContext(
+            cache: chapterCache,
+            sourceForURL: { [weak self] url in self?.source(forURL: url) },
+            cookieStorageForURL: { [weak self] url in
+                self?.cookieStorage(for: url) ?? URLSessionConfiguration.ephemeral.httpCookieStorage!
+            },
+            readerFactory: { [weak self] source in
+                self?.reader(for: source, interaction: nil) ?? BookReader(source: source)
+            },
+            onChaptersFetched: { [weak self] saved, fetched in
+                self?.updateProgress(
+                    bookID: saved.id,
+                    chapterIndex: saved.currentChapterIndex,
+                    chapterTitle: saved.currentChapterTitle,
+                    pageIndex: saved.currentPageIndex,
+                    charOffset: saved.currentCharOffset,
+                    chapters: fetched
+                )
+            }
+        )
+    }
+
+    func cacheSavedBook(_ saved: SavedBook, count: Int?, isAuto: Bool) {
+        guard let context = makeShelfCacheContext() else { return }
+        cacheManager.startShelfBatch(books: [saved], context: context, countPerBook: count, isAuto: isAuto)
+    }
+
+    func cacheAllBookshelfBooks(countPerBook: Int?, isAuto: Bool) {
+        guard let context = makeShelfCacheContext() else { return }
+        cacheManager.startShelfBatch(books: bookshelf, context: context, countPerBook: countPerBook, isAuto: isAuto)
+    }
+
+    func warmupBookshelfCache() {
+        guard settings.autoCacheOnShelf, settings.autoCacheCount != 0, !bookshelf.isEmpty else { return }
+        guard let context = makeShelfCacheContext() else { return }
+        let count = settings.autoCacheCount < 0 ? 50 : settings.autoCacheCount
+        let recent = Array(bookshelf.prefix(3))
+        cacheManager.startShelfBatch(books: recent, context: context, countPerBook: count, isAuto: true)
+    }
+}

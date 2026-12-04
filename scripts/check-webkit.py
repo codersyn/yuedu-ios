@@ -2,12 +2,17 @@
 """Compile the production WebKit adapter and test actual loopback resource loads."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import subprocess
 import threading
 
 root = Path(__file__).resolve().parents[1]
+modules_dir = root / '.tmp/reader-tests'
 output = root / '.tmp/webkit-tests'
 output.mkdir(parents=True, exist_ok=True)
+target = os.environ.get('MACOS_TARGET') or f'{os.uname().machine}-apple-macosx13.0'
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         pages = {
@@ -24,19 +29,30 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
     def log_message(self, *args):
         pass
+
+
+subprocess.run(['bash', 'scripts/build-macos-modules.sh', str(modules_dir)], cwd=root, check=True)
+
 server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True)
 thread.start()
 try:
-    sources = sorted((root / 'Sources/LegadoImport').glob('*.swift'))
-    sources += [root / 'Sources/LegadoReader' / (name + '.swift') for name in
-                ['ReaderError', 'ReaderPage', 'ReaderWebOptions', 'ReaderResourceScript', 'ReaderInteraction', 'ReaderVerification', 'ScriptCookies']]
-    sources += [root / 'App/AutomaticBrowser.swift', root / 'Tests/WebKitTests/WebKitChecks.swift']
+    sdk = subprocess.check_output(['xcrun', '--show-sdk-path'], text=True).strip()
     executable = output / 'webkit-checks'
-    subprocess.run(['xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library', '-module-cache-path', str(output / 'module-cache'),
-                    *map(str, sources), '-o', str(executable)], cwd=root, check=True)
+    subprocess.run([
+        'xcrun', 'swiftc', '-swift-version', '5', '-parse-as-library',
+        '-target', target,
+        '-module-cache-path', str(output / 'module-cache'),
+        '-I', str(modules_dir), '-L', str(modules_dir),
+        '-I', 'Sources/CXPath', '-Xcc', f'-I{sdk}/usr/include/libxml2',
+        '-lYueduCore', '-lLegadoReader', '-lLegadoImport', '-lSwiftSoup',
+        str(root / 'Tests/WebKitTests/WebKitChecks.swift'),
+        '-Xlinker', '-rpath', '-Xlinker', str(modules_dir),
+        '-o', str(executable),
+    ], cwd=root, check=True)
     subprocess.run([str(executable), f'http://127.0.0.1:{server.server_port}'], cwd=root, check=True, timeout=60)
 finally:
     server.shutdown()

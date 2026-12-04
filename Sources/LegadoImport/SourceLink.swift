@@ -22,8 +22,20 @@ public enum SourceLink {
     /// Resolves the transport URL only. It does not fetch data or run source code.
     public static func resolve(_ input: String) throws -> URL {
         let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let components = URLComponents(string: value),
-              let scheme = components.scheme?.lowercased() else {
+        guard !value.isEmpty,
+              !value.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7f }) else {
+            throw SourceImportError.invalidLink
+        }
+        let components: URLComponents
+        if let direct = URLComponents(string: value) {
+            components = direct
+        } else if let sanitized = sanitizeURLString(value),
+                  let retried = URLComponents(string: sanitized) {
+            components = retried
+        } else {
+            throw SourceImportError.invalidLink
+        }
+        guard let scheme = components.scheme?.lowercased() else {
             throw SourceImportError.invalidLink
         }
         if scheme == "legado" {
@@ -33,12 +45,56 @@ public enum SourceLink {
             }
             let sources = (components.queryItems ?? []).filter { $0.name == "src" }
             guard sources.count == 1, let source = sources.first?.value,
-                  let nested = URLComponents(string: source) else {
+                  let nested = URLComponents(string: source)
+                    ?? sanitizeURLString(source).flatMap(URLComponents.init(string:)) else {
                 throw SourceImportError.invalidLink
             }
             return try transportURL(nested)
         }
         return try transportURL(components)
+    }
+
+    /// Percent-encodes unescaped spaces, non-ASCII, and unsafe URL characters while keeping valid %XX escapes intact.
+    public static func sanitizeURLString(_ raw: String) -> String? {
+        guard !raw.isEmpty,
+              !raw.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7f || $0 == "<" || $0 == ">" }) else {
+            return nil
+        }
+        let head: String
+        let tail: String
+        if let schemeEnd = raw.range(of: "://") {
+            let afterScheme = raw[schemeEnd.upperBound...]
+            let authorityEnd = afterScheme.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" }) ?? raw.endIndex
+            let authority = afterScheme[..<authorityEnd]
+            guard !authority.isEmpty, !authority.contains(where: { $0.isWhitespace }) else { return nil }
+            head = String(raw[..<authorityEnd])
+            tail = String(raw[authorityEnd...])
+        } else {
+            head = ""
+            tail = raw
+        }
+        let allowedASCII: Set<UInt8> = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#[]@!$&'()*+,;=".utf8)
+        let hex: Set<UInt8> = Set("0123456789abcdefABCDEF".utf8)
+        let bytes = Array(tail.utf8)
+        var out = head
+        out.reserveCapacity(head.utf8.count + bytes.count)
+        var i = 0
+        while i < bytes.count {
+            let b = bytes[i]
+            if b == 0x25, i + 2 < bytes.count, hex.contains(bytes[i + 1]), hex.contains(bytes[i + 2]) {
+                out.append("%")
+                out.append(Character(UnicodeScalar(bytes[i + 1])))
+                out.append(Character(UnicodeScalar(bytes[i + 2])))
+                i += 3
+            } else if allowedASCII.contains(b) {
+                out.append(Character(UnicodeScalar(b)))
+                i += 1
+            } else {
+                out.append(String(format: "%%%02X", b))
+                i += 1
+            }
+        }
+        return out
     }
 
     private static func transportURL(_ components: URLComponents) throws -> URL {

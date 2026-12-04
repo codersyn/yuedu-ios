@@ -27,7 +27,7 @@ struct LibraryTests {
 
         let scalarFile = root.appendingPathComponent("scalar-sources.json")
         let scalars = SourceLibrary(file: scalarFile); try scalars.load()
-        let fixture = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SourceRateScalarCases.json"))) as! [[String: Any]]
+        let fixture = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/Fixtures/SourceRateScalarCases.json"))) as! [[String: Any]]
         for (index, item) in fixture.enumerated() {
             let json = "{\"bookSourceUrl\":\"scalar-\(index)\",\"bookSourceName\":\"自产\",\"concurrentRate\":\(item["raw"] as! String)}"
             try scalars.merge(SourcePack.decode(Data(json.utf8)))

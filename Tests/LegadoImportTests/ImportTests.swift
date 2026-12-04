@@ -57,7 +57,7 @@ struct ImportTests {
         expectEqual(try SourceLink.resolve("legado://import/bookSource?src=\(raw)").absoluteString, raw)
     }
     func testOriginalRateScalars() throws {
-        let data = try Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/SourceRateScalarCases.json"))
+        let data = try Data(contentsOf: URL(fileURLWithPath: "Tests/ReaderTests/Fixtures/SourceRateScalarCases.json"))
         let cases = try JSONSerialization.jsonObject(with: data) as! [[String: Any]]
         for (index, fixture) in cases.enumerated() {
             let raw = fixture["raw"] as! String

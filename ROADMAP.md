@@ -1,20 +1,18 @@
 # 项目进度与重构记录
 
-## 当前架构（0.15.0）
+## 当前架构（0.16.0 四层模块化）
 
-- **纯原生轻量化构建**：已移除 27 MB 自定义交叉编译的 ICU 76.1 C++ 依赖（`Sources/CAndroidRegex`、`Vendor/ICU`、`Vendor/AndroidRegex`、`scripts/build-android-regex.py`）与 `ScriptStringNormalization`，改为直接使用系统原生能力：
-  - HTTP 容错解码：`ReaderHTTPText.swift` 纯 Swift + CoreFoundation/Foundation 容错实现。
-  - `java.util.regex.Pattern`/`Matcher`：`ScriptAndroidRegex.swift` 纯 Swift `NSRegularExpression`（系统 ICU）实现，保留资源与超时边界。
-  - `String.prototype.normalize`：直接使用系统 JavaScriptCore 原生实现。
-- **清理冗余代码**：已删除与 iOS 阅读器运行无关的 Rhino AOT 编译器实验（`Tests/RhinoAOTTests/` 及 7 个 `check-rhino-aot-*.py`）、24 个 Java/Kotlin/Android 逐字节差分脚本、12 个独立微测试脚手架、2.1 MB `Vendor/UnicodeCase/` 原始数据、21 份过期过程文档及 100+ 份参考锁/Java/Kotlin 夹具文件。
-- **完整 iOS 阅读器功能（`App/` + `Sources/LegadoReader/BookshelfStore.swift`）**：
-  - 书架管理与阅读进度持久化（`BookshelfView` / `BookshelfStore`）
-  - 启用书源并发聚合搜索与按书名作者归组（`DiscoverSearchView` / `MultiSourceSearch`）
-  - 书籍详情页（封面、简介、分类、字数、完整目录正倒序/检索、加入书架、换源）（`BookDetailView`）
-  - 沉浸式阅读器（4 套主题、字号/行距/边距、繁简转换、目录弹窗、章节进度条、本地章节缓存、下一章后台预加载、阅读中换源）（`ChapterReaderView` / `ChapterCache`）
-  - 书源管理（网络链接 / AOAOSTAR / `legado://` / 剪贴板粘贴 / 本地文件导入、分组筛选、单源开关、滑动删除、批量清理与书源检测）（`SourceManagerView`）
+- **真实模块编译边界**：构建与测试脚本（`scripts/build-macos-modules.sh`、`scripts/build-ios.sh`、`scripts/check-reader.sh`）按 `SwiftSoup` -> `LegadoImport` -> `LegadoReader` -> `YueduCore` -> `App` / 测试 顺序依次编译独立 `.swiftmodule` 与库文件；移除全部 18 处 `#if canImport(LegadoImport)` 条件编译并收口 `ReaderBook`/`ReaderChapter`/`ReaderChinese`/`SourceValidator` 公开 API。
+- **领域拆分与目录结构化**：
+  - `Sources/LegadoReader/` 按 `Models/`、`Engine/`、`Network/`、`Rules/`、`ScriptHost/` 分域整理，剥离所有应用级持久化代码。
+  - 新增无 UI 依赖的 `Sources/YueduCore/`（`Store/`、`Search/`、`Caching/`、`WebKit/`），通过 `ShelfCacheContext` 彻底解除 `BookCacheManager` 与 `AppState` 的双向耦合。
+  - `Tests/ReaderTests/` 按 `Rules/`、`Network/`、`Flow/`、`ScriptHost/` 与 `Fixtures/` 归类，统一通过 `FixtureLoader` 读取测试夹具。
+- **UI 瘦身与文档治理**：
+  - `App/` 重组为 `Entry/`、`Shared/` 与 `Features/`，从 1205 行 `ChapterReaderView.swift` 拆出 `ChapterReaderViewModel` 与独立弹窗视图（`ReaderTOCSheet`、`ReaderSettingsSheet`、`SwitchSourceSheet`）。
+  - 对齐 CI（Codemagic / GitHub Actions）的 `arm64-apple-ios16.0` 目标，旧版变更流水账归档至 `docs/archive/reader-engine-history.md`，`docs/reader-engine.md` 重写为现行架构手册。
+- **纯原生轻量化构建（0.15.0 保留）**：使用 Foundation / CoreFoundation / NSRegularExpression / JavaScriptCore / WebKit / libxml2 原生能力，不依赖服务器代理或交叉编译 ICU。
 
-## 待真机 / Xcode 验收项
+## 待真机 / Swift 6 / Xcode 验收项
 
-- 当前开发机仅安装了 Command Line Tools（Swift 5.7.2 / macOS 12），未安装完整 Xcode 与 iOS SDK。
-- `App/` SwiftUI 视图与 `build-ios.sh` 无签名 IPA 打包需在安装 Xcode 的 macOS 环境或 Codemagic / GitHub Actions CI 中完成最终编译、签名与 iPhone 真机测试。
+- 当前开发机为 macOS 12.7.6 + Command Line Tools（Swift 5.7.2），未安装 Swift 6 工具链、完整 Xcode 与 iOS SDK；`Vendor/SwiftSoup` 使用 Swift 6 语法（`nonisolated(unsafe)`、`#if hasAttribute(retroactive)`），本机仅完成 `LegadoImport` 编译运行与全库 `swiftc -parse` 及静态边界检查。
+- `scripts/check-reader.sh`（含 `LegadoReader` / `YueduCore` / `ReaderTests` / `WebKitChecks`）、`scripts/build-ios.sh` 无签名 IPA 打包与 iPhone 真机核心阅读链路需在安装 Swift 6 / Xcode 的 macOS 环境或 Codemagic / GitHub Actions CI 中完成最终编译、签名与实机测试。

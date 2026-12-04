@@ -20,10 +20,14 @@
 ## 目录结构
 
 ```
-App/                  SwiftUI iOS 应用界面与 WKWebView 交互宿主
+App/
+  Entry/              应用入口、Tab 容器与根状态 AppState
+  Shared/             阅读设置、主题配置与人工验证宿主
+  Features/           Bookshelf / Search / BookDetail / Reader (含 ViewModel 与分页) / Sources
 Sources/
   LegadoImport/       纯 Foundation 书源链接、目录、JSON 解析与持久化管理
-  LegadoReader/       Legado 规则引擎、脚本运行时、书架存储、章节缓存与多源搜索
+  LegadoReader/       Legado 规则引擎与脚本宿主（Models / Engine / Network / Rules / ScriptHost）
+  YueduCore/          无 UI 依赖的应用域服务（Store / Search / Caching / WebKit）
   CXPath/             系统 libxml2 XPath 桥接
   SourceAudit/        本地书源静态检查 CLI
   ReaderProbe/        真实书源命令行探测工具
@@ -31,8 +35,8 @@ Vendor/
   SwiftSoup/          HTML/CSS 解析库（MIT）
   ChineseTransfer/    繁简转换词典数据
   JSRuleParser/       Acorn 语法树解析资源（MIT）
-Tests/                导入、存储、阅读引擎与 WebKit 回归测试
-scripts/              本地校验与 iOS 无签名包构建脚本
+Tests/                导入、存储、分域阅读引擎回归（含 Fixtures/）与 WebKit 测试
+scripts/              分模块构建、本地校验与 iOS 无签名包构建脚本
 ```
 
 ## 构建与测试

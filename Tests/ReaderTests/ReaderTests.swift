@@ -1,6 +1,8 @@
 import Foundation
 import Darwin
 import SwiftSoup
+import LegadoImport
+@testable import LegadoReader
 
 func check(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
     if try !value() { throw NSError(domain: "ReaderTests", code: 1, userInfo: [NSLocalizedDescriptionKey: message]) }
@@ -222,6 +224,7 @@ struct ReaderTests {
         try await runStage("ruleCompatibility") { try await ruleCompatibility() }
         try await runStage("jsonPathReference") { try jsonPathReference() }
         try await runStage("jsonPathFlow") { try await jsonPathFlow() }
+        try await runStage("aoaostarCompatibility") { try await aoaostarCompatibility() }
 
         let cyclic = BookReader(source: source) { request in
             let url = request.url!

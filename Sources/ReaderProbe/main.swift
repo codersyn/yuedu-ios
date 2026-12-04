@@ -1,4 +1,6 @@
 import Foundation
+import LegadoImport
+import LegadoReader
 
 /// Explicit opt-in live check. Uses exactly the same checker as the device UI.
 @main
