@@ -49,7 +49,6 @@ struct BookshelfView: View {
                         }
                         Button {
                             state.selectedTab = .sources
-                            state.showImportSheet = true
                         } label: {
                             Label("导入书源", systemImage: "square.and.arrow.down")
                         }
@@ -441,7 +440,6 @@ struct BookshelfView: View {
             Button {
                 if state.sources.isEmpty {
                     state.selectedTab = .sources
-                    state.showImportSheet = true
                 } else {
                     state.selectedTab = .search
                 }

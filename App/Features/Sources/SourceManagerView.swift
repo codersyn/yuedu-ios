@@ -143,7 +143,7 @@ struct SourceManagerView: View {
             .navigationTitle("书源（\(state.enabledTextSources.count)/\(state.sources.count)）")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "筛选名称、域名或分组")
             .toolbar {
-                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button {
                             state.showImportSheet = true
@@ -160,40 +160,40 @@ struct SourceManagerView: View {
                         } label: {
                             Label("本地 JSON 文件", systemImage: "folder")
                         }
-                    } label: {
-                        Image(systemName: "plus")
-                    }
 
-                    Menu {
-                        if !filtered.isEmpty {
-                            Button {
-                                showBatchValidation = true
+                        if !state.sources.isEmpty {
+                            Divider()
+                            if !filtered.isEmpty {
+                                Button {
+                                    showBatchValidation = true
+                                } label: {
+                                    Label("批量检测当前列表", systemImage: "checkmark.shield")
+                                }
+                                Divider()
+                            }
+                            Button { state.setAllSourcesEnabled(true) } label: {
+                                Label("全部启用", systemImage: "checkmark.circle")
+                            }
+                            Button { state.setAllSourcesEnabled(false) } label: {
+                                Label("全部禁用", systemImage: "slash.circle")
+                            }
+                            Button(role: .destructive) {
+                                let disabled = Set(state.sources.filter { !$0.isEnabled }.map(\.sourceURL))
+                                state.removeSources(disabled)
+                                toastMessage = "已清理 \(disabled.count) 条已禁用书源。"
                             } label: {
-                                Label("批量检测当前列表", systemImage: "checkmark.shield")
+                                Label("删除已禁用书源", systemImage: "trash")
                             }
                             Divider()
-                        }
-                        Button { state.setAllSourcesEnabled(true) } label: {
-                            Label("全部启用", systemImage: "checkmark.circle")
-                        }
-                        Button { state.setAllSourcesEnabled(false) } label: {
-                            Label("全部禁用", systemImage: "slash.circle")
-                        }
-                        Button(role: .destructive) {
-                            let disabled = Set(state.sources.filter { !$0.isEnabled }.map(\.sourceURL))
-                            state.removeSources(disabled)
-                            toastMessage = "已清理 \(disabled.count) 条已禁用书源。"
-                        } label: {
-                            Label("删除已禁用书源", systemImage: "trash")
-                        }
-                        Divider()
-                        Button(role: .destructive) {
-                            showClearConfirm = true
-                        } label: {
-                            Label("清空全部书源", systemImage: "trash.fill")
+                            Button(role: .destructive) {
+                                showClearConfirm = true
+                            } label: {
+                                Label("清空全部书源", systemImage: "trash.fill")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
+                            .accessibilityLabel("书源选项")
                     }
                 }
             }
@@ -269,32 +269,11 @@ struct SourceManagerView: View {
             Text("还没有书源")
                 .font(AppTypography.emptyTitle)
                 .foregroundColor(AppPalette.ink)
-            Text("支持原版 Legado 3.0 书源链接、JSON 文本或本地 JSON 文件。")
+            Text("点击右上角菜单，选择网络链接、粘贴文本或本地 JSON 文件导入书源。")
                 .font(AppTypography.body)
                 .foregroundColor(AppPalette.secondaryInk)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
-            Button {
-                state.showImportSheet = true
-            } label: {
-                Text("网络链接导入")
-                    .font(AppTypography.bodyMedium)
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 10)
-                    .background(AppPalette.accent)
-                    .foregroundColor(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 4)
-
-            HStack(spacing: 18) {
-                Button("粘贴 JSON") { activeLocalSheet = .paste }
-                Text("·").foregroundColor(AppPalette.divider)
-                Button("本地文件") { activeLocalSheet = .file }
-            }
-            .font(AppTypography.metaMedium)
-            .foregroundColor(AppPalette.accent)
             Spacer()
         }
         .frame(maxWidth: .infinity)

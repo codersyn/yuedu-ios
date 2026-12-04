@@ -6,10 +6,10 @@ import YueduCore
 
 @MainActor
 struct DiscoverSearchView: View {
-    private static let batchSize = 50
+    private static let batchSize = 500
     private static let maxVisibleResults = 200
-    private static let maxConcurrency = 8
-    private static let perSourceTimeout: TimeInterval = 6
+    private static let maxConcurrency = 12
+    private static let perSourceTimeout: TimeInterval = 5
 
     @ObservedObject var state: AppState
     @State private var keyword = ""
@@ -63,11 +63,28 @@ struct DiscoverSearchView: View {
                     HStack(spacing: 10) {
                         ProgressView()
                             .tint(AppPalette.accent)
-                        Text("正在搜索 \(searchedCount)/\(totalCount) 个书源，已找到 \(results.count) 本")
+                        Text("正在搜索 \(searchedCount)/\(totalCount) 个书源 · 已匹配 \(results.count) 本")
                             .font(AppTypography.meta.monospacedDigit())
                             .foregroundColor(AppPalette.secondaryInk)
                         Spacer()
                         Button("停止") { stopSearch() }
+                            .font(AppTypography.metaMedium)
+                            .foregroundColor(AppPalette.accent)
+                    }
+                    .padding(.horizontal, AppMetrics.pagePadding)
+                    .padding(.vertical, 9)
+                    .background(AppPalette.surfaceSubtle)
+
+                    Rectangle()
+                        .fill(AppPalette.divider)
+                        .frame(height: AppMetrics.hairline)
+                } else if nextBatchStart < searchQueue.count {
+                    HStack(spacing: 10) {
+                        Text("已搜索前 \(nextBatchStart) 个书源，还有 \(searchQueue.count - nextBatchStart) 个未搜索")
+                            .font(AppTypography.meta.monospacedDigit())
+                            .foregroundColor(AppPalette.secondaryInk)
+                        Spacer()
+                        Button("继续搜索") { runNextBatch() }
                             .font(AppTypography.metaMedium)
                             .foregroundColor(AppPalette.accent)
                     }
@@ -102,22 +119,6 @@ struct DiscoverSearchView: View {
                                 .listRowBackground(AppPalette.canvas)
                                 .listRowSeparatorTint(AppPalette.divider)
                             }
-                        }
-                        if !searching && nextBatchStart < searchQueue.count {
-                            Button {
-                                runNextBatch()
-                            } label: {
-                                HStack {
-                                    Spacer()
-                                    Text("继续搜索更多书源（剩余 \(searchQueue.count - nextBatchStart) 个）")
-                                        .font(AppTypography.bodyMedium)
-                                        .foregroundColor(AppPalette.accent)
-                                    Spacer()
-                                }
-                                .padding(.vertical, 8)
-                            }
-                            .listRowBackground(AppPalette.canvas)
-                            .listRowSeparatorTint(AppPalette.divider)
                         }
                         if !searching && totalMatchedBooks > results.count {
                             Text("已按关键词相关性优先展示前 \(results.count) 本（共匹配 \(totalMatchedBooks) 本）")
@@ -273,7 +274,6 @@ struct DiscoverSearchView: View {
                 .padding(.horizontal, 36)
             Button {
                 state.selectedTab = .sources
-                state.showImportSheet = true
             } label: {
                 Text("前往导入书源")
                     .font(AppTypography.bodyMedium)
@@ -297,7 +297,7 @@ struct DiscoverSearchView: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 36, weight: .light))
                 .foregroundColor(AppPalette.secondaryInk.opacity(0.6))
-            Text(searchedCount > 0 ? "未找到相关书籍，请更换关键词重试" : "输入书名或作者，聚合搜索 \(cachedTargetSources.count) 个书源")
+            Text(searchedCount > 0 ? "未找到与「\(activeQuery)」相关的书籍，请检查书名或更换关键词" : "输入书名或作者，聚合搜索 \(cachedTargetSources.count) 个书源")
                 .font(AppTypography.body)
                 .foregroundColor(AppPalette.secondaryInk)
                 .multilineTextAlignment(.center)
@@ -313,6 +313,9 @@ struct DiscoverSearchView: View {
         uiRefreshTask?.cancel()
         uiRefreshTask = nil
         searching = false
+        if !results.isEmpty {
+            state.recordAggregatedBooks(results)
+        }
     }
 
     private func startSearch() {
@@ -365,7 +368,6 @@ struct DiscoverSearchView: View {
                 if let snap {
                     results = snap.books
                     totalMatchedBooks = snap.totalMatchedBooks
-                    state.recordAggregatedBooks(snap.books)
                 }
             }
         }

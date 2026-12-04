@@ -420,7 +420,7 @@ extension ReaderTests {
 
         let stressCap = 5
         let stressAgg = SearchAggregator(
-            query: "测试书0",
+            query: "测试书",
             sources: [fastVerifiedSource],
             reports: searchReports,
             maxVisibleResults: stressCap,
@@ -476,6 +476,110 @@ extension ReaderTests {
         try check(queued.authorRelated.map(\.sourceURL) == [slowVerifiedSource.sourceURL]
             && queued.fallback.map(\.sourceURL) == [sameGroupSrc.sourceURL, otherGroupSrc.sourceURL],
             "switchSourceQueue separates author-related sources, excludes already-found sources, and prioritizes preferredGroup")
+
+        // 1. Relevance filtering: drop unrelated recommendations, support Traditional/Simplified, same-title diff authors, and empty-author ID promotion.
+        let srcExtra1 = try makeSource("https://extra1.fixture.invalid/", name: "综合源1")
+        let srcExtra2 = try makeSource("https://extra2.fixture.invalid/", name: "综合源2")
+        let srcExtra3 = try makeSource("https://extra3.fixture.invalid/", name: "综合源3")
+        let filterAgg = SearchAggregator(
+            query: "捞尸人",
+            sources: [fastVerifiedSource, srcExtra1, srcExtra2, srcExtra3],
+            reports: searchReports,
+            maxVisibleResults: 50
+        )
+        let publishUnrelated = await filterAgg.ingest(
+            source: fastVerifiedSource,
+            books: [
+                ReaderBook(title: "斗破苍穹", author: "天蚕土豆", url: URL(string: "https://fixture.invalid/junk/1")!),
+                ReaderBook(title: "诡秘之主", author: "爱潜水的乌贼", url: URL(string: "https://fixture.invalid/junk/2")!)
+            ],
+            elapsedMs: 120
+        )
+        try check(!publishUnrelated, "unrelated recommendations never trigger first-publish notification")
+        let srcExtra4 = try makeSource("https://extra4.fixture.invalid/", name: "综合源4")
+        let publishRelevant = await filterAgg.ingest(
+            source: srcExtra1,
+            books: [
+                ReaderBook(title: "斗破苍穹", author: "天蚕土豆", url: URL(string: "https://fixture.invalid/junk/3")!),
+                ReaderBook(title: "捞尸人", author: "", url: URL(string: "https://fixture.invalid/book/empty-first")!)
+            ],
+            elapsedMs: 200
+        )
+        try check(publishRelevant, "first relevant hit triggers first-publish notification")
+        _ = await filterAgg.ingest(
+            source: srcExtra2,
+            books: [
+                ReaderBook(title: "撈屍人", author: "纯洁滴小龙", url: URL(string: "https://fixture.invalid/book/xiaolong-1")!)
+            ],
+            elapsedMs: 210
+        )
+        _ = await filterAgg.ingest(
+            source: srcExtra3,
+            books: [
+                ReaderBook(title: "捞尸人", author: "纯洁滴小龙", url: URL(string: "https://fixture.invalid/book/xiaolong-2")!),
+                ReaderBook(title: "捞尸人", author: "其他作者", url: URL(string: "https://fixture.invalid/book/other")!)
+            ],
+            elapsedMs: 220
+        )
+        _ = await filterAgg.ingest(
+            source: srcExtra4,
+            books: [
+                ReaderBook(title: "捞尸人", author: "", url: URL(string: "https://fixture.invalid/book/empty-after-multi")!)
+            ],
+            elapsedMs: 230
+        )
+        let filterSnap = await filterAgg.snapshot(force: true)
+        let filteredTitles = filterSnap?.books.map(\.title) ?? []
+        let filteredIDs = filterSnap?.books.map(\.id) ?? []
+        try check(filterSnap?.totalMatchedBooks == 3
+            && Set(filteredIDs).count == 3
+            && !filteredTitles.contains("斗破苍穹")
+            && !filteredTitles.contains("诡秘之主")
+            && AggregatedBook.normalizeAuthor(filterSnap?.books.first?.author ?? "") == "纯洁滴小龙"
+            && filterSnap?.books.first?.candidates.count == 3,
+            "SearchAggregator drops unrelated hits, preserves unique IDs after empty-author promotion, converts t2s, and ranks consensus target author first")
+
+        // 2. Multi-token query ("捞尸人 纯洁滴小龙"): matches exact title+author and filters wrong authors.
+        let multiTokenAgg = SearchAggregator(
+            query: "捞尸人 纯洁滴小龙",
+            sources: [srcExtra1, srcExtra2],
+            reports: searchReports,
+            maxVisibleResults: 20
+        )
+        _ = await multiTokenAgg.ingest(
+            source: srcExtra1,
+            books: [
+                ReaderBook(title: "捞尸人", author: "其他作者", url: URL(string: "https://fixture.invalid/mt/wrong")!),
+                ReaderBook(title: "捞尸人", author: "", url: URL(string: "https://fixture.invalid/mt/empty")!),
+                ReaderBook(title: "斗破苍穹", author: "天蚕土豆", url: URL(string: "https://fixture.invalid/mt/junk")!),
+                ReaderBook(title: "捞尸人", author: "纯洁滴小龙", url: URL(string: "https://fixture.invalid/mt/right")!)
+            ],
+            elapsedMs: 180
+        )
+        let multiSnap = await multiTokenAgg.snapshot(force: true)
+        try check(multiSnap?.books.count == 1
+            && multiSnap?.books[0].title == "捞尸人"
+            && multiSnap?.books[0].author == "纯洁滴小龙",
+            "Multi-token title+author query filters wrong/empty authors and returns exact match")
+
+        // 3. Unchecked sources dispatch sorted by valid respondTime (1...60_000) while verified sources stay ahead.
+        func makeSourceWithRespondTime(_ url: String, name: String, respondTime: Int?) throws -> SourceRecord {
+            var fields = paginatedFields
+            fields["bookSourceUrl"] = url
+            fields["bookSourceName"] = name
+            if let respondTime { fields["respondTime"] = respondTime }
+            return try SourcePack.decode(JSONSerialization.data(withJSONObject: fields)).sources[0]
+        }
+        let rtFast = try makeSourceWithRespondTime("https://rt-fast.fixture.invalid/", name: "快响未检", respondTime: 180)
+        let rtSlow = try makeSourceWithRespondTime("https://rt-slow.fixture.invalid/", name: "慢响未检", respondTime: 3200)
+        let rtPlaceholder = try makeSourceWithRespondTime("https://rt-180s.fixture.invalid/", name: "占位未检", respondTime: 180_000)
+        let rtPriority = MultiSourceSearch.prioritizedSources([rtPlaceholder, rtSlow, slowVerifiedSource, rtFast], reports: searchReports)
+        try check(rtPriority.map(\.sourceURL) == [
+            slowVerifiedSource.sourceURL,
+            rtFast.sourceURL,
+            rtSlow.sourceURL,
+            rtPlaceholder.sourceURL
+        ], "prioritizedSources keeps verified sources first and orders unchecked sources by valid respondTime")
 
         print("PASS AOAOSTAR compatibility fixes & fast binary validation (maxPages=1, no-retry checkUsable, saveBatch)")
     }
