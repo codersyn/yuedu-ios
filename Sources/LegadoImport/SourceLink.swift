@@ -26,13 +26,7 @@ public enum SourceLink {
               !value.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7f }) else {
             throw SourceImportError.invalidLink
         }
-        let components: URLComponents
-        if let direct = URLComponents(string: value) {
-            components = direct
-        } else if let sanitized = sanitizeURLString(value),
-                  let retried = URLComponents(string: sanitized) {
-            components = retried
-        } else {
+        guard let components = parseComponents(value) else {
             throw SourceImportError.invalidLink
         }
         guard let scheme = components.scheme?.lowercased() else {
@@ -45,13 +39,27 @@ public enum SourceLink {
             }
             let sources = (components.queryItems ?? []).filter { $0.name == "src" }
             guard sources.count == 1, let source = sources.first?.value,
-                  let nested = URLComponents(string: source)
-                    ?? sanitizeURLString(source).flatMap(URLComponents.init(string:)) else {
+                  let nested = parseComponents(source) else {
                 throw SourceImportError.invalidLink
             }
             return try transportURL(nested)
         }
         return try transportURL(components)
+    }
+
+    private static func parseComponents(_ value: String) -> URLComponents? {
+        #if compiler(>=5.9)
+        if #available(macOS 14.0, iOS 17.0, *) {
+            if let strict = URLComponents(string: value, encodingInvalidCharacters: false) {
+                return strict
+            }
+            return sanitizeURLString(value).flatMap { URLComponents(string: $0, encodingInvalidCharacters: false) }
+        }
+        #endif
+        if let direct = URLComponents(string: value) {
+            return direct
+        }
+        return sanitizeURLString(value).flatMap(URLComponents.init(string:))
     }
 
     /// Percent-encodes unescaped spaces, non-ASCII, and unsafe URL characters while keeping valid %XX escapes intact.
