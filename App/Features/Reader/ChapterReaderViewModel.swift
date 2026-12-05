@@ -32,6 +32,7 @@ final class ChapterReaderViewModel: ObservableObject {
     @Published var targetCharOffset: Int
     @Published var openAtLastPage = false
     @Published var lastLayoutSize: CGSize = .zero
+    var pendingAutoReadAloud = false
 
     init(
         state: AppState,
@@ -107,7 +108,7 @@ final class ChapterReaderViewModel: ObservableObject {
     }
 
     var layoutFingerprint: String {
-        "\(settings.readingMode.rawValue)-\(Int(lastLayoutSize.width))x\(Int(lastLayoutSize.height))-\(settings.fontSize)-\(settings.lineSpacing)-\(settings.horizontalMargin)-\(settings.theme.rawValue)-\(settings.chineseMode.rawValue)"
+        "\(settings.readingMode.rawValue)-\(Int(lastLayoutSize.width))x\(Int(lastLayoutSize.height))-\(settings.fontSize)-\(settings.lineSpacing)-\(settings.horizontalMargin)-\(settings.readerThemeFingerprint)-\(settings.chineseMode.rawValue)"
     }
 
     var bookProgressText: String {
@@ -205,7 +206,7 @@ final class ChapterReaderViewModel: ObservableObject {
             size: lastLayoutSize,
             fontSize: settings.fontSize,
             lineSpacing: settings.lineSpacing,
-            textColor: settings.theme.uiTextColor
+            textColor: settings.readerUITextColor
         )
         pages = built
         if startAtLastPage {
@@ -326,10 +327,12 @@ final class ChapterReaderViewModel: ObservableObject {
             repaginate(preserveOffset: false, startAtLastPage: startAtLastPage)
             persistCurrentPosition()
             preloadAhead(after: requestedIndex)
+            triggerPendingReadAloudIfNeeded()
             return
         }
 
         guard let source else {
+            pendingAutoReadAloud = false
             error = "当前书源已被移除，且本章尚未缓存，请点「换源」。"
             loading = false
             return
@@ -348,11 +351,36 @@ final class ChapterReaderViewModel: ObservableObject {
             repaginate(preserveOffset: false, startAtLastPage: startAtLastPage)
             persistCurrentPosition()
             preloadAhead(after: requestedIndex)
+            triggerPendingReadAloudIfNeeded()
         } catch {
             guard !Task.isCancelled, requestedIndex == currentIndex else { return }
+            pendingAutoReadAloud = false
             self.error = ReaderFailure.message(error)
             loading = false
         }
+    }
+
+    func startReadAloudFromCurrentChapter() {
+        let speechText = displayedChapterTitle.isEmpty ? displayedText : "\(displayedChapterTitle)\n\(displayedText)"
+        guard !speechText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            if loading || loadingTOC {
+                pendingAutoReadAloud = true
+            }
+            return
+        }
+        pendingAutoReadAloud = false
+        state.readAloud.startChapter(
+            bookTitle: bookTitle,
+            chapterTitle: displayedChapterTitle,
+            text: speechText,
+            availableEngines: state.httpTTSEngines
+        )
+    }
+
+    private func triggerPendingReadAloudIfNeeded() {
+        guard pendingAutoReadAloud else { return }
+        pendingAutoReadAloud = false
+        startReadAloudFromCurrentChapter()
     }
 
     func preloadAhead(after index: Int) {

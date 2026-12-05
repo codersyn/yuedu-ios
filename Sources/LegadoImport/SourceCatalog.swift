@@ -9,6 +9,10 @@ public struct SourceCatalogEntry {
 /// not a browser: scripts and pages without explicit import anchors are not run.
 public enum SourceCatalog {
     public static func entries(in html: String) -> [SourceCatalogEntry] {
+        entries(in: html, kind: .bookSource)
+    }
+
+    public static func entries(in html: String, kind: LegadoImportKind) -> [SourceCatalogEntry] {
         let text = html as NSString
         let range = NSRange(location: 0, length: text.length)
         let anchor = try! NSRegularExpression(
@@ -18,19 +22,23 @@ public enum SourceCatalog {
             pattern: #"<li\b[^>]*>\s*<p\b[^>]*>(.*?)</p>"#,
             options: [.caseInsensitive, .dotMatchesLineSeparators])
         let headings = heading.matches(in: html, range: range)
+        let fallbackPrefix: String
+        switch kind {
+        case .bookSource: fallbackPrefix = "书源"
+        case .theme: fallbackPrefix = "主题"
+        case .httpTTS: fallbackPrefix = "朗读引擎"
+        }
         var result: [SourceCatalogEntry] = []
         var seen = Set<URL>()
         for match in anchor.matches(in: html, range: range) {
             let href = decodeEntities(text.substring(with: match.range(at: 2)))
-            // Only explicit book-source deep links are catalog entries. RSS,
-            // themes, TTS, arbitrary JSON links and website links stay separate.
             guard href.lowercased().hasPrefix("legado://"),
-                  let url = try? SourceLink.resolve(href), seen.insert(url).inserted else { continue }
+                  let url = try? SourceLink.resolve(href, kind: kind), seen.insert(url).inserted else { continue }
             let title = headings.last { $0.range.location < match.range.location }
                 .map { decodeEntities(stripTags(text.substring(with: $0.range(at: 1))))
                     .trimmingCharacters(in: .whitespacesAndNewlines) }
             result.append(SourceCatalogEntry(name: title.flatMap { $0.isEmpty ? nil : $0 }
-                ?? "书源 \(result.count + 1)", url: url))
+                ?? "\(fallbackPrefix) \(result.count + 1)", url: url))
         }
         return result
     }

@@ -581,6 +581,83 @@ extension ReaderTests {
             rtPlaceholder.sourceURL
         ], "prioritizedSources keeps verified sources first and orders unchecked sources by valid respondTime")
 
+        // 4. HttpTTSEngine request generation (GET double encodeURI, POST speakSpeed formula, SSML XML + JSON header).
+        let duiEngine = HttpTTSRecord(
+            id: "dui-1",
+            name: "思必驰",
+            url: "https://dds.dui.ai/runtime/v1/synthesize?voiceId=yukaimp&text={{java.encodeURI(java.encodeURI(speakText))}}&speed=0.9"
+        )
+        let duiReq = try HttpTTSEngine.buildRequest(for: duiEngine, text: "你好", speakSpeed: 10)
+        try check(duiReq.httpMethod == "GET"
+            && (duiReq.url?.absoluteString.contains("%25E4%25BD%25A0%25E5%25A5%25BD") == true),
+            "HttpTTSEngine builds double encodeURI GET URL matching AOAOSTAR思必驰")
+
+        let baiduEngine = HttpTTSRecord(
+            id: "baidu-1",
+            name: "百度",
+            url: #"http://tsn.baidu.com/text2audio,{"method":"POST","body":"tex={{java.encodeURI(speakText)}}&spd={{(speakSpeed + 5) / 10 + 4}}&per=5118"}"#
+        )
+        let baiduReq = try HttpTTSEngine.buildRequest(for: baiduEngine, text: "你好", speakSpeed: 15)
+        let baiduBody = String(decoding: baiduReq.httpBody ?? Data(), as: UTF8.self)
+        try check(baiduReq.httpMethod == "POST"
+            && baiduBody.contains("tex=%E4%BD%A0%E5%A5%BD")
+            && baiduBody.contains("spd=6"),
+            "HttpTTSEngine builds POST body with speakSpeed arithmetic")
+
+        let ssmlEngine = HttpTTSRecord(
+            id: "azure-1",
+            name: "云希",
+            url: #"https://tts.example.invalid/api/ra,{"method":"POST","body":"<speak><prosody rate=\"{{speakSpeed + 55}}%\">{{speakText}}</prosody></speak>"}"#,
+            contentType: "audio/mpeg",
+            header: #"{"Content-Type":"text/plain","Format":"audio-24khz-48kbitrate-mono-mp3"}"#
+        )
+        let ssmlReq = try HttpTTSEngine.buildRequest(for: ssmlEngine, text: "测试", speakSpeed: 20)
+        let ssmlBody = String(decoding: ssmlReq.httpBody ?? Data(), as: UTF8.self)
+        try check(ssmlReq.value(forHTTPHeaderField: "Format") == "audio-24khz-48kbitrate-mono-mp3"
+            && ssmlBody.contains("rate=\"75%\"")
+            && ssmlBody.contains(">测试<"),
+            "HttpTTSEngine forwards custom JSON headers and renders SSML POST body")
+
+        let wavAudio = try await HttpTTSEngine.synthesize(engine: duiEngine, text: "你好") { _ in
+            (Data([0x52, 0x49, 0x46, 0x46, 0x24, 0x00]), 200, "audio/wav")
+        }
+        try check(wavAudio.data.count == 6 && wavAudio.contentType == "audio/wav",
+                  "HttpTTSEngine accepts valid audio/wav payload")
+
+        var rejectedJSON = false
+        do {
+            _ = try await HttpTTSEngine.synthesize(engine: baiduEngine, text: "你好") { _ in
+                (Data(#"{"err_no":502}"#.utf8), 200, "application/json")
+            }
+        } catch HttpTTSError.nonAudioResponse {
+            rejectedJSON = true
+        }
+        try check(rejectedJSON, "HttpTTSEngine rejects 200 application/json responses")
+
+        var rejectedHTML = false
+        do {
+            _ = try await HttpTTSEngine.synthesize(engine: duiEngine, text: "你好") { _ in
+                (Data("<!doctype html><html>error</html>".utf8), 200, "")
+            }
+        } catch HttpTTSError.nonAudioResponse {
+            rejectedHTML = true
+        }
+        try check(rejectedHTML, "HttpTTSEngine sniffs and rejects HTML disguised without Content-Type")
+
+        var rejectedEmpty = false
+        do {
+            _ = try await HttpTTSEngine.synthesize(engine: duiEngine, text: "你好") { _ in
+                (Data(), 200, "audio/mpeg")
+            }
+        } catch HttpTTSError.emptyAudio {
+            rejectedEmpty = true
+        }
+        try check(rejectedEmpty, "HttpTTSEngine rejects empty audio response")
+
+        let splitChunks = HttpTTSEngine.splitParagraphs("第一段短句。\n\n" + String(repeating: "这是一句比较长的测试文本。", count: 15), maxLength: 60)
+        try check(splitChunks.count >= 4 && splitChunks.first == "第一段短句。" && splitChunks.allSatisfy { $0.count <= 60 },
+                  "HttpTTSEngine.splitParagraphs splits blank lines and breaks long paragraphs on punctuation")
+
         print("PASS AOAOSTAR compatibility fixes & fast binary validation (maxPages=1, no-retry checkUsable, saveBatch)")
     }
 }

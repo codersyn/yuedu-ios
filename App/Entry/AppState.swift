@@ -13,14 +13,27 @@ final class AppState: ObservableObject {
     @Published var pendingImportLink: String?
     @Published var showImportSheet = false
     @Published var sourceImportNotice = ""
+    @Published var customThemes: [LegadoThemeRecord] = []
+    @Published var showThemeManager = false
+    @Published var pendingThemeImportLink: String?
+    @Published var showThemeImportSheet = false
+    @Published var themeImportNotice = ""
+    @Published var httpTTSEngines: [HttpTTSRecord] = []
+    @Published var showTTSManager = false
+    @Published var pendingTTSImportLink: String?
+    @Published var showTTSImportSheet = false
+    @Published var ttsImportNotice = ""
     @Published var resumeBook: SavedBook?
     @Published var statusError = ""
     @Published var writable = false
 
     let settings = ReaderSettings()
     let cacheManager = BookCacheManager()
+    let readAloud = ReadAloudController()
 
     private var library: SourceLibrary?
+    private var themeLibrary: ThemeLibrary?
+    private var httpTTSLibrary: HttpTTSLibrary?
     private var bookshelfStore: BookshelfStore?
     private var lastSessionStore: LastReadingSessionStore?
     private var checkStore: SourceCheckStore?
@@ -68,6 +81,21 @@ final class AppState: ObservableObject {
                 self.checkReports = checks.reports
             }
 
+            let themes = ThemeLibrary(file: folder.appendingPathComponent("themes.json"))
+            self.themeLibrary = themes
+            if (try? themes.load()) != nil {
+                self.customThemes = themes.themes
+            }
+
+            let tts = HttpTTSLibrary(file: folder.appendingPathComponent("http_tts.json"))
+            self.httpTTSLibrary = tts
+            if (try? tts.load()) != nil {
+                self.httpTTSEngines = tts.engines
+            }
+
+            self.settings.syncThemeRuntime(allThemes: self.allThemes)
+            self.readAloud.updateAvailableEngines(self.httpTTSEngines)
+
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 self?.warmupBookshelfCache()
@@ -79,6 +107,29 @@ final class AppState: ObservableObject {
 
     var enabledTextSources: [SourceRecord] {
         sources.filter { $0.isEnabled && $0.isTextSource }
+    }
+
+    var allThemes: [LegadoThemeRecord] {
+        LegadoThemeRecord.builtInPresets + customThemes
+    }
+
+    func applyAppTheme(_ id: String, syncReader: Bool = false) {
+        settings.appThemeID = id
+        if syncReader {
+            settings.readerLegadoThemeID = id
+        }
+        settings.syncThemeRuntime(allThemes: allThemes)
+    }
+
+    func applyReaderLegadoTheme(_ id: String) {
+        settings.readerLegadoThemeID = id
+        settings.syncThemeRuntime(allThemes: allThemes)
+    }
+
+    func applyReaderPaperTheme(_ theme: ReaderTheme) {
+        settings.theme = theme
+        settings.readerLegadoThemeID = ""
+        settings.syncThemeRuntime(allThemes: allThemes)
     }
 
     func source(forURL url: String) -> SourceRecord? {
@@ -180,20 +231,128 @@ final class AppState: ObservableObject {
 
     func openExternalURL(_ url: URL) {
         if url.isFileURL {
-            selectedTab = .sources
             do {
                 let data = try Self.readBoundedSourceData(from: url)
-                let pack = try SourcePack.decode(data)
-                try mergeSources(pack)
-                sourceImportNotice = "已导入 \(pack.sources.count) 条书源（总计 \(sources.count) 条）。"
+                let detected = Self.detectLocalJSONImportKind(data)
+                switch detected {
+                case .theme:
+                    let pack = try ThemePack.decode(data)
+                    try mergeThemes(pack)
+                    showThemeManager = true
+                    themeImportNotice = "已导入 \(pack.themes.count) 套主题。"
+                case .httpTTS:
+                    let pack = try HttpTTSPack.decode(data)
+                    try mergeHttpTTS(pack)
+                    showTTSManager = true
+                    ttsImportNotice = "已导入 \(pack.engines.count) 个在线朗读引擎。"
+                case .bookSource:
+                    let pack = try SourcePack.decode(data)
+                    try mergeSources(pack)
+                    selectedTab = .sources
+                    sourceImportNotice = "已导入 \(pack.sources.count) 条书源（总计 \(sources.count) 条）。"
+                }
             } catch {
+                selectedTab = .sources
                 sourceImportNotice = "导入失败：" + error.localizedDescription
+            }
+            return
+        }
+        if let deep = SourceLink.detectDeepLink(url.absoluteString) {
+            switch deep.kind {
+            case .bookSource:
+                pendingImportLink = url.absoluteString
+                selectedTab = .sources
+                showImportSheet = true
+            case .theme:
+                pendingThemeImportLink = url.absoluteString
+                showThemeManager = true
+                showThemeImportSheet = true
+            case .httpTTS:
+                pendingTTSImportLink = url.absoluteString
+                showTTSManager = true
+                showTTSImportSheet = true
             }
             return
         }
         pendingImportLink = url.absoluteString
         selectedTab = .sources
         showImportSheet = true
+    }
+
+    private static func detectLocalJSONImportKind(_ data: Data) -> LegadoImportKind {
+        guard let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+            return .bookSource
+        }
+        let sample: [String: Any]?
+        if let dict = root as? [String: Any] {
+            if dict["bookSources"] != nil || dict["bookSourceUrl"] != nil { return .bookSource }
+            sample = dict
+        } else if let array = root as? [Any] {
+            sample = array.compactMap { $0 as? [String: Any] }.first
+        } else {
+            sample = nil
+        }
+        guard let sample else { return .bookSource }
+        if sample["bookSourceUrl"] != nil { return .bookSource }
+        if sample["themeName"] != nil, sample["backgroundColor"] != nil { return .theme }
+        if sample["url"] != nil, sample["name"] != nil { return .httpTTS }
+        return .bookSource
+    }
+
+    // MARK: - Theme & HttpTTS Management
+
+    func mergeThemes(_ pack: ThemePack) throws {
+        guard let themeLibrary, writable else { throw SourceLibraryError.damagedStore }
+        try themeLibrary.merge(pack)
+        customThemes = themeLibrary.themes
+        settings.syncThemeRuntime(allThemes: allThemes)
+    }
+
+    func removeThemes(_ ids: Set<String>) {
+        guard let themeLibrary, writable else { return }
+        do {
+            try themeLibrary.remove(ids: ids)
+            customThemes = themeLibrary.themes
+            settings.syncThemeRuntime(allThemes: allThemes)
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func clearThemes() {
+        guard let themeLibrary, writable else { return }
+        do {
+            try themeLibrary.clear()
+            customThemes = themeLibrary.themes
+            settings.syncThemeRuntime(allThemes: allThemes)
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func mergeHttpTTS(_ pack: HttpTTSPack) throws {
+        guard let httpTTSLibrary, writable else { throw SourceLibraryError.damagedStore }
+        try httpTTSLibrary.merge(pack)
+        httpTTSEngines = httpTTSLibrary.engines
+        readAloud.updateAvailableEngines(httpTTSEngines)
+    }
+
+    func removeHttpTTS(_ ids: Set<String>) {
+        guard let httpTTSLibrary, writable else { return }
+        do {
+            try httpTTSLibrary.remove(ids: ids)
+            httpTTSEngines = httpTTSLibrary.engines
+            if !httpTTSEngines.contains(where: { $0.id == readAloud.selectedEngineID }) {
+                readAloud.selectedEngineID = ReadAloudController.systemEngineID
+            }
+            readAloud.updateAvailableEngines(httpTTSEngines)
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func clearHttpTTS() {
+        guard let httpTTSLibrary, writable else { return }
+        do {
+            try httpTTSLibrary.clear()
+            httpTTSEngines = httpTTSLibrary.engines
+            readAloud.selectedEngineID = ReadAloudController.systemEngineID
+            readAloud.updateAvailableEngines(httpTTSEngines)
+        } catch { statusError = error.localizedDescription }
     }
 
     // MARK: - Source Management

@@ -13,29 +13,7 @@ struct YueduApp: App {
     @StateObject private var state = AppState()
 
     init() {
-        let navAppearance = UINavigationBarAppearance()
-        navAppearance.configureWithOpaqueBackground()
-        navAppearance.backgroundColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.059, green: 0.075, blue: 0.078, alpha: 1)
-                : UIColor(red: 0.965, green: 0.969, blue: 0.961, alpha: 1)
-        }
-        navAppearance.shadowColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.165, green: 0.200, blue: 0.212, alpha: 1)
-                : UIColor(red: 0.886, green: 0.902, blue: 0.886, alpha: 1)
-        }
-        UINavigationBar.appearance().standardAppearance = navAppearance
-        UINavigationBar.appearance().scrollEdgeAppearance = navAppearance
-
-        let tabAppearance = UITabBarAppearance()
-        tabAppearance.configureWithOpaqueBackground()
-        tabAppearance.backgroundColor = navAppearance.backgroundColor
-        tabAppearance.shadowColor = navAppearance.shadowColor
-        UITabBar.appearance().standardAppearance = tabAppearance
-        if #available(iOS 15.0, *) {
-            UITabBar.appearance().scrollEdgeAppearance = tabAppearance
-        }
+        AppPalette.applySystemBarsAppearance()
     }
 
     var body: some Scene {
@@ -49,6 +27,13 @@ struct YueduApp: App {
 @MainActor
 struct MainTabView: View {
     @ObservedObject var state: AppState
+    @ObservedObject private var settings: ReaderSettings
+
+    init(state: AppState) {
+        self.state = state
+        self._settings = ObservedObject(wrappedValue: state.settings)
+    }
+
     var body: some View {
         TabView(selection: $state.selectedTab) {
             BookshelfView(state: state)
@@ -61,9 +46,17 @@ struct MainTabView: View {
                 .tabItem { Label("书源", systemImage: "tray.full") }
                 .tag(AppTab.sources)
         }
+        .id(settings.appThemeID)
         .tint(AppPalette.accent)
+        .preferredColorScheme(settings.appColorScheme)
         .fullScreenCover(item: $state.resumeBook) { saved in
             ChapterReaderView(state: state, savedBook: saved)
+        }
+        .sheet(isPresented: $state.showThemeManager) {
+            ThemeManagerView(state: state)
+        }
+        .sheet(isPresented: $state.showTTSManager) {
+            TTSManagerView(state: state)
         }
     }
 }

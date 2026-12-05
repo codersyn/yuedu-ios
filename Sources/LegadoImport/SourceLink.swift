@@ -1,5 +1,19 @@
 import Foundation
 
+public enum LegadoImportKind: String, Codable, Hashable {
+    case bookSource
+    case theme
+    case httpTTS
+
+    public var deepLinkPath: String {
+        switch self {
+        case .bookSource: return "/booksource"
+        case .theme: return "/theme"
+        case .httpTTS: return "/httptts"
+        }
+    }
+}
+
 public enum SourceImportError: Error, LocalizedError {
     case invalidLink
     case unsupportedImportType
@@ -21,6 +35,10 @@ public enum SourceImportError: Error, LocalizedError {
 public enum SourceLink {
     /// Resolves the transport URL only. It does not fetch data or run source code.
     public static func resolve(_ input: String) throws -> URL {
+        try resolve(input, kind: .bookSource)
+    }
+
+    public static func resolve(_ input: String, kind: LegadoImportKind) throws -> URL {
         let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty,
               !value.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7f }) else {
@@ -34,7 +52,7 @@ public enum SourceLink {
         }
         if scheme == "legado" {
             guard components.host?.lowercased() == "import",
-                  components.path.lowercased() == "/booksource" else {
+                  components.path.lowercased() == kind.deepLinkPath else {
                 throw SourceImportError.unsupportedImportType
             }
             let sources = (components.queryItems ?? []).filter { $0.name == "src" }
@@ -45,6 +63,22 @@ public enum SourceLink {
             return try transportURL(nested)
         }
         return try transportURL(components)
+    }
+
+    public static func detectDeepLink(_ input: String) -> (kind: LegadoImportKind, url: URL)? {
+        let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let components = parseComponents(value),
+              components.scheme?.lowercased() == "legado",
+              components.host?.lowercased() == "import" else {
+            return nil
+        }
+        for kind in [LegadoImportKind.bookSource, .theme, .httpTTS] {
+            if components.path.lowercased() == kind.deepLinkPath,
+               let url = try? resolve(value, kind: kind) {
+                return (kind, url)
+            }
+        }
+        return nil
     }
 
     private static func parseComponents(_ value: String) -> URLComponents? {

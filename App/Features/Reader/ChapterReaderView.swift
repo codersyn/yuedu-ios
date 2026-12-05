@@ -6,9 +6,28 @@ import YueduCore
 
 @MainActor
 struct ChapterReaderView: View {
+    private enum ReaderSheet: Identifiable {
+        case toc
+        case settings
+        case switchSource
+        case themes
+        case tts
+
+        var id: Int {
+            switch self {
+            case .toc: return 0
+            case .settings: return 1
+            case .switchSource: return 2
+            case .themes: return 3
+            case .tts: return 4
+            }
+        }
+    }
+
     @ObservedObject var state: AppState
     @ObservedObject private var settings: ReaderSettings
     @ObservedObject private var cacheManager: BookCacheManager
+    @ObservedObject private var readAloud: ReadAloudController
     @StateObject private var viewModel: ChapterReaderViewModel
     @StateObject private var browser = ReaderBrowserController()
 
@@ -17,9 +36,7 @@ struct ChapterReaderView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showControls = false
-    @State private var showTOC = false
-    @State private var showSettings = false
-    @State private var showSwitchSource = false
+    @State private var activeSheet: ReaderSheet?
     @State private var dragOffset: CGFloat = 0
 
     init(
@@ -34,6 +51,7 @@ struct ChapterReaderView: View {
         self.state = state
         self._settings = ObservedObject(wrappedValue: state.settings)
         self._cacheManager = ObservedObject(wrappedValue: state.cacheManager)
+        self._readAloud = ObservedObject(wrappedValue: state.readAloud)
         self._viewModel = StateObject(wrappedValue: ChapterReaderViewModel(
             state: state,
             source: source,
@@ -49,12 +67,13 @@ struct ChapterReaderView: View {
         self.state = state
         self._settings = ObservedObject(wrappedValue: state.settings)
         self._cacheManager = ObservedObject(wrappedValue: state.cacheManager)
+        self._readAloud = ObservedObject(wrappedValue: state.readAloud)
         self._viewModel = StateObject(wrappedValue: ChapterReaderViewModel(state: state, savedBook: savedBook))
     }
 
     var body: some View {
         ZStack {
-            settings.theme.backgroundColor.ignoresSafeArea()
+            settings.readerBackgroundColor.ignoresSafeArea()
 
             if settings.readingMode == .page {
                 paginatedReaderView
@@ -62,13 +81,32 @@ struct ChapterReaderView: View {
                 scrollReaderView
             }
 
+            if readAloud.isActive && !showControls {
+                VStack {
+                    Spacer()
+                    readAloudFloatingBar
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+
             if showControls {
                 controlsOverlay
                     .transition(.opacity)
             }
         }
-        .preferredColorScheme(settings.theme.colorScheme)
+        .preferredColorScheme(settings.readerColorScheme)
         .statusBarHidden(settings.readingMode == .page || !showControls)
+        .onAppear {
+            state.readAloud.onChapterFinished = { [weak viewModel, weak state] in
+                guard let viewModel, let state else { return }
+                if viewModel.currentIndex + 1 < viewModel.readableChapters.count {
+                    viewModel.pendingAutoReadAloud = true
+                    viewModel.stepChapter(by: 1)
+                } else {
+                    state.readAloud.stop()
+                }
+            }
+        }
         .task {
             if viewModel.readableChapters.isEmpty {
                 await viewModel.loadTOCAndOpen(interaction: browser.interaction)
@@ -101,36 +139,48 @@ struct ChapterReaderView: View {
                 viewModel.persistCurrentPosition()
             }
         }
-        .sheet(isPresented: $showTOC) {
-            let _ = cacheManager.cacheRevision
-            let cachedIDs = state.cachedChapterIDs(sourceURL: viewModel.sourceURL, chapters: viewModel.readableChapters)
-            ReaderTOCSheet(
-                chapters: viewModel.allChapters,
-                readableChapters: viewModel.readableChapters,
-                cachedIDs: cachedIDs,
-                currentIndex: viewModel.currentIndex,
-                onSelect: { index in
-                    viewModel.selectChapter(at: index)
-                    showTOC = false
-                    showControls = false
-                },
-                onRefresh: {
-                    Task { await viewModel.refreshTOC(interaction: browser.interaction) }
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .toc:
+                let _ = cacheManager.cacheRevision
+                let cachedIDs = state.cachedChapterIDs(sourceURL: viewModel.sourceURL, chapters: viewModel.readableChapters)
+                ReaderTOCSheet(
+                    chapters: viewModel.allChapters,
+                    readableChapters: viewModel.readableChapters,
+                    cachedIDs: cachedIDs,
+                    currentIndex: viewModel.currentIndex,
+                    onSelect: { index in
+                        if readAloud.isActive {
+                            viewModel.pendingAutoReadAloud = true
+                        }
+                        viewModel.selectChapter(at: index)
+                        activeSheet = nil
+                        showControls = false
+                    },
+                    onRefresh: {
+                        Task { await viewModel.refreshTOC(interaction: browser.interaction) }
+                    }
+                )
+            case .settings:
+                ReaderSettingsSheet(
+                    state: state,
+                    onOpenThemes: { activeSheet = .themes },
+                    onOpenTTS: { activeSheet = .tts }
+                )
+            case .switchSource:
+                SwitchSourceSheet(
+                    state: state,
+                    title: viewModel.bookTitle,
+                    author: viewModel.bookAuthor,
+                    currentSourceURL: viewModel.source?.sourceURL ?? "",
+                    initialCandidates: []
+                ) { candidate in
+                    Task { await viewModel.applySwitchedSource(candidate, interaction: browser.interaction) }
                 }
-            )
-        }
-        .sheet(isPresented: $showSettings) {
-            ReaderSettingsSheet(settings: settings)
-        }
-        .sheet(isPresented: $showSwitchSource) {
-            SwitchSourceSheet(
-                state: state,
-                title: viewModel.bookTitle,
-                author: viewModel.bookAuthor,
-                currentSourceURL: viewModel.source?.sourceURL ?? "",
-                initialCandidates: []
-            ) { candidate in
-                Task { await viewModel.applySwitchedSource(candidate, interaction: browser.interaction) }
+            case .themes:
+                ThemeManagerView(state: state)
+            case .tts:
+                TTSManagerView(state: state)
             }
         }
         .sheet(item: $browser.session) { session in
@@ -166,7 +216,7 @@ struct ChapterReaderView: View {
                     Spacer(minLength: 0)
                 }
                 .font(.system(size: 12))
-                .foregroundColor(settings.theme.secondaryTextColor)
+                .foregroundColor(settings.readerSecondaryTextColor)
                 .frame(height: headerHeight)
 
                 ZStack(alignment: .topLeading) {
@@ -195,7 +245,7 @@ struct ChapterReaderView: View {
                     }
                 }
                 .font(.system(size: 11).monospacedDigit())
-                .foregroundColor(settings.theme.secondaryTextColor)
+                .foregroundColor(settings.readerSecondaryTextColor)
                 .frame(height: footerHeight)
             }
             .padding(.horizontal, horizontal)
@@ -271,7 +321,7 @@ struct ChapterReaderView: View {
                 if !viewModel.displayedChapterTitle.isEmpty {
                     Text(viewModel.displayedChapterTitle)
                         .font(.system(size: settings.fontSize * 1.3, weight: .bold))
-                        .foregroundColor(settings.theme.textColor)
+                        .foregroundColor(settings.readerTextColor)
                         .lineSpacing(settings.fontSize * 0.3)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 28)
@@ -289,7 +339,7 @@ struct ChapterReaderView: View {
                                 .font(.system(size: settings.fontSize))
                                 .kerning(settings.fontSize * 0.02)
                                 .lineSpacing(settings.lineSpacing)
-                                .foregroundColor(settings.theme.textColor)
+                                .foregroundColor(settings.readerTextColor)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -300,7 +350,7 @@ struct ChapterReaderView: View {
                 }
             }
             .padding(.horizontal, settings.horizontalMargin)
-            .padding(.bottom, 48)
+            .padding(.bottom, readAloud.isActive ? 130 : 48)
         }
         .id("\(viewModel.source?.sourceURL ?? "")-\(viewModel.currentIndex)")
         .contentShape(Rectangle())
@@ -314,7 +364,7 @@ struct ChapterReaderView: View {
             ProgressView()
             Text(viewModel.loadingTOC ? "正在加载目录…" : "正在加载正文…")
                 .font(.subheadline)
-                .foregroundColor(settings.theme.secondaryTextColor)
+                .foregroundColor(settings.readerSecondaryTextColor)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -323,7 +373,7 @@ struct ChapterReaderView: View {
         VStack(spacing: 14) {
             Text(viewModel.error)
                 .font(.subheadline)
-                .foregroundColor(settings.theme.secondaryTextColor)
+                .foregroundColor(settings.readerSecondaryTextColor)
                 .multilineTextAlignment(.center)
             HStack(spacing: 12) {
                 Button("重试") {
@@ -340,7 +390,7 @@ struct ChapterReaderView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                Button("换源") { showSwitchSource = true }
+                Button("换源") { activeSheet = .switchSource }
                     .buttonStyle(.bordered)
             }
         }
@@ -373,6 +423,163 @@ struct ChapterReaderView: View {
         .padding(.top, 24)
     }
 
+    // MARK: - Read Aloud Floating Bar
+
+    private var readAloudFloatingBar: some View {
+        VStack(spacing: 8) {
+            Rectangle()
+                .fill(settings.readerSecondaryTextColor.opacity(0.18))
+                .frame(height: AppMetrics.hairline)
+
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Button {
+                        activeSheet = .tts
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "headphones")
+                                .font(.system(size: 13))
+                            Text(readAloud.currentEngineName(using: state.httpTTSEngines))
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 11))
+                        }
+                        .font(AppTypography.metaMedium)
+                        .foregroundColor(settings.readerAccentColor)
+                    }
+                    .buttonStyle(.plain)
+
+                    Spacer()
+
+                    if readAloud.totalParagraphs > 0 {
+                        Text("第 \(readAloud.currentParagraphIndex + 1)/\(readAloud.totalParagraphs) 段")
+                            .font(AppTypography.meta.monospacedDigit())
+                            .foregroundColor(settings.readerSecondaryTextColor)
+                    }
+
+                    if readAloud.remainingSleepSeconds > 0 {
+                        let mins = (readAloud.remainingSleepSeconds + 59) / 60
+                        Text("\(mins)分")
+                            .font(AppTypography.meta.monospacedDigit())
+                            .foregroundColor(settings.readerAccentColor)
+                    }
+                }
+
+                if !readAloud.errorMessage.isEmpty {
+                    HStack(spacing: 8) {
+                        Text(readAloud.errorMessage)
+                            .font(AppTypography.meta)
+                            .foregroundColor(AppPalette.statusSlow)
+                            .lineLimit(2)
+                        Spacer()
+                        if readAloud.selectedEngineID != ReadAloudController.systemEngineID {
+                            Button("改用系统语音") {
+                                readAloud.selectEngine(ReadAloudController.systemEngineID, availableEngines: state.httpTTSEngines)
+                            }
+                            .font(AppTypography.metaMedium)
+                            .foregroundColor(settings.readerAccentColor)
+                        }
+                    }
+                }
+
+                HStack(spacing: 0) {
+                    Button {
+                        readAloud.previousParagraph()
+                    } label: {
+                        Image(systemName: "backward.fill")
+                            .font(.system(size: 16))
+                            .frame(width: 40, height: 34)
+                    }
+                    .disabled(readAloud.currentParagraphIndex <= 0)
+
+                    Spacer()
+
+                    Button {
+                        readAloud.togglePlayPause()
+                    } label: {
+                        Group {
+                            if readAloud.isLoadingAudio {
+                                ProgressView()
+                                    .tint(settings.readerAccentColor)
+                            } else {
+                                Image(systemName: readAloud.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                                    .font(.system(size: 28))
+                            }
+                        }
+                        .foregroundColor(settings.readerAccentColor)
+                        .frame(width: 44, height: 36)
+                    }
+
+                    Spacer()
+
+                    Button {
+                        readAloud.nextParagraph()
+                    } label: {
+                        Image(systemName: "forward.fill")
+                            .font(.system(size: 16))
+                            .frame(width: 40, height: 34)
+                    }
+
+                    Spacer()
+
+                    Menu {
+                        ForEach([0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.2], id: \.self) { value in
+                            Button {
+                                readAloud.updateSpeed(value, availableEngines: state.httpTTSEngines)
+                            } label: {
+                                HStack {
+                                    Text(String(format: "%.1fx", value))
+                                    if abs(readAloud.speed - value) < 0.05 {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        Text(String(format: "%.1fx", readAloud.speed))
+                            .font(AppTypography.metaMedium.monospacedDigit())
+                            .foregroundColor(settings.readerTextColor)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(settings.readerSecondaryTextColor.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
+
+                    Spacer()
+
+                    Menu {
+                        Button("关闭定时") { readAloud.setSleepTimer(minutes: 0) }
+                        Button("15 分钟") { readAloud.setSleepTimer(minutes: 15) }
+                        Button("30 分钟") { readAloud.setSleepTimer(minutes: 30) }
+                        Button("60 分钟") { readAloud.setSleepTimer(minutes: 60) }
+                    } label: {
+                        Image(systemName: readAloud.remainingSleepSeconds > 0 ? "moon.zzz.fill" : "moon.zzz")
+                            .font(.system(size: 16))
+                            .foregroundColor(readAloud.remainingSleepSeconds > 0 ? settings.readerAccentColor : settings.readerTextColor)
+                            .frame(width: 36, height: 34)
+                    }
+
+                    Spacer()
+
+                    Button {
+                        viewModel.pendingAutoReadAloud = false
+                        readAloud.stop()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(settings.readerSecondaryTextColor)
+                            .frame(width: 36, height: 34)
+                    }
+                    .accessibilityLabel("停止朗读")
+                }
+                .foregroundColor(settings.readerTextColor)
+            }
+            .padding(.horizontal, AppMetrics.pagePadding)
+            .padding(.bottom, 10)
+        }
+        .background(settings.readerBarColor.opacity(0.97))
+    }
+
     // MARK: - Overlay Controls
 
     private var controlsOverlay: some View {
@@ -391,25 +598,28 @@ struct ChapterReaderView: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Button {
+                    viewModel.pendingAutoReadAloud = false
+                    readAloud.stop()
+                    readAloud.onChapterFinished = nil
                     viewModel.persistCurrentPosition()
                     state.clearActiveReadingSession()
                     dismiss()
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundColor(settings.theme.textColor)
+                        .foregroundColor(settings.readerTextColor)
                         .padding(6)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(viewModel.currentChapter?.title ?? viewModel.bookTitle)
                         .font(AppTypography.bodyMedium)
-                        .foregroundColor(settings.theme.textColor)
+                        .foregroundColor(settings.readerTextColor)
                         .lineLimit(1)
                     if let source = viewModel.source {
                         Text(source.name)
                             .font(AppTypography.meta)
-                            .foregroundColor(settings.theme.secondaryTextColor)
+                            .foregroundColor(settings.readerSecondaryTextColor)
                             .lineLimit(1)
                     }
                 }
@@ -420,16 +630,16 @@ struct ChapterReaderView: View {
                         viewModel.addToBookshelf()
                     } label: {
                         Image(systemName: "bookmark.badge.plus")
-                            .foregroundColor(settings.theme.textColor)
+                            .foregroundColor(settings.readerTextColor)
                     }
                     .accessibilityLabel("加入书架")
                 }
 
                 cacheMenu
 
-                Button { showSwitchSource = true } label: {
+                Button { activeSheet = .switchSource } label: {
                     Image(systemName: "arrow.triangle.2.circlepath")
-                        .foregroundColor(settings.theme.textColor)
+                        .foregroundColor(settings.readerTextColor)
                 }
                 .accessibilityLabel("换源")
 
@@ -443,17 +653,17 @@ struct ChapterReaderView: View {
                     }
                 } label: {
                     Image(systemName: "arrow.clockwise")
-                        .foregroundColor(settings.theme.textColor)
+                        .foregroundColor(settings.readerTextColor)
                 }
                 .accessibilityLabel("刷新本章")
             }
             .padding(.horizontal, AppMetrics.pagePadding)
             .padding(.vertical, 12)
             Rectangle()
-                .fill(settings.theme.secondaryTextColor.opacity(0.18))
+                .fill(settings.readerSecondaryTextColor.opacity(0.18))
                 .frame(height: AppMetrics.hairline)
         }
-        .background(settings.theme.barColor.opacity(0.97))
+        .background(settings.readerBarColor.opacity(0.97))
     }
 
     private var cacheMenu: some View {
@@ -480,7 +690,7 @@ struct ChapterReaderView: View {
             }
         } label: {
             Image(systemName: cacheManager.isCaching(bookID: viewModel.effectiveBookID) ? "arrow.down.circle.fill" : "arrow.down.circle")
-                .foregroundColor(cacheManager.isCaching(bookID: viewModel.effectiveBookID) ? .accentColor : .primary)
+                .foregroundColor(cacheManager.isCaching(bookID: viewModel.effectiveBookID) ? settings.readerAccentColor : settings.readerTextColor)
         }
         .accessibilityLabel("离线缓存")
     }
@@ -488,7 +698,7 @@ struct ChapterReaderView: View {
     private var bottomControlBar: some View {
         VStack(spacing: 0) {
             Rectangle()
-                .fill(settings.theme.secondaryTextColor.opacity(0.18))
+                .fill(settings.readerSecondaryTextColor.opacity(0.18))
                 .frame(height: AppMetrics.hairline)
 
             VStack(spacing: 12) {
@@ -496,7 +706,7 @@ struct ChapterReaderView: View {
                     HStack(spacing: 10) {
                         Text("\(viewModel.currentIndex + 1)/\(viewModel.readableChapters.count)")
                             .font(AppTypography.meta.monospacedDigit())
-                            .foregroundColor(settings.theme.secondaryTextColor)
+                            .foregroundColor(settings.readerSecondaryTextColor)
                         Slider(
                             value: $viewModel.sliderValue,
                             in: 0...Double(max(1, viewModel.readableChapters.count - 1)),
@@ -505,11 +715,11 @@ struct ChapterReaderView: View {
                                 if !editing { viewModel.commitSliderSelection() }
                             }
                         )
-                        .tint(AppPalette.accent)
+                        .tint(settings.readerAccentColor)
                         let pct = Int((Double(viewModel.currentIndex + 1) / Double(viewModel.readableChapters.count)) * 100)
                         Text("\(pct)%")
                             .font(AppTypography.meta.monospacedDigit())
-                            .foregroundColor(settings.theme.secondaryTextColor)
+                            .foregroundColor(settings.readerSecondaryTextColor)
                     }
                     .padding(.horizontal, AppMetrics.pagePadding)
                 }
@@ -520,25 +730,45 @@ struct ChapterReaderView: View {
                     }
                     Spacer()
                     toolbarButton(title: "目录", icon: "list.bullet", disabled: viewModel.allChapters.isEmpty) {
-                        showTOC = true
+                        activeSheet = .toc
+                    }
+                    Spacer()
+                    toolbarButton(
+                        title: readAloud.isActive ? "朗读中" : "朗读",
+                        icon: readAloud.isActive ? "headphones.circle.fill" : "headphones",
+                        disabled: viewModel.contentText.isEmpty && !viewModel.loading,
+                        highlighted: readAloud.isActive
+                    ) {
+                        if readAloud.isActive {
+                            toggleControls(false)
+                        } else {
+                            viewModel.startReadAloudFromCurrentChapter()
+                            toggleControls(false)
+                        }
                     }
                     Spacer()
                     toolbarButton(title: "设置", icon: "textformat.size", disabled: false) {
-                        showSettings = true
+                        activeSheet = .settings
                     }
                     Spacer()
                     toolbarButton(title: "下一章", icon: "chevron.forward", disabled: viewModel.currentIndex + 1 >= viewModel.readableChapters.count) {
                         viewModel.stepChapter(by: 1)
                     }
                 }
-                .padding(.horizontal, 26)
+                .padding(.horizontal, 18)
             }
             .padding(.vertical, 14)
         }
-        .background(settings.theme.barColor.opacity(0.97))
+        .background(settings.readerBarColor.opacity(0.97))
     }
 
-    private func toolbarButton(title: String, icon: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+    private func toolbarButton(
+        title: String,
+        icon: String,
+        disabled: Bool,
+        highlighted: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: icon)
@@ -546,7 +776,11 @@ struct ChapterReaderView: View {
                 Text(title)
                     .font(AppTypography.meta)
             }
-            .foregroundColor(disabled ? settings.theme.secondaryTextColor.opacity(0.4) : settings.theme.textColor)
+            .foregroundColor(
+                disabled
+                    ? settings.readerSecondaryTextColor.opacity(0.4)
+                    : (highlighted ? settings.readerAccentColor : settings.readerTextColor)
+            )
         }
         .disabled(disabled)
     }

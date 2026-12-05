@@ -54,6 +54,17 @@ struct BookshelfView: View {
                         }
                         Divider()
                         Button {
+                            state.showThemeManager = true
+                        } label: {
+                            Label("主题外观", systemImage: "paintpalette")
+                        }
+                        Button {
+                            state.showTTSManager = true
+                        } label: {
+                            Label("朗读引擎", systemImage: "headphones")
+                        }
+                        Divider()
+                        Button {
                             state.cacheAllBookshelfBooks(countPerBook: nil, isAuto: false)
                         } label: {
                             Label("缓存书架全部书籍", systemImage: "arrow.down.circle")

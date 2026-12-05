@@ -45,12 +45,20 @@ public final class SourceDownload: NSObject, URLSessionDataDelegate {
         return try await page(URLRequest(url: url))
     }
 
+    public static func page(_ input: String, kind: LegadoImportKind) async throws -> Page {
+        let url = try SourceLink.resolve(input, kind: kind)
+        return try await page(URLRequest(url: url))
+    }
+
     public static func page(_ request: URLRequest, cookieStorage: HTTPCookieStorage? = nil, acceptHTTPError: Bool = false,
-                            allowHTTPSDowngrade: Bool = false, timeout: TimeInterval? = nil) async throws -> Page {
+                            allowHTTPSDowngrade: Bool = false, timeout: TimeInterval? = nil,
+                            maximumBytes: Int = SourcePack.maximumBytes) async throws -> Page {
         guard let url = request.url else { throw SourceImportError.invalidLink }
         _ = try SourceLink.resolve(url.absoluteString)
         try SourceHeaders.validateRequest(request, allowHTTPVirtualHost: true)
+        guard maximumBytes > 0, maximumBytes <= SourcePack.maximumBytes else { throw SourceImportError.tooLarge }
         let delegate = SourceDownload()
+        delegate.maximumBytes = maximumBytes
         delegate.cookieStorage = cookieStorage
         delegate.acceptHTTPError = acceptHTTPError
         delegate.allowHTTPSDowngrade = allowHTTPSDowngrade

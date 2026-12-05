@@ -1,9 +1,20 @@
 import SwiftUI
+import LegadoImport
 
 @MainActor
 struct ReaderSettingsSheet: View {
-    @ObservedObject var settings: ReaderSettings
+    @ObservedObject var state: AppState
+    @ObservedObject private var settings: ReaderSettings
+    var onOpenThemes: (() -> Void)?
+    var onOpenTTS: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+
+    init(state: AppState, onOpenThemes: (() -> Void)? = nil, onOpenTTS: (() -> Void)? = nil) {
+        self.state = state
+        self._settings = ObservedObject(wrappedValue: state.settings)
+        self.onOpenThemes = onOpenThemes
+        self.onOpenTTS = onOpenTTS
+    }
 
     var body: some View {
         NavigationStack {
@@ -17,38 +28,100 @@ struct ReaderSettingsSheet: View {
                     .pickerStyle(.segmented)
                     if settings.readingMode == .page {
                         Text("点击屏幕左侧上一页、右侧下一页、中间呼出菜单，也支持左右滑动翻页。")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(AppTypography.meta)
+                            .foregroundColor(AppPalette.secondaryInk)
                     }
                 }
 
                 Section("阅读主题") {
-                    HStack(spacing: 16) {
-                        ForEach(ReaderTheme.allCases) { theme in
-                            let selected = settings.theme == theme
-                            Button {
-                                settings.theme = theme
-                            } label: {
-                                VStack(spacing: 6) {
-                                    Circle()
-                                        .fill(theme.backgroundColor)
-                                        .frame(width: 42, height: 42)
-                                        .overlay(
-                                            Circle().stroke(
-                                                selected ? AppPalette.accent : AppPalette.divider,
-                                                lineWidth: selected ? 2.5 : 1
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(ReaderTheme.allCases) { theme in
+                                let selected = settings.readerLegadoThemeID.isEmpty && settings.theme == theme
+                                Button {
+                                    state.applyReaderPaperTheme(theme)
+                                } label: {
+                                    VStack(spacing: 6) {
+                                        Circle()
+                                            .fill(theme.backgroundColor)
+                                            .frame(width: 42, height: 42)
+                                            .overlay(
+                                                Circle().stroke(
+                                                    selected ? AppPalette.accent : AppPalette.divider,
+                                                    lineWidth: selected ? 2.5 : 1
+                                                )
                                             )
-                                        )
-                                    Text(theme.label)
-                                        .font(selected ? AppTypography.metaMedium : AppTypography.meta)
-                                        .foregroundColor(selected ? AppPalette.accent : AppPalette.ink)
+                                        Text(theme.label)
+                                            .font(selected ? AppTypography.metaMedium : AppTypography.meta)
+                                            .foregroundColor(selected ? AppPalette.accent : AppPalette.ink)
+                                    }
+                                    .frame(width: 62)
                                 }
-                                .frame(maxWidth: .infinity)
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
+
+                            ForEach(state.allThemes) { preset in
+                                let selected = settings.readerLegadoThemeID == preset.id
+                                let bg = UIColor(legadoHex: preset.backgroundColor).map(Color.init(uiColor:)) ?? AppPalette.surfaceSubtle
+                                Button {
+                                    state.applyReaderLegadoTheme(preset.id)
+                                } label: {
+                                    VStack(spacing: 6) {
+                                        Circle()
+                                            .fill(bg)
+                                            .frame(width: 42, height: 42)
+                                            .overlay(
+                                                Circle().stroke(
+                                                    selected ? AppPalette.accent : AppPalette.divider,
+                                                    lineWidth: selected ? 2.5 : 1
+                                                )
+                                            )
+                                        Text(preset.themeName)
+                                            .font(selected ? AppTypography.metaMedium : AppTypography.meta)
+                                            .foregroundColor(selected ? AppPalette.accent : AppPalette.ink)
+                                            .lineLimit(1)
+                                    }
+                                    .frame(width: 72)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+
+                    if let onOpenThemes {
+                        Button {
+                            onOpenThemes()
+                        } label: {
+                            HStack {
+                                Label("管理与导入 Legado 主题", systemImage: "paintpalette")
+                                    .foregroundColor(AppPalette.accent)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(AppTypography.meta)
+                                    .foregroundColor(AppPalette.secondaryInk)
+                            }
                         }
                     }
-                    .padding(.vertical, 6)
+                }
+
+                Section("朗读") {
+                    Button {
+                        onOpenTTS?()
+                    } label: {
+                        HStack {
+                            Label("朗读引擎设置", systemImage: "headphones")
+                                .foregroundColor(AppPalette.ink)
+                            Spacer()
+                            Text(state.readAloud.currentEngineName(using: state.httpTTSEngines))
+                                .font(AppTypography.meta)
+                                .foregroundColor(AppPalette.secondaryInk)
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(AppTypography.meta)
+                                .foregroundColor(AppPalette.secondaryInk)
+                        }
+                    }
                 }
 
                 Section("排版") {

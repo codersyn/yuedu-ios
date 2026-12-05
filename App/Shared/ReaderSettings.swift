@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import LegadoImport
 import LegadoReader
 
 enum ReadingMode: String, CaseIterable, Identifiable {
@@ -85,6 +86,12 @@ final class ReaderSettings: ObservableObject {
     @Published var theme: ReaderTheme {
         didSet { UserDefaults.standard.set(theme.rawValue, forKey: "reader.theme") }
     }
+    @Published var appThemeID: String {
+        didSet { UserDefaults.standard.set(appThemeID, forKey: "reader.appThemeID") }
+    }
+    @Published var readerLegadoThemeID: String {
+        didSet { UserDefaults.standard.set(readerLegadoThemeID, forKey: "reader.legadoThemeID") }
+    }
     @Published var fontSize: Double {
         didSet { UserDefaults.standard.set(fontSize, forKey: "reader.fontSize") }
     }
@@ -106,10 +113,15 @@ final class ReaderSettings: ObservableObject {
         didSet { UserDefaults.standard.set(autoCacheOnShelf, forKey: "reader.autoCacheOnShelf") }
     }
 
+    @Published private(set) var activeAppColors: ResolvedLegadoColors?
+    @Published private(set) var activeReaderColors: ResolvedLegadoColors?
+
     init() {
         let defaults = UserDefaults.standard
         readingMode = ReadingMode(rawValue: defaults.string(forKey: "reader.mode") ?? "") ?? .page
         theme = ReaderTheme(rawValue: defaults.string(forKey: "reader.theme") ?? "") ?? .sepia
+        appThemeID = defaults.string(forKey: "reader.appThemeID") ?? ""
+        readerLegadoThemeID = defaults.string(forKey: "reader.legadoThemeID") ?? ""
         let savedFont = defaults.double(forKey: "reader.fontSize")
         fontSize = savedFont > 0 ? savedFont : 19
         let savedSpacing = defaults.double(forKey: "reader.lineSpacing")
@@ -119,6 +131,66 @@ final class ReaderSettings: ObservableObject {
         chineseMode = ChineseConversionMode(rawValue: defaults.string(forKey: "reader.chineseMode") ?? "") ?? .none
         autoCacheCount = (defaults.object(forKey: "reader.autoCacheCount") as? Int) ?? 10
         autoCacheOnShelf = (defaults.object(forKey: "reader.autoCacheOnShelf") as? Bool) ?? true
+    }
+
+    func syncThemeRuntime(allThemes: [LegadoThemeRecord]) {
+        if !appThemeID.isEmpty, let matched = allThemes.first(where: { $0.id == appThemeID }) {
+            let resolved = ResolvedLegadoColors(record: matched)
+            activeAppColors = resolved
+            AppThemeRuntime.shared.activeColors = resolved
+        } else {
+            if !appThemeID.isEmpty { appThemeID = "" }
+            activeAppColors = nil
+            AppThemeRuntime.shared.activeColors = nil
+        }
+
+        if !readerLegadoThemeID.isEmpty, let matched = allThemes.first(where: { $0.id == readerLegadoThemeID }) {
+            activeReaderColors = ResolvedLegadoColors(record: matched)
+        } else {
+            if !readerLegadoThemeID.isEmpty { readerLegadoThemeID = "" }
+            activeReaderColors = nil
+        }
+        AppPalette.applySystemBarsAppearance()
+    }
+
+    var appColorScheme: ColorScheme? {
+        guard let activeAppColors else { return nil }
+        return activeAppColors.isDark ? .dark : .light
+    }
+
+    var readerBackgroundColor: Color {
+        activeReaderColors.map { Color($0.canvas) } ?? theme.backgroundColor
+    }
+
+    var readerUITextColor: UIColor {
+        activeReaderColors?.ink ?? theme.uiTextColor
+    }
+
+    var readerTextColor: Color {
+        Color(readerUITextColor)
+    }
+
+    var readerSecondaryTextColor: Color {
+        activeReaderColors.map { Color($0.secondaryInk) } ?? theme.secondaryTextColor
+    }
+
+    var readerBarColor: Color {
+        activeReaderColors.map { Color($0.barBackground) } ?? theme.barColor
+    }
+
+    var readerAccentColor: Color {
+        activeReaderColors.map { Color($0.accent) } ?? AppPalette.accent
+    }
+
+    var readerColorScheme: ColorScheme? {
+        if let activeReaderColors {
+            return activeReaderColors.isDark ? .dark : .light
+        }
+        return theme.colorScheme
+    }
+
+    var readerThemeFingerprint: String {
+        readerLegadoThemeID.isEmpty ? theme.rawValue : "legado:\(readerLegadoThemeID)"
     }
 
     func transformText(_ text: String) -> String {

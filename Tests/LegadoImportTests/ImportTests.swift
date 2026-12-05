@@ -40,7 +40,9 @@ struct ImportTests {
             ("lossless duplicate handling", suite.testLastDuplicateWinsAndUnknownFieldsSurvive),
             ("JSON root formats", suite.testSupportedRootsAndEmptyArray),
             ("original rate scalars", suite.testOriginalRateScalars),
-            ("size limit", suite.testRejectsOversizedPayload)
+            ("size limit", suite.testRejectsOversizedPayload),
+            ("theme links, pack and library", suite.testThemeLinksPackAndLibrary),
+            ("httpTTS links, pack and library", suite.testHttpTTSLinksPackAndLibrary)
         ]
         for (name, check) in checks {
             let before = failures
@@ -151,5 +153,92 @@ struct ImportTests {
         expectError(try SourcePack.decode(Data(repeating: 32, count: SourcePack.maximumBytes + 1))) {
             expectEqual($0.localizedDescription, SourceImportError.tooLarge.localizedDescription)
         }
+    }
+
+    func testThemeLinksPackAndLibrary() throws {
+        expectEqual(LegadoThemeRecord.builtInPresets.count, 4)
+        let themeURL = "https://legado.aoaostar.com/sources/9c92e8e8.json"
+        let themeLink = "legado://import/theme?src=\(themeURL)"
+        expectEqual(try SourceLink.resolve(themeLink, kind: .theme).absoluteString, themeURL)
+        let detected = SourceLink.detectDeepLink(themeLink)
+        expectEqual(detected?.kind, .theme)
+        expectEqual(detected?.url.absoluteString, themeURL)
+
+        let html = """
+        <li><p>微信阅读 - 日间</p><a href="legado://import/theme?src=https://example.com/t1.json">导入</a></li>
+        <li><p>书源A</p><a href="legado://import/bookSource?src=https://example.com/s1.json">导入</a></li>
+        """
+        let themeEntries = SourceCatalog.entries(in: html, kind: .theme)
+        expectEqual(themeEntries.map(\.name), ["微信阅读 - 日间"])
+        expectEqual(themeEntries.first?.url.absoluteString, "https://example.com/t1.json")
+
+        let json = """
+        [
+          {"themeName":"测试日间","isNightTheme":false,"primaryColor":"#fff4f5f7","accentColor":"#ff3897f1","backgroundColor":"#fff4f5f7","bottomBackground":"#ffffffff"},
+          {"themeName":"","backgroundColor":"#ffffff","accentColor":"#000000"},
+          {"themeName":"坏颜色","backgroundColor":"not-a-color","accentColor":"#ff0000"}
+        ]
+        """
+        let pack = try ThemePack.decode(Data(json.utf8))
+        expectEqual(pack.themes.count, 1)
+        expectEqual(pack.rejected.count, 2)
+
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("yuedu-theme-test-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("themes.json")
+        let lib = ThemeLibrary(file: file)
+        try lib.load()
+        try lib.merge(pack)
+        let lib2 = ThemeLibrary(file: file)
+        try lib2.load()
+        expectEqual(lib2.themes.count, 1)
+        expectEqual(lib2.themes.first?.themeName, "测试日间")
+        try lib2.clear()
+        expectEqual(lib2.themes.count, 0)
+    }
+
+    func testHttpTTSLinksPackAndLibrary() throws {
+        let ttsURL = "https://legado.aoaostar.com/sources/19db2f5e.json"
+        let ttsLink = "legado://import/httpTTS?src=\(ttsURL)"
+        expectEqual(try SourceLink.resolve(ttsLink, kind: .httpTTS).absoluteString, ttsURL)
+        let detected = SourceLink.detectDeepLink(ttsLink)
+        expectEqual(detected?.kind, .httpTTS)
+        expectEqual(detected?.url.absoluteString, ttsURL)
+
+        let html = """
+        <li><p>思必驰合集</p><a href="legado://import/httpTTS?src=https://example.com/tts.json">导入</a></li>
+        <li><p>厚墨</p><a href="legado://import/theme?src=https://example.com/t.json">导入</a></li>
+        """
+        let entries = SourceCatalog.entries(in: html, kind: .httpTTS)
+        expectEqual(entries.map(\.name), ["思必驰合集"])
+
+        let json = """
+        [
+          {"id":1652146476375,"name":"1.使用说明","url":"这里写说明文字不含请求链接"},
+          {"id":1652146476376,"name":"思必驰","url":"https://dds.dui.ai/runtime/v1/synthesize?text={{java.encodeURI(speakText)}}","contentType":"audio/wav"},
+          {"id":1652146476376,"name":"思必驰更新","url":"https://dds.dui.ai/runtime/v1/synthesize?text={{encodeURIComponent(speakText)}}"}
+        ]
+        """
+        let pack = try HttpTTSPack.decode(Data(json.utf8))
+        expectEqual(pack.engines.count, 1)
+        expectEqual(pack.rejected.count, 1)
+        expectEqual(pack.duplicateCount, 1)
+        expectEqual(pack.engines.first?.name, "思必驰更新")
+        expectEqual(pack.engines.first?.id, "1652146476376")
+
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("yuedu-tts-test-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("http_tts.json")
+        let lib = HttpTTSLibrary(file: file)
+        try lib.load()
+        try lib.merge(pack)
+        let lib2 = HttpTTSLibrary(file: file)
+        try lib2.load()
+        expectEqual(lib2.engines.count, 1)
+        expectEqual(lib2.engines.first?.name, "思必驰更新")
+        try lib2.remove(ids: ["1652146476376"])
+        expectEqual(lib2.engines.count, 0)
     }
 }
