@@ -170,7 +170,7 @@ enum ChapterPaginator {
             style.alignment = typography.titleMode == 1 ? .center : .natural
             style.lineSpacing = size * 0.28
             style.paragraphSpacingBefore = CGFloat(max(0, typography.titleTopSpacing))
-            style.paragraphSpacing = CGFloat(max(6, typography.titleBottomSpacing > 0 ? typography.titleBottomSpacing : Int(size * 1.1)))
+            style.paragraphSpacing = CGFloat(max(6.0, typography.titleBottomSpacing > 0 ? typography.titleBottomSpacing : Double(size * 1.1)))
             style.lineBreakStrategy = .standard
             let titlePointSize = max(size, size + CGFloat(typography.titleSizeOffset))
             let attributes: [NSAttributedString.Key: Any] = [
