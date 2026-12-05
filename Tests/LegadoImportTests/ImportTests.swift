@@ -1,4 +1,5 @@
 import Foundation
+import Compression
 import LegadoImport
 
 private var failures = 0
@@ -42,7 +43,10 @@ struct ImportTests {
             ("original rate scalars", suite.testOriginalRateScalars),
             ("size limit", suite.testRejectsOversizedPayload),
             ("theme links, pack and library", suite.testThemeLinksPackAndLibrary),
-            ("httpTTS links, pack and library", suite.testHttpTTSLinksPackAndLibrary)
+            ("httpTTS links, pack and library", suite.testHttpTTSLinksPackAndLibrary),
+            ("readConfig links and catalog", suite.testReadConfigLinksAndCatalog),
+            ("zip reader store, deflate and safety", suite.testZipReaderStoreDeflateAndSafety),
+            ("readConfig json/zip pack and library", suite.testReadConfigPackAndLibrary)
         ]
         for (name, check) in checks {
             let before = failures
@@ -240,5 +244,172 @@ struct ImportTests {
         expectEqual(lib2.engines.first?.name, "思必驰更新")
         try lib2.remove(ids: ["1652146476376"])
         expectEqual(lib2.engines.count, 0)
+    }
+
+    private func buildTestZip(_ files: [(name: String, data: Data, deflate: Bool)]) -> Data {
+        func u16(_ v: UInt16) -> [UInt8] { [UInt8(v & 0xFF), UInt8((v >> 8) & 0xFF)] }
+        func u32(_ v: UInt32) -> [UInt8] {
+            [UInt8(v & 0xFF), UInt8((v >> 8) & 0xFF), UInt8((v >> 16) & 0xFF), UInt8((v >> 24) & 0xFF)]
+        }
+
+        var archive = Data()
+        var centralDir = Data()
+        for entry in files {
+            let nameData = Data(entry.name.utf8)
+            let method: UInt16
+            let payload: Data
+            if entry.deflate && !entry.data.isEmpty {
+                var dst = [UInt8](repeating: 0, count: entry.data.count + 128)
+                let encoded = entry.data.withUnsafeBytes { src in
+                    compression_encode_buffer(&dst, dst.count, src.bindMemory(to: UInt8.self).baseAddress!, entry.data.count, nil, COMPRESSION_ZLIB)
+                }
+                if encoded > 0 {
+                    method = 8
+                    payload = Data(dst.prefix(encoded))
+                } else {
+                    method = 0
+                    payload = entry.data
+                }
+            } else {
+                method = 0
+                payload = entry.data
+            }
+
+            let localOffset = UInt32(archive.count)
+            archive.append(contentsOf: u32(0x04034B50))
+            archive.append(contentsOf: u16(20))
+            archive.append(contentsOf: u16(0))
+            archive.append(contentsOf: u16(method))
+            archive.append(contentsOf: u16(0))
+            archive.append(contentsOf: u16(0))
+            archive.append(contentsOf: u32(0))
+            archive.append(contentsOf: u32(UInt32(payload.count)))
+            archive.append(contentsOf: u32(UInt32(entry.data.count)))
+            archive.append(contentsOf: u16(UInt16(nameData.count)))
+            archive.append(contentsOf: u16(0))
+            archive.append(nameData)
+            archive.append(payload)
+
+            centralDir.append(contentsOf: u32(0x02014B50))
+            centralDir.append(contentsOf: u16(20))
+            centralDir.append(contentsOf: u16(20))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u16(method))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u32(0))
+            centralDir.append(contentsOf: u32(UInt32(payload.count)))
+            centralDir.append(contentsOf: u32(UInt32(entry.data.count)))
+            centralDir.append(contentsOf: u16(UInt16(nameData.count)))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u16(0))
+            centralDir.append(contentsOf: u32(0))
+            centralDir.append(contentsOf: u32(localOffset))
+            centralDir.append(nameData)
+        }
+        let cdOffset = UInt32(archive.count)
+        let cdSize = UInt32(centralDir.count)
+        archive.append(centralDir)
+        archive.append(contentsOf: u32(0x06054B50))
+        archive.append(contentsOf: u16(0))
+        archive.append(contentsOf: u16(0))
+        archive.append(contentsOf: u16(UInt16(files.count)))
+        archive.append(contentsOf: u16(UInt16(files.count)))
+        archive.append(contentsOf: u32(cdSize))
+        archive.append(contentsOf: u32(cdOffset))
+        archive.append(contentsOf: u16(0))
+        return archive
+    }
+
+    func testReadConfigLinksAndCatalog() throws {
+        let zipURL = "https://legado.aoaostar.com/sources/e99a592f.zip"
+        let deepLink = "legado://import/readConfig?src=\(zipURL)"
+        expectEqual(try SourceLink.resolve(deepLink, kind: .readConfig).absoluteString, zipURL)
+        let detected = SourceLink.detectDeepLink(deepLink)
+        expectEqual(detected?.kind, .readConfig)
+        expectEqual(detected?.url.absoluteString, zipURL)
+
+        let html = """
+        <li><p>番茄小说</p><a href="legado://import/readConfig?src=https://example.com/rc.zip">导入</a></li>
+        <li><p>主题</p><a href="legado://import/theme?src=https://example.com/theme.json">导入</a></li>
+        """
+        let entries = SourceCatalog.entries(in: html, kind: .readConfig)
+        expectEqual(entries.map(\.name), ["番茄小说"])
+        expectEqual(entries.first?.url.absoluteString, "https://example.com/rc.zip")
+    }
+
+    func testZipReaderStoreDeflateAndSafety() throws {
+        let storeData = Data("STORE content hello world".utf8)
+        let deflateText = String(repeating: "Legado readConfig JSON DEFLATE test line.\n", count: 20)
+        let deflateData = Data(deflateText.utf8)
+        let zipData = buildTestZip([
+            ("readConfig.json", deflateData, true),
+            ("note.txt", storeData, false)
+        ])
+        expectEqual(ZipReader.isZip(zipData), true)
+        let entries = try ZipReader.extract(zipData)
+        expectEqual(entries.count, 2)
+        expectEqual(entries[0].name, "readConfig.json")
+        expectEqual(entries[0].data, deflateData)
+        expectEqual(entries[1].data, storeData)
+
+        let traversalZip = buildTestZip([("../evil.txt", Data("bad".utf8), false)])
+        expectError(try ZipReader.extract(traversalZip), "path traversal must be rejected")
+        expectError(try ZipReader.extract(Data("not a zip".utf8)), "invalid header must be rejected")
+    }
+
+    func testReadConfigPackAndLibrary() throws {
+        expectEqual(ReadConfigRecord.builtInPresets.count, 2)
+        expectEqual(ReadConfigRecord.builtInPresets.first?.name, "番茄小说")
+
+        let jsonStr = """
+        {
+          "name": "番茄测试",
+          "bgStr": "bg.png",
+          "bgStrNight": "#ff0e0e0e",
+          "bgAlpha": 85,
+          "textColor": "#ff5b4928",
+          "textColorNight": "#ffbfbfbf",
+          "textSize": 17,
+          "lineSpacingExtra": 14,
+          "paragraphSpacing": 8,
+          "paragraphIndent": "　　",
+          "paddingLeft": 21,
+          "paddingRight": 20,
+          "paddingTop": 12,
+          "paddingBottom": 11,
+          "showFooterLine": true,
+          "tipColor": -10461088
+        }
+        """
+        let fakePng = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+        let zipArchive = buildTestZip([
+            ("readConfig.json", Data(jsonStr.utf8), true),
+            ("bg.png", fakePng, false)
+        ])
+        let zipPack = try ReadConfigPack.decode(zipArchive)
+        expectEqual(zipPack.configs.count, 1)
+        let cfg = try requireValue(zipPack.configs.first)
+        expectEqual(cfg.name, "番茄测试")
+        expectEqual(cfg.tipColor, -10461088)
+        expectEqual(cfg.showFooterLine, true)
+        expectEqual(cfg.bgAlpha, 85)
+        expectEqual(cfg.bgImageBase64, fakePng.base64EncodedString())
+
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("yuedu-rc-test-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("read_configs.json")
+        let lib = ReadConfigLibrary(file: file)
+        try lib.load()
+        try lib.merge(zipPack)
+        let lib2 = ReadConfigLibrary(file: file)
+        try lib2.load()
+        expectEqual(lib2.configs.count, 1)
+        expectEqual(lib2.configs.first?.tipColor, -10461088)
+        try lib2.clear()
+        expectEqual(lib2.configs.count, 0)
     }
 }

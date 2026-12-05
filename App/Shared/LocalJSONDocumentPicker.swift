@@ -12,7 +12,7 @@ struct LocalJSONDocumentPicker: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(
-            forOpeningContentTypes: [.json, .plainText, .text, .data, .item],
+            forOpeningContentTypes: [.json, .zip, .plainText, .text, .data, .item],
             asCopy: true
         )
         picker.allowsMultipleSelection = false

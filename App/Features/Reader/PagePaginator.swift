@@ -1,6 +1,44 @@
 import SwiftUI
 import UIKit
 
+struct ReaderTypographyConfig: Equatable {
+    let paragraphSpacing: Double
+    let letterSpacing: Double
+    let paragraphIndent: String
+    let textBold: Int
+    let titleMode: Int
+    let titleSizeOffset: Double
+    let titleTopSpacing: Double
+    let titleBottomSpacing: Double
+
+    static let `default` = ReaderTypographyConfig(
+        paragraphSpacing: 10,
+        letterSpacing: 0.02,
+        paragraphIndent: "　　",
+        textBold: 0,
+        titleMode: 0,
+        titleSizeOffset: 4,
+        titleTopSpacing: 10,
+        titleBottomSpacing: 22
+    )
+
+    var uiBodyWeight: UIFont.Weight {
+        switch textBold {
+        case 1: return .semibold
+        case 2: return .light
+        default: return .regular
+        }
+    }
+
+    var swiftUIBodyWeight: Font.Weight {
+        switch textBold {
+        case 1: return .semibold
+        case 2: return .light
+        default: return .regular
+        }
+    }
+}
+
 /// Normalises raw chapter text from book sources into clean paragraphs: unified line breaks,
 /// trimmed ASCII / full-width / zero-width whitespace, no blank lines, and no duplicated chapter title.
 enum ChapterTextFormatter {
@@ -71,11 +109,18 @@ enum ChapterPaginator {
         size: CGSize,
         fontSize: Double,
         lineSpacing: Double,
-        textColor: UIColor
+        textColor: UIColor,
+        typography: ReaderTypographyConfig = .default
     ) -> [ChapterPage] {
         let pageSize = CGSize(width: max(120, floor(size.width)), height: max(120, floor(size.height)))
-        let text = attributedText(title: title, paragraphs: paragraphs, fontSize: fontSize,
-                                  lineSpacing: lineSpacing, textColor: textColor)
+        let text = attributedText(
+            title: title,
+            paragraphs: paragraphs,
+            fontSize: fontSize,
+            lineSpacing: lineSpacing,
+            textColor: textColor,
+            typography: typography
+        )
         let layout = ChapterLayout(text: text, pageSize: pageSize)
         let manager = layout.layoutManager
         var pages: [ChapterPage] = []
@@ -113,21 +158,23 @@ enum ChapterPaginator {
         paragraphs: [String],
         fontSize: Double,
         lineSpacing: Double,
-        textColor: UIColor
+        textColor: UIColor,
+        typography: ReaderTypographyConfig = .default
     ) -> NSAttributedString {
         let size = CGFloat(fontSize)
         let result = NSMutableAttributedString()
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if !trimmedTitle.isEmpty {
+        if !trimmedTitle.isEmpty, typography.titleMode != 2 {
             let style = NSMutableParagraphStyle()
-            style.alignment = .natural
-            style.lineSpacing = size * 0.3
-            style.paragraphSpacingBefore = size * 0.6
-            style.paragraphSpacing = size * 1.5
+            style.alignment = typography.titleMode == 1 ? .center : .natural
+            style.lineSpacing = size * 0.28
+            style.paragraphSpacingBefore = CGFloat(max(0, typography.titleTopSpacing))
+            style.paragraphSpacing = CGFloat(max(6, typography.titleBottomSpacing > 0 ? typography.titleBottomSpacing : Int(size * 1.1)))
             style.lineBreakStrategy = .standard
+            let titlePointSize = max(size, size + CGFloat(typography.titleSizeOffset))
             let attributes: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: size * 1.3, weight: .bold),
+                .font: UIFont.systemFont(ofSize: titlePointSize, weight: .bold),
                 .foregroundColor: textColor,
                 .paragraphStyle: style
             ]
@@ -137,16 +184,16 @@ enum ChapterPaginator {
         let body = NSMutableParagraphStyle()
         body.alignment = .justified
         body.lineSpacing = CGFloat(lineSpacing)
-        body.paragraphSpacing = max(size * 0.55, CGFloat(lineSpacing) * 0.9)
+        body.paragraphSpacing = CGFloat(max(0, typography.paragraphSpacing))
         body.lineBreakMode = .byWordWrapping
         body.lineBreakStrategy = .standard
         let bodyAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: size),
+            .font: UIFont.systemFont(ofSize: size, weight: typography.uiBodyWeight),
             .foregroundColor: textColor,
             .paragraphStyle: body,
-            .kern: size * 0.02
+            .kern: size * CGFloat(typography.letterSpacing)
         ]
-        let joined = paragraphs.map { ChapterTextFormatter.indent + $0 }.joined(separator: "\n")
+        let joined = paragraphs.map { typography.paragraphIndent + $0 }.joined(separator: "\n")
         result.append(NSAttributedString(string: joined, attributes: bodyAttributes))
         return result
     }

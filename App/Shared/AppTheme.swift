@@ -31,6 +31,15 @@ extension UIColor {
         }
     }
 
+    convenience init(legadoARGBInt: Int) {
+        let bits = UInt32(bitPattern: Int32(truncatingIfNeeded: legadoARGBInt))
+        let a = CGFloat((bits >> 24) & 0xFF) / 255.0
+        let r = CGFloat((bits >> 16) & 0xFF) / 255.0
+        let g = CGFloat((bits >> 8) & 0xFF) / 255.0
+        let b = CGFloat(bits & 0xFF) / 255.0
+        self.init(red: r, green: g, blue: b, alpha: a > 0 ? a : 1.0)
+    }
+
     var relativeLuminance: CGFloat {
         var r: CGFloat = 0
         var g: CGFloat = 0
@@ -96,6 +105,27 @@ struct ResolvedLegadoColors {
             self.barBackground = bottom
         }
         self.accentSoft = self.accent.withAlphaComponent(dark ? 0.18 : 0.12)
+    }
+
+    init(readConfig: ReadConfigRecord, isNight: Bool) {
+        let rawBG = isNight ? readConfig.bgStrNight : readConfig.bgStr
+        let rawText = isNight ? readConfig.textColorNight : readConfig.textColor
+        let defaultBG = isNight ? UIColor(red: 0.055, green: 0.055, blue: 0.055, alpha: 1) : UIColor(red: 0.955, green: 0.925, blue: 0.855, alpha: 1)
+        let bg = UIColor(legadoHex: rawBG) ?? defaultBG
+        let dark = isNight || bg.relativeLuminance < 0.42
+        let text = UIColor(legadoHex: rawText) ?? (dark ? UIColor(red: 0.78, green: 0.80, blue: 0.82, alpha: 1) : UIColor(red: 0.23, green: 0.19, blue: 0.13, alpha: 1))
+        let tip = readConfig.tipColor.map(UIColor.init(legadoARGBInt:))
+
+        self.isDark = dark
+        self.canvas = bg
+        self.surface = dark ? bg.blended(with: .white, fraction: 0.07) : bg.blended(with: .white, fraction: 0.55)
+        self.surfaceSubtle = dark ? bg.blended(with: .white, fraction: 0.11) : bg.blended(with: .black, fraction: 0.045)
+        self.divider = dark ? bg.blended(with: .white, fraction: 0.17) : bg.blended(with: .black, fraction: 0.12)
+        self.ink = text
+        self.secondaryInk = tip ?? (dark ? UIColor(red: 0.55, green: 0.59, blue: 0.61, alpha: 1) : text.withAlphaComponent(0.62))
+        self.accent = dark ? UIColor(red: 0.345, green: 0.722, blue: 0.612, alpha: 1) : UIColor(red: 0.114, green: 0.369, blue: 0.310, alpha: 1)
+        self.accentSoft = self.accent.withAlphaComponent(dark ? 0.18 : 0.12)
+        self.barBackground = dark ? bg.blended(with: .white, fraction: 0.05) : bg
     }
 }
 

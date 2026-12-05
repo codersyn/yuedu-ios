@@ -92,15 +92,59 @@ final class ReaderSettings: ObservableObject {
     @Published var readerLegadoThemeID: String {
         didSet { UserDefaults.standard.set(readerLegadoThemeID, forKey: "reader.legadoThemeID") }
     }
+    @Published var activeReadConfigID: String {
+        didSet { UserDefaults.standard.set(activeReadConfigID, forKey: "reader.activeReadConfigID") }
+    }
+    @Published var useReadConfigColors: Bool {
+        didSet { UserDefaults.standard.set(useReadConfigColors, forKey: "reader.useReadConfigColors") }
+    }
+
     @Published var fontSize: Double {
         didSet { UserDefaults.standard.set(fontSize, forKey: "reader.fontSize") }
     }
     @Published var lineSpacing: Double {
         didSet { UserDefaults.standard.set(lineSpacing, forKey: "reader.lineSpacing") }
     }
+    @Published var paragraphSpacing: Double {
+        didSet { UserDefaults.standard.set(paragraphSpacing, forKey: "reader.paragraphSpacing") }
+    }
+    @Published var letterSpacing: Double {
+        didSet { UserDefaults.standard.set(letterSpacing, forKey: "reader.letterSpacing") }
+    }
+    @Published var paragraphIndent: String {
+        didSet { UserDefaults.standard.set(paragraphIndent, forKey: "reader.paragraphIndent") }
+    }
+    @Published var textBold: Int {
+        didSet { UserDefaults.standard.set(textBold, forKey: "reader.textBold") }
+    }
+    @Published var titleMode: Int {
+        didSet { UserDefaults.standard.set(titleMode, forKey: "reader.titleMode") }
+    }
+    @Published var titleSizeOffset: Double {
+        didSet { UserDefaults.standard.set(titleSizeOffset, forKey: "reader.titleSizeOffset") }
+    }
+    @Published var titleTopSpacing: Double {
+        didSet { UserDefaults.standard.set(titleTopSpacing, forKey: "reader.titleTopSpacing") }
+    }
+    @Published var titleBottomSpacing: Double {
+        didSet { UserDefaults.standard.set(titleBottomSpacing, forKey: "reader.titleBottomSpacing") }
+    }
     @Published var horizontalMargin: Double {
         didSet { UserDefaults.standard.set(horizontalMargin, forKey: "reader.margin") }
     }
+    @Published var paddingTop: Double {
+        didSet { UserDefaults.standard.set(paddingTop, forKey: "reader.paddingTop") }
+    }
+    @Published var paddingBottom: Double {
+        didSet { UserDefaults.standard.set(paddingBottom, forKey: "reader.paddingBottom") }
+    }
+    @Published var showHeaderLine: Bool {
+        didSet { UserDefaults.standard.set(showHeaderLine, forKey: "reader.showHeaderLine") }
+    }
+    @Published var showFooterLine: Bool {
+        didSet { UserDefaults.standard.set(showFooterLine, forKey: "reader.showFooterLine") }
+    }
+
     @Published var chineseMode: ChineseConversionMode {
         didSet { UserDefaults.standard.set(chineseMode.rawValue, forKey: "reader.chineseMode") }
     }
@@ -115,6 +159,9 @@ final class ReaderSettings: ObservableObject {
 
     @Published private(set) var activeAppColors: ResolvedLegadoColors?
     @Published private(set) var activeReaderColors: ResolvedLegadoColors?
+    @Published private(set) var activeReadConfigColors: ResolvedLegadoColors?
+    @Published private(set) var activeReadConfigBgImage: UIImage?
+    @Published private(set) var activeReadConfigBgAlpha: Double = 1.0
 
     init() {
         let defaults = UserDefaults.standard
@@ -122,18 +169,35 @@ final class ReaderSettings: ObservableObject {
         theme = ReaderTheme(rawValue: defaults.string(forKey: "reader.theme") ?? "") ?? .sepia
         appThemeID = defaults.string(forKey: "reader.appThemeID") ?? ""
         readerLegadoThemeID = defaults.string(forKey: "reader.legadoThemeID") ?? ""
+        activeReadConfigID = defaults.string(forKey: "reader.activeReadConfigID") ?? ""
+        useReadConfigColors = (defaults.object(forKey: "reader.useReadConfigColors") as? Bool) ?? false
+
         let savedFont = defaults.double(forKey: "reader.fontSize")
         fontSize = savedFont > 0 ? savedFont : 19
         let savedSpacing = defaults.double(forKey: "reader.lineSpacing")
         lineSpacing = savedSpacing > 0 ? savedSpacing : 10
+        paragraphSpacing = (defaults.object(forKey: "reader.paragraphSpacing") as? Double) ?? 10
+        letterSpacing = (defaults.object(forKey: "reader.letterSpacing") as? Double) ?? 0.02
+        paragraphIndent = defaults.string(forKey: "reader.paragraphIndent") ?? "　　"
+        textBold = (defaults.object(forKey: "reader.textBold") as? Int) ?? 0
+        titleMode = (defaults.object(forKey: "reader.titleMode") as? Int) ?? 0
+        titleSizeOffset = (defaults.object(forKey: "reader.titleSizeOffset") as? Double) ?? 4
+        titleTopSpacing = (defaults.object(forKey: "reader.titleTopSpacing") as? Double) ?? 10
+        titleBottomSpacing = (defaults.object(forKey: "reader.titleBottomSpacing") as? Double) ?? 22
+
         let savedMargin = defaults.double(forKey: "reader.margin")
         horizontalMargin = savedMargin > 0 ? savedMargin : 20
+        paddingTop = (defaults.object(forKey: "reader.paddingTop") as? Double) ?? 8
+        paddingBottom = (defaults.object(forKey: "reader.paddingBottom") as? Double) ?? 8
+        showHeaderLine = (defaults.object(forKey: "reader.showHeaderLine") as? Bool) ?? false
+        showFooterLine = (defaults.object(forKey: "reader.showFooterLine") as? Bool) ?? false
+
         chineseMode = ChineseConversionMode(rawValue: defaults.string(forKey: "reader.chineseMode") ?? "") ?? .none
         autoCacheCount = (defaults.object(forKey: "reader.autoCacheCount") as? Int) ?? 10
         autoCacheOnShelf = (defaults.object(forKey: "reader.autoCacheOnShelf") as? Bool) ?? true
     }
 
-    func syncThemeRuntime(allThemes: [LegadoThemeRecord]) {
+    func syncThemeRuntime(allThemes: [LegadoThemeRecord], allReadConfigs: [ReadConfigRecord] = []) {
         if !appThemeID.isEmpty, let matched = allThemes.first(where: { $0.id == appThemeID }) {
             let resolved = ResolvedLegadoColors(record: matched)
             activeAppColors = resolved
@@ -150,7 +214,89 @@ final class ReaderSettings: ObservableObject {
             if !readerLegadoThemeID.isEmpty { readerLegadoThemeID = "" }
             activeReaderColors = nil
         }
+
+        if !activeReadConfigID.isEmpty, let matched = allReadConfigs.first(where: { $0.id == activeReadConfigID }) {
+            let systemDark = UITraitCollection.current.userInterfaceStyle == .dark
+            let isNight = activeAppColors?.isDark ?? systemDark
+            activeReadConfigColors = ResolvedLegadoColors(readConfig: matched, isNight: isNight)
+            if let b64 = matched.bgImageBase64, let imgData = Data(base64Encoded: b64) {
+                activeReadConfigBgImage = UIImage(data: imgData)
+                activeReadConfigBgAlpha = Double(matched.bgAlpha) / 100.0
+            } else {
+                activeReadConfigBgImage = nil
+                activeReadConfigBgAlpha = 1.0
+            }
+        } else {
+            if !activeReadConfigID.isEmpty {
+                activeReadConfigID = ""
+                useReadConfigColors = false
+            }
+            activeReadConfigColors = nil
+            activeReadConfigBgImage = nil
+            activeReadConfigBgAlpha = 1.0
+        }
+
         AppPalette.applySystemBarsAppearance()
+    }
+
+    func applyReadConfig(_ config: ReadConfigRecord, applyColors: Bool = true, allThemes: [LegadoThemeRecord], allReadConfigs: [ReadConfigRecord]) {
+        activeReadConfigID = config.id
+        useReadConfigColors = applyColors
+        fontSize = max(14, min(32, config.textSize))
+        let mult = Double(max(10, config.lineSpacingExtra)) / 10.0
+        lineSpacing = max(4, min(24, ((mult - 1.0) * config.textSize).rounded()))
+        paragraphSpacing = Double(max(0, min(32, config.paragraphSpacing)))
+        letterSpacing = max(-0.02, min(0.25, config.letterSpacing))
+        paragraphIndent = config.paragraphIndent
+        textBold = config.textBold
+        titleMode = config.titleMode
+        titleSizeOffset = Double(max(-2, min(14, config.titleSize)))
+        titleTopSpacing = Double(max(0, min(40, config.titleTopSpacing)))
+        titleBottomSpacing = Double(max(0, min(40, config.titleBottomSpacing)))
+        horizontalMargin = Double(max(10, min(36, (config.paddingLeft + config.paddingRight) / 2)))
+        paddingTop = Double(max(0, min(36, config.paddingTop)))
+        paddingBottom = Double(max(0, min(36, config.paddingBottom)))
+        showHeaderLine = config.showHeaderLine
+        showFooterLine = config.showFooterLine
+        syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
+    }
+
+    func resetTypographyDefaults(allThemes: [LegadoThemeRecord], allReadConfigs: [ReadConfigRecord]) {
+        activeReadConfigID = ""
+        useReadConfigColors = false
+        fontSize = 19
+        lineSpacing = 10
+        paragraphSpacing = 10
+        letterSpacing = 0.02
+        paragraphIndent = "　　"
+        textBold = 0
+        titleMode = 0
+        titleSizeOffset = 4
+        titleTopSpacing = 10
+        titleBottomSpacing = 22
+        horizontalMargin = 20
+        paddingTop = 8
+        paddingBottom = 8
+        showHeaderLine = false
+        showFooterLine = false
+        syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
+    }
+
+    var typographyConfig: ReaderTypographyConfig {
+        ReaderTypographyConfig(
+            paragraphSpacing: paragraphSpacing,
+            letterSpacing: letterSpacing,
+            paragraphIndent: paragraphIndent,
+            textBold: textBold,
+            titleMode: titleMode,
+            titleSizeOffset: titleSizeOffset,
+            titleTopSpacing: titleTopSpacing,
+            titleBottomSpacing: titleBottomSpacing
+        )
+    }
+
+    private var effectiveReadConfigColors: ResolvedLegadoColors? {
+        useReadConfigColors ? activeReadConfigColors : nil
     }
 
     var appColorScheme: ColorScheme? {
@@ -159,11 +305,13 @@ final class ReaderSettings: ObservableObject {
     }
 
     var readerBackgroundColor: Color {
-        activeReaderColors.map { Color($0.canvas) } ?? theme.backgroundColor
+        if let rc = effectiveReadConfigColors { return Color(rc.canvas) }
+        return activeReaderColors.map { Color($0.canvas) } ?? theme.backgroundColor
     }
 
     var readerUITextColor: UIColor {
-        activeReaderColors?.ink ?? theme.uiTextColor
+        if let rc = effectiveReadConfigColors { return rc.ink }
+        return activeReaderColors?.ink ?? theme.uiTextColor
     }
 
     var readerTextColor: Color {
@@ -171,18 +319,24 @@ final class ReaderSettings: ObservableObject {
     }
 
     var readerSecondaryTextColor: Color {
-        activeReaderColors.map { Color($0.secondaryInk) } ?? theme.secondaryTextColor
+        if let rc = effectiveReadConfigColors { return Color(rc.secondaryInk) }
+        return activeReaderColors.map { Color($0.secondaryInk) } ?? theme.secondaryTextColor
     }
 
     var readerBarColor: Color {
-        activeReaderColors.map { Color($0.barBackground) } ?? theme.barColor
+        if let rc = effectiveReadConfigColors { return Color(rc.barBackground) }
+        return activeReaderColors.map { Color($0.barBackground) } ?? theme.barColor
     }
 
     var readerAccentColor: Color {
-        activeReaderColors.map { Color($0.accent) } ?? AppPalette.accent
+        if let rc = effectiveReadConfigColors { return Color(rc.accent) }
+        return activeReaderColors.map { Color($0.accent) } ?? AppPalette.accent
     }
 
     var readerColorScheme: ColorScheme? {
+        if let rc = effectiveReadConfigColors {
+            return rc.isDark ? .dark : .light
+        }
         if let activeReaderColors {
             return activeReaderColors.isDark ? .dark : .light
         }
@@ -190,7 +344,15 @@ final class ReaderSettings: ObservableObject {
     }
 
     var readerThemeFingerprint: String {
-        readerLegadoThemeID.isEmpty ? theme.rawValue : "legado:\(readerLegadoThemeID)"
+        let colorKey: String
+        if useReadConfigColors && !activeReadConfigID.isEmpty {
+            colorKey = "rc:\(activeReadConfigID)"
+        } else if !readerLegadoThemeID.isEmpty {
+            colorKey = "legado:\(readerLegadoThemeID)"
+        } else {
+            colorKey = theme.rawValue
+        }
+        return "\(colorKey)-\(paragraphSpacing)-\(letterSpacing)-\(paragraphIndent)-\(textBold)-\(titleMode)-\(titleSizeOffset)-\(titleTopSpacing)-\(titleBottomSpacing)-\(paddingTop)-\(paddingBottom)"
     }
 
     func transformText(_ text: String) -> String {

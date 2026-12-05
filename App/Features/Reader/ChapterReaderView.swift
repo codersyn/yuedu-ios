@@ -12,6 +12,7 @@ struct ChapterReaderView: View {
         case switchSource
         case themes
         case tts
+        case readConfigs
 
         var id: Int {
             switch self {
@@ -20,6 +21,7 @@ struct ChapterReaderView: View {
             case .switchSource: return 2
             case .themes: return 3
             case .tts: return 4
+            case .readConfigs: return 5
             }
         }
     }
@@ -74,6 +76,14 @@ struct ChapterReaderView: View {
     var body: some View {
         ZStack {
             settings.readerBackgroundColor.ignoresSafeArea()
+
+            if settings.useReadConfigColors, let bgImage = settings.activeReadConfigBgImage {
+                Image(uiImage: bgImage)
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(settings.activeReadConfigBgAlpha)
+                    .ignoresSafeArea()
+            }
 
             if settings.readingMode == .page {
                 paginatedReaderView
@@ -165,7 +175,8 @@ struct ChapterReaderView: View {
                 ReaderSettingsSheet(
                     state: state,
                     onOpenThemes: { activeSheet = .themes },
-                    onOpenTTS: { activeSheet = .tts }
+                    onOpenTTS: { activeSheet = .tts },
+                    onOpenReadConfigs: { activeSheet = .readConfigs }
                 )
             case .switchSource:
                 SwitchSourceSheet(
@@ -181,6 +192,8 @@ struct ChapterReaderView: View {
                 ThemeManagerView(state: state)
             case .tts:
                 TTSManagerView(state: state)
+            case .readConfigs:
+                ReadConfigManagerView(state: state)
             }
         }
         .sheet(item: $browser.session) { session in
@@ -202,21 +215,30 @@ struct ChapterReaderView: View {
     private var paginatedReaderView: some View {
         GeometryReader { geometry in
             let horizontal = CGFloat(settings.horizontalMargin)
-            let headerHeight: CGFloat = 32
-            let footerHeight: CGFloat = 30
+            let headerHeight = CGFloat(24 + settings.paddingTop)
+            let footerHeight = CGFloat(24 + settings.paddingBottom)
             let contentSize = CGSize(
                 width: floor(max(120, geometry.size.width - horizontal * 2)),
                 height: floor(max(120, geometry.size.height - headerHeight - footerHeight))
             )
 
             VStack(spacing: 0) {
-                HStack {
-                    Text(viewModel.currentPageIndex == 0 || viewModel.pages.isEmpty ? viewModel.bookTitle : viewModel.displayedChapterTitle)
-                        .lineLimit(1)
+                VStack(spacing: 0) {
                     Spacer(minLength: 0)
+                    HStack {
+                        Text(viewModel.currentPageIndex == 0 || viewModel.pages.isEmpty ? viewModel.bookTitle : viewModel.displayedChapterTitle)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .font(.system(size: 12))
+                    .foregroundColor(settings.readerSecondaryTextColor)
+                    .padding(.bottom, 6)
+                    if settings.showHeaderLine {
+                        Rectangle()
+                            .fill(settings.readerSecondaryTextColor.opacity(0.25))
+                            .frame(height: AppMetrics.hairline)
+                    }
                 }
-                .font(.system(size: 12))
-                .foregroundColor(settings.readerSecondaryTextColor)
                 .frame(height: headerHeight)
 
                 ZStack(alignment: .topLeading) {
@@ -232,20 +254,29 @@ struct ChapterReaderView: View {
                 }
                 .frame(width: contentSize.width, height: contentSize.height, alignment: .topLeading)
 
-                HStack(spacing: 10) {
-                    if !viewModel.readableChapters.isEmpty {
-                        Text(viewModel.bookProgressText)
+                VStack(spacing: 0) {
+                    if settings.showFooterLine {
+                        Rectangle()
+                            .fill(settings.readerSecondaryTextColor.opacity(0.25))
+                            .frame(height: AppMetrics.hairline)
                     }
-                    Spacer(minLength: 8)
-                    if !viewModel.pages.isEmpty {
-                        Text("\(viewModel.currentPageIndex + 1) / \(viewModel.pages.count)")
+                    HStack(spacing: 10) {
+                        if !viewModel.readableChapters.isEmpty {
+                            Text(viewModel.bookProgressText)
+                        }
+                        Spacer(minLength: 8)
+                        if !viewModel.pages.isEmpty {
+                            Text("\(viewModel.currentPageIndex + 1) / \(viewModel.pages.count)")
+                        }
+                        TimelineView(.everyMinute) { context in
+                            Text(Self.clockFormatter.string(from: context.date))
+                        }
                     }
-                    TimelineView(.everyMinute) { context in
-                        Text(Self.clockFormatter.string(from: context.date))
-                    }
+                    .font(.system(size: 11).monospacedDigit())
+                    .foregroundColor(settings.readerSecondaryTextColor)
+                    .padding(.top, 6)
+                    Spacer(minLength: 0)
                 }
-                .font(.system(size: 11).monospacedDigit())
-                .foregroundColor(settings.readerSecondaryTextColor)
                 .frame(height: footerHeight)
             }
             .padding(.horizontal, horizontal)
@@ -316,16 +347,20 @@ struct ChapterReaderView: View {
     // MARK: - Scroll Reading View
 
     private var scrollReaderView: some View {
-        ScrollView {
+        let typography = settings.typographyConfig
+        let titlePointSize = max(settings.fontSize, settings.fontSize + settings.titleSizeOffset)
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if !viewModel.displayedChapterTitle.isEmpty {
+                if !viewModel.displayedChapterTitle.isEmpty, typography.titleMode != 2 {
                     Text(viewModel.displayedChapterTitle)
-                        .font(.system(size: settings.fontSize * 1.3, weight: .bold))
+                        .font(.system(size: titlePointSize, weight: .bold))
                         .foregroundColor(settings.readerTextColor)
-                        .lineSpacing(settings.fontSize * 0.3)
+                        .lineSpacing(settings.fontSize * 0.28)
+                        .multilineTextAlignment(typography.titleMode == 1 ? .center : .leading)
+                        .frame(maxWidth: .infinity, alignment: typography.titleMode == 1 ? .center : .leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 28)
-                        .padding(.bottom, settings.fontSize * 1.4)
+                        .padding(.top, CGFloat(12 + settings.titleTopSpacing))
+                        .padding(.bottom, CGFloat(max(8, settings.titleBottomSpacing > 0 ? Int(settings.titleBottomSpacing) : Int(settings.fontSize * 1.1))))
                 }
 
                 if viewModel.loadingTOC || viewModel.loading {
@@ -333,11 +368,11 @@ struct ChapterReaderView: View {
                 } else if !viewModel.error.isEmpty {
                     errorPlaceholderView.frame(minHeight: 260)
                 } else {
-                    LazyVStack(alignment: .leading, spacing: max(settings.fontSize * 0.55, settings.lineSpacing * 0.9)) {
+                    LazyVStack(alignment: .leading, spacing: CGFloat(settings.paragraphSpacing)) {
                         ForEach(Array(viewModel.formattedParagraphs.enumerated()), id: \.offset) { _, paragraph in
-                            Text(ChapterTextFormatter.indent + paragraph)
-                                .font(.system(size: settings.fontSize))
-                                .kerning(settings.fontSize * 0.02)
+                            Text(settings.paragraphIndent + paragraph)
+                                .font(.system(size: settings.fontSize, weight: typography.swiftUIBodyWeight))
+                                .kerning(settings.fontSize * settings.letterSpacing)
                                 .lineSpacing(settings.lineSpacing)
                                 .foregroundColor(settings.readerTextColor)
                                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -4,12 +4,14 @@ public enum LegadoImportKind: String, Codable, Hashable {
     case bookSource
     case theme
     case httpTTS
+    case readConfig
 
     public var deepLinkPath: String {
         switch self {
         case .bookSource: return "/booksource"
         case .theme: return "/theme"
         case .httpTTS: return "/httptts"
+        case .readConfig: return "/readconfig"
         }
     }
 }
@@ -72,7 +74,7 @@ public enum SourceLink {
               components.host?.lowercased() == "import" else {
             return nil
         }
-        for kind in [LegadoImportKind.bookSource, .theme, .httpTTS] {
+        for kind in [LegadoImportKind.bookSource, .theme, .httpTTS, .readConfig] {
             if components.path.lowercased() == kind.deepLinkPath,
                let url = try? resolve(value, kind: kind) {
                 return (kind, url)

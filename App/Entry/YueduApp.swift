@@ -58,5 +58,8 @@ struct MainTabView: View {
         .sheet(isPresented: $state.showTTSManager) {
             TTSManagerView(state: state)
         }
+        .sheet(isPresented: $state.showReadConfigManager) {
+            ReadConfigManagerView(state: state)
+        }
     }
 }

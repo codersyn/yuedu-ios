@@ -59,6 +59,11 @@ struct BookshelfView: View {
                             Label("主题外观", systemImage: "paintpalette")
                         }
                         Button {
+                            state.showReadConfigManager = true
+                        } label: {
+                            Label("阅读排版", systemImage: "textformat")
+                        }
+                        Button {
                             state.showTTSManager = true
                         } label: {
                             Label("朗读引擎", systemImage: "headphones")

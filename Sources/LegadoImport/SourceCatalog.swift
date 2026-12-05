@@ -27,6 +27,7 @@ public enum SourceCatalog {
         case .bookSource: fallbackPrefix = "书源"
         case .theme: fallbackPrefix = "主题"
         case .httpTTS: fallbackPrefix = "朗读引擎"
+        case .readConfig: fallbackPrefix = "阅读排版"
         }
         var result: [SourceCatalogEntry] = []
         var seen = Set<URL>()

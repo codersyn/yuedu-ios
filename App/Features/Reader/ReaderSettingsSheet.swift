@@ -7,13 +7,20 @@ struct ReaderSettingsSheet: View {
     @ObservedObject private var settings: ReaderSettings
     var onOpenThemes: (() -> Void)?
     var onOpenTTS: (() -> Void)?
+    var onOpenReadConfigs: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
-    init(state: AppState, onOpenThemes: (() -> Void)? = nil, onOpenTTS: (() -> Void)? = nil) {
+    init(
+        state: AppState,
+        onOpenThemes: (() -> Void)? = nil,
+        onOpenTTS: (() -> Void)? = nil,
+        onOpenReadConfigs: (() -> Void)? = nil
+    ) {
         self.state = state
         self._settings = ObservedObject(wrappedValue: state.settings)
         self.onOpenThemes = onOpenThemes
         self.onOpenTTS = onOpenTTS
+        self.onOpenReadConfigs = onOpenReadConfigs
     }
 
     var body: some View {
@@ -37,7 +44,7 @@ struct ReaderSettingsSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
                             ForEach(ReaderTheme.allCases) { theme in
-                                let selected = settings.readerLegadoThemeID.isEmpty && settings.theme == theme
+                                let selected = !settings.useReadConfigColors && settings.readerLegadoThemeID.isEmpty && settings.theme == theme
                                 Button {
                                     state.applyReaderPaperTheme(theme)
                                 } label: {
@@ -61,7 +68,7 @@ struct ReaderSettingsSheet: View {
                             }
 
                             ForEach(state.allThemes) { preset in
-                                let selected = settings.readerLegadoThemeID == preset.id
+                                let selected = !settings.useReadConfigColors && settings.readerLegadoThemeID == preset.id
                                 let bg = UIColor(legadoHex: preset.backgroundColor).map(Color.init(uiColor:)) ?? AppPalette.surfaceSubtle
                                 Button {
                                     state.applyReaderLegadoTheme(preset.id)
@@ -124,7 +131,59 @@ struct ReaderSettingsSheet: View {
                     }
                 }
 
-                Section("排版") {
+                Section("排版预设（ReadConfig）") {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            let isDefault = settings.activeReadConfigID.isEmpty
+                            Button {
+                                state.resetReadConfigDefaults()
+                            } label: {
+                                Text("默认")
+                                    .font(isDefault ? AppTypography.metaMedium : AppTypography.meta)
+                                    .foregroundColor(isDefault ? .white : AppPalette.ink)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(isDefault ? AppPalette.accent : AppPalette.surfaceSubtle)
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+
+                            ForEach(state.allReadConfigs) { config in
+                                let selected = settings.activeReadConfigID == config.id
+                                Button {
+                                    state.applyReadConfig(config.id, applyColors: true)
+                                } label: {
+                                    Text(config.name)
+                                        .font(selected ? AppTypography.metaMedium : AppTypography.meta)
+                                        .foregroundColor(selected ? .white : AppPalette.ink)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 7)
+                                        .background(selected ? AppPalette.accent : AppPalette.surfaceSubtle)
+                                        .clipShape(Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+
+                    if let onOpenReadConfigs {
+                        Button {
+                            onOpenReadConfigs()
+                        } label: {
+                            HStack {
+                                Label("管理与导入阅读排版（.zip / .json）", systemImage: "textformat")
+                                    .foregroundColor(AppPalette.accent)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(AppTypography.meta)
+                                    .foregroundColor(AppPalette.secondaryInk)
+                            }
+                        }
+                    }
+                }
+
+                Section("精细排版") {
                     VStack(alignment: .leading) {
                         HStack {
                             Text("字号")
@@ -144,7 +203,29 @@ struct ReaderSettingsSheet: View {
                                 .font(AppTypography.meta.monospacedDigit())
                                 .foregroundColor(AppPalette.secondaryInk)
                         }
-                        Slider(value: $settings.lineSpacing, in: 4...20, step: 1)
+                        Slider(value: $settings.lineSpacing, in: 4...24, step: 1)
+                            .tint(AppPalette.accent)
+                    }
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text("段距")
+                            Spacer()
+                            Text("\(Int(settings.paragraphSpacing)) pt")
+                                .font(AppTypography.meta.monospacedDigit())
+                                .foregroundColor(AppPalette.secondaryInk)
+                        }
+                        Slider(value: $settings.paragraphSpacing, in: 0...28, step: 2)
+                            .tint(AppPalette.accent)
+                    }
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text("字距")
+                            Spacer()
+                            Text(String(format: "%.2f em", settings.letterSpacing))
+                                .font(AppTypography.meta.monospacedDigit())
+                                .foregroundColor(AppPalette.secondaryInk)
+                        }
+                        Slider(value: $settings.letterSpacing, in: 0...0.15, step: 0.01)
                             .tint(AppPalette.accent)
                     }
                     VStack(alignment: .leading) {
@@ -158,6 +239,28 @@ struct ReaderSettingsSheet: View {
                         Slider(value: $settings.horizontalMargin, in: 10...36, step: 2)
                             .tint(AppPalette.accent)
                     }
+                    Picker("首行缩进", selection: $settings.paragraphIndent) {
+                        Text("空两格").tag("　　")
+                        Text("空一格").tag("　")
+                        Text("无缩进").tag("")
+                    }
+                    .pickerStyle(.segmented)
+                    Picker("正文字重", selection: $settings.textBold) {
+                        Text("常规").tag(0)
+                        Text("粗体").tag(1)
+                        Text("细体").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    Picker("标题对齐", selection: $settings.titleMode) {
+                        Text("左对齐").tag(0)
+                        Text("居中").tag(1)
+                        Text("隐藏").tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                    Toggle("页眉分隔线", isOn: $settings.showHeaderLine)
+                        .tint(AppPalette.accent)
+                    Toggle("页脚分隔线", isOn: $settings.showFooterLine)
+                        .tint(AppPalette.accent)
                 }
 
                 Section("繁简转换") {

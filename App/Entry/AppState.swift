@@ -23,6 +23,11 @@ final class AppState: ObservableObject {
     @Published var pendingTTSImportLink: String?
     @Published var showTTSImportSheet = false
     @Published var ttsImportNotice = ""
+    @Published var customReadConfigs: [ReadConfigRecord] = []
+    @Published var showReadConfigManager = false
+    @Published var pendingReadConfigImportLink: String?
+    @Published var showReadConfigImportSheet = false
+    @Published var readConfigImportNotice = ""
     @Published var resumeBook: SavedBook?
     @Published var statusError = ""
     @Published var writable = false
@@ -34,6 +39,7 @@ final class AppState: ObservableObject {
     private var library: SourceLibrary?
     private var themeLibrary: ThemeLibrary?
     private var httpTTSLibrary: HttpTTSLibrary?
+    private var readConfigLibrary: ReadConfigLibrary?
     private var bookshelfStore: BookshelfStore?
     private var lastSessionStore: LastReadingSessionStore?
     private var checkStore: SourceCheckStore?
@@ -93,7 +99,13 @@ final class AppState: ObservableObject {
                 self.httpTTSEngines = tts.engines
             }
 
-            self.settings.syncThemeRuntime(allThemes: self.allThemes)
+            let readConfigs = ReadConfigLibrary(file: folder.appendingPathComponent("read_configs.json"))
+            self.readConfigLibrary = readConfigs
+            if (try? readConfigs.load()) != nil {
+                self.customReadConfigs = readConfigs.configs
+            }
+
+            self.settings.syncThemeRuntime(allThemes: self.allThemes, allReadConfigs: self.allReadConfigs)
             self.readAloud.updateAvailableEngines(self.httpTTSEngines)
 
             Task { @MainActor [weak self] in
@@ -113,23 +125,39 @@ final class AppState: ObservableObject {
         LegadoThemeRecord.builtInPresets + customThemes
     }
 
+    var allReadConfigs: [ReadConfigRecord] {
+        ReadConfigRecord.builtInPresets + customReadConfigs
+    }
+
     func applyAppTheme(_ id: String, syncReader: Bool = false) {
         settings.appThemeID = id
         if syncReader {
             settings.readerLegadoThemeID = id
+            settings.useReadConfigColors = false
         }
-        settings.syncThemeRuntime(allThemes: allThemes)
+        settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
     }
 
     func applyReaderLegadoTheme(_ id: String) {
         settings.readerLegadoThemeID = id
-        settings.syncThemeRuntime(allThemes: allThemes)
+        settings.useReadConfigColors = false
+        settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
     }
 
     func applyReaderPaperTheme(_ theme: ReaderTheme) {
         settings.theme = theme
         settings.readerLegadoThemeID = ""
-        settings.syncThemeRuntime(allThemes: allThemes)
+        settings.useReadConfigColors = false
+        settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
+    }
+
+    func applyReadConfig(_ id: String, applyColors: Bool = true) {
+        guard let config = allReadConfigs.first(where: { $0.id == id }) else { return }
+        settings.applyReadConfig(config, applyColors: applyColors, allThemes: allThemes, allReadConfigs: allReadConfigs)
+    }
+
+    func resetReadConfigDefaults() {
+        settings.resetTypographyDefaults(allThemes: allThemes, allReadConfigs: allReadConfigs)
     }
 
     func source(forURL url: String) -> SourceRecord? {
@@ -245,6 +273,14 @@ final class AppState: ObservableObject {
                     try mergeHttpTTS(pack)
                     showTTSManager = true
                     ttsImportNotice = "已导入 \(pack.engines.count) 个在线朗读引擎。"
+                case .readConfig:
+                    let pack = try ReadConfigPack.decode(data)
+                    try mergeReadConfigs(pack)
+                    if let first = pack.configs.first {
+                        applyReadConfig(first.id, applyColors: true)
+                    }
+                    showReadConfigManager = true
+                    readConfigImportNotice = "已导入 \(pack.configs.count) 套阅读排版。"
                 case .bookSource:
                     let pack = try SourcePack.decode(data)
                     try mergeSources(pack)
@@ -271,6 +307,10 @@ final class AppState: ObservableObject {
                 pendingTTSImportLink = url.absoluteString
                 showTTSManager = true
                 showTTSImportSheet = true
+            case .readConfig:
+                pendingReadConfigImportLink = url.absoluteString
+                showReadConfigManager = true
+                showReadConfigImportSheet = true
             }
             return
         }
@@ -280,6 +320,9 @@ final class AppState: ObservableObject {
     }
 
     private static func detectLocalJSONImportKind(_ data: Data) -> LegadoImportKind {
+        if ZipReader.isZip(data) {
+            return .readConfig
+        }
         guard let root = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
             return .bookSource
         }
@@ -296,16 +339,20 @@ final class AppState: ObservableObject {
         if sample["bookSourceUrl"] != nil { return .bookSource }
         if sample["themeName"] != nil, sample["backgroundColor"] != nil { return .theme }
         if sample["url"] != nil, sample["name"] != nil { return .httpTTS }
+        if sample["name"] != nil,
+           (sample["lineSpacingExtra"] != nil || sample["paragraphIndent"] != nil || sample["paragraphSpacing"] != nil) {
+            return .readConfig
+        }
         return .bookSource
     }
 
-    // MARK: - Theme & HttpTTS Management
+    // MARK: - Theme, ReadConfig & HttpTTS Management
 
     func mergeThemes(_ pack: ThemePack) throws {
         guard let themeLibrary, writable else { throw SourceLibraryError.damagedStore }
         try themeLibrary.merge(pack)
         customThemes = themeLibrary.themes
-        settings.syncThemeRuntime(allThemes: allThemes)
+        settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
     }
 
     func removeThemes(_ ids: Set<String>) {
@@ -313,7 +360,7 @@ final class AppState: ObservableObject {
         do {
             try themeLibrary.remove(ids: ids)
             customThemes = themeLibrary.themes
-            settings.syncThemeRuntime(allThemes: allThemes)
+            settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
         } catch { statusError = error.localizedDescription }
     }
 
@@ -322,7 +369,32 @@ final class AppState: ObservableObject {
         do {
             try themeLibrary.clear()
             customThemes = themeLibrary.themes
-            settings.syncThemeRuntime(allThemes: allThemes)
+            settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func mergeReadConfigs(_ pack: ReadConfigPack) throws {
+        guard let readConfigLibrary, writable else { throw SourceLibraryError.damagedStore }
+        try readConfigLibrary.merge(pack)
+        customReadConfigs = readConfigLibrary.configs
+        settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
+    }
+
+    func removeReadConfigs(_ ids: Set<String>) {
+        guard let readConfigLibrary, writable else { return }
+        do {
+            try readConfigLibrary.remove(ids: ids)
+            customReadConfigs = readConfigLibrary.configs
+            settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
+        } catch { statusError = error.localizedDescription }
+    }
+
+    func clearReadConfigs() {
+        guard let readConfigLibrary, writable else { return }
+        do {
+            try readConfigLibrary.clear()
+            customReadConfigs = readConfigLibrary.configs
+            settings.syncThemeRuntime(allThemes: allThemes, allReadConfigs: allReadConfigs)
         } catch { statusError = error.localizedDescription }
     }
 

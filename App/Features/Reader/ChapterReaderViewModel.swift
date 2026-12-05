@@ -206,7 +206,8 @@ final class ChapterReaderViewModel: ObservableObject {
             size: lastLayoutSize,
             fontSize: settings.fontSize,
             lineSpacing: settings.lineSpacing,
-            textColor: settings.readerUITextColor
+            textColor: settings.readerUITextColor,
+            typography: settings.typographyConfig
         )
         pages = built
         if startAtLastPage {
